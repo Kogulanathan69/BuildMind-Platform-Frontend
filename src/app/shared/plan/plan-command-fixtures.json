@@ -1,0 +1,2713 @@
+[
+ {
+  "name": "addRoom minimal",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with openings",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ],
+     "openings": [
+      {
+       "id": "88888888-8888-4888-8888-888888888888",
+       "type": "door",
+       "wallId": "77777771-7777-4777-8777-777777777777",
+       "offset": 1.0,
+       "width": 0.9
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with an explicit empty openings list",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ],
+     "openings": []
+    }
+   }
+  }
+ },
+ {
+  "name": "removeRoom default payload",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {},
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "removeRoom keeping orphan openings",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "removeOrphanOpenings": false
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "moveRoom",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1.5,
+     "deltaY": -2
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "moveRoom with reject policy",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 0,
+     "deltaY": 0,
+     "neighborPolicy": "reject"
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "moveRoom with adjustAdjacent policy",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 0.1,
+     "deltaY": 0,
+     "neighborPolicy": "adjustAdjacent"
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom scales only",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1.2,
+     "scaleY": 0.9
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom with anchors",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1,
+     "scaleY": 1.1,
+     "anchorX": 0,
+     "anchorY": 3.5,
+     "neighborPolicy": "reject"
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom with null anchors",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1,
+     "scaleY": 1,
+     "anchorX": null,
+     "anchorY": null
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "updateWall thickness only",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "thickness": 0.25
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "updateWall endpoints",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "startX": 0,
+     "startY": 0,
+     "endX": 5,
+     "endY": 0
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "updateWall with nulls and one value",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "startX": null,
+     "endX": 4.5,
+     "thickness": null
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "addOpening door",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "door",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": 1.0,
+      "width": 0.9
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addOpening window",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "window",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": 1.0,
+      "width": 1.2
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addOpening with a target present",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "door",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": 1.0,
+      "width": 0.9
+     }
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "moveOpening to the start of the wall",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "offset": 0
+    },
+    "targetId": "88888888-8888-4888-8888-888888888888"
+   }
+  }
+ },
+ {
+  "name": "removeOpening",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {},
+    "targetId": "88888888-8888-4888-8888-888888888888"
+   }
+  }
+ },
+ {
+  "name": "unknown command type",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "rotateRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "degrees": 90
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "unsupported schema version",
+  "valid": false,
+  "request": {
+   "schemaVersion": "9.9",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "extra property on the request",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   },
+   "unexpected": true
+  }
+ },
+ {
+  "name": "extra property on the command",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666",
+    "note": "hi"
+   }
+  }
+ },
+ {
+  "name": "removeRoom without a target",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {}
+   }
+  }
+ },
+ {
+  "name": "moveRoom without a target",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "resizeRoom without a target",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1,
+     "scaleY": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "updateWall without a target",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "thickness": 0.2
+    }
+   }
+  }
+ },
+ {
+  "name": "moveOpening without a target",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "offset": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "removeOpening without a target",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {}
+   }
+  }
+ },
+ {
+  "name": "projectId is not a UUID",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "not-a-uuid",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "planId is not a UUID",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "not-a-uuid",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "baseRevisionId is not a UUID",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "not-a-uuid",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "targetId is not a UUID",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "room-1"
+   }
+  }
+ },
+ {
+  "name": "floorId is not a UUID",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "ground",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "payload is a list",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": [
+     1,
+     2
+    ],
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "removeRoom with an extra property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "removeOrphanOpenings": true,
+     "force": true
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "removeRoom with a non-boolean flag",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "removeOrphanOpenings": "yes"
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  },
+  "backendPydanticCoerces": true
+ },
+ {
+  "name": "moveRoom missing deltaY",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "moveRoom with a string delta",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": "1",
+     "deltaY": 0
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  },
+  "backendPydanticCoerces": true
+ },
+ {
+  "name": "moveRoom with an unknown policy",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1,
+     "neighborPolicy": "adjust"
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "moveRoom with a null policy",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1,
+     "neighborPolicy": null
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "moveRoom with an extra property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "deltaX": 1,
+     "deltaY": 1,
+     "snap": true
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom with zero scale",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 0,
+     "scaleY": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom with negative scale",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1,
+     "scaleY": -0.5
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom missing scaleY",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "resizeRoom with a string anchor",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "resizeRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "scaleX": 1,
+     "scaleY": 1,
+     "anchorX": "left"
+    },
+    "targetId": "66666666-6666-4666-8666-666666666666"
+   }
+  }
+ },
+ {
+  "name": "updateWall with no property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {},
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "updateWall with only nulls",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "startX": null,
+     "thickness": null
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "updateWall with zero thickness",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "thickness": 0
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "updateWall with an extra property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "updateWall",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "thickness": 0.2,
+     "height": 3
+    },
+    "targetId": "77777771-7777-4777-8777-777777777777"
+   }
+  }
+ },
+ {
+  "name": "moveOpening with a negative offset",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "offset": -0.1
+    },
+    "targetId": "88888888-8888-4888-8888-888888888888"
+   }
+  }
+ },
+ {
+  "name": "moveOpening missing offset",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "moveOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {},
+    "targetId": "88888888-8888-4888-8888-888888888888"
+   }
+  }
+ },
+ {
+  "name": "removeOpening with a payload",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "removeOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "force": true
+    },
+    "targetId": "88888888-8888-4888-8888-888888888888"
+   }
+  }
+ },
+ {
+  "name": "addOpening with an unknown type",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "gate",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": 1.0,
+      "width": 0.9
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addOpening with a negative offset",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "door",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": -1,
+      "width": 0.9
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addOpening with zero width",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "door",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": 1.0,
+      "width": 0
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addOpening with a non-UUID wall",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "door",
+      "wallId": "w1",
+      "offset": 1.0,
+      "width": 0.9
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addOpening with an extra opening property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addOpening",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "opening": {
+      "id": "88888888-8888-4888-8888-888888888888",
+      "type": "door",
+      "wallId": "77777771-7777-4777-8777-777777777777",
+      "offset": 1.0,
+      "width": 0.9,
+      "swing": "left"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with two walls",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom without walls",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom without a room",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with an open polygon",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 1
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with a three-point polygon",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with two wall ids",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with an empty name",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with a 201-character name",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with a 100-character type",
+  "valid": true,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with a 101-character type",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with a zero-thickness wall",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with an extra room property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ],
+      "colour": "red"
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with an extra payload property",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "77777771-7777-4777-8777-777777777777",
+       "77777772-7777-4777-8777-777777777777",
+       "77777773-7777-4777-8777-777777777777",
+       "77777774-7777-4777-8777-777777777777"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ],
+     "floor": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "addRoom with a non-UUID wall id",
+  "valid": false,
+  "request": {
+   "schemaVersion": "0.1-draft",
+   "projectId": "22222222-2222-4222-8222-222222222222",
+   "planId": "33333333-3333-4333-8333-333333333333",
+   "baseRevisionId": "44444444-4444-4444-8444-444444444444",
+   "command": {
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "commandType": "addRoom",
+    "floorId": "11111111-1111-4111-8111-111111111111",
+    "payload": {
+     "room": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "name": "Study",
+      "type": "bedroom",
+      "polygon": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 0
+       },
+       {
+        "x": 4,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 3
+       },
+       {
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "wallIds": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ]
+     },
+     "walls": [
+      {
+       "id": "77777771-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 0
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777772-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 0
+       },
+       "end": {
+        "x": 4,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777773-7777-4777-8777-777777777777",
+       "start": {
+        "x": 4,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 3
+       },
+       "thickness": 0.2
+      },
+      {
+       "id": "77777774-7777-4777-8777-777777777777",
+       "start": {
+        "x": 0,
+        "y": 3
+       },
+       "end": {
+        "x": 0,
+        "y": 0
+       },
+       "thickness": 0.2
+      }
+     ]
+    }
+   }
+  }
+ }
+]

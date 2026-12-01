@@ -16,15 +16,26 @@ import { FormField } from '../../shared/ui/form-field/form-field';
 import { BmInput } from '../../shared/ui/form-field/input.directive';
 import { PasswordInput } from '../../shared/ui/password-input/password-input';
 import { authAlert } from './auth-messages';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /**
  * C02 — Sign in. Owner: F — Foundation. The one sign-in page for every account type: there are
  * no admin, staff or architect variants. After sign-in the landing page comes from
  * `GET /users/me/access` (never from the token or the login response).
  */
+
 @Component({
   selector: 'bm-sign-in',
-  imports: [ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput, PasswordInput],
+  imports: [
+    Icon,
+    ReactiveFormsModule,
+    RouterLink,
+    Button,
+    FormAlert,
+    FormField,
+    BmInput,
+    PasswordInput,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sign-in.html',
   styleUrl: './sign-in.css',

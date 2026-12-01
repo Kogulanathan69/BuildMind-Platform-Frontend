@@ -1,4 +1,4 @@
-<h1 class="text-2xl text-text">Verify your email</h1>
+<h1 class="bm-auth-title">Verify your <span class="bm-auth-accent">email</span></h1>
 @switch (step()) {
   @case ('credentials') {
     <p class="mt-1 text-sm text-muted">
@@ -11,16 +11,23 @@
       class="mt-6 flex flex-col gap-5"
     >
       <bm-form-field label="Email" [control]="credentials.controls.email" [required]="true">
-        <input
-          bmInput
-          type="email"
-          formControlName="email"
-          autocomplete="username"
-          inputmode="email"
-        />
+        <div class="bm-auth-input-icon">
+          <bm-icon name="mail" [size]="20" />
+          <input
+            bmInput
+            placeholder="Enter your email"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            inputmode="email"
+          />
+        </div>
       </bm-form-field>
       <bm-form-field label="Password" [control]="credentials.controls.password" [required]="true">
-        <bm-password-input formControlName="password" autocomplete="current-password" />
+        <div class="bm-auth-input-icon">
+          <bm-icon name="lock" [size]="20" />
+          <bm-password-input formControlName="password" autocomplete="current-password" />
+        </div>
       </bm-form-field>
       <button bmButton type="submit" [block]="true">Send code</button>
     </form>

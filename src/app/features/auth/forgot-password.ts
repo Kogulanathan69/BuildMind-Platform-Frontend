@@ -8,14 +8,16 @@ import { FormAlert } from '../../shared/ui/form-alert/form-alert';
 import { FormField } from '../../shared/ui/form-field/form-field';
 import { BmInput } from '../../shared/ui/form-field/input.directive';
 import { authAlert } from './auth-messages';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /**
  * C04 — Forgot password. The confirmation is deliberately neutral: it never reveals whether an
  * account exists for the email (prevents account enumeration).
  */
+
 @Component({
   selector: 'bm-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput],
+  imports: [Icon, ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',

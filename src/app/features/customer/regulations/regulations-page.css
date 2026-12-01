@@ -1,0 +1,14 @@
+/* Regulations evidence page layout. Colours and spacing inherit the shared utility design system. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host section {
+  min-width: 0;
+}
+
+:host :where(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

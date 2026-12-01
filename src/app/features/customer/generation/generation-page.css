@@ -1,0 +1,14 @@
+/* Page shell; spacing, colours and responsive grids are defined by template utility classes. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host > header {
+  min-width: 0;
+}
+
+:host :where(button, a, input, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

@@ -1,0 +1,64 @@
+<section class="mt-8 border-b border-border pb-8" aria-labelledby="feasibility-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 id="feasibility-heading" class="text-lg text-text">Area feasibility</h2>
+      <p class="mt-2 max-w-2xl text-sm text-muted">
+        A quick estimate of whether your land, after setbacks, is large enough for the rooms you
+        asked for. Nothing is saved, and this is not a plan or an approval.
+      </p>
+    </div>
+    <button bmButton type="button" variant="secondary" [loading]="loading()" (click)="check()">
+      {{ result() ? 'Check again' : 'Check area feasibility' }}
+    </button>
+  </div>
+  @if (failure(); as problem) {
+    <div class="mt-5">
+      <bm-form-alert tone="error" [heading]="problem.heading" [message]="problem.message" />
+      @if (problem.reload) {
+        <button
+          class="mt-3"
+          bmButton
+          size="sm"
+          variant="secondary"
+          type="button"
+          (click)="reload.emit()"
+        >
+          Reload land and requirements
+        </button>
+      }
+    </div>
+  }
+  @if (result(); as r) {
+    <div class="mt-6" role="status" aria-live="polite">
+      <p class="text-xl text-text">{{ wording(r.status).label }}</p>
+      <p class="mt-1 text-sm text-muted">{{ wording(r.status).detail }}</p>
+      <dl class="mt-5 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt class="text-muted">Land area</dt>
+          <dd class="mt-1 text-text tabular-nums">{{ area(r.landAreaM2) }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Buildable area after setbacks</dt>
+          <dd class="mt-1 text-text tabular-nums">{{ area(r.buildableAreaM2) }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Area your rooms need</dt>
+          <dd class="mt-1 text-text tabular-nums">{{ area(r.requiredAreaM2) }}</dd>
+        </div>
+      </dl>
+      @if (r.regulatoryEvidenceStatus.toUpperCase() !== 'VERIFIED') {
+        <p class="mt-4 text-sm text-muted">
+          The setbacks used here are not verified against official regulations.
+        </p>
+      }
+      @if (r.diagnostics.length) {
+        <ul class="mt-4 space-y-1 text-sm text-muted">
+          @for (d of r.diagnostics; track d.code) {
+            <li>{{ d.message }}</li>
+          }
+        </ul>
+      }
+      <p class="mt-4 text-sm text-muted">{{ r.notice }}</p>
+    </div>
+  }
+</section>

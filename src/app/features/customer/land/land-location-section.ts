@@ -1,0 +1,260 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  InjectionToken,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { AppError } from '../../../core/api/app-error';
+import { RuntimeConfigService } from '../../../core/config/runtime-config.service';
+import { Button } from '../../../shared/ui/button/button';
+import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
+import { CustomerApi, LandGeometry } from '../customer-api';
+import {
+  DEFAULT_CENTRE,
+  LOCALITY_MAX,
+  LngLat,
+  carryOver,
+  isInSriLanka,
+  locationErrorMessage,
+  locationProblems,
+  roundCoordinate,
+  savedPoint,
+  userSelectedLocation,
+} from './land-location';
+import { LandMap } from './land-map';
+import {
+  PlaceSearchFactory,
+  PlaceSuggestion,
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MIN_CHARS,
+} from './place-search';
+
+/** Seam for tests: the browser's geolocation, or null where it does not exist. */
+export const GEOLOCATION = new InjectionToken<Geolocation | null>('GEOLOCATION', {
+  providedIn: 'root',
+  factory: () =>
+    typeof navigator !== 'undefined' && 'geolocation' in navigator ? navigator.geolocation : null,
+});
+
+/**
+ * Where the land is. Search only moves the map; the customer places the pin, names the area and confirms
+ * it themselves. The saved location is always `UserSelected` and never verified (develop
+ * `LandLocationHttpInput`). Saving writes a new land revision, carrying the survey link and the reported
+ * area over unchanged.
+ */
+@Component({
+  selector: 'bm-land-location-section',
+  imports: [FormsModule, Button, FormAlert, LandMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './land-location-section.html',
+  styleUrl: './land-location-section.css',
+})
+export class LandLocationSection {
+  readonly projectId = input.required<string>();
+  readonly land = input.required<LandGeometry>();
+  readonly saved = output<LandGeometry>();
+  readonly reload = output<void>();
+
+  private readonly api = inject(CustomerApi);
+  private readonly config = inject(RuntimeConfigService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly geolocation = inject(GEOLOCATION);
+  protected readonly search = inject(PlaceSearchFactory).create();
+  protected readonly minChars = SEARCH_MIN_CHARS;
+  protected readonly localityMax = LOCALITY_MAX;
+
+  protected readonly mapToken = computed(() => {
+    const map = this.config.config().map;
+    return map.provider === 'mapbox' && map.publicToken.length > 0 ? map.publicToken : null;
+  });
+  protected readonly current = computed(() => this.land().location ?? null);
+
+  protected readonly pin = signal<LngLat | null>(null);
+  protected readonly lookAt = signal<LngLat | null>(null);
+  protected readonly latText = signal<string>('');
+  protected readonly lngText = signal<string>('');
+  protected readonly locality = signal('');
+  protected readonly confirmed = signal(false);
+  protected readonly query = signal('');
+  protected readonly suggestions = signal<readonly PlaceSuggestion[]>([]);
+  protected readonly searchMessage = signal<string | null>(null);
+  protected readonly locating = signal(false);
+  protected readonly locateMessage = signal<string | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly saveError = signal<string | null>(null);
+  protected readonly conflict = signal(false);
+  protected readonly savedNote = signal<string | null>(null);
+
+  protected readonly problems = computed(() => locationProblems(this.locality(), this.pin()));
+  protected readonly canSave = computed(
+    () => this.confirmed() && this.problems().length === 0 && !this.saving(),
+  );
+  protected readonly outsideSriLanka = computed(() => {
+    const p = this.pin();
+    return !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && !isInSriLanka(p);
+  });
+
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private searchSerial = 0;
+
+  constructor() {
+    // Start from the saved location of whichever land revision is shown.
+    effect(() => {
+      const land = this.land();
+      untracked(() => {
+        const point = savedPoint(land);
+        this.locality.set(land.location?.localityName ?? '');
+        this.showPin(point);
+        this.lookAt.set(point);
+        this.confirmed.set(false);
+      });
+    });
+    this.destroyRef.onDestroy(() => {
+      if (this.timer) clearTimeout(this.timer);
+      this.search.endSession();
+    });
+  }
+
+  protected setPin(point: LngLat): void {
+    this.showPin(point);
+    this.confirmed.set(false);
+    this.savedNote.set(null);
+  }
+
+  protected setCoordinate(axis: 'lat' | 'lng', value: unknown): void {
+    const text = value === null || value === undefined ? '' : String(value);
+    (axis === 'lat' ? this.latText : this.lngText).set(text);
+    const lat = Number(this.latText());
+    const lng = Number(this.lngText());
+    const complete = this.latText() !== '' && this.lngText() !== '';
+    this.pin.set(complete && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null);
+    this.confirmed.set(false);
+    this.savedNote.set(null);
+  }
+
+  protected onQuery(value: string): void {
+    this.query.set(value ?? '');
+    this.searchMessage.set(null);
+    if (this.timer) clearTimeout(this.timer);
+    const q = this.query().trim();
+    if (q.length < SEARCH_MIN_CHARS) {
+      this.suggestions.set([]);
+      return;
+    }
+    this.timer = setTimeout(() => void this.runSuggest(q), SEARCH_DEBOUNCE_MS);
+  }
+
+  private async runSuggest(q: string): Promise<void> {
+    const serial = ++this.searchSerial;
+    try {
+      const results = await this.search.suggest(q, this.pin() ?? this.lookAt() ?? DEFAULT_CENTRE);
+      if (serial !== this.searchSerial) return;
+      this.suggestions.set(results);
+      if (!results.length) this.searchMessage.set('No places found. Try a nearby town.');
+    } catch {
+      if (serial === this.searchSerial)
+        this.searchMessage.set(
+          'Search is not available right now. Move the map or type the coordinates.',
+        );
+    }
+  }
+
+  /** A chosen result moves the map and suggests the area name. It never places or saves the pin. */
+  protected async choose(s: PlaceSuggestion): Promise<void> {
+    this.suggestions.set([]);
+    try {
+      const place = await this.search.retrieve(s.id);
+      if (!place) {
+        this.searchMessage.set('That place could not be opened. Try another result.');
+        return;
+      }
+      this.lookAt.set(place.point);
+      if (!this.locality().trim()) this.locality.set(place.name.slice(0, LOCALITY_MAX));
+      this.searchMessage.set(`Map moved to ${place.name}. Now place the pin on your land.`);
+    } catch {
+      this.searchMessage.set('That place could not be opened. Try another result.');
+    }
+  }
+
+  protected useMyLocation(): void {
+    const geo = this.geolocation;
+    if (!geo) {
+      this.locateMessage.set('This browser cannot share your location. Use search or the map.');
+      return;
+    }
+    this.locating.set(true);
+    this.locateMessage.set(null);
+    geo.getCurrentPosition(
+      (pos) => {
+        const point = {
+          lat: roundCoordinate(pos.coords.latitude),
+          lng: roundCoordinate(pos.coords.longitude),
+        };
+        this.lookAt.set(point);
+        this.setPin(point);
+        this.locating.set(false);
+        this.locateMessage.set(
+          `Pin placed at your current location (accurate to about ${Math.round(pos.coords.accuracy)} m). Move it if you are not on the land.`,
+        );
+      },
+      (err) => {
+        this.locating.set(false);
+        this.locateMessage.set(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location permission was not given. Use search or the map instead.'
+            : 'Your location could not be found. Use search or the map instead.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  }
+
+  protected save(): void {
+    const point = this.pin();
+    if (!this.canSave() || !point) return;
+    const land = this.land();
+    this.saving.set(true);
+    this.saveError.set(null);
+    this.conflict.set(false);
+    this.savedNote.set(null);
+    this.api
+      .replaceLand(this.projectId(), land.exterior, land.landRevisionId, {
+        ...carryOver(land),
+        location: userSelectedLocation(this.locality(), point),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => {
+          this.saving.set(false);
+          this.search.endSession();
+          this.saved.emit(value);
+          this.savedNote.set('Location saved. Confirm the land again before planning.');
+        },
+        error: (e: AppError) => {
+          this.saving.set(false);
+          const stale = e.kind === 'conflict';
+          this.conflict.set(stale);
+          this.saveError.set(
+            stale
+              ? 'This land changed since you opened it. Reload it, then place the pin again.'
+              : locationErrorMessage(e.code, e.message),
+          );
+        },
+      });
+  }
+
+  private showPin(point: LngLat | null): void {
+    this.pin.set(point);
+    this.latText.set(point ? String(point.lat) : '');
+    this.lngText.set(point ? String(point.lng) : '');
+  }
+}

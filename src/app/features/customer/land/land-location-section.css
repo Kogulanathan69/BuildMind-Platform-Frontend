@@ -1,0 +1,16 @@
+/* Location form and map layout. Tailwind utility classes in the HTML remain the source of visual tokens. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host input[type='search'],
+:host input[type='number'],
+:host input[type='text'] {
+  max-width: 100%;
+}
+
+:host :where(button, a, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

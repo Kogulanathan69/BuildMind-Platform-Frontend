@@ -1,0 +1,45 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">Regulatory constraints</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Read-only. To change anything, propose it and an admin approves it.
+  </p>
+</header>
+<bm-regulation-banner class="mt-6 block" />
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as sets) {
+    @if (sets.length === 0) {
+      <bm-empty-state
+        title="No constraint sets"
+        message="No regulatory constraint set has been approved yet."
+        icon="shield"
+      />
+    } @else {
+      <ul class="flex flex-col gap-4">
+        @for (s of sets; track s.id) {
+          <li class="surface-card p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold text-text">{{ s.constraintKey }}</h2>
+                <p class="text-xs text-muted">
+                  {{ s.jurisdiction }} · rule set {{ s.ruleSetVersion }} · version {{ s.version }} ·
+                  {{ s.provenance }}
+                </p>
+              </div>
+              <bm-badge tone="info">{{ s.status }}</bm-badge>
+            </div>
+            <details class="mt-3">
+              <summary class="cursor-pointer text-sm">Show the document</summary>
+              <pre
+                class="mt-2 max-h-60 overflow-auto rounded-md bg-surface-raised p-3 text-xs text-text"
+                >{{ pretty(s.document) }}</pre>
+            </details>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

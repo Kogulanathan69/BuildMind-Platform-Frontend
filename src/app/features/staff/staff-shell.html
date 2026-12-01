@@ -1,0 +1,8 @@
+<bm-admin-layout
+  portal="Staff"
+  homeLink="/staff"
+  [nav]="nav()"
+  [userName]="session.user()?.displayName ?? null"
+  [role]="roleLabel"
+  (signOut)="signOut()"
+/>

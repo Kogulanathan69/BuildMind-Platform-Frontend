@@ -1,0 +1,24 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">{{ title() }}</h1>
+  <p class="mt-2 text-muted">Metadata only. No customer documents are shown here.</p>
+</header>
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as page) {
+    @if (page.items.length === 0) {
+      <bm-empty-state title="No matching records" icon="activity" />
+    } @else {
+      <ul class="divide-y divide-border border-y border-border">
+        @for (item of page.items; track item.id) {
+          <li class="py-4">
+            <p class="text-text">{{ item.status }}</p>
+            <p class="text-sm text-muted">Project {{ item.projectId }} · {{ item.atUtc }}</p>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

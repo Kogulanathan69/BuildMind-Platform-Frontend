@@ -1,0 +1,80 @@
+<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
+<header class="mt-5 border-b border-border pb-6">
+  <h1 class="text-3xl text-text">Survey plan</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Upload a survey PDF or image (JPEG, PNG, TIFF or WebP) for secure extraction. BuildMind keeps
+    the source evidence attached to this project.
+  </p>
+</header>
+<div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <section>
+    <h2 class="text-xl text-text">Uploaded surveys</h2>
+    @if (loading()) {
+      <div class="mt-5"><bm-skeleton height="9rem" /></div>
+    } @else if (loadError(); as error) {
+      <div class="mt-5"><bm-error-state [error]="error" (retry)="load()" /></div>
+    } @else if (surveys().length === 0) {
+      <p class="mt-5 border-y border-border py-6 text-sm text-muted">
+        No survey plan has been uploaded for this project.
+      </p>
+    } @else {
+      <div class="mt-5 divide-y divide-border border-y border-border">
+        @for (survey of surveys(); track survey.surveyId ?? $index) {
+          <article class="flex flex-wrap items-center justify-between gap-4 py-4">
+            <div>
+              <p class="font-medium text-text">
+                {{ survey.originalFileName || 'Survey plan' }}
+              </p>
+              <p class="mt-1 text-sm text-muted">
+                Uploaded
+                {{ survey.uploadedAtUtc ? (survey.uploadedAtUtc | date: 'medium') : 'recently' }}
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-medium text-accent">{{ survey.status || 'Submitted' }}</p>
+              @if (survey.surveyId) {
+                <a
+                  class="mt-1 inline-block text-sm"
+                  [routerLink]="['/app/projects', id(), 'survey', survey.surveyId]"
+                  >Review evidence</a
+                >
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+  <aside class="border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+    <h2 class="text-xl text-text">Add survey</h2>
+    <p class="mt-2 text-sm text-muted">
+      One {{ formats }} file up to 6 MB. The server validates the file again before processing.
+    </p>
+    @if (uploadError(); as error) {
+      <bm-form-alert
+        class="mt-5"
+        tone="error"
+        heading="Upload failed"
+        [message]="error.message"
+        [reference]="error.correlationId"
+      />
+    }
+    @if (uploadDone()) {
+      <bm-form-alert class="mt-5" tone="success" message="Survey accepted for processing." />
+    }
+    <bm-file-drop
+      class="mt-5"
+      [accept]="accept"
+      [maxBytes]="maxBytes"
+      [disabled]="uploading()"
+      buttonLabel="Choose survey file"
+      (filesAccepted)="selectFile($event)"
+    />
+    @if (selectedFile(); as file) {
+      <p class="mt-4 text-sm break-all text-text">Selected: {{ file.name }}</p>
+      <button class="mt-4" bmButton type="button" [loading]="uploading()" (click)="upload()">
+        Upload survey
+      </button>
+    }
+  </aside>
+</div>

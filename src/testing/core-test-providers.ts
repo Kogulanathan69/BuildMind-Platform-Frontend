@@ -26,7 +26,14 @@ export function runtimeConfigStub(
 ): Partial<RuntimeConfigService> {
   const config = signal<RuntimeConfig>({
     ...UNCONFIGURED_RUNTIME_CONFIG,
-    api: { ...UNCONFIGURED_RUNTIME_CONFIG.api, mainBaseUrl: TEST_API_BASE, ...overrides },
+    api: {
+      ...UNCONFIGURED_RUNTIME_CONFIG.api,
+      mainBaseUrl: TEST_API_BASE,
+      // A request a test leaves unanswered must not time out later, inside another test file.
+      // Timeout behaviour is tested with an explicit per-request timeout.
+      requestTimeoutMs: 600_000,
+      ...overrides,
+    },
   });
   return {
     config: config.asReadonly(),

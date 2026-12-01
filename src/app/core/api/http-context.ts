@@ -14,3 +14,6 @@ export const SUPPRESS_SESSION_EXPIRY = new HttpContextToken<boolean>(() => false
 
 /** Marks a request as a BuildMind API call (set by ApiClient). Other requests are left untouched. */
 export const IS_API_REQUEST = new HttpContextToken<boolean>(() => false);
+
+/** Client-local request reference. Never transmitted as an HTTP header. */
+export const LOCAL_CORRELATION_ID = new HttpContextToken<string>(() => '');

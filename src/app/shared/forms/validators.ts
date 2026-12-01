@@ -12,8 +12,8 @@ export interface PasswordPolicy {
 }
 
 export const DEFAULT_PASSWORD_POLICY: PasswordPolicy = {
-  minLength: 15,
-  maxLength: 128,
+  minLength: 8,
+  maxLength: 64,
   requireLetter: false,
   requireDigit: false,
 };
@@ -60,8 +60,8 @@ export function fieldsMatch(field: string, matchField: string): ValidatorFn {
 export function passwordStrength(value: string): 0 | 1 | 2 | 3 | 4 {
   if (!value) return 0;
   let score = 0;
-  if (value.length >= 15) score++;
-  if (value.length >= 20) score++;
+  if (value.length >= 8) score++;
+  if (value.length >= 12) score++;
   if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
   if (/\d/.test(value) && /[^A-Za-z0-9]/.test(value)) score++;
   return Math.min(4, score) as 0 | 1 | 2 | 3 | 4;

@@ -1,19 +1,94 @@
-import { expect, test } from '@playwright/test';
+import { APIRequestContext, expect, test } from '@playwright/test';
 
 const liveApi = process.env['BUILDMIND_LIVE_API'];
+const mailpitApi = process.env['BUILDMIND_MAILPIT_API'] ?? 'http://127.0.0.1:8028';
 const evidence = 'docs/application-completion/evidence';
+
+async function readMailpitOtp(request: APIRequestContext, email: string): Promise<string> {
+  for (let i = 0; i < 20; i++) {
+    const listRes = await request.get(`${mailpitApi}/api/v1/messages`);
+    if (listRes.ok()) {
+      const list = (await listRes.json()) as {
+        messages?: Array<{ ID: string; To?: Array<{ Address?: string }> }>;
+      };
+      for (const msg of list.messages ?? []) {
+        if ((msg.To ?? []).some((t) => t.Address?.toLowerCase() === email.toLowerCase())) {
+          const detailRes = await request.get(`${mailpitApi}/api/v1/message/${msg.ID}`);
+          if (detailRes.ok()) {
+            const detail = (await detailRes.json()) as { Text?: string };
+            const m = detail.Text?.match(/\b([0-9]{6})\b/);
+            if (m) return m[1]!;
+          }
+        }
+      }
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  throw new Error(`No 6-digit OTP email found in Mailpit for ${email}`);
+}
+
+async function registerAndVerifyIfEnabled(
+  request: APIRequestContext,
+  email: string,
+  password: string,
+): Promise<void> {
+  const reg = await request.post(`${liveApi}/api/v1/auth/register`, { data: { email, password } });
+  expect(reg.status()).toBe(201);
+  const otp = await request.post(`${liveApi}/api/v1/auth/send-otp`, { data: { email, password } });
+  if (otp.status() === 404) return;
+  expect([200, 202]).toContain(otp.status());
+  const { challengeId } = (await otp.json()) as { challengeId: string };
+  const code = await readMailpitOtp(request, email);
+  const ver = await request.post(`${liveApi}/api/v1/auth/verify-otp`, {
+    data: { email, password, challengeId, code },
+  });
+  expect(ver.status()).toBe(200);
+}
 
 test.describe('live customer application', () => {
   test.skip(!liveApi, 'Set BUILDMIND_LIVE_API to run against the authorized disposable backend.');
 
-  test('signs in and renders server-owned projects without exposing tokens', async ({ page, request }) => {
+  test('registers with 8-64 password, confirms email OTP via Mailpit, and signs in via UI', async ({
+    page,
+    request,
+  }) => {
+    const suffix = crypto.randomUUID().replaceAll('-', '');
+    const email = `ui-otp-${suffix.slice(0, 10)}@example.invalid`;
+    const password = `Bm!${suffix.slice(0, 8)}9a`;
+
+    await page.goto('/auth/register');
+    await expect(page.getByText('8 to 64 characters.')).toBeVisible();
+    await page.getByLabel('Email').fill(email);
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
+    await page.getByRole('textbox', { name: 'Confirm password', exact: true }).fill(password);
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Account created' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText('Check your email')).toBeVisible({ timeout: 15_000 });
+    const code = await readMailpitOtp(request, email);
+    await page.getByLabel('Verification code').fill(code);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByText('Email verified')).toBeVisible({ timeout: 15_000 });
+
+    await page.getByRole('link', { name: 'Sign in' }).first().click();
+    await expect(page).toHaveURL(/\/auth\/sign-in/);
+    await page.getByLabel('Email').fill(email);
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/app\/dashboard$/, { timeout: 15_000 });
+  });
+
+  test('signs in and renders server-owned projects without exposing tokens', async ({
+    page,
+    request,
+  }) => {
     const suffix = crypto.randomUUID().replaceAll('-', '');
     const email = `frontend-browser-${suffix}@example.invalid`;
-    const password = `Bm!${suffix.slice(0, 16)}9a`;
-    const registration = await request.post(`${liveApi}/api/v1/auth/register`, {
-      data: { email, password },
-    });
-    expect(registration.status()).toBe(201);
+    const password = `Bm!${suffix.slice(0, 8)}9a`;
+    await registerAndVerifyIfEnabled(request, email, password);
 
     await page.goto('/auth/sign-in');
     await page.getByLabel('Email').fill(email);
@@ -36,12 +111,15 @@ test.describe('live customer application', () => {
     await page.screenshot({ path: `${evidence}/customer-project-live.png`, fullPage: true });
   });
 
-  test('verifies customer security, project lifecycle, search, editing and survey intake', async ({ page, request }) => {
+  test('verifies customer security, project lifecycle, search, editing and survey intake', async ({
+    page,
+    request,
+  }) => {
     test.setTimeout(90_000);
     const suffix = crypto.randomUUID().replaceAll('-', '');
     const email = `frontend-modules-${suffix}@example.invalid`;
-    const password = `Bm!${suffix.slice(0, 16)}9a`;
-    expect((await request.post(`${liveApi}/api/v1/auth/register`, { data: { email, password } })).status()).toBe(201);
+    const password = `Bm!${suffix.slice(0, 8)}9a`;
+    await registerAndVerifyIfEnabled(request, email, password);
 
     await page.goto('/auth/sign-in');
     await page.getByLabel('Email').fill(email);
@@ -53,7 +131,10 @@ test.describe('live customer application', () => {
     await page.getByLabel('Location reference').fill('Synthetic local test');
     await page.getByRole('button', { name: 'Create project' }).click();
     await expect(page.getByRole('heading', { name: 'Project lifecycle' })).toBeVisible();
-    await page.screenshot({ path: `${evidence}/customer-project-lifecycle-live.png`, fullPage: true });
+    await page.screenshot({
+      path: `${evidence}/customer-project-lifecycle-live.png`,
+      fullPage: true,
+    });
 
     await page.getByRole('link', { name: 'Edit project details' }).click();
     await page.getByLabel('Project name').fill(`${projectName} edited`);
@@ -75,7 +156,9 @@ test.describe('live customer application', () => {
     if (await revoke.isVisible()) {
       const before = await page.getByRole('button', { name: 'Revoke' }).count();
       await revoke.click();
-      await expect(page.getByRole('button', { name: 'Revoke' })).toHaveCount(Math.max(0, before - 1));
+      await expect(page.getByRole('button', { name: 'Revoke' })).toHaveCount(
+        Math.max(0, before - 1),
+      );
     }
 
     const projectLink = page.getByRole('link', { name: 'Projects' });
@@ -85,14 +168,30 @@ test.describe('live customer application', () => {
     await expect(page.getByRole('heading', { name: 'Survey plan' })).toBeVisible();
 
     const fileInput = page.locator('input[type=file]');
-    await fileInput.setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not a survey') });
+    await fileInput.setInputFiles({
+      name: 'invalid.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('not a survey'),
+    });
     await expect(page.getByText(/file type is not supported/)).toBeVisible();
-    await fileInput.setInputFiles({ name: 'oversized.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(6 * 1024 * 1024 + 1) });
+    await fileInput.setInputFiles({
+      name: 'oversized.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.alloc(6 * 1024 * 1024 + 1),
+    });
     await expect(page.getByText(/larger than 6 MB/)).toBeVisible();
 
     const files = [
-      { name: 'synthetic.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') },
-      { name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') },
+      {
+        name: 'synthetic.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+      },
+      {
+        name: 'synthetic.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from('89504e470d0a1a0a', 'hex'),
+      },
       { name: 'synthetic.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('ffd8ffd9', 'hex') },
     ];
     for (const file of files) {

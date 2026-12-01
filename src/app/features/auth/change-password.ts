@@ -11,15 +11,17 @@ import { FormAlert } from '../../shared/ui/form-alert/form-alert';
 import { FormField } from '../../shared/ui/form-field/form-field';
 import { PasswordInput } from '../../shared/ui/password-input/password-input';
 import { authAlert } from './auth-messages';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /**
  * Change password for the signed-in user. Required before anything else while a temporary
  * password is active (`mustChangePassword`). On success the server ends every session, so the
  * user signs in again with the new password.
  */
+
 @Component({
   selector: 'bm-change-password',
-  imports: [ReactiveFormsModule, Button, FieldError, FormAlert, FormField, PasswordInput],
+  imports: [Icon, ReactiveFormsModule, Button, FieldError, FormAlert, FormField, PasswordInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './change-password.html',
   styleUrl: './change-password.css',

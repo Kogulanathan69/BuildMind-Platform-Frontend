@@ -17,11 +17,13 @@ import { BmInput } from '../../shared/ui/form-field/input.directive';
 import { Spinner } from '../../shared/ui/spinner/spinner';
 import { authAlert, isInvalidTokenError } from './auth-messages';
 import { readLinkToken } from './link-token';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /** Email verification (C03 follow-up): verifies a link token, or lets the user resend a link. */
+
 @Component({
   selector: 'bm-verify-email',
-  imports: [ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput, Spinner],
+  imports: [Icon, ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './verify-email.html',
   styleUrl: './verify-email.css',

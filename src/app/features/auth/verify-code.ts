@@ -8,6 +8,7 @@ import { BmInput } from '../../shared/ui/form-field/input.directive';
 import { PasswordInput } from '../../shared/ui/password-input/password-input';
 import { EmailCodeStep } from './email-code-step';
 import { OTP_LENGTH } from './email-otp-api';
+import { Icon } from '../../shared/ui/icon/icon';
 
 type Step = 'credentials' | 'code' | 'done';
 
@@ -16,9 +17,11 @@ type Step = 'credentials' | 'code' | 'done';
  * This is not a second sign-in page: it only proves the address. It asks for the account password
  * because the server requires it for this anonymous call.
  */
+
 @Component({
   selector: 'bm-verify-code',
   imports: [
+    Icon,
     ReactiveFormsModule,
     RouterLink,
     Button,

@@ -1,23 +1,25 @@
 @switch (state()) {
   @case ('verifying') {
-    <h1 class="text-2xl text-text">Verifying your email</h1>
+    <h1 class="bm-auth-title">Verifying your <span class="bm-auth-accent">email</span></h1>
     <p class="mt-4 flex items-center gap-3 text-sm text-muted" role="status">
       <bm-spinner [size]="18" /> Checking your link…
     </p>
   }
   @case ('verified') {
-    <h1 class="text-2xl text-text">Email verified</h1>
+    <h1 class="bm-auth-title">Email <span class="bm-auth-accent">verified</span></h1>
     <p class="mt-2 text-sm text-muted">Your account is ready. You can sign in now.</p>
     <a bmButton class="mt-6" [block]="true" routerLink="/auth/sign-in">Sign in</a>
   }
   @case ('invalid') {
-    <h1 class="text-2xl text-text">This link has expired or is invalid</h1>
+    <h1 class="bm-auth-title">
+      This link has expired or is <span class="bm-auth-accent">invalid</span>
+    </h1>
     <p class="mt-2 text-sm text-muted">
       Verification links work once and expire after a while. Request a new one below.
     </p>
   }
   @default {
-    <h1 class="text-2xl text-text">Verify your email</h1>
+    <h1 class="bm-auth-title">Verify your <span class="bm-auth-accent">email</span></h1>
     <p class="mt-2 text-sm text-muted">Open the link we emailed you to activate your account.</p>
   }
 }
@@ -35,7 +37,16 @@
 @if (state() !== 'verified' && state() !== 'verifying') {
   <form [formGroup]="form" (ngSubmit)="resend()" novalidate class="mt-6 flex flex-col gap-4">
     <bm-form-field label="Email" [control]="form.controls.email" [required]="true">
-      <input bmInput type="email" formControlName="email" autocomplete="email" />
+      <div class="bm-auth-input-icon">
+        <bm-icon name="mail" [size]="20" />
+        <input
+          bmInput
+          placeholder="Enter your email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+        />
+      </div>
     </bm-form-field>
     @if (resent()) {
       <bm-form-alert

@@ -1,5 +1,5 @@
 @if (done()) {
-  <h1 class="text-2xl text-text">Account created</h1>
+  <h1 class="bm-auth-title">Account <span class="bm-auth-accent">created</span></h1>
   <p class="mt-2 text-sm text-muted">
     Your BuildMind account is ready. Step 2: confirm your email with the code we send to
     <span class="text-text">{{ form.controls.email.value }}</span>, then sign in.
@@ -24,7 +24,7 @@
   }
   <a bmButton class="mt-6" [block]="true" routerLink="/auth/sign-in">Sign in</a>
 } @else {
-  <h1 class="text-2xl text-text">Create your account</h1>
+  <h1 class="bm-auth-title">Create your <span class="bm-auth-accent">account</span></h1>
   <p class="mt-1 text-sm text-muted">Start planning your home on your own land.</p>
 
   @if (alert(); as a) {
@@ -39,7 +39,17 @@
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-6 flex flex-col gap-5">
     <bm-form-field label="Email" [control]="form.controls.email" [required]="true">
-      <input bmInput type="email" formControlName="email" autocomplete="email" inputmode="email" />
+      <div class="bm-auth-input-icon">
+        <bm-icon name="mail" [size]="20" />
+        <input
+          bmInput
+          placeholder="Enter your email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          inputmode="email"
+        />
+      </div>
     </bm-form-field>
     <bm-form-field
       label="Password"
@@ -47,15 +57,21 @@
       [required]="true"
       hint="8 to 64 characters."
     >
-      <bm-password-input
-        formControlName="password"
-        autocomplete="new-password"
-        [showStrength]="true"
-      />
+      <div class="bm-auth-input-icon">
+        <bm-icon name="lock" [size]="20" />
+        <bm-password-input
+          formControlName="password"
+          autocomplete="new-password"
+          [showStrength]="true"
+        />
+      </div>
     </bm-form-field>
     <div>
       <bm-form-field label="Confirm password" [control]="form.controls.confirm" [required]="true">
-        <bm-password-input formControlName="confirm" autocomplete="new-password" />
+        <div class="bm-auth-input-icon">
+          <bm-icon name="lock" [size]="20" />
+          <bm-password-input formControlName="confirm" autocomplete="new-password" />
+        </div>
       </bm-form-field>
       <bm-field-error [control]="form" label="Passwords" errorId="register-match-error" />
     </div>

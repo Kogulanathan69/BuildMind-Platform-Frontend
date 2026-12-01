@@ -20,14 +20,17 @@ import { BmInput } from '../../shared/ui/form-field/input.directive';
 import { PasswordInput } from '../../shared/ui/password-input/password-input';
 import { authAlert } from './auth-messages';
 import { EmailCodeStep } from './email-code-step';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /**
  * C03 — Customer registration. Owner: F. Only customers can self-register; admin, staff and
  * architect accounts follow backend-defined onboarding. Collects only what planning needs.
  */
+
 @Component({
   selector: 'bm-register',
   imports: [
+    Icon,
     ReactiveFormsModule,
     RouterLink,
     Button,

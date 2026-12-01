@@ -11,11 +11,14 @@ import { FormField } from '../../shared/ui/form-field/form-field';
 import { PasswordInput } from '../../shared/ui/password-input/password-input';
 import { authAlert, isInvalidTokenError } from './auth-messages';
 import { readLinkToken } from './link-token';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /** C05 — Reset password from an emailed link. The token is kept in memory and removed from the URL. */
+
 @Component({
   selector: 'bm-reset-password',
   imports: [
+    Icon,
     ReactiveFormsModule,
     RouterLink,
     Button,

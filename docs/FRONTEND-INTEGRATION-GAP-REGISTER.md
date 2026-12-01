@@ -1,0 +1,36 @@
+# Frontend integration gap register
+
+| # | Gap | Affects | Needed from | Frontend status |
+| --- | --- | --- | --- | --- |
+| 1 | Latest OpenAPI export of the Captain backend | Every data-driven screen (Phases 03–16) | Captain | Integration boundary in place (ApiClient + zod + contract registry); 0 operations verified |
+| 2 | Customer / Admin / Staff / Architect frontend integration guides | Portals, journeys | Captain | Not started (screens would require invented contracts) |
+| 3 | Permission matrix with exact permission names | Guards, `*bmHasPermission`, admin roles | Captain | Guards and checker implemented; no permission names hard-coded |
+| 4 | Project lifecycle state machine | Dashboard, workspace, next-action logic | Captain | Not started |
+| 5 | Auth model: cookie session vs bearer token, refresh, CSRF, error codes (suspended, unverified, locked) | C02–C05, session expiry | Captain | Screens complete; `AUTH_API` returns truthful "not connected"; 401-on-login suppression ready |
+| 6 | Correlation-id header name and ProblemDetails shape | Error reporting | Backend | Assumed `X-Correlation-ID` and RFC 9457; marked ASSUMPTION in code |
+| 7 | Reachable backend URL for live E2E | Phase 16 real-backend tests | Captain | Workspace cannot reach a localhost backend on the Captain's PC; tests must run on a team machine |
+| 8 | Support contact channel | /contact | BuildMind team | Page states it is not yet published |
+| 9 | Final privacy policy and terms text | /privacy, /terms | Legal / Captain | Marked "Draft — pending legal review" |
+| 10 | Brand font confirmation | All | Design owner | Poppins provisional |
+| 11 | GSAP Standard licence acceptance | Home Page | Captain | Recorded in THREEJS-ASSET-AND-LICENSE-REGISTER.md |
+| 12 | Requirement catalogue `GET /projects/{id}/requirements/catalogue` (develop) | Requirements flow | Backend | **OPEN.** Not on develop, and the backend pull request that would add it was withdrawn, so no date is planned. The UI shows a not-available state and invents nothing; the design method card and requirements save depend on this read |
+| 13 | Customer-readable architect consent policy version (develop) | Architect request creation | Backend | Missing; creation stays blocked, nothing guessed |
+| 14 | Mock build keeps demo accounts and passwords in memory only | `npm run start:mock` / mock e2e | Frontend | By design: a full page reload resets demo state and ends the session. The mock backend is excluded from the production build by an angular.json fileReplacement; dist is checked for `DemoPassword` and `demo.test` |
+| 15 | Regulation candidate correction `PATCH /admin/regulations/rule-candidates/{id}` and the admin regulatory-constraints list `GET /admin/regulatory-constraints` | Regulations review | Frontend | Contract exists on develop but is outside slice 4b: candidates can be verified, rejected or proposed, not edited in the UI |
+| 16 | Publishing a verified regulation needs a second admin | Regulations review | Backend rule | `POST …/publish-proposal` makes the caller the proposer and the backend refuses `CANNOT_REVIEW_OWN_PROPOSAL`, so the UI says another admin must approve it |
+| 17 | Rule-candidate list has no total count | Regulations review | Backend | `GET /admin/regulations/rule-candidates` returns an array only, so the UI pages with Previous and Next |
+| 18 | Staff views for modules without a staff endpoint: CUSTOMERS, ARCHITECT_DIRECTORY, REQUIREMENT_CATALOGUE | Staff portal | Backend | Develop has no `GET /staff/...` for these modules. Holding them gives no page; REQUIREMENT_CATALOGUE only allows proposing a catalogue draft |
+| 19 | Staff rule-candidate detail `GET /staff/regulations/rule-candidates/{id}` | Staff portal | Frontend | The list already carries the source page and excerpt, so no detail page was built |
+| 20 | Pydantic accepts `"1"` and `"yes"` for numbers and booleans, the .NET validator does not | Plan editor | Backend | The frontend follows the stricter .NET rule. Two shared fixtures are marked `backendPydanticCoerces` |
+| 21 | Instruction refinement (`propose-edit`) still returns a resize command with scale and anchor only | Plan editor | Backend | The page shows it as before, with explicit apply or reject; other commands come from the canvas and forms |
+| 22 | Mock plan editor uses a small demo geometry engine | `npm run start:mock` | Frontend | Overlap, topology and opening checks in the demo are simplified. Real previews and validation come from the Python planner |
+| 23 | The design method values come only from the catalogue (`designMethods`); the sample catalogue on develop lists `AI_GENERATED` and no manual value | Requirements | Backend | The UI shows exactly the offered values. A value starting with `MANUAL` is treated as the manual path. The manual plan page is reachable from the generation page regardless |
+| 24 | Compare returns `alternativeId`; the UI assumes it equals the job's `candidateId` | Compare alternatives | Backend | Figures are matched by id and fall back to order when the ids differ. Not confirmed against a live server |
+| 25 | Manual plan geometry rules are not documented beyond the server check | Manual plan | Backend | The draft is a single row of rooms with shared walls and no doors, placed at the land's lower-left corner. Whether the live validator accepts it (setbacks, door requirements) is not verified; refusals are shown in plain words and nothing is invented |
+| 26 | Mock land, requirements, generation, comparison and manual plan are demo data | `npm run start:mock` | Frontend | Replies follow the develop contracts and are read through the real response schemas; numbers are demo values |
+| 27 | Checkout works only where the server's payment provider is `sandbox-verified`; otherwise 503 `PAYMENT_PROVIDER_NOT_CONFIGURED` | Plans and credits | Backend | The page says payments are not available and nothing was charged. There is no real payment path to build against |
+| 28 | Transfer ownership needs the new owner's account ID; develop has no account lookup for customers | Project actions | Backend | The person types the ID. The wording asks them to get it from the new owner; no claim is made about where it is shown |
+| 29 | With email codes enabled, an unverified account's sign-in fails with the same generic error as a wrong password | Sign-in | Backend | The sign-in page cannot tell them apart by design (anti-enumeration), so a footer link leads to the code page. The code page needs the account password because develop requires it |
+| 30 | Whether email codes are enabled depends on server configuration (`EmailOtpOptions.Enabled`); when off, `send-otp` fails | Email code page | Backend | The page shows the server's failure in plain words. Not verified against a live server |
+| 31 | The area feasibility `buildableFootprint` geometry is returned but not drawn | Generation | Frontend | The page shows areas, status, notes and the server notice only |
+| 32 | Land location map and search need a Mapbox public token | Land page | Frontend / Ops | Without `map.provider: mapbox` and a `pk.` token in `config.json`, the page offers typed latitude and longitude only (mock builds also get a three-place offline search). The saved location is the customer's own pin, `UserSelected`, never verified. Not yet checked against a live backend |

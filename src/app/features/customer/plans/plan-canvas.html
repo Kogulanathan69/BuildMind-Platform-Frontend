@@ -1,0 +1,176 @@
+<div class="overflow-auto border border-border bg-paper p-4">
+  <svg
+    #svg
+    class="block min-h-[22rem] touch-none select-none"
+    [class.cursor-crosshair]="editable() && drag()"
+    [style.width.%]="zoom()"
+    [attr.viewBox]="viewBox()"
+    role="group"
+    [attr.aria-label]="label()"
+    (pointermove)="onMove($event)"
+    (pointerup)="onUp($event)"
+    (pointercancel)="cancelDrag()"
+    (keydown.escape)="cancelDrag()"
+  >
+    <g transform="scale(1,-1)">
+      @for (room of floor()?.rooms ?? []; track room.id) {
+        <polygon
+          [attr.points]="points(room.polygon)"
+          class="outline-none focus-visible:[stroke:var(--color-ink)]"
+          [class.cursor-move]="editable()"
+          [attr.fill]="roomFill(room)"
+          stroke="var(--color-accent-strong)"
+          [attr.stroke-width]="isSelected('room', room.id) ? 0.14 : 0.06"
+          tabindex="0"
+          role="button"
+          [attr.aria-pressed]="isSelected('room', room.id)"
+          [attr.aria-label]="roomLabel(room)"
+          (pointerdown)="onRoomDown($event, room)"
+          (keydown)="onRoomKey($event, room)"
+        />
+      }
+      @for (wall of floor()?.walls ?? []; track wall.id) {
+        <line
+          [attr.x1]="wall.start.x"
+          [attr.y1]="wall.start.y"
+          [attr.x2]="wall.end.x"
+          [attr.y2]="wall.end.y"
+          stroke="var(--color-ink)"
+          [attr.stroke-width]="Math.max(0.12, wall.thickness)"
+          stroke-linecap="square"
+          class="pointer-events-none"
+        />
+        <line
+          [attr.x1]="wall.start.x"
+          [attr.y1]="wall.start.y"
+          [attr.x2]="wall.end.x"
+          [attr.y2]="wall.end.y"
+          stroke="var(--color-transparent)"
+          stroke-width="0.5"
+          class="cursor-pointer outline-none"
+          tabindex="0"
+          role="button"
+          [attr.aria-pressed]="isSelected('wall', wall.id)"
+          [attr.aria-label]="wallLabel(wall)"
+          (pointerdown)="onWallDown($event, wall)"
+          (keydown)="onSelectKey($event, 'wall', wall.id)"
+        />
+        @if (isSelected('wall', wall.id)) {
+          <line
+            [attr.x1]="wall.start.x"
+            [attr.y1]="wall.start.y"
+            [attr.x2]="wall.end.x"
+            [attr.y2]="wall.end.y"
+            stroke="var(--color-accent-strong)"
+            stroke-width="0.12"
+            class="pointer-events-none"
+          />
+        }
+      }
+      @for (opening of floor()?.openings ?? []; track opening.id) {
+        @if (openingSegment(opening); as seg) {
+          <line
+            [attr.x1]="seg.from.x"
+            [attr.y1]="seg.from.y"
+            [attr.x2]="seg.to.x"
+            [attr.y2]="seg.to.y"
+            stroke="var(--color-paper)"
+            stroke-width="0.34"
+            class="pointer-events-none"
+          />
+          <line
+            [attr.x1]="seg.from.x"
+            [attr.y1]="seg.from.y"
+            [attr.x2]="seg.to.x"
+            [attr.y2]="seg.to.y"
+            stroke="var(--color-accent-strong)"
+            [attr.stroke-width]="isSelected('opening', opening.id) ? 0.3 : 0.2"
+            [attr.stroke-dasharray]="opening.type === 'window' ? '0.25 0.15' : null"
+            class="cursor-pointer outline-none focus-visible:[stroke:var(--color-ink)]"
+            tabindex="0"
+            role="button"
+            [attr.aria-pressed]="isSelected('opening', opening.id)"
+            [attr.aria-label]="openingLabel(opening)"
+            (pointerdown)="onOpeningDown($event, opening)"
+            (keydown)="onSelectKey($event, 'opening', opening.id)"
+          />
+        }
+      }
+      @if (editable()) {
+        @if (selectedRoom(); as room) {
+          @if (rectangle(room)) {
+            @for (corner of corners; track corner) {
+              <circle
+                [attr.cx]="cornerAt(room, corner).x"
+                [attr.cy]="cornerAt(room, corner).y"
+                r="0.24"
+                fill="var(--color-paper)"
+                stroke="var(--color-ink)"
+                stroke-width="0.07"
+                class="cursor-nwse-resize"
+                data-handle="resize"
+                (pointerdown)="onCornerDown($event, room, corner)"
+              />
+            }
+          }
+        }
+        @if (selectedWall(); as wall) {
+          @for (end of ends; track end) {
+            <circle
+              [attr.cx]="wall[end].x"
+              [attr.cy]="wall[end].y"
+              r="0.24"
+              fill="var(--color-paper)"
+              stroke="var(--color-ink)"
+              stroke-width="0.07"
+              class="cursor-move"
+              data-handle="wall-end"
+              (pointerdown)="onWallEndDown($event, wall, end)"
+            />
+          }
+        }
+      }
+      @if (ghost(); as g) {
+        @switch (g.kind) {
+          @case ('polygon') {
+            <polygon
+              [attr.points]="points(g.points)"
+              fill="none"
+              stroke="var(--color-ink)"
+              stroke-width="0.1"
+              stroke-dasharray="0.3 0.2"
+              class="pointer-events-none"
+              data-ghost
+            />
+          }
+          @default {
+            <line
+              [attr.x1]="g.from.x"
+              [attr.y1]="g.from.y"
+              [attr.x2]="g.to.x"
+              [attr.y2]="g.to.y"
+              stroke="var(--color-ink)"
+              stroke-width="0.14"
+              stroke-dasharray="0.3 0.2"
+              class="pointer-events-none"
+              data-ghost
+            />
+          }
+        }
+      }
+    </g>
+    @for (room of floor()?.rooms ?? []; track room.id) {
+      <text
+        class="pointer-events-none"
+        [attr.x]="centre(room).x"
+        [attr.y]="-centre(room).y"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        font-size="0.6"
+        fill="var(--color-ink)"
+      >
+        {{ room.name }}
+      </text>
+    }
+  </svg>
+</div>

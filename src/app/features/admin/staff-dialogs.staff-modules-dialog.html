@@ -1,0 +1,28 @@
+<bm-dialog-shell heading="Staff modules" titleId="staff-modules-title">
+  <p>
+    Modules <span class="text-text">{{ data.email }}</span> may view. Staff changes are proposals
+    that an admin approves.
+  </p>
+  <fieldset class="mt-4">
+    <legend class="sr-only">Modules</legend>
+    <ul class="flex max-h-64 flex-col gap-2 overflow-y-auto">
+      @for (m of data.allModules; track m) {
+        <li>
+          <label class="flex min-h-11 items-center gap-3 text-text">
+            <input
+              type="checkbox"
+              class="size-4 accent-accent"
+              [checked]="chosen().includes(m)"
+              (change)="toggle(m)"
+            />
+            {{ m }}
+          </label>
+        </li>
+      }
+    </ul>
+  </fieldset>
+  <ng-container dialogActions>
+    <button bmButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+    <button bmButton type="button" (click)="ref.close(chosen())">Save modules</button>
+  </ng-container>
+</bm-dialog-shell>

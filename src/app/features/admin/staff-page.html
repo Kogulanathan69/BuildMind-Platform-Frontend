@@ -1,0 +1,146 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">Staff</h1>
+  <p class="mt-2 text-muted">
+    Only an admin creates staff. A new staff member receives an email invitation to set a password.
+  </p>
+</header>
+
+<section class="mt-6 surface-card p-5" aria-labelledby="create-staff-heading">
+  <h2 id="create-staff-heading" class="text-lg font-semibold text-text">Add a staff member</h2>
+  @if (created(); as c) {
+    <bm-form-alert class="mt-4" tone="success" heading="Invitation sent" [message]="c" />
+  }
+  @if (createAlert(); as a) {
+    <bm-form-alert
+      class="mt-4"
+      heading="Staff member not created"
+      [message]="a.message"
+      [reference]="a.correlationId"
+    />
+  }
+  <form [formGroup]="form" (ngSubmit)="create()" novalidate class="mt-4 grid gap-5 md:grid-cols-2">
+    <bm-form-field label="Email" [control]="form.controls.email" [required]="true">
+      <input bmInput type="email" formControlName="email" autocomplete="off" inputmode="email" />
+    </bm-form-field>
+    <bm-form-field label="Full name" [control]="form.controls.fullName">
+      <input bmInput type="text" formControlName="fullName" autocomplete="off" />
+    </bm-form-field>
+    <fieldset class="md:col-span-2">
+      <legend class="mb-1.5 text-sm font-medium text-text">Modules they may view</legend>
+      @if (moduleNames().length === 0) {
+        <p class="text-sm text-muted">Modules are not available yet.</p>
+      } @else {
+        <ul class="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+          @for (m of moduleNames(); track m) {
+            <li>
+              <label class="flex min-h-11 items-center gap-3 text-sm text-text">
+                <input
+                  type="checkbox"
+                  class="size-4 accent-accent"
+                  [checked]="picked().includes(m)"
+                  (change)="togglePicked(m)"
+                />
+                {{ m }}
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </fieldset>
+    <div class="md:col-span-2">
+      <button bmButton type="submit" [loading]="submit$.pending()">Send invitation</button>
+    </div>
+  </form>
+</section>
+
+@if (actionFailure(); as f) {
+  <bm-form-alert
+    class="mt-6"
+    [heading]="stale() ? 'This changed since you opened it' : 'The change was not saved'"
+    [message]="stale() ? 'Reload to see the latest staff list, then try again.' : f.message"
+    [reference]="f.correlationId"
+  />
+  @if (stale()) {
+    <button bmButton class="mt-3" variant="secondary" type="button" (click)="reload()">
+      Reload
+    </button>
+  }
+}
+
+<div class="mt-8">
+  @if (view.error(); as failure) {
+    <bm-error-state [error]="failure" (retry)="reload()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as result) {
+    @if (result.items.length === 0) {
+      <bm-empty-state
+        title="No staff yet"
+        message="Add a staff member above. They receive an email invitation."
+        icon="users"
+      />
+    } @else {
+      <bm-data-table caption="Staff" rowKey="userId" [columns]="columns" [rows]="result.items">
+        <ng-template bmCell="email" let-row>
+          <p class="text-text">{{ row.fullName || row.email }}</p>
+          @if (row.fullName) {
+            <p class="text-xs text-muted">{{ row.email }}</p>
+          }
+        </ng-template>
+        <ng-template bmCell="isActive" let-row>
+          <bm-badge [tone]="row.isActive ? 'success' : 'danger'">{{
+            row.isActive ? 'Active' : 'Suspended'
+          }}</bm-badge>
+        </ng-template>
+        <ng-template bmCell="modules" let-row>{{
+          row.modules.length ? row.modules.join(', ') : 'None'
+        }}</ng-template>
+        <ng-template bmCell="actions" let-row>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Edit modules for ' + row.email"
+              (click)="editModules(row)"
+            >
+              Modules
+            </button>
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy() || !row.isActive"
+              [attr.aria-label]="'Resend invitation to ' + row.email"
+              (click)="resend(row)"
+            >
+              Resend invitation
+            </button>
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy() || !row.isActive"
+              [attr.aria-label]="'Issue a temporary password for ' + row.email"
+              (click)="temporaryPassword(row)"
+            >
+              Temporary password
+            </button>
+          </div>
+        </ng-template>
+      </bm-data-table>
+      <bm-paginator
+        class="mt-4 block"
+        label="Staff pages"
+        [page]="result.page"
+        [pageSize]="result.pageSize"
+        [total]="result.total"
+        (pageChange)="setPage($event)"
+      />
+    }
+  }
+</div>

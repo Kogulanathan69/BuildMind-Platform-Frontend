@@ -1,0 +1,23 @@
+<h1 class="text-3xl text-text">Review requests</h1>
+<p class="mt-2 text-muted">
+  Only active requests explicitly shared with your verified profile are shown.
+</p>
+@if (error(); as failure) {
+  <bm-error-state class="mt-8" [error]="failure" (retry)="load()" />
+} @else {
+  <div class="mt-8 divide-y divide-border border-y border-border">
+    @for (r of requests(); track r.requestId) {
+      <a
+        [routerLink]="['/architect/requests', r.requestId]"
+        class="grid gap-2 py-5 text-text no-underline md:grid-cols-[1fr_auto]"
+        ><div>
+          <p class="font-medium">Project {{ r.projectId }}</p>
+          <p class="mt-1 text-sm text-muted">Requested {{ r.requestedAtUtc }}</p>
+        </div>
+        <span class="text-sm text-accent">{{ r.decision || r.requestStatus }}</span></a
+      >
+    } @empty {
+      <p class="py-6 text-sm text-muted">No active review requests.</p>
+    }
+  </div>
+}

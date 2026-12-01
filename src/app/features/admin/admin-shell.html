@@ -1,0 +1,5 @@
+<bm-admin-layout
+  [userName]="session.user()?.displayName ?? null"
+  [role]="roleLabel"
+  (signOut)="signOut()"
+/>

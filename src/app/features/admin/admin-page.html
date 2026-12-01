@@ -1,0 +1,43 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">{{ title() }}</h1>
+</header>
+
+@if (view.error(); as failure) {
+  <bm-error-state class="mt-8" [error]="failure" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-8 block" [lines]="6" />
+} @else if (view.data(); as d) {
+  @if (section() === 'audit') {
+    @if (d.integrity; as i) {
+      <div class="mt-8 border-y border-border py-6">
+        <strong class="text-2xl" [class.text-success]="i.intact" [class.text-danger]="!i.intact">{{
+          i.intact ? 'Audit chain intact' : 'Audit chain damaged'
+        }}</strong>
+        <p class="mt-2 text-muted">{{ i.eventsChecked }} events checked</p>
+      </div>
+    }
+    <div class="mt-6 divide-y divide-border">
+      @for (e of d.audit; track e.sequence) {
+        <article class="py-4">
+          <p class="text-text">#{{ e.sequence }} · {{ e.action }}</p>
+          <p class="text-sm text-muted">{{ e.targetType }} · {{ e.occurredAtUtc }}</p>
+        </article>
+      } @empty {
+        <bm-empty-state title="No audit events" icon="shield" />
+      }
+    </div>
+  }
+  @if (section() === 'monitoring') {
+    <p class="mt-4 text-sm text-muted">Metadata only. No customer documents are shown here.</p>
+    <div class="mt-4 divide-y divide-border border-y border-border">
+      @for (item of d.monitoring; track item.id) {
+        <article class="py-4">
+          <p class="text-text">{{ item.status }}</p>
+          <p class="text-sm text-muted">Project {{ item.projectId }} · {{ item.atUtc }}</p>
+        </article>
+      } @empty {
+        <bm-empty-state title="No matching operational records" icon="activity" />
+      }
+    </div>
+  }
+}

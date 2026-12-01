@@ -1,0 +1,8 @@
+@if (view(); as v) {
+  <bm-form-alert [heading]="v.heading" [message]="v.message" [reference]="error()?.correlationId" />
+  @if (v.reloadable) {
+    <button bmButton class="mt-3" variant="secondary" type="button" (click)="reload.emit()">
+      Reload
+    </button>
+  }
+}

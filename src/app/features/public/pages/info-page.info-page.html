@@ -1,0 +1,14 @@
+<article class="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
+  <p class="text-sm font-semibold tracking-[0.18em] text-mk-ink-muted uppercase">
+    {{ eyebrow() }}
+  </p>
+  <h1 class="mt-3 text-4xl font-semibold text-mk-ink sm:text-5xl">{{ heading() }}</h1>
+  @if (lead()) {
+    <p class="mt-5 text-lg text-mk-ink-muted">{{ lead() }}</p>
+  }
+  <div
+    class="mt-10 space-y-8 text-mk-ink-muted [&_a]:font-medium [&_a]:text-mk-ink [&_a]:underline [&_a]:decoration-mk-champagne [&_a]:underline-offset-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-mk-ink [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5"
+  >
+    <ng-content />
+  </div>
+</article>

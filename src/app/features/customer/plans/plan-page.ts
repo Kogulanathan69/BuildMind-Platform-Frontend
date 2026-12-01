@@ -1,0 +1,350 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AppError } from '../../../core/api/app-error';
+import { Button } from '../../../shared/ui/button/button';
+import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
+import { ErrorState } from '../../../shared/ui/states/error-state';
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
+import {
+  AiEditProposal,
+  CustomerApi,
+  EditCandidate,
+  PlanRevision,
+  ProjectPlan,
+} from '../customer-api';
+import { PlanCanvas, PlanSelection } from './plan-canvas';
+import { PlanCommandPanel } from './plan-command-panel';
+import { PlanEditApi } from './plan-edit-api';
+import { EditFailure, editFailure } from './plan-edit-messages';
+import { NeighborPolicy, PlanIntent, buildEditRequest, describeIntent } from './plan-intents';
+
+/** The three steps every edit goes through. Nothing is applied before the last one is chosen. */
+type EditStep = 'idle' | 'previewing' | 'review';
+
+@Component({
+  selector: 'bm-plan-page',
+  imports: [
+    FormsModule,
+    RouterLink,
+    Button,
+    FormAlert,
+    ErrorState,
+    Skeleton,
+    PlanCanvas,
+    PlanCommandPanel,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './plan-page.html',
+  styleUrl: './plan-page.css',
+})
+export class PlanPage {
+  readonly id = input.required<string>();
+  readonly planId = input.required<string>();
+  protected readonly Math = Math;
+  private readonly api = inject(CustomerApi);
+  private readonly edits = inject(PlanEditApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  protected readonly plan = signal<ProjectPlan | null>(null);
+  protected readonly candidate = signal<EditCandidate | null>(null);
+  protected readonly aiProposal = signal<AiEditProposal | null>(null);
+  protected readonly revisions = signal<readonly PlanRevision[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly error = signal<AppError | null>(null);
+  protected readonly zoom = signal(100);
+  protected readonly selection = signal<PlanSelection | null>(null);
+  protected readonly neighborPolicy = signal<NeighborPolicy>('reject');
+  protected readonly step = signal<EditStep>('idle');
+  protected readonly summary = signal('');
+  protected readonly status = signal('');
+  protected readonly failure = signal<EditFailure | null>(null);
+  protected readonly proposing = signal(false);
+  protected readonly applying = signal(false);
+  protected readonly rejecting = signal(false);
+  protected readonly confirming = signal(false);
+  protected readonly creatingReport = signal(false);
+  protected readonly confirmationId = signal<string | null>(null);
+  protected readonly warningsAcknowledged = signal(false);
+  protected readonly editWarningsAcknowledged = signal(false);
+  protected instruction = '';
+
+  protected readonly floor = computed(() => this.plan()?.geometry.floors[0]);
+  protected readonly selectedLabel = computed(() => {
+    const s = this.selection();
+    const floor = this.floor();
+    if (!s || !floor) return '';
+    if (s.kind === 'room') return floor.rooms.find((r) => r.id === s.id)?.name ?? '';
+    if (s.kind === 'wall') return 'Wall';
+    const o = floor.openings.find((x) => x.id === s.id);
+    return o ? (o.type === 'window' ? 'Window' : 'Door') : '';
+  });
+
+  constructor() {
+    queueMicrotask(() => this.load());
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api
+      .getPlan(this.id(), this.planId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (plan) => {
+          this.plan.set(plan);
+          this.confirmationId.set(plan.confirmation?.confirmationId ?? null);
+          this.warningsAcknowledged.set(false);
+          this.editWarningsAcknowledged.set(false);
+          this.dropStaleSelection(plan);
+          this.loading.set(false);
+          this.api
+            .listPlanVersions(this.id(), this.planId())
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({ next: (revisions) => this.revisions.set(revisions) });
+        },
+        error: (error: AppError) => {
+          this.error.set(error);
+          this.loading.set(false);
+        },
+      });
+  }
+
+  /** Reload after "This changed since you opened it": throws away any preview made on the old plan. */
+  protected reload(): void {
+    this.candidate.set(null);
+    this.aiProposal.set(null);
+    this.failure.set(null);
+    this.step.set('idle');
+    this.load();
+  }
+
+  private dropStaleSelection(plan: ProjectPlan): void {
+    const s = this.selection();
+    const f = plan.geometry.floors[0];
+    if (!s || !f) return;
+    const list = s.kind === 'room' ? f.rooms : s.kind === 'wall' ? f.walls : f.openings;
+    if (!list.some((x) => x.id === s.id)) this.selection.set(null);
+  }
+
+  protected select(selection: PlanSelection | null): void {
+    if (this.step() === 'idle') this.selection.set(selection);
+  }
+
+  /**
+   * Step 1: ask the planner to preview the change as a candidate. The plan on screen is not touched.
+   * The request is checked against the edit contract before it is sent.
+   */
+  protected submit(plan: ProjectPlan, intent: PlanIntent): void {
+    const floor = plan.geometry.floors[0];
+    if (!floor || this.step() !== 'idle') return;
+    this.step.set('previewing');
+    this.failure.set(null);
+    this.editWarningsAcknowledged.set(false);
+    this.summary.set(describeIntent(intent, floor));
+    this.status.set(`Previewing: ${this.summary()}`);
+    this.edits
+      .createCandidate(this.id(), buildEditRequest(plan, floor.id, intent))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (candidate) => {
+          this.candidate.set(candidate);
+          this.step.set('review');
+          this.status.set(
+            candidate.validation.hasBlockingIssues
+              ? 'Preview ready. It has blocking problems and cannot be applied.'
+              : 'Preview ready. Review it, then apply or reject.',
+          );
+        },
+        error: (error: AppError) => {
+          this.step.set('idle');
+          this.failure.set(editFailure(error));
+          this.status.set('The change could not be previewed.');
+        },
+      });
+  }
+
+  /** Step 3a: the person explicitly applies the previewed change. */
+  protected apply(plan: ProjectPlan, candidate: EditCandidate): void {
+    this.applying.set(true);
+    this.failure.set(null);
+    this.api
+      .applyEditCandidate(
+        this.id(),
+        plan.planId,
+        candidate.candidateId,
+        this.editWarningsAcknowledged(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.candidate.set(null);
+          this.step.set('idle');
+          this.editWarningsAcknowledged.set(false);
+          this.applying.set(false);
+          this.status.set('Change applied. A new revision was saved.');
+          this.load();
+        },
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The change could not be applied'));
+          this.applying.set(false);
+        },
+      });
+  }
+
+  /** Step 3b: the person explicitly rejects it. Nothing was saved. */
+  protected reject(plan: ProjectPlan, candidate: EditCandidate): void {
+    this.rejecting.set(true);
+    this.failure.set(null);
+    this.api
+      .rejectEditCandidate(this.id(), plan.planId, candidate.candidateId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.candidate.set(null);
+          this.step.set('idle');
+          this.editWarningsAcknowledged.set(false);
+          this.rejecting.set(false);
+          this.status.set('Change rejected. The plan is unchanged.');
+        },
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The change could not be rejected'));
+          this.rejecting.set(false);
+        },
+      });
+  }
+
+  protected propose(plan: ProjectPlan): void {
+    this.proposing.set(true);
+    this.editWarningsAcknowledged.set(false);
+    this.failure.set(null);
+    this.api
+      .proposeAiEdit(this.id(), plan.planId, plan.revisionId, this.instruction.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (p) => {
+          this.aiProposal.set(p);
+          this.proposing.set(false);
+        },
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The proposal could not be made'));
+          this.proposing.set(false);
+        },
+      });
+  }
+
+  protected applyAi(plan: ProjectPlan, proposal: AiEditProposal): void {
+    this.applying.set(true);
+    this.api
+      .applyEditCandidate(
+        this.id(),
+        plan.planId,
+        proposal.candidate.candidateId,
+        this.editWarningsAcknowledged(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.aiProposal.set(null);
+          this.editWarningsAcknowledged.set(false);
+          this.instruction = '';
+          this.applying.set(false);
+          this.load();
+        },
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The proposal could not be applied'));
+          this.applying.set(false);
+        },
+      });
+  }
+
+  protected rejectAi(plan: ProjectPlan, proposal: AiEditProposal): void {
+    this.rejecting.set(true);
+    this.api
+      .rejectEditCandidate(this.id(), plan.planId, proposal.candidate.candidateId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.aiProposal.set(null);
+          this.editWarningsAcknowledged.set(false);
+          this.rejecting.set(false);
+        },
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The proposal could not be rejected'));
+          this.rejecting.set(false);
+        },
+      });
+  }
+
+  protected hasEditWarnings(validation: {
+    regulatoryEvidenceStatus: string;
+    requirementsMatch: boolean;
+  }): boolean {
+    return (
+      validation.regulatoryEvidenceStatus.toUpperCase() !== 'VERIFIED' ||
+      !validation.requirementsMatch
+    );
+  }
+
+  protected hasConfirmationWarnings(plan: ProjectPlan): boolean {
+    return (
+      plan.validation.regulatoryEvidenceStatus.toUpperCase() !== 'VERIFIED' ||
+      !plan.validation.requirementsMatch
+    );
+  }
+
+  protected confirm(plan: ProjectPlan): void {
+    this.confirming.set(true);
+    this.failure.set(null);
+    this.api
+      .confirmPlan(this.id(), plan, this.warningsAcknowledged())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (confirmation) => {
+          this.confirmationId.set(confirmation.confirmationId);
+          this.confirming.set(false);
+        },
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The plan could not be confirmed'));
+          this.confirming.set(false);
+        },
+      });
+  }
+
+  protected createReport(plan: ProjectPlan): void {
+    const confirmationId = this.confirmationId();
+    if (!confirmationId) return;
+    this.creatingReport.set(true);
+    this.failure.set(null);
+    this.api
+      .createReport(this.id(), plan, confirmationId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => void this.router.navigate(['/app/projects', this.id(), 'reports']),
+        error: (error: AppError) => {
+          this.failure.set(editFailure(error, 'The report could not be created'));
+          this.creatingReport.set(false);
+        },
+      });
+  }
+
+  protected revert(plan: ProjectPlan, revision: PlanRevision): void {
+    this.api
+      .revertPlan(this.id(), plan.planId, plan.revisionId, revision.revisionId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.load(),
+        error: (error: AppError) =>
+          this.failure.set(editFailure(error, 'The revision could not be restored')),
+      });
+  }
+}

@@ -1,0 +1,102 @@
+<header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+  <div>
+    <h1 class="text-3xl leading-tight font-semibold text-text">Proposals</h1>
+    <p class="mt-2 max-w-2xl text-muted">
+      Changes you suggest.
+      <strong class="text-text">Nothing changes until an admin approves it.</strong>
+      You can withdraw a proposal while it is pending.
+    </p>
+  </div>
+  <button bmButton type="button" [disabled]="busy()" (click)="propose()">New proposal</button>
+</header>
+
+@if (submitted()) {
+  <p class="mt-6 text-success" role="status">
+    Proposal submitted for admin approval. It appears below as Pending.
+  </p>
+}
+<bm-admin-failure
+  class="mt-6 block"
+  heading="The proposal was not submitted"
+  [error]="failure()"
+  (reload)="reload()"
+/>
+
+<div class="mt-6">
+  <label for="staff-proposal-status" class="mb-1.5 block text-sm font-medium text-text"
+    >Status</label
+  >
+  <select
+    id="staff-proposal-status"
+    class="min-h-11 rounded-md border border-border-strong bg-surface-raised px-3.5 text-text focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-focus"
+    [ngModel]="status()"
+    (ngModelChange)="setStatus($event)"
+  >
+    <option value="">All</option>
+    <option value="PENDING">Pending</option>
+    <option value="APPLIED">Applied</option>
+    <option value="REJECTED">Rejected</option>
+    <option value="STALE">Stale</option>
+    <option value="WITHDRAWN">Withdrawn</option>
+  </select>
+</div>
+
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as result) {
+    @if (result.items.length === 0) {
+      <bm-empty-state
+        title="No proposals"
+        message="Propose a change and an admin will review it."
+        icon="file-text"
+      />
+    } @else {
+      <bm-data-table
+        caption="Your proposals"
+        rowKey="proposalId"
+        [columns]="columns"
+        [rows]="result.items"
+      >
+        <ng-template bmCell="target" let-row>
+          <p class="text-text">{{ row.targetKey }}</p>
+          <p class="text-xs text-muted">{{ row.targetType }} · {{ row.changeType }}</p>
+        </ng-template>
+        <ng-template bmCell="status" let-row>
+          <bm-badge [tone]="tone(row.status)">{{ row.status }}</bm-badge>
+          @if (row.reviewNote) {
+            <p class="mt-1 text-xs text-muted">{{ row.reviewNote }}</p>
+          }
+        </ng-template>
+        <ng-template bmCell="proposedAtUtc" let-row>{{
+          row.proposedAtUtc.slice(0, 10)
+        }}</ng-template>
+        <ng-template bmCell="actions" let-row>
+          @if (row.status === 'PENDING') {
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Withdraw proposal for ' + row.targetKey"
+              (click)="withdraw(row)"
+            >
+              Withdraw
+            </button>
+          }
+        </ng-template>
+      </bm-data-table>
+      <bm-paginator
+        class="mt-4 block"
+        label="Proposal pages"
+        [page]="result.page"
+        [pageSize]="result.pageSize"
+        [total]="result.total"
+        (pageChange)="setPage($event)"
+      />
+    }
+  }
+</div>

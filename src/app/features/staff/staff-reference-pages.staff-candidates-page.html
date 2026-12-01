@@ -1,0 +1,58 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">Rule candidates</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Candidate rules extracted from source documents. They are unverified drafts and read-only here;
+    an admin reviews them.
+  </p>
+</header>
+<bm-regulation-banner class="mt-6 block" />
+<div class="mt-6">
+  <label for="staff-candidate-status" class="mb-1.5 block text-sm font-medium text-text"
+    >Review status</label
+  >
+  <select
+    id="staff-candidate-status"
+    class="min-h-11 rounded-md border border-border-strong bg-surface-raised px-3.5 text-text focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-focus"
+    [ngModel]="status()"
+    (ngModelChange)="setStatus($event)"
+  >
+    <option value="">All</option>
+    @for (s of statuses; track s) {
+      <option [value]="s">{{ s }}</option>
+    }
+  </select>
+</div>
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as items) {
+    @if (items.length === 0) {
+      <bm-empty-state
+        title="No candidates"
+        message="Nothing matches this status."
+        icon="file-text"
+      />
+    } @else {
+      <ul class="divide-y divide-border border-y border-border">
+        @for (c of items; track c.id) {
+          <li class="py-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <p class="text-text">{{ c.ruleKey }}</p>
+              <bm-badge [tone]="tone(c.reviewStatus)">{{ c.reviewStatus }}</bm-badge>
+            </div>
+            <p class="mt-1 text-sm text-text">{{ c.description }}</p>
+            <p class="text-xs text-muted">
+              {{ c.comparator }} {{ c.normalizedValue }} {{ c.normalizedUnit }} ·
+              {{ c.sourceDocumentName }}, page {{ c.sourcePdfPage ?? 'not stated' }}
+            </p>
+            <blockquote class="mt-2 rounded-md bg-surface-raised p-3 text-sm text-text">
+              {{ c.sourceExcerpt }}
+            </blockquote>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

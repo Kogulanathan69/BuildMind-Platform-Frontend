@@ -1,0 +1,123 @@
+<p class="text-sm"><a routerLink="/staff/tasks">← Your tasks</a></p>
+
+@if (view.error(); as loadError) {
+  <bm-error-state class="mt-6" [error]="loadError" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-6 block" [lines]="6" />
+} @else if (view.data(); as d) {
+  @let t = d.task;
+  <header class="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+    <div>
+      <h1 class="text-3xl leading-tight font-semibold text-text">{{ t.title }}</h1>
+      <p class="mt-1 text-sm text-muted">
+        {{ t.module }} · version {{ t.version }} · updated {{ t.updatedAtUtc.slice(0, 10) }}
+      </p>
+    </div>
+    <bm-badge [tone]="tone(t.status)">{{ label(t.status) }}</bm-badge>
+  </header>
+
+  @if (t.description) {
+    <p class="mt-4 text-text">{{ t.description }}</p>
+  }
+
+  <bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+  <section class="mt-8" aria-labelledby="status-heading">
+    <h2 id="status-heading" class="text-lg font-semibold text-text">Change status</h2>
+    @if (next(t.status).length === 0) {
+      <p class="mt-2 text-sm text-muted">
+        This task is {{ label(t.status).toLowerCase() }} and cannot change.
+      </p>
+    } @else {
+      <ul class="mt-3 flex flex-wrap gap-3">
+        @for (s of next(t.status); track s) {
+          <li>
+            <button
+              bmButton
+              type="button"
+              variant="secondary"
+              [disabled]="busy()"
+              (click)="move(t.taskId, t.version, s)"
+            >
+              Move to {{ label(s).toLowerCase() }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="mt-8" aria-labelledby="notes-heading">
+    <h2 id="notes-heading" class="text-lg font-semibold text-text">Notes</h2>
+    @if (d.notes.length === 0) {
+      <p class="mt-2 text-sm text-muted">No notes yet.</p>
+    } @else {
+      <ul class="mt-3 divide-y divide-border border-y border-border">
+        @for (n of d.notes; track n.noteId) {
+          <li class="py-3">
+            <p class="text-text">{{ n.body }}</p>
+            <p class="text-xs text-muted">
+              {{ n.kind }} · {{ n.createdAtUtc.slice(0, 16).replace('T', ' ') }}
+            </p>
+          </li>
+        }
+      </ul>
+    }
+    <bm-admin-failure
+      class="mt-4 block"
+      heading="The note was not added"
+      [error]="noteSubmit$.error()"
+      (reload)="noteSubmit$.reset()"
+    />
+    <form [formGroup]="noteForm" (ngSubmit)="addNote()" novalidate class="mt-4 max-w-xl">
+      <bm-form-field label="Add a note" [control]="noteForm.controls.body" [required]="true">
+        <textarea bmInput rows="3" maxlength="2000" formControlName="body"></textarea>
+      </bm-form-field>
+      <button bmButton class="mt-3" type="submit" [loading]="noteSubmit$.pending()">
+        Add note
+      </button>
+    </form>
+  </section>
+
+  @if (t.projectId && active(t.status)) {
+    <section class="mt-8" aria-labelledby="review-heading">
+      <h2 id="review-heading" class="text-lg font-semibold text-text">Project review</h2>
+      <p class="mt-1 text-sm text-muted">
+        A read-only summary of the linked project. Say why you need it; the purpose is recorded in
+        the audit log.
+      </p>
+      <bm-admin-failure
+        class="mt-4 block"
+        heading="The project review was not shown"
+        [error]="reviewSubmit$.error()"
+        (reload)="reviewSubmit$.reset()"
+      />
+      <form [formGroup]="reviewForm" (ngSubmit)="review(t.taskId)" novalidate class="mt-4 max-w-xl">
+        <bm-form-field label="Purpose" [control]="reviewForm.controls.purpose" [required]="true">
+          <input bmInput type="text" formControlName="purpose" autocomplete="off" />
+        </bm-form-field>
+        <button bmButton class="mt-3" type="submit" [loading]="reviewSubmit$.pending()">
+          Show project summary
+        </button>
+      </form>
+      @if (project(); as p) {
+        <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+          <dt class="text-muted">Project</dt>
+          <dd class="text-text">{{ p.name }}</dd>
+          <dt class="text-muted">Status</dt>
+          <dd class="text-text">{{ p.status }}</dd>
+          <dt class="text-muted">Surveys</dt>
+          <dd class="text-text">{{ p.surveys.length }}</dd>
+          <dt class="text-muted">Land details</dt>
+          <dd class="text-text">{{ p.hasLand ? 'Provided' : 'Not provided' }}</dd>
+          <dt class="text-muted">Requirements</dt>
+          <dd class="text-text">{{ p.hasRequirements ? 'Provided' : 'Not provided' }}</dd>
+          <dt class="text-muted">Plans</dt>
+          <dd class="text-text">{{ p.planCount }}</dd>
+          <dt class="text-muted">Reports</dt>
+          <dd class="text-text">{{ p.reportCount }}</dd>
+        </dl>
+      }
+    </section>
+  }
+}

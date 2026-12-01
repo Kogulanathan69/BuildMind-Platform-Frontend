@@ -1,0 +1,15 @@
+/* Architect-review page shell. The shared utility classes preserve BuildMind's design system. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host section,
+:host article {
+  min-width: 0;
+}
+
+:host :where(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

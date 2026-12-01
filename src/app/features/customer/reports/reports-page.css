@@ -1,0 +1,14 @@
+/* Reports page layout. Keep shared typography, colours and spacing in the foundation utility classes. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host article {
+  min-width: 0;
+}
+
+:host :where(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

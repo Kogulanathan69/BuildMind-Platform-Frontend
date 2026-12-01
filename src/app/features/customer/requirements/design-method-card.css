@@ -1,0 +1,19 @@
+/* Design-method selector component. Layout and design tokens are supplied by template utility classes. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host fieldset {
+  min-width: 0;
+}
+
+:host input[type='radio'] {
+  flex: 0 0 auto;
+  accent-color: currentColor;
+}
+
+:host :where(button, a, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

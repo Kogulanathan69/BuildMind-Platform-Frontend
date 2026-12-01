@@ -1,0 +1,14 @@
+/* Component-level layout. Keep the design tokens and utility classes from the foundation stylesheet. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host dl {
+  margin-bottom: 0;
+}
+
+:host :where(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

@@ -1,0 +1,21 @@
+/* Requirements page shell. Responsive layout and shared theme remain in the HTML utility classes. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host fieldset,
+:host section {
+  min-width: 0;
+}
+
+:host input,
+:host select,
+:host textarea {
+  max-width: 100%;
+}
+
+:host :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

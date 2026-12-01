@@ -1,0 +1,54 @@
+<bm-dialog-shell
+  [heading]="data.policy ? 'Edit policy' : 'Add a policy'"
+  titleId="policy-dialog-title"
+>
+  <label class="block text-sm font-medium text-text" for="policy-key">Key</label>
+  <input
+    id="policy-key"
+    type="text"
+    autocomplete="off"
+    class="mt-1.5 min-h-11 w-full rounded-md border bg-surface-raised px-3.5 text-text disabled:opacity-60"
+    [class.border-danger]="keyError()"
+    [class.border-border-strong]="!keyError()"
+    [disabled]="!!data.policy"
+    [value]="key()"
+    [attr.aria-invalid]="keyError() ? 'true' : null"
+    aria-describedby="policy-key-hint"
+    (input)="key.set($any($event.target).value)"
+  />
+  <p
+    id="policy-key-hint"
+    class="mt-1 text-xs"
+    [class.text-danger]="keyError()"
+    [class.text-subtle]="!keyError()"
+  >
+    3 to 64 lowercase letters, digits, dots, dashes or underscores.
+  </p>
+
+  <label class="mt-4 block text-sm font-medium text-text" for="policy-value">Value (JSON)</label>
+  <textarea
+    id="policy-value"
+    rows="8"
+    spellcheck="false"
+    class="mt-1.5 w-full rounded-md border bg-surface-raised p-3 font-mono text-sm text-text"
+    [class.border-danger]="valueError()"
+    [class.border-border-strong]="!valueError()"
+    [attr.aria-invalid]="valueError() ? 'true' : null"
+    aria-describedby="policy-value-error"
+    [value]="text()"
+    (input)="text.set($any($event.target).value)"
+  ></textarea>
+  <p id="policy-value-error" class="mt-1 min-h-5 text-sm text-danger" role="alert">
+    {{ valueError() }}
+  </p>
+  @if (data.policy; as p) {
+    <p class="mt-2 text-xs text-muted">
+      Version {{ p.version }}. Saving fails if someone else changed it first.
+    </p>
+  }
+
+  <ng-container dialogActions>
+    <button bmButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+    <button bmButton type="button" [disabled]="!valid()" (click)="save()">Save policy</button>
+  </ng-container>
+</bm-dialog-shell>

@@ -1,0 +1,10 @@
+<bm-dialog-shell [heading]="'Catalogue ' + data.version" titleId="catalogue-view-title">
+  <pre
+    class="max-h-80 overflow-auto rounded-md bg-surface-raised p-3 text-xs text-text"
+    tabindex="0"
+    aria-label="Catalogue document"
+    >{{ text }}</pre>
+  <ng-container dialogActions>
+    <button bmButton type="button" (click)="ref.close()">Close</button>
+  </ng-container>
+</bm-dialog-shell>

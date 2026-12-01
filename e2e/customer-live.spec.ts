@@ -96,14 +96,14 @@ test.describe('live customer application', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/app\/dashboard$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Your projects' })).toBeVisible();
-    await expect(page.getByText('Create your first project')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome home.' })).toBeVisible();
+    await expect(page.getByText('Your first home starts here')).toBeVisible();
     await page.screenshot({ path: `${evidence}/customer-dashboard-live.png`, fullPage: true });
 
-    await page.getByRole('link', { name: 'Create project' }).first().click();
+    await page.getByRole('link', { name: 'Start a project' }).first().click();
     await page.getByLabel('Project name').fill(`Browser verification ${suffix.slice(0, 8)}`);
     await page.getByLabel('Location reference').fill('Synthetic local test');
-    await page.getByRole('button', { name: 'Create project' }).click();
+    await page.getByRole('button', { name: 'Begin my journey' }).click();
 
     await expect(page).toHaveURL(/\/app\/projects\/[0-9a-f-]+$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Browser verification');
@@ -125,11 +125,11 @@ test.describe('live customer application', () => {
     await page.getByLabel('Email').fill(email);
     await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByRole('link', { name: 'Create project' }).first().click();
+    await page.getByRole('link', { name: 'Start a project' }).first().click();
     const projectName = `Lifecycle verification ${suffix.slice(0, 8)}`;
     await page.getByLabel('Project name').fill(projectName);
     await page.getByLabel('Location reference').fill('Synthetic local test');
-    await page.getByRole('button', { name: 'Create project' }).click();
+    await page.getByRole('button', { name: 'Begin my journey' }).click();
     await expect(page.getByRole('heading', { name: 'Project lifecycle' })).toBeVisible();
     await page.screenshot({
       path: `${evidence}/customer-project-lifecycle-live.png`,
@@ -140,7 +140,7 @@ test.describe('live customer application', () => {
     await page.getByLabel('Project name').fill(`${projectName} edited`);
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('edited');
-    await page.getByRole('link', { name: 'Back to projects' }).click();
+    await page.getByRole('link', { name: 'My projects', exact: true }).first().click();
     await page.getByLabel('Search projects').fill('does-not-exist');
     await expect(page.getByText(/No projects match/)).toBeVisible();
     await page.getByLabel('Search projects').fill('Lifecycle verification');

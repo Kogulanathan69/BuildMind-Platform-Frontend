@@ -147,7 +147,9 @@ test.describe('live planning journey', () => {
       }
     }
     expect(selected).toBe(true);
-    await expect(page.getByRole('heading', { name: 'Planning layout workspace' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Explore your future home.' }),
+    ).toBeVisible();
     const planId = new URL(page.url()).pathname.split('/').at(-1)!;
     const initialPlanResponse = await request.get(
       `${liveApi}/api/v1/projects/${projectId}/plans/${planId}`,

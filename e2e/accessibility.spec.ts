@@ -262,7 +262,9 @@ async function openPlanEditor(page: Page): Promise<void> {
     );
     dispatchEvent(new PopStateEvent('popstate'));
   });
-  await expect(page.getByRole('heading', { name: 'Planning layout workspace' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Explore your future home.' }),
+  ).toBeVisible();
   await expect(page.getByRole('group', { name: 'Saved plan' })).toBeVisible();
 }
 
@@ -342,7 +344,9 @@ test('has no automatically detectable WCAG A/AA violations: design method, compa
   await expect(page.getByRole('group', { name: 'Draft of your layout' })).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Check and open in the editor' }).click();
-  await expect(page.getByRole('heading', { name: 'Planning layout workspace' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Explore your future home.' }),
+  ).toBeVisible();
 });
 
 test('has no automatically detectable WCAG A/AA violations: plans and credits, project actions, area feasibility, survey (customer extras, mock build)', async ({
@@ -361,6 +365,7 @@ test('has no automatically detectable WCAG A/AA violations: plans and credits, p
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
   await openCustomerPath(page, DEMO_PROJECT);
+  await page.locator('#manage > summary').click();
   await expect(page.getByRole('heading', { name: 'Project actions' })).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Archive project' }).click();
@@ -444,4 +449,33 @@ test('has no automatically detectable WCAG A/AA violations: reports page and the
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   await page.getByRole('link', { name: 'See plans and credits' }).click();
   await expect(page.getByRole('heading', { name: 'Plans and report credits' })).toBeVisible();
+});
+
+test('has no automatically detectable WCAG A/AA violations: customer studio overview, projects, create, project and requirements (mock build)', async ({
+  page,
+}) => {
+  await page.goto('/auth/sign-in');
+  test.skip((await page.getByText('Demo data').count()) === 0, 'Needs the mock build.');
+  await page.getByLabel('Email').fill('customer@demo.test');
+  await page.locator('bm-password-input input').fill('DemoPassword-12345');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome home.' })).toBeVisible();
+  const project = '/app/projects/00000000-0000-4000-8000-000000000001';
+  const pages: [string, string][] = [
+    ['/app/dashboard', 'Welcome home.'],
+    ['/app/projects', 'My projects'],
+    ['/app/start', 'Tell us about your home.'],
+    [project, 'Demo home, Kandy'],
+    [`${project}/requirements`, 'Designed for your lifestyle.'],
+  ];
+  for (const [url, heading] of pages) {
+    await page.evaluate((u) => {
+      history.pushState({}, '', u);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, url);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.locator('bm-skeleton')).toHaveCount(0);
+    const result = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(result.violations, url).toEqual([]);
+  }
 });

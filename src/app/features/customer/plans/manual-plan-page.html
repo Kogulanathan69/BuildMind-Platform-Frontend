@@ -1,6 +1,6 @@
 <a [routerLink]="['/app/projects', id(), 'generation']" class="text-sm">Back to layouts</a>
 <header class="mt-5 border-b border-border pb-6">
-  <h1 class="text-3xl text-text">Draw your own layout</h1>
+  <h1 class="bm-display bm-display-lg">Draw your own layout</h1>
   <p class="mt-2 max-w-3xl text-muted">
     Set the size of each room. The planner checks the layout against your land boundary and your
     requirements, then opens it in the plan editor. This is a preliminary planning layout, not an
@@ -13,7 +13,7 @@
   <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (!land() || !requirements()) {
   <section class="mt-8 border-y border-border py-10">
-    <h2 class="text-xl text-text">Planning prerequisites are incomplete</h2>
+    <h2 class="bm-display bm-display-md">Planning prerequisites are incomplete</h2>
     <p class="mt-2 max-w-2xl text-sm text-muted">
       A manual plan needs a confirmed land boundary and saved requirements. Nothing is drawn for you
       until both exist.
@@ -38,7 +38,7 @@
 } @else {
   <div class="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
     <section>
-      <h2 class="text-xl text-text">Your draft · not saved</h2>
+      <h2 class="bm-display bm-display-md">Your draft · not saved</h2>
       <p class="mt-2 text-sm text-muted">
         Rooms sit side by side from the lower-left corner of your land. You can move and reshape
         everything in the editor afterwards.
@@ -48,7 +48,7 @@
       </div>
     </section>
     <aside class="border-l border-border pl-6">
-      <h2 class="text-xl text-text">Rooms</h2>
+      <h2 class="bm-display bm-display-md">Rooms</h2>
       <ul class="mt-4 divide-y divide-border border-y border-border">
         @for (room of rooms(); track room.key; let i = $index) {
           <li class="py-3">

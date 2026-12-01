@@ -344,7 +344,7 @@ describe('PlanPage editing', () => {
   describe('canvas drag', () => {
     it('a drag releases into a preview request and does not change the drawn plan', async () => {
       await render();
-      const svg = root().querySelector('svg')!;
+      const svg = root().querySelector('bm-plan-canvas svg')!;
       svg.getBoundingClientRect = () =>
         ({ left: 0, top: 0, width: 120, height: 120 }) as unknown as DOMRect;
       const at = (x: number, y: number) => ({ clientX: (x + 1.5) * 10, clientY: (10.5 - y) * 10 });

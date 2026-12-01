@@ -1,6 +1,6 @@
 <a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
 <header class="mt-5 border-b border-border pb-6">
-  <h1 class="text-3xl text-text">Generate planning layouts</h1>
+  <h1 class="bm-display bm-display-lg">Generate planning layouts</h1>
   <p class="mt-2 max-w-3xl text-muted">
     Generate alternatives from the current confirmed land and requirements revisions. Results remain
     preliminary planning layouts.
@@ -12,7 +12,7 @@
   <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (!land() || !requirements()) {
   <section class="mt-8 border-y border-border py-10">
-    <h2 class="text-xl text-text">Planning prerequisites are incomplete</h2>
+    <h2 class="bm-display bm-display-md">Planning prerequisites are incomplete</h2>
     <p class="mt-2 max-w-2xl text-sm text-muted">
       Layout generation requires both a confirmed land revision and a saved requirements revision.
       No placeholder geometry or rooms will be generated.

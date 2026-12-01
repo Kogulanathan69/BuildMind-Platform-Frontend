@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
+import { Icon } from '../../../shared/ui/icon/icon';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
@@ -37,6 +38,7 @@ type EditStep = 'idle' | 'previewing' | 'review';
     FormsModule,
     RouterLink,
     Button,
+    Icon,
     FormAlert,
     ErrorState,
     Skeleton,

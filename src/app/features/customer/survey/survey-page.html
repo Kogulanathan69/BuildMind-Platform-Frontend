@@ -1,6 +1,6 @@
 <a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
 <header class="mt-5 border-b border-border pb-6">
-  <h1 class="text-3xl text-text">Survey plan</h1>
+  <h1 class="bm-display bm-display-lg">Survey plan</h1>
   <p class="mt-2 max-w-2xl text-muted">
     Upload a survey PDF or image (JPEG, PNG, TIFF or WebP) for secure extraction. BuildMind keeps
     the source evidence attached to this project.
@@ -8,7 +8,7 @@
 </header>
 <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
   <section>
-    <h2 class="text-xl text-text">Uploaded surveys</h2>
+    <h2 class="bm-display bm-display-md">Uploaded surveys</h2>
     @if (loading()) {
       <div class="mt-5"><bm-skeleton height="9rem" /></div>
     } @else if (loadError(); as error) {
@@ -46,7 +46,7 @@
     }
   </section>
   <aside class="border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-    <h2 class="text-xl text-text">Add survey</h2>
+    <h2 class="bm-display bm-display-md">Add survey</h2>
     <p class="mt-2 text-sm text-muted">
       One {{ formats }} file up to 6 MB. The server validates the file again before processing.
     </p>

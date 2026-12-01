@@ -1,6 +1,6 @@
 <a [routerLink]="['/app/projects', id(), 'survey']" class="text-sm">Back to survey plans</a>
 <header class="mt-5 border-b border-border pb-6">
-  <h1 class="text-3xl text-text">Survey extraction evidence</h1>
+  <h1 class="bm-display bm-display-lg">Survey extraction evidence</h1>
   <p class="mt-2 max-w-3xl text-muted">
     Inspect only values returned from the uploaded document. Source text and page references remain
     visible for review.
@@ -20,7 +20,7 @@
     </div>
     @if (!data.extraction) {
       <div class="mt-8 border border-border bg-surface p-6">
-        <h2 class="text-xl text-text">Extraction evidence unavailable</h2>
+        <h2 class="bm-display bm-display-md">Extraction evidence unavailable</h2>
         <p class="mt-3 max-w-2xl text-muted">{{ data.notice }}</p>
         @if (data.failureCode) {
           <p class="mt-3 text-sm text-muted">Failure code: {{ data.failureCode }}</p>
@@ -30,7 +30,7 @@
       <div class="mt-8 grid gap-10 xl:grid-cols-[minmax(22rem,0.8fr)_minmax(0,1.2fr)]">
         <section>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl text-text">Source document</h2>
+            <h2 class="bm-display bm-display-md">Source document</h2>
             <div class="flex gap-2">
               <button type="button" class="text-sm" (click)="zoomOut()">Zoom out</button
               ><button type="button" class="text-sm" (click)="zoomIn()">Zoom in</button>
@@ -62,7 +62,7 @@
           }
         </section>
         <section>
-          <h2 class="text-xl text-text">Extracted measurements</h2>
+          <h2 class="bm-display bm-display-md">Extracted measurements</h2>
           @if (data.extraction.evidence.measurements.length === 0) {
             <div class="mt-5 border-y border-border py-5">
               <p class="max-w-2xl text-sm text-muted">

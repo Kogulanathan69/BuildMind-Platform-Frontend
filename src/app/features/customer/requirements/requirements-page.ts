@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   input,
@@ -12,11 +13,35 @@ import { Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of, throwError } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
+import { Icon } from '../../../shared/ui/icon/icon';
+import { IconName } from '../../../shared/ui/icon/icon-paths';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { CustomerApi, RequirementsCatalogue, RequirementsSnapshot } from '../customer-api';
 import { DesignMethodCard } from './design-method-card';
+
+/** Catalogue code ("BEDROOM", "Living room") → "Bedroom". Codes are sent unchanged. */
+export function roomLabel(code: string): string {
+  const words = code.replace(/[_-]+/g, ' ').trim().toLocaleLowerCase();
+  return words ? words[0]!.toLocaleUpperCase() + words.slice(1) : code;
+}
+
+function pluralLabel(code: string, count: number): string {
+  const label = roomLabel(code).toLocaleLowerCase();
+  return count === 1 || label.endsWith('s') ? label : `${label}s`;
+}
+
+export function roomIcon(code: string): IconName {
+  const c = code.toLocaleLowerCase();
+  if (c.includes('bed')) return 'bed';
+  if (c.includes('bath') || c.includes('toilet') || c.includes('wash')) return 'bath';
+  if (c.includes('kitchen') || c.includes('dining') || c.includes('pantry')) return 'grid';
+  if (c.includes('living') || c.includes('lounge') || c.includes('family')) return 'home';
+  if (c.includes('garage') || c.includes('parking') || c.includes('car')) return 'compass';
+  if (c.includes('store') || c.includes('utility') || c.includes('laundry')) return 'folder';
+  return 'bookmark';
+}
 
 interface RoomDraft {
   count: number;
@@ -35,7 +60,16 @@ interface SpaceDraft {
 
 @Component({
   selector: 'bm-requirements-page',
-  imports: [FormsModule, RouterLink, Button, FormAlert, ErrorState, Skeleton, DesignMethodCard],
+  imports: [
+    FormsModule,
+    RouterLink,
+    Button,
+    Icon,
+    FormAlert,
+    ErrorState,
+    Skeleton,
+    DesignMethodCard,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './requirements-page.html',
   styleUrl: './requirements-page.css',
@@ -58,6 +92,19 @@ export class RequirementsPage {
   protected readonly validationError = signal<string | null>(null);
   protected readonly saved = signal(false);
   protected readonly catalogueChanged = signal(false);
+  /** One line of what is chosen so far, e.g. "1 floor · 3 bedrooms · 2 bathrooms". */
+  protected readonly summary = computed(() => {
+    const floors = this.floorCount();
+    const parts = [`${floors} ${floors === 1 ? 'floor' : 'floors'}`];
+    for (const room of this.rooms()) {
+      if (room.count > 0) parts.push(`${room.count} ${pluralLabel(room.roomType, room.count)}`);
+    }
+    const extras = this.spaces().filter((s) => s.selected).length;
+    if (extras) parts.push(`${extras} extra ${extras === 1 ? 'space' : 'spaces'}`);
+    return parts.join(' · ');
+  });
+  protected readonly roomLabel = roomLabel;
+  protected readonly roomIcon = roomIcon;
   constructor() {
     queueMicrotask(() => this.load());
   }

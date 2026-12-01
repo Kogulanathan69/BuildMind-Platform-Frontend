@@ -1,10 +1,17 @@
-<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-<header class="mt-5 border-b border-border pb-6">
-  <h1 class="text-3xl text-text">Planning layout workspace</h1>
-  <p class="mt-2 max-w-3xl text-muted">
+<a
+  [routerLink]="['/app/projects', id()]"
+  class="inline-flex items-center gap-1.5 text-sm font-medium"
+  ><bm-icon name="chevron-left" [size]="16" />Project overview</a
+>
+<header class="mt-4">
+  <p class="bm-eyebrow">BuildMind design studio</p>
+  <h1 class="bm-display bm-display-xl mt-3">
+    Explore your <span class="bm-display-accent">future home.</span>
+  </h1>
+  <p class="mt-3 max-w-3xl text-muted">
     Select a room, wall, door or window, then drag it or use the forms. Every change is previewed
-    and checked by the planner first, and nothing is saved until you apply it. This is not an
-    approved building drawing.
+    and checked by the planner first, and nothing is saved until you apply it. This is a concept
+    plan, not an approved building drawing.
   </p>
 </header>
 <p class="sr-only" role="status" aria-live="polite">{{ status() }}</p>
@@ -16,15 +23,28 @@
   <div class="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_23rem]">
     <section>
       <div class="flex flex-wrap justify-between gap-4">
-        <h2 class="text-xl text-text">
+        <h2 class="bm-display bm-display-md">
           {{ candidate() ? 'Before and after' : 'Current floor plan' }}
         </h2>
-        <div class="flex gap-3">
-          <button class="text-sm" type="button" (click)="zoom.set(Math.max(50, zoom() - 25))">
-            Zoom out
+        <div
+          class="flex items-center gap-1 rounded-pill border border-border bg-surface p-1"
+          role="group"
+          aria-label="Zoom"
+        >
+          <button
+            class="flex size-9 items-center justify-center rounded-pill text-text hover:bg-surface-raised"
+            type="button"
+            (click)="zoom.set(Math.max(50, zoom() - 25))"
+          >
+            <span aria-hidden="true" class="text-lg">−</span><span class="sr-only">Zoom out</span>
           </button>
-          <button class="text-sm" type="button" (click)="zoom.set(Math.min(200, zoom() + 25))">
-            Zoom in
+          <span class="w-12 text-center text-sm text-muted">{{ zoom() }}%</span>
+          <button
+            class="flex size-9 items-center justify-center rounded-pill text-text hover:bg-surface-raised"
+            type="button"
+            (click)="zoom.set(Math.min(200, zoom() + 25))"
+          >
+            <span aria-hidden="true" class="text-lg">+</span><span class="sr-only">Zoom in</span>
           </button>
         </div>
       </div>
@@ -59,8 +79,8 @@
         by 10 cm (1 m with Shift). The forms offer every change without dragging.
       </p>
     </section>
-    <aside class="border-l border-border pl-6">
-      <h2 class="text-xl text-text">Plan properties</h2>
+    <aside class="bm-studio-card h-fit p-6">
+      <h2 class="bm-display bm-display-md">Plan properties</h2>
       <dl class="mt-5 divide-y divide-border text-sm">
         <div class="pb-3">
           <dt class="text-muted">Revision</dt>

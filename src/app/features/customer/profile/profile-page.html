@@ -1,5 +1,5 @@
 <header class="border-b border-border pb-6">
-  <h1 class="text-3xl text-text">Profile and security</h1>
+  <h1 class="bm-display bm-display-lg">Profile and security</h1>
   <p class="mt-2 text-muted">
     Manage the contact details and password attached to your BuildMind account.
   </p>
@@ -9,7 +9,7 @@
 } @else {
   <div class="mt-8 grid gap-12 lg:grid-cols-2">
     <section>
-      <h2 class="text-xl text-text">Contact details</h2>
+      <h2 class="bm-display bm-display-md">Contact details</h2>
       @if (profileDone()) {
         <bm-form-alert class="mt-5" tone="success" message="Profile details saved." />
       }
@@ -43,7 +43,7 @@
       </form>
     </section>
     <section class="lg:border-l lg:border-border lg:pl-10">
-      <h2 class="text-xl text-text">Account security</h2>
+      <h2 class="bm-display bm-display-md">Account security</h2>
       @if (security(); as state) {
         <p class="mt-3 text-sm text-muted">
           Email status:
@@ -152,7 +152,7 @@
   </div>
   <div class="mt-12 grid gap-10 border-t border-border pt-10 lg:grid-cols-2">
     <section>
-      <h2 class="text-xl text-text">Active sessions</h2>
+      <h2 class="bm-display bm-display-md">Active sessions</h2>
       <p class="mt-2 text-sm text-muted">
         Review sessions issued for this account. Revoking a session signs that device out when it
         next contacts BuildMind.
@@ -201,7 +201,7 @@
       }
     </section>
     <section class="lg:border-l lg:border-border lg:pl-10">
-      <h2 class="text-xl text-text">Recent security activity</h2>
+      <h2 class="bm-display bm-display-md">Recent security activity</h2>
       <p class="mt-2 text-sm text-muted">
         The latest account-security events recorded by BuildMind.
       </p>

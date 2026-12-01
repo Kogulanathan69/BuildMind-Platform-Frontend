@@ -1,0 +1,7 @@
+<p
+  [id]="errorId()"
+  class="mt-1.5 flex items-start gap-1.5 text-sm text-danger"
+  [hidden]="!view.message()"
+>
+  <span aria-hidden="true">⚠</span><span>{{ view.message() }}</span>
+</p>

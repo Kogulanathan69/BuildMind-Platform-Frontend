@@ -8,18 +8,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   selector: 'bm-skeleton',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true', class: 'block' },
-  template: `
-    <div class="flex flex-col gap-2.5">
-      @for (w of widths(); track $index) {
-        <div
-          class="animate-pulse bg-surface-raised"
-          [class]="shape() === 'circle' ? 'rounded-pill' : 'rounded-md'"
-          [style.height]="height()"
-          [style.width]="shape() === 'circle' ? height() : w"
-        ></div>
-      }
-    </div>
-  `,
+  templateUrl: './skeleton.html',
+  styleUrl: './skeleton.css',
 })
 export class Skeleton {
   readonly lines = input(3);

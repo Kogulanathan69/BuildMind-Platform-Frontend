@@ -8,22 +8,8 @@ import { IconName } from '../icon/icon-paths';
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
-  template: `
-    <div
-      class="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-strong px-6 py-10 text-center"
-    >
-      <span
-        class="flex size-12 items-center justify-center rounded-pill bg-surface-raised text-accent"
-      >
-        <bm-icon [name]="icon()" [size]="24" />
-      </span>
-      <p class="text-base font-semibold text-text">{{ title() }}</p>
-      @if (message()) {
-        <p class="max-w-md text-sm text-muted">{{ message() }}</p>
-      }
-      <div class="mt-2 flex flex-wrap justify-center gap-3"><ng-content /></div>
-    </div>
-  `,
+  templateUrl: './empty-state.html',
+  styleUrl: './empty-state.css',
 })
 export class EmptyState {
   readonly title = input.required<string>();

@@ -1,0 +1,72 @@
+<div class="hidden overflow-x-auto rounded-lg border border-border md:block">
+  <table class="w-full border-collapse text-sm">
+    <caption class="sr-only">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead class="bg-surface-raised text-left text-xs tracking-wide text-muted uppercase">
+      <tr>
+        @for (col of columns(); track col.key) {
+          <th
+            scope="col"
+            class="px-4 py-3 font-medium"
+            [class.text-right]="col.align === 'end'"
+            [attr.aria-sort]="ariaSort(col)"
+          >
+            @if (col.sortable) {
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 uppercase hover:text-text"
+                (click)="toggleSort(col.key)"
+              >
+                {{ col.header }}
+                <bm-icon [name]="sortIcon(col)" [size]="14" />
+              </button>
+            } @else {
+              {{ col.header }}
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track trackRow(row, $index)) {
+        <tr class="border-t border-border hover:bg-surface-raised/50">
+          @for (col of columns(); track col.key) {
+            <td class="px-4 py-3 text-text" [class.text-right]="col.align === 'end'">
+              <ng-container
+                *ngTemplateOutlet="
+                  cellTemplate(col.key) ?? plain;
+                  context: { $implicit: row, key: col.key }
+                "
+              />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<ul class="flex flex-col gap-3 md:hidden" [attr.aria-label]="caption()">
+  @for (row of rows(); track trackRow(row, $index)) {
+    <li class="rounded-lg border border-border bg-surface p-4">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        @for (col of mobileColumns(); track col.key) {
+          <dt class="text-muted">{{ col.header }}</dt>
+          <dd class="text-text">
+            <ng-container
+              *ngTemplateOutlet="
+                cellTemplate(col.key) ?? plain;
+                context: { $implicit: row, key: col.key }
+              "
+            />
+          </dd>
+        }
+      </dl>
+    </li>
+  }
+</ul>
+
+<ng-template #plain let-row let-key="key">{{ valueOf(row, key) }}</ng-template>

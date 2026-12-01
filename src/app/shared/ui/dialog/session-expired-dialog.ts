@@ -13,20 +13,8 @@ export type SessionExpiredChoice = 'sign-in' | 'dismiss';
   selector: 'bm-session-expired-dialog',
   imports: [DialogShell, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <bm-dialog-shell heading="Your session has ended" titleId="bm-session-expired-title">
-      <p>
-        For your security you have been signed out. Sign in again to continue. Unsaved changes on
-        this page may be lost.
-      </p>
-      <ng-container dialogActions>
-        <button bmButton variant="ghost" type="button" (click)="ref.close('dismiss')">
-          Not now
-        </button>
-        <button bmButton type="button" (click)="ref.close('sign-in')">Sign in again</button>
-      </ng-container>
-    </bm-dialog-shell>
-  `,
+  templateUrl: './session-expired-dialog.html',
+  styleUrl: './session-expired-dialog.css',
 })
 export class SessionExpiredDialog {
   protected readonly ref = inject<DialogRef<SessionExpiredChoice>>(DialogRef);

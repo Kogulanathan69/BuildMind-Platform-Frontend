@@ -4,15 +4,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'bm-skip-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <a
-      [href]="'#' + target()"
-      class="sr-only z-50 rounded-md bg-accent px-4 py-2 font-medium text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      (click)="focusTarget($event)"
-    >
-      Skip to main content
-    </a>
-  `,
+  templateUrl: './skip-link.html',
+  styleUrl: './skip-link.css',
 })
 export class SkipLink {
   readonly target = input('main-content');

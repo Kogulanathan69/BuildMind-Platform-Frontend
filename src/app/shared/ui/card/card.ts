@@ -10,24 +10,8 @@ export type CardVariant = 'default' | 'highlight' | 'flat';
   selector: 'bm-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': 'hostClass()' },
-  template: `
-    @if (heading() || subheading()) {
-      <header class="mb-4 flex items-start justify-between gap-4">
-        <div class="min-w-0">
-          @if (heading()) {
-            <div role="heading" [attr.aria-level]="level()" class="text-lg font-semibold text-text">
-              {{ heading() }}
-            </div>
-          }
-          @if (subheading()) {
-            <p class="mt-1 text-sm text-muted">{{ subheading() }}</p>
-          }
-        </div>
-        <ng-content select="[cardActions]" />
-      </header>
-    }
-    <ng-content />
-  `,
+  templateUrl: './card.html',
+  styleUrl: './card.css',
 })
 export class Card {
   readonly heading = input('');

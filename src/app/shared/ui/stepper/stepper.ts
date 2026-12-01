@@ -21,67 +21,8 @@ export interface StepItem {
   selector: 'bm-stepper',
   imports: [RouterLink, NgTemplateOutlet, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <nav [attr.aria-label]="label()">
-      <p class="text-sm text-muted md:hidden">
-        <span class="font-semibold text-accent"
-          >Step {{ currentIndex() + 1 }} of {{ steps().length }}</span
-        >
-        @if (current(); as c) {
-          <span> · {{ c.label }}</span>
-        }
-      </p>
-      <ol class="hidden items-center gap-2 md:flex">
-        @for (step of steps(); track step.id; let i = $index; let last = $last) {
-          <li class="flex min-w-0 flex-1 items-center gap-2">
-            @if (step.state === 'complete' && step.link) {
-              <a
-                [routerLink]="step.link"
-                class="flex min-w-0 items-center gap-2 rounded-pill no-underline"
-              >
-                <ng-container
-                  *ngTemplateOutlet="stepContent; context: { $implicit: step, index: i }"
-                />
-              </a>
-            } @else {
-              <span
-                class="flex min-w-0 items-center gap-2"
-                [attr.aria-current]="step.state === 'current' ? 'step' : null"
-              >
-                <ng-container
-                  *ngTemplateOutlet="stepContent; context: { $implicit: step, index: i }"
-                />
-              </span>
-            }
-            @if (!last) {
-              <span class="h-px min-w-4 flex-1 bg-border" aria-hidden="true"></span>
-            }
-          </li>
-        }
-      </ol>
-    </nav>
-
-    <ng-template #stepContent let-step let-index="index">
-      <span
-        class="flex size-8 shrink-0 items-center justify-center rounded-pill border text-sm font-semibold"
-        [class]="circleClass(step.state)"
-      >
-        @switch (step.state) {
-          @case ('complete') {
-            <bm-icon name="check" [size]="16" />
-          }
-          @case ('blocked') {
-            <bm-icon name="lock" [size]="14" />
-          }
-          @default {
-            {{ index + 1 }}
-          }
-        }
-      </span>
-      <span class="truncate text-sm" [class]="labelClass(step.state)">{{ step.label }}</span>
-      <span class="sr-only">({{ stateText(step.state) }})</span>
-    </ng-template>
-  `,
+  templateUrl: './stepper.html',
+  styleUrl: './stepper.css',
 })
 export class Stepper {
   readonly steps = input.required<readonly StepItem[]>();

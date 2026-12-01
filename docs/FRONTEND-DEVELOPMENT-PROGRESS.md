@@ -4,10 +4,10 @@ Owner: F — Foundation. Updated at every checkpoint so work can resume after an
 
 ## Workspace
 
-- Location: repository root (Angular workspace)
+- Location: `frontend/` (Angular workspace)
 - Evidence: `docs/application-completion/evidence/`
 - Node 22.23.5 (inside Angular 22's range); team target Node 26 LTS
-- Git: `BuildMind-Platform-Frontend`, base branch `develop`; work arrives as reviewed PRs.
+- Git: work arrives as reviewed pull requests.
 
 ## Phase status
 

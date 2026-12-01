@@ -5,6 +5,7 @@ import * as z from 'zod/mini';
 import { TEST_API_BASE, provideCoreHttpTesting } from '../../../testing/core-test-providers';
 import { CORRELATION_HEADER } from '../http/correlation-id.interceptor';
 import { ApiClient } from './api-client';
+import { LOCAL_CORRELATION_ID } from './http-context';
 import { AppError } from './app-error';
 import { declareContract, removeContractsForTesting } from './contract-status';
 
@@ -37,7 +38,8 @@ describe('ApiClient', () => {
     );
     const req = http.expectOne(`${TEST_API_BASE}/items/1?expand=true`);
     expect(req.request.withCredentials).toBe(false);
-    expect(req.request.headers.has(CORRELATION_HEADER)).toBe(true);
+    expect(req.request.headers.has(CORRELATION_HEADER)).toBe(false);
+    expect(req.request.context.get(LOCAL_CORRELATION_ID)).toBeTruthy();
     req.flush({ id: '1', name: 'Kandy Home', extra: 'ignored' });
     await expect(result).resolves.toEqual({ id: '1', name: 'Kandy Home' });
     http.verify();

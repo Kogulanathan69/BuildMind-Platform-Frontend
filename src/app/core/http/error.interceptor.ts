@@ -2,11 +2,10 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { IS_API_REQUEST, SUPPRESS_SESSION_EXPIRY } from '../api/http-context';
+import { IS_API_REQUEST, LOCAL_CORRELATION_ID, SUPPRESS_SESSION_EXPIRY } from '../api/http-context';
 import { CHANGE_PASSWORD_URL } from '../auth/access.service';
 import { SessionEventsService } from '../auth/session-events.service';
 import { OnlineStatusService } from '../network/online-status.service';
-import { CORRELATION_HEADER } from './correlation-id.interceptor';
 import { toAppError } from './error-mapping';
 
 /**
@@ -24,7 +23,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       const appError = toAppError(
         err,
         online.online(),
-        req.headers.get(CORRELATION_HEADER) ?? undefined,
+        req.context.get(LOCAL_CORRELATION_ID) || undefined,
       );
       if (appError.kind === 'unauthorized' && !req.context.get(SUPPRESS_SESSION_EXPIRY))
         session.markExpired();

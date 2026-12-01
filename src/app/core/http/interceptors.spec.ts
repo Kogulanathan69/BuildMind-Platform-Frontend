@@ -4,7 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { TEST_API_BASE, provideCoreHttpTesting } from '../../../testing/core-test-providers';
 import { AppError } from '../api/app-error';
-import { IS_API_REQUEST, REQUEST_TIMEOUT_MS, SKIP_GLOBAL_LOADING } from '../api/http-context';
+import {
+  IS_API_REQUEST,
+  LOCAL_CORRELATION_ID,
+  REQUEST_TIMEOUT_MS,
+  SKIP_GLOBAL_LOADING,
+} from '../api/http-context';
 import { AuthTokenStore } from '../auth/auth-token.store';
 import { SessionEventsService } from '../auth/session-events.service';
 import { LoadingService } from '../feedback/loading.service';
@@ -64,14 +69,16 @@ describe('API interceptors', () => {
     ctrl.expectNone(() => true);
   });
 
-  it('add a unique correlation id to each API request', () => {
+  it('keep a unique local correlation id without sending a header', () => {
     const { http, ctrl } = setup();
     http.get('a', api()).subscribe();
     http.get('b', api()).subscribe();
     const [a, b] = [ctrl.expectOne(`${TEST_API_BASE}/a`), ctrl.expectOne(`${TEST_API_BASE}/b`)];
-    expect(a.request.headers.get(CORRELATION_HEADER)).toBeTruthy();
-    expect(a.request.headers.get(CORRELATION_HEADER)).not.toBe(
-      b.request.headers.get(CORRELATION_HEADER),
+    expect(a.request.headers.has(CORRELATION_HEADER)).toBe(false);
+    expect(b.request.headers.has(CORRELATION_HEADER)).toBe(false);
+    expect(a.request.context.get(LOCAL_CORRELATION_ID)).toBeTruthy();
+    expect(a.request.context.get(LOCAL_CORRELATION_ID)).not.toBe(
+      b.request.context.get(LOCAL_CORRELATION_ID),
     );
   });
 
@@ -246,7 +253,7 @@ describe('API interceptors', () => {
     const { http, ctrl } = setup();
     const result = capture(firstValueFrom(http.get('gone', api())));
     const req = ctrl.expectOne(`${TEST_API_BASE}/gone`);
-    const sent = req.request.headers.get(CORRELATION_HEADER);
+    const sent = req.request.context.get(LOCAL_CORRELATION_ID);
     req.flush(null, { status: 404, statusText: 'Not Found' });
     const error = (await result) as AppError;
     expect(error.kind).toBe('not-found');

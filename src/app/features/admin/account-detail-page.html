@@ -1,0 +1,108 @@
+<p class="text-sm"><a routerLink="/admin/accounts">← All accounts</a></p>
+
+@if (view.error(); as failure) {
+  <bm-error-state class="mt-6" [error]="failure" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-6 block" [lines]="6" />
+} @else if (view.data(); as detail) {
+  @let a = detail.account;
+  <header class="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+    <div>
+      <h1 class="text-3xl leading-tight font-semibold text-text">
+        {{ a.fullName || a.email }}
+      </h1>
+      <p class="mt-1 text-muted">{{ a.email }}</p>
+    </div>
+    <bm-badge [tone]="a.isActive ? 'success' : 'danger'">{{
+      a.isActive ? 'Active' : 'Suspended'
+    }}</bm-badge>
+  </header>
+
+  @if (failure(); as f) {
+    <bm-form-alert
+      class="mt-6"
+      [heading]="isStale() ? 'This changed since you opened it' : 'The change was not saved'"
+      [message]="isStale() ? 'Reload to see the latest state, then try again.' : f.message"
+      [reference]="f.correlationId"
+    />
+    @if (isStale()) {
+      <button bmButton class="mt-3" variant="secondary" type="button" (click)="reload()">
+        Reload
+      </button>
+    }
+  }
+
+  <dl class="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
+    <div>
+      <dt class="text-sm text-muted">Projects</dt>
+      <dd class="text-2xl text-text">{{ a.projectCount }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Surveys</dt>
+      <dd class="text-2xl text-text">{{ detail.surveyCount }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Reports</dt>
+      <dd class="text-2xl text-text">{{ detail.reportCount }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Architect requests</dt>
+      <dd class="text-2xl text-text">{{ detail.architectRequestCount }}</dd>
+    </div>
+  </dl>
+  <p class="mt-4 text-sm text-muted">
+    Created {{ a.createdAtUtc.slice(0, 10) }}. Roles:
+    <span class="text-text">{{ a.roles.length ? a.roles.join(', ') : 'Customer' }}</span>.
+    @if (detail.staffModules.length) {
+      Staff modules: <span class="text-text">{{ detail.staffModules.join(', ') }}</span>.
+    }
+  </p>
+
+  <section class="mt-10" aria-labelledby="status-heading">
+    <h2 id="status-heading" class="text-lg font-semibold text-text">Account status</h2>
+    <p class="mt-1 text-sm text-muted">
+      Suspending an account ends all of its sessions. The reason is kept in the audit log.
+    </p>
+    <button
+      bmButton
+      class="mt-4"
+      type="button"
+      [variant]="a.isActive ? 'danger' : 'primary'"
+      [loading]="busy()"
+      (click)="toggleActive(a.userId, a.isActive, a.email)"
+    >
+      {{ a.isActive ? 'Suspend account' : 'Activate account' }}
+    </button>
+  </section>
+
+  <section class="mt-10" aria-labelledby="roles-heading">
+    <h2 id="roles-heading" class="text-lg font-semibold text-text">Roles</h2>
+    <p class="mt-1 text-sm text-muted">
+      Staff accounts are created from the Staff page. Only admins can grant these roles.
+    </p>
+    <ul class="mt-4 flex flex-col gap-4">
+      @for (g of grantable; track g.role) {
+        @let has = a.roles.includes(g.role);
+        <li class="flex flex-wrap items-center justify-between gap-3 surface-card p-4">
+          <div>
+            <p class="text-text">{{ g.label }}</p>
+            <p class="text-sm text-muted">{{ g.hint }}</p>
+          </div>
+          <button
+            bmButton
+            variant="secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="toggleRole(a.userId, g.role, g.label, has, a.email)"
+          >
+            {{ has ? 'Revoke ' + g.label : 'Grant ' + g.label }}
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="mt-10" aria-labelledby="entitlement-heading">
+    <bm-entitlement-grant [userId]="a.userId" />
+  </section>
+}

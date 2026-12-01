@@ -1,0 +1,95 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">{{ title() }}</h1>
+  <p class="mt-2 text-muted">
+    {{
+      customersOnly()
+        ? 'Customer accounts only.'
+        : 'Every account, including staff, architects and admins.'
+    }}
+  </p>
+</header>
+
+<form class="mt-6 flex flex-wrap items-end gap-4" (submit)="$event.preventDefault(); search()">
+  <div class="min-w-64 flex-1">
+    <label for="account-search" class="mb-1.5 block text-sm font-medium text-text"
+      >Search by name or email</label
+    >
+    <input
+      id="account-search"
+      type="search"
+      name="search"
+      autocomplete="off"
+      class="min-h-11 w-full rounded-md border border-border-strong bg-surface-raised px-3.5 text-text focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-focus"
+      [(ngModel)]="searchText"
+    />
+  </div>
+  <div>
+    <label for="account-status" class="mb-1.5 block text-sm font-medium text-text">Status</label>
+    <select
+      id="account-status"
+      name="status"
+      class="min-h-11 rounded-md border border-border-strong bg-surface-raised px-3.5 text-text focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-focus"
+      [ngModel]="status()"
+      (ngModelChange)="setStatus($event)"
+    >
+      <option value="">All</option>
+      <option value="ACTIVE">Active</option>
+      <option value="SUSPENDED">Suspended</option>
+    </select>
+  </div>
+  <button bmButton type="submit">Search</button>
+</form>
+
+<div class="mt-6">
+  @if (view.error(); as failure) {
+    <bm-error-state [error]="failure" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as result) {
+    @if (result.items.length === 0) {
+      <bm-empty-state
+        title="No accounts found"
+        message="Try a different search or status filter."
+        icon="users"
+      />
+    } @else {
+      <bm-data-table
+        caption="Accounts"
+        rowKey="userId"
+        [columns]="columns"
+        [rows]="result.items"
+        [sort]="sort()"
+        (sortChange)="setSort($event)"
+      >
+        <ng-template bmCell="email" let-row>
+          <p class="text-text">{{ row.fullName || row.email }}</p>
+          @if (row.fullName) {
+            <p class="text-xs text-muted">{{ row.email }}</p>
+          }
+        </ng-template>
+        <ng-template bmCell="isActive" let-row>
+          <bm-badge [tone]="row.isActive ? 'success' : 'danger'">{{
+            row.isActive ? 'Active' : 'Suspended'
+          }}</bm-badge>
+        </ng-template>
+        <ng-template bmCell="roles" let-row>{{
+          row.roles.length ? row.roles.join(', ') : 'Customer'
+        }}</ng-template>
+        <ng-template bmCell="createdAtUtc" let-row>{{ shortDate(row.createdAtUtc) }}</ng-template>
+        <ng-template bmCell="open" let-row>
+          <a [routerLink]="['/admin/accounts', row.userId]" [attr.aria-label]="'Open ' + row.email"
+            >Open</a
+          >
+        </ng-template>
+      </bm-data-table>
+      <bm-paginator
+        class="mt-4 block"
+        label="Accounts pages"
+        [page]="result.page"
+        [pageSize]="result.pageSize"
+        [total]="result.total"
+        (pageChange)="setPage($event)"
+      />
+    }
+  }
+</div>

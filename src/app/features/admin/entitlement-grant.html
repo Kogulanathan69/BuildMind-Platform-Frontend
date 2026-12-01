@@ -1,0 +1,54 @@
+<h2 id="entitlement-heading" class="text-lg font-semibold text-text">Plan and report credits</h2>
+<p class="mt-1 text-sm text-muted">
+  Grant a plan to this account. Credits and days default to the plan; override them only when
+  needed. The grant is recorded in the audit log.
+</p>
+
+@if (granted(); as g) {
+  <p class="mt-4 text-success" role="status">
+    Granted {{ g.planCode }}: {{ g.status }},
+    {{ g.unlimited ? 'unlimited downloads' : (g.remainingReportCredits ?? 0) + ' report credits' }}
+    @if (g.expiresAtUtc) {
+      , valid until {{ g.expiresAtUtc.slice(0, 10) }}
+    }
+    .
+  </p>
+}
+
+<bm-admin-failure
+  class="mt-4 block"
+  heading="The plan was not granted"
+  [error]="submit$.error()"
+  (reload)="submit$.reset()"
+/>
+
+<form [formGroup]="form" (ngSubmit)="grant()" novalidate class="mt-4 grid gap-5 md:grid-cols-2">
+  <bm-form-field label="Plan" [control]="form.controls.planCode" [required]="true">
+    <select bmInput formControlName="planCode">
+      <option value="">Choose a plan</option>
+      @for (p of plans(); track p.code) {
+        <option [value]="p.code">{{ p.name }} ({{ p.code }})</option>
+      }
+    </select>
+  </bm-form-field>
+  <bm-form-field
+    label="Report credits"
+    [control]="form.controls.remainingReportCredits"
+    hint="Leave empty to use the plan's credits."
+  >
+    <input bmInput type="number" min="0" step="1" formControlName="remainingReportCredits" />
+  </bm-form-field>
+  <bm-form-field
+    label="Duration in days"
+    [control]="form.controls.durationDays"
+    hint="1 to 3650. Leave empty to use the plan's duration."
+  >
+    <input bmInput type="number" min="1" max="3650" step="1" formControlName="durationDays" />
+  </bm-form-field>
+  <bm-form-field label="Reason" [control]="form.controls.reason">
+    <input bmInput type="text" maxlength="500" formControlName="reason" autocomplete="off" />
+  </bm-form-field>
+  <div class="md:col-span-2">
+    <button bmButton type="submit" [loading]="submit$.pending()">Grant plan</button>
+  </div>
+</form>

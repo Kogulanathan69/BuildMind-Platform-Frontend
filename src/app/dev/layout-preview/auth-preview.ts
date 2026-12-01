@@ -7,13 +7,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
   selector: 'bm-auth-preview',
   imports: [Skeleton, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h1 class="text-2xl text-text">Form area</h1>
-    <p class="mt-2 text-sm text-muted">
-      Sign in, register and password screens render here (step 9).
-    </p>
-    <div class="mt-6"><bm-skeleton [lines]="5" height="2.75rem" /></div>
-    <p class="mt-6 text-sm"><a routerLink="/dev/layouts">← All layouts</a></p>
-  `,
+  templateUrl: './auth-preview.html',
+  styleUrl: './auth-preview.css',
 })
 export class AuthPreview {}

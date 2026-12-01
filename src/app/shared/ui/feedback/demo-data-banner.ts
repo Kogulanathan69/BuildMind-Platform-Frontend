@@ -10,19 +10,8 @@ import { Icon } from '../icon/icon';
   selector: 'bm-demo-data-banner',
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (env.useMocks) {
-      <div
-        role="note"
-        aria-label="Demo data notice"
-        data-testid="demo-data-banner"
-        class="flex items-center justify-center gap-2 border-b border-info/50 bg-bg-deep px-4 py-1.5 text-xs font-medium text-info"
-      >
-        <bm-icon name="info" [size]="14" />
-        Demo data — not connected to BuildMind servers. Nothing shown here is a real result.
-      </div>
-    }
-  `,
+  templateUrl: './demo-data-banner.html',
+  styleUrl: './demo-data-banner.css',
 })
 export class DemoDataBanner {
   protected readonly env = inject(BUILD_ENV);

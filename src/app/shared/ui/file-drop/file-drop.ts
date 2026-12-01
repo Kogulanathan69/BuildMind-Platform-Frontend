@@ -62,47 +62,8 @@ export function checkFile(
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
-  template: `
-    <div
-      class="flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors"
-      [class]="dragging() ? 'border-accent bg-surface-raised' : 'border-border-strong bg-surface'"
-      (dragover)="onDragOver($event)"
-      (dragleave)="dragging.set(false)"
-      (drop)="onDrop($event)"
-    >
-      <bm-icon name="upload" [size]="28" class="text-accent" />
-      <p class="text-sm text-text">Drag and drop {{ multiple() ? 'files' : 'a file' }} here, or</p>
-      <button
-        type="button"
-        class="rounded-pill border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent hover:text-on-accent"
-        [disabled]="disabled()"
-        [attr.aria-describedby]="hintId"
-        (click)="picker.click()"
-      >
-        {{ buttonLabel() }}
-      </button>
-      <p [id]="hintId" class="text-xs text-subtle">{{ hint() }}</p>
-      <input
-        #picker
-        type="file"
-        class="sr-only"
-        tabindex="-1"
-        aria-hidden="true"
-        [accept]="accept().join(',')"
-        [multiple]="multiple()"
-        (change)="onPicked($event)"
-      />
-    </div>
-    <div aria-live="polite">
-      @if (rejected().length) {
-        <ul class="mt-2 space-y-1 text-sm text-danger">
-          @for (r of rejected(); track $index) {
-            <li>{{ r.message }}</li>
-          }
-        </ul>
-      }
-    </div>
-  `,
+  templateUrl: './file-drop.html',
+  styleUrl: './file-drop.css',
 })
 export class FileDrop {
   /** Extensions (".pdf") and/or MIME types ("image/png", "image/*"). */

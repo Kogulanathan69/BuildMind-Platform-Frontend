@@ -24,50 +24,8 @@ const STRENGTH_LABEL = ['', 'Weak', 'Fair', 'Good', 'Strong'] as const;
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PasswordInput), multi: true },
   ],
   host: { class: 'block' },
-  template: `
-    <div class="relative">
-      <input
-        [type]="visible() ? 'text' : 'password'"
-        [id]="field?.inputId() ?? null"
-        [attr.aria-describedby]="describedBy()"
-        [attr.aria-invalid]="field?.invalid() ? 'true' : null"
-        [attr.aria-required]="field?.required() ? 'true' : null"
-        [attr.autocomplete]="autocomplete()"
-        [value]="value()"
-        [disabled]="disabled()"
-        (input)="onInput($any($event.target).value)"
-        (blur)="onTouched()"
-        spellcheck="false"
-        autocapitalize="off"
-        [class]="inputClasses()"
-      />
-      <button
-        type="button"
-        class="absolute inset-y-0 right-1 my-auto flex size-9 items-center justify-center rounded-md text-muted hover:text-text"
-        [attr.aria-pressed]="visible()"
-        (click)="visible.set(!visible())"
-      >
-        <bm-icon
-          [name]="visible() ? 'eye-off' : 'eye'"
-          [size]="18"
-          [label]="visible() ? 'Hide password' : 'Show password'"
-        />
-      </button>
-    </div>
-    @if (showStrength() && value()) {
-      <div class="mt-2 flex items-center gap-2" [id]="strengthId">
-        <div class="flex flex-1 gap-1" aria-hidden="true">
-          @for (i of [1, 2, 3, 4]; track i) {
-            <span
-              class="h-1 flex-1 rounded-pill"
-              [class]="i <= strength() ? strengthTone() : 'bg-surface-raised'"
-            ></span>
-          }
-        </div>
-        <span class="text-xs text-muted">Strength: {{ strengthLabel() }}</span>
-      </div>
-    }
-  `,
+  templateUrl: './password-input.html',
+  styleUrl: './password-input.css',
 })
 export class PasswordInput implements ControlValueAccessor {
   readonly autocomplete = input<'current-password' | 'new-password'>('current-password');

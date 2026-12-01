@@ -13,24 +13,8 @@ import { ICON_PATHS, IconName } from './icon-paths';
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
   },
-  template: `
-    <svg
-      viewBox="0 0 24 24"
-      [attr.width]="size()"
-      [attr.height]="size()"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      [attr.role]="label() ? 'img' : null"
-      [attr.aria-label]="label() || null"
-      [attr.aria-hidden]="label() ? null : 'true'"
-      focusable="false"
-    >
-      <path [attr.d]="path()" />
-    </svg>
-  `,
+  templateUrl: './icon.html',
+  styleUrl: './icon.css',
 })
 export class Icon {
   readonly name = input.required<IconName>();

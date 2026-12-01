@@ -16,12 +16,8 @@ const TONES: Record<BadgeTone, string> = {
   selector: 'bm-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': 'classes()' },
-  template: `
-    @if (dot()) {
-      <span class="size-1.5 rounded-pill bg-current" aria-hidden="true"></span>
-    }
-    <ng-content />
-  `,
+  templateUrl: './badge.html',
+  styleUrl: './badge.css',
 })
 export class Badge {
   readonly tone = input<BadgeTone>('neutral');

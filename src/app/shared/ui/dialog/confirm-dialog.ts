@@ -21,40 +21,8 @@ export type ConfirmResult = { confirmed: false } | { confirmed: true; reason?: s
   selector: 'bm-confirm-dialog',
   imports: [DialogShell, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <bm-dialog-shell [heading]="data.title" [titleId]="data.titleId">
-      <p>{{ data.message }}</p>
-      @if (data.reason; as r) {
-        <label class="mt-4 block text-sm font-medium text-text" for="bm-confirm-reason">{{
-          r.label
-        }}</label>
-        <textarea
-          id="bm-confirm-reason"
-          rows="3"
-          class="mt-1.5 w-full rounded-md border border-border-strong bg-surface-raised p-3 text-text"
-          [attr.aria-describedby]="'bm-confirm-reason-hint'"
-          (input)="reason.set($any($event.target).value)"
-        ></textarea>
-        <p id="bm-confirm-reason-hint" class="mt-1 text-xs text-subtle">
-          At least {{ minLength() }} characters. This is recorded in the audit log.
-        </p>
-      }
-      <ng-container dialogActions>
-        <button bmButton variant="ghost" type="button" (click)="close(false)">
-          {{ data.cancelLabel ?? 'Cancel' }}
-        </button>
-        <button
-          bmButton
-          type="button"
-          [variant]="data.tone === 'danger' ? 'danger' : 'primary'"
-          [disabled]="!canConfirm()"
-          (click)="close(true)"
-        >
-          {{ data.confirmLabel ?? 'Confirm' }}
-        </button>
-      </ng-container>
-    </bm-dialog-shell>
-  `,
+  templateUrl: './confirm-dialog.html',
+  styleUrl: './confirm-dialog.css',
 })
 export class ConfirmDialog {
   protected readonly data = inject<ConfirmOptions>(DIALOG_DATA);

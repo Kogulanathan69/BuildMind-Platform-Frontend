@@ -32,7 +32,8 @@ const STATUS: Record<UiStatus, { label: string; tone: BadgeTone }> = {
   selector: 'bm-status-chip',
   imports: [Badge],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<bm-badge [tone]="meta().tone" [dot]="true">{{ meta().label }}</bm-badge>`,
+  templateUrl: './status-chip.html',
+  styleUrl: './status-chip.css',
 })
 export class StatusChip {
   readonly status = input.required<UiStatus>();

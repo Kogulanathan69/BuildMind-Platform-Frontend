@@ -20,27 +20,8 @@ const TONE: Record<FormAlertTone, { icon: IconName; cls: string }> = {
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
-  template: `
-    <div
-      [attr.role]="tone() === 'error' ? 'alert' : 'status'"
-      class="flex gap-3 rounded-lg border bg-surface-raised p-4"
-      [class]="meta().cls"
-    >
-      <bm-icon [name]="meta().icon" [size]="20" class="mt-0.5" />
-      <div class="min-w-0 text-sm">
-        @if (heading()) {
-          <p class="font-semibold text-text">{{ heading() }}</p>
-        }
-        <p class="text-muted" [class.mt-1]="heading()">{{ message() }}</p>
-        @if (reference()) {
-          <p class="mt-1 text-xs text-subtle">
-            Reference: <span class="font-mono">{{ reference() }}</span>
-          </p>
-        }
-        <ng-content />
-      </div>
-    </div>
-  `,
+  templateUrl: './form-alert.html',
+  styleUrl: './form-alert.css',
 })
 export class FormAlert {
   readonly tone = input<FormAlertTone>('error');

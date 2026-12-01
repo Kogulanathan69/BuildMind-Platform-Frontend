@@ -6,15 +6,8 @@ import { controlView } from '../../forms/control-state';
 @Component({
   selector: 'bm-field-error',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <p
-      [id]="errorId()"
-      class="mt-1.5 flex items-start gap-1.5 text-sm text-danger"
-      [hidden]="!view.message()"
-    >
-      <span aria-hidden="true">⚠</span><span>{{ view.message() }}</span>
-    </p>
-  `,
+  templateUrl: './field-error.html',
+  styleUrl: './field-error.css',
 })
 export class FieldError {
   readonly control = input.required<AbstractControl | null>();

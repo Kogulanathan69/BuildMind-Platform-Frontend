@@ -29,27 +29,8 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: FORM_FIELD, useExisting: FormField }],
   host: { class: 'block' },
-  template: `
-    <label [for]="inputId()" class="mb-1.5 block text-sm font-medium text-text">
-      {{ label() }}
-      @if (required()) {
-        <span class="text-accent" aria-hidden="true">*</span>
-      } @else if (showOptional()) {
-        <span class="font-normal text-subtle">(optional)</span>
-      }
-    </label>
-    <ng-content />
-    @if (hint()) {
-      <p [id]="hintId" class="mt-1.5 text-xs text-subtle">{{ hint() }}</p>
-    }
-    <p
-      [id]="errorId"
-      class="mt-1.5 flex items-start gap-1.5 text-sm text-danger"
-      [hidden]="!view.message()"
-    >
-      <span aria-hidden="true">⚠</span><span>{{ view.message() }}</span>
-    </p>
-  `,
+  templateUrl: './form-field.html',
+  styleUrl: './form-field.css',
 })
 export class FormField implements FormFieldContext {
   readonly label = input.required<string>();

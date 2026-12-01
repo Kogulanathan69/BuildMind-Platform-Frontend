@@ -12,13 +12,8 @@ import type { SessionExpiredChoice } from './shared/ui/dialog/session-expired-di
   selector: 'bm-root',
   imports: [RouterOutlet, GlobalProgress, DemoDataBanner, OfflineBanner, ToastHost],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <bm-global-progress />
-    <bm-demo-data-banner />
-    <bm-offline-banner />
-    <router-outlet />
-    <bm-toast-host />
-  `,
+  templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
   private readonly session = inject(SessionEventsService);

@@ -46,12 +46,8 @@ const SIZES: Record<ButtonSize, string> = {
     '[attr.aria-disabled]': '!isButton && (disabled() || loading()) ? "true" : null',
     '[attr.tabindex]': '!isButton && (disabled() || loading()) ? -1 : null',
   },
-  template: `
-    @if (loading()) {
-      <bm-spinner [size]="16" />
-    }
-    <ng-content />
-  `,
+  templateUrl: './button.html',
+  styleUrl: './button.css',
 })
 export class Button {
   readonly variant = input<ButtonVariant>('primary');

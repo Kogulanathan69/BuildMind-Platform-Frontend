@@ -13,13 +13,8 @@ let nextId = 0;
   host: {
     class: 'block w-[min(92vw,32rem)] rounded-xl border border-border bg-surface p-6 shadow-card',
   },
-  template: `
-    <h2 [id]="titleId()" class="text-xl text-text">{{ heading() }}</h2>
-    <div class="mt-3 text-sm text-muted"><ng-content /></div>
-    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-      <ng-content select="[dialogActions]" />
-    </div>
-  `,
+  templateUrl: './dialog-shell.html',
+  styleUrl: './dialog-shell.css',
 })
 export class DialogShell {
   readonly heading = input.required<string>();

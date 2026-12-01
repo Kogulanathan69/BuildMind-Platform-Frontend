@@ -1,46 +1,113 @@
-<div class="mx-auto max-w-2xl">
-  <a routerLink="/app/projects" class="text-sm">Back to projects</a>
-  <h1 class="mt-5 text-3xl text-text">Create a project</h1>
-  <p class="mt-2 text-muted">
-    Start with the property name and planning context. You can add survey evidence next.
-  </p>
+<a routerLink="/app/projects" class="inline-flex items-center gap-2 text-sm"
+  ><bm-icon name="arrow-left" [size]="16" />Back to projects</a
+>
 
-  @if (submit$.error(); as error) {
-    <bm-form-alert
-      class="mt-6"
-      tone="error"
-      heading="Project not created"
-      [message]="error.message"
-      [reference]="error.correlationId"
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+  <div
+    class="relative hidden min-h-[36rem] overflow-hidden rounded-[1.5rem] border border-border lg:block"
+  >
+    <img
+      src="assets/studio/villa-portrait.webp"
+      alt="Illustrative photo of a tropical home with a courtyard pool at dusk"
+      width="720"
+      height="960"
+      class="absolute inset-0 size-full object-cover"
     />
-  }
-
-  <form [formGroup]="form" (ngSubmit)="submit()" class="mt-8 flex flex-col gap-5" novalidate>
-    <bm-form-field
-      label="Project name"
-      [control]="form.controls.name"
-      [required]="true"
-      hint="For example, Kandy family home."
-    >
-      <input bmInput formControlName="name" autocomplete="off" />
-    </bm-form-field>
-    <bm-form-field label="Project type" [control]="form.controls.projectType" [required]="true">
-      <select bmInput formControlName="projectType">
-        <option value="NewBuild">New home</option>
-        <option value="Renovation">Renovation</option>
-        <option value="Extension">Extension</option>
-      </select>
-    </bm-form-field>
-    <bm-form-field
-      label="Location reference"
-      [control]="form.controls.locationReference"
-      hint="Town, district, or another reference you use for this site."
-    >
-      <input bmInput formControlName="locationReference" autocomplete="address-level2" />
-    </bm-form-field>
-    <div class="mt-2 flex flex-wrap gap-3">
-      <button bmButton type="submit" [loading]="submit$.pending()">Create project</button>
-      <a bmButton variant="secondary" routerLink="/app/projects">Cancel</a>
+    <div
+      class="absolute inset-0 bg-linear-to-t from-bg-deep via-bg-deep/35 to-transparent"
+      aria-hidden="true"
+    ></div>
+    <div class="absolute inset-x-0 bottom-0 p-10">
+      <p class="bm-eyebrow">The first step</p>
+      <p class="bm-display bm-display-lg mt-4">A place to call your own.</p>
+      <p class="mt-4 max-w-sm text-text">
+        Designed around your land, your lifestyle and your aspirations.
+      </p>
     </div>
-  </form>
+  </div>
+
+  <div class="bm-studio-card p-6 sm:p-10">
+    <p class="bm-eyebrow">New project</p>
+    <h1 class="bm-display bm-display-lg mt-4">Tell us about your home.</h1>
+
+    @if (submit$.error(); as error) {
+      <bm-form-alert
+        class="mt-6"
+        tone="error"
+        heading="Project not created"
+        [message]="error.message"
+        [reference]="error.correlationId"
+      />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="mt-8 flex flex-col gap-6" novalidate>
+      <bm-form-field
+        label="Project name"
+        [control]="form.controls.name"
+        [required]="true"
+        hint="Give your project a name, for example “My dream home” or “Kandy family home”."
+      >
+        <input bmInput formControlName="name" autocomplete="off" placeholder="e.g. My dream home" />
+      </bm-form-field>
+
+      <fieldset>
+        <legend class="text-sm font-medium text-text">
+          Project type <span class="text-danger" aria-hidden="true">*</span
+          ><span class="sr-only">(required)</span>
+        </legend>
+        <div class="mt-3 flex flex-col gap-3">
+          @for (t of types; track t.value) {
+            <label
+              class="bm-type-card flex cursor-pointer items-center gap-4 rounded-xl border border-border p-4"
+            >
+              <input
+                type="radio"
+                class="sr-only"
+                formControlName="projectType"
+                [value]="t.value"
+                name="projectType"
+              />
+              <span class="text-accent"><bm-icon [name]="t.icon" [size]="28" /></span>
+              <span class="flex-1">
+                <span class="block font-semibold text-text">{{ t.label }}</span>
+                <span class="block text-sm text-muted">{{ t.hint }}</span>
+              </span>
+              <span
+                class="flex size-6 items-center justify-center rounded-pill border-2"
+                [class.border-accent]="form.controls.projectType.value === t.value"
+                [class.bg-accent]="form.controls.projectType.value === t.value"
+                [class.text-on-accent]="form.controls.projectType.value === t.value"
+                [class.border-border-strong]="form.controls.projectType.value !== t.value"
+                aria-hidden="true"
+              >
+                @if (form.controls.projectType.value === t.value) {
+                  <bm-icon name="check" [size]="14" />
+                }
+              </span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <bm-form-field
+        label="Location reference"
+        [control]="form.controls.locationReference"
+        hint="Where are you planning to build? A town, district or another reference you use. Optional."
+      >
+        <input
+          bmInput
+          formControlName="locationReference"
+          autocomplete="address-level2"
+          placeholder="Enter town or district"
+        />
+      </bm-form-field>
+
+      <div class="mt-2 flex flex-col gap-3">
+        <button bmButton type="submit" [block]="true" [loading]="submit$.pending()">
+          Begin my journey <bm-icon name="arrow-right" [size]="18" />
+        </button>
+        <a bmButton variant="ghost" [block]="true" routerLink="/app/projects">Cancel</a>
+      </div>
+    </form>
+  </div>
 </div>

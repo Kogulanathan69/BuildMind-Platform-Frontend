@@ -126,13 +126,20 @@ function lifecycle(): MockReply {
   const revisions = currentMockRevisions();
   return ok({
     projectId: SAMPLE.projectId,
-    stage: revisions.designMethod ? 'PLANNING' : 'REQUIREMENTS',
+    // Same codes as develop `ProjectLifecycleReader`: land and requirements done, nothing generated yet.
+    stage: revisions.designMethod ? 'GENERATION_READY' : 'REQUIREMENTS_COMPLETED',
     milestones: [
+      { code: 'SURVEY_UPLOADED', required: false, satisfied: false },
+      { code: 'SURVEY_REVIEWED', required: false, satisfied: false },
       { code: 'LAND_CONFIRMED', required: true, satisfied: true },
-      { code: 'REQUIREMENTS_SAVED', required: true, satisfied: true },
+      { code: 'REQUIREMENTS_COMPLETED', required: true, satisfied: true },
+      { code: 'PLAN_GENERATED', required: true, satisfied: false },
+      { code: 'PLAN_SELECTED', required: true, satisfied: false },
       { code: 'PLAN_CONFIRMED', required: true, satisfied: false },
+      { code: 'REPORT_READY', required: true, satisfied: false },
+      { code: 'ARCHITECT_REVIEW_REQUESTED', required: false, satisfied: false },
     ],
-    nextActions: ['GENERATE_LAYOUTS'],
+    nextActions: ['START_GENERATION'],
     stale: { staleGenerationJobs: 0, stalePlans: 0, staleReports: 0, supersededConfirmations: 0 },
   });
 }

@@ -4,12 +4,12 @@ export const CUSTOMER_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
-    title: 'Dashboard',
-    loadComponent: () => import('./projects/projects-page').then((m) => m.ProjectsPage),
+    title: 'Overview',
+    loadComponent: () => import('./dashboard/dashboard-page').then((m) => m.DashboardPage),
   },
   {
     path: 'projects',
-    title: 'Projects',
+    title: 'My projects',
     loadComponent: () => import('./projects/projects-page').then((m) => m.ProjectsPage),
   },
   {

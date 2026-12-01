@@ -1,113 +1,177 @@
-<a routerLink="/app/projects" class="text-sm">Back to projects</a>
+<a routerLink="/app/projects" class="inline-flex items-center gap-1.5 text-sm font-medium"
+  ><bm-icon name="chevron-left" [size]="16" />My projects</a
+>
 @if (loading()) {
-  <div class="mt-6"><bm-skeleton height="12rem" /></div>
+  <div class="mt-6 flex flex-col gap-6">
+    <bm-skeleton height="9rem" />
+    <bm-skeleton height="8rem" />
+    <bm-skeleton height="14rem" />
+  </div>
 } @else if (error(); as failure) {
   <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (project(); as item) {
-  <header class="mt-5 border-b border-border pb-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <p class="text-sm font-medium text-accent">{{ item.status }}</p>
-      <a [routerLink]="['/app/projects', item.id, 'edit']" class="text-sm">Edit project details</a>
+  <header class="relative mt-3 overflow-hidden rounded-[1.25rem] py-6 sm:py-8">
+    <img
+      src="assets/studio/villa-wide.webp"
+      alt=""
+      width="1600"
+      height="567"
+      class="absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover md:block"
+    />
+    <div
+      class="absolute inset-0 hidden bg-linear-to-r from-bg from-40% via-bg/70 to-bg/10 md:block"
+      aria-hidden="true"
+    ></div>
+    <div class="relative flex flex-wrap items-start justify-between gap-4">
+      <div class="min-w-0">
+        <p class="bm-eyebrow">Project planning studio</p>
+        <h1 class="bm-display bm-display-xl mt-3">
+          {{ title().lead }} <span class="bm-display-accent">{{ title().accent }}</span>
+        </h1>
+        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-text">
+          @if (item.locationReference) {
+            <span class="flex items-center gap-1.5"
+              ><bm-icon name="map-pin" [size]="17" />{{ item.locationReference }}</span
+            >
+            <span aria-hidden="true">·</span>
+          }
+          <span>{{ typeLabel(item.projectType) }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="text-accent">{{
+            lifecycle() ? codeLabel(lifecycle()!.stage) : statusLabel(item.status)
+          }}</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a bmButton variant="secondary" size="sm" [routerLink]="['/app/projects', item.id, 'edit']"
+          ><bm-icon name="edit" [size]="16" />Edit project details</a
+        >
+        <a bmButton variant="ghost" size="sm" [routerLink]="[]" fragment="manage"
+          ><bm-icon name="settings" [size]="16" />Manage</a
+        >
+      </div>
     </div>
-    <h1 class="mt-2 text-3xl text-text">{{ item.name }}</h1>
-    <p class="mt-2 text-muted">
-      {{ item.projectType || 'Home planning' }}
-      @if (item.locationReference) {
-        · {{ item.locationReference }}
-      }
-    </p>
   </header>
-  <section class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-    <div>
-      <h2 class="text-xl text-text">Planning workspace</h2>
-      <p class="mt-2 max-w-2xl text-muted">
-        Continue with the survey plan, land interpretation, and household requirements for this
-        project.
-      </p>
-      <div class="mt-6 divide-y divide-border border-y border-border">
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'survey']"
-          >Survey plan <span>Continue</span></a
-        >
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'land']"
-          >Land boundary <span>Review</span></a
-        >
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'requirements']"
-          >Home requirements <span>Define</span></a
-        >
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'generation']"
-          >Layout generation <span>Generate</span></a
-        >
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'reports']"
-          >Project reports <span>View</span></a
-        >
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'review']"
-          >Architect review <span>Review</span></a
-        >
-        <a
-          class="flex items-center justify-between py-4 text-text"
-          [routerLink]="['/app/projects', item.id, 'regulations']"
-          >Regulation evidence <span>Check</span></a
-        >
-      </div>
+
+  <section class="bm-studio-card mt-4 p-6 sm:p-8" aria-labelledby="journey-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <h2 id="journey-title" class="bm-display bm-display-md">Your home planning journey</h2>
+      @if (position(); as pos) {
+        <p class="font-semibold text-accent">Step {{ pos.index }} of {{ pos.total }}</p>
+      } @else if (lifecycle()) {
+        <p class="font-semibold text-success">All steps complete</p>
+      }
     </div>
-    <dl class="border-l border-border pl-6 text-sm">
-      <div class="pb-4">
-        <dt class="text-muted">Created</dt>
-        <dd class="mt-1 text-text">{{ item.createdAtUtc | date: 'medium' }}</dd>
-      </div>
-      <div class="border-t border-border py-4">
-        <dt class="text-muted">Revision</dt>
-        <dd class="mt-1 text-text">{{ item.revision }}</dd>
-      </div>
-      <div class="border-t border-border pt-4">
-        <dt class="text-muted">Project ID</dt>
-        <dd class="mt-1 font-mono break-all text-text">{{ item.id }}</dd>
-      </div>
-    </dl>
-  </section>
-  <bm-project-actions [project]="item" (changed)="project.set($event)" (reload)="load()" />
-  @if (lifecycle(); as flow) {
-    <section class="mt-12 border-t border-border pt-8">
-      <p class="text-sm font-medium tracking-wider text-accent uppercase">
-        Current stage · {{ flow.stage }}
+    <div class="mt-7"><bm-journey-stepper [steps]="steps()" [projectId]="item.id" /></div>
+    @if (!lifecycle()) {
+      <p class="mt-5 text-sm text-muted">
+        Progress appears once the project's lifecycle has loaded.
       </p>
-      <h2 class="mt-2 text-xl text-text">Project lifecycle</h2>
+    }
+  </section>
+
+  @if (next(); as action) {
+    <section
+      class="bm-studio-card mt-6 grid gap-6 overflow-hidden p-4 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center"
+      aria-labelledby="next-title"
+    >
+      <div
+        class="relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-xl border border-border bg-bg-deep"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 400 175" class="size-full" fill="none">
+          <defs>
+            <pattern id="bm-plot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" stroke="currentColor" stroke-width="0.5" class="text-border" />
+            </pattern>
+          </defs>
+          <rect width="400" height="175" fill="url(#bm-plot-grid)" />
+          <path
+            d="M112 48 L268 30 L300 128 L132 146 Z"
+            class="text-accent"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-dasharray="8 6"
+            fill="currentColor"
+            fill-opacity="0.08"
+          />
+          <circle cx="206" cy="88" r="7" class="text-accent" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="px-2 pb-3 lg:px-4 lg:pb-0">
+        <p class="bm-eyebrow">Recommended next step</p>
+        <h2 id="next-title" class="bm-display bm-display-lg mt-3">{{ action.title }}</h2>
+        <p class="mt-3 max-w-md text-text">{{ action.description }}</p>
+        <a bmButton class="mt-6" [routerLink]="['/app/projects', item.id, action.segment]"
+          >{{ action.cta }} <bm-icon name="arrow-right" [size]="18"
+        /></a>
+      </div>
+    </section>
+  }
+
+  <section class="mt-12" aria-labelledby="tools-title">
+    <p class="bm-eyebrow">Your planning tools</p>
+    <h2 id="tools-title" class="bm-display bm-display-md mt-2">Planning workspace</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      @for (tool of tools; track tool.segment) {
+        <li>
+          <a
+            [routerLink]="['/app/projects', item.id, tool.segment]"
+            class="bm-studio-card bm-studio-card-hover flex h-full flex-col p-5 text-text no-underline"
+          >
+            <span class="text-accent"><bm-icon [name]="tool.icon" [size]="28" /></span>
+            <span class="mt-4 text-lg font-semibold">{{ tool.label }}</span>
+            <span class="mt-1 flex items-end justify-between gap-3 text-sm text-muted">
+              {{ tool.description }}
+              <span
+                class="flex size-7 shrink-0 items-center justify-center rounded-pill border border-border-strong text-text"
+                aria-hidden="true"
+                ><bm-icon name="arrow-right" [size]="14"
+              /></span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (lifecycle(); as flow) {
+    <section class="bm-studio-card mt-12 p-6 sm:p-8" aria-labelledby="lifecycle-title">
+      <p class="bm-eyebrow">Current stage · {{ codeLabel(flow.stage) }}</p>
+      <h2 id="lifecycle-title" class="bm-display bm-display-md mt-2">Project lifecycle</h2>
       <div class="mt-6 grid gap-8 lg:grid-cols-2">
         <ol class="divide-y divide-border border-y border-border">
           @for (milestone of flow.milestones; track milestone.code) {
             <li class="flex items-center justify-between gap-4 py-3 text-sm">
-              <span class="text-text">{{ milestone.code }}</span>
-              <span [class]="milestone.satisfied ? 'text-accent' : 'text-muted'">{{
-                milestone.satisfied ? 'Complete' : milestone.required ? 'Required' : 'Optional'
-              }}</span>
+              <span class="text-text">{{ codeLabel(milestone.code) }}</span>
+              <span
+                class="flex items-center gap-1.5"
+                [class.text-success]="milestone.satisfied"
+                [class.text-muted]="!milestone.satisfied"
+              >
+                @if (milestone.satisfied) {
+                  <bm-icon name="check-circle" [size]="16" />
+                }
+                {{
+                  milestone.satisfied ? 'Complete' : milestone.required ? 'Required' : 'Optional'
+                }}
+              </span>
             </li>
           }
         </ol>
         <div>
-          <h3 class="font-medium text-text">Next actions</h3>
+          <h3 class="font-semibold text-text">Next actions</h3>
           @if (flow.nextActions.length === 0) {
             <p class="mt-3 text-sm text-muted">No next actions were returned.</p>
           } @else {
             <ul class="mt-3 space-y-2 text-sm">
               @for (action of flow.nextActions; track action) {
                 <li>
-                  @if (actionLink(action); as item) {
+                  @if (actionLink(action); as link) {
                     <a
                       data-lifecycle-action
-                      [routerLink]="['/app/projects', item.id, item.segment]"
-                      >{{ item.label }}</a
+                      [routerLink]="['/app/projects', link.id, link.segment]"
+                      >{{ link.label }}</a
                     >
                   } @else {
                     <span class="text-muted">{{ action }}</span>
@@ -125,4 +189,26 @@
       </div>
     </section>
   }
+
+  <details id="manage" class="bm-studio-card mt-6 p-6 sm:p-8" [open]="manageOpen()">
+    <summary class="cursor-pointer text-lg font-semibold text-text">
+      Manage project
+      <span class="ml-2 text-sm font-normal text-muted">archive, restore, transfer, details</span>
+    </summary>
+    <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-3">
+      <div>
+        <dt class="text-muted">Created</dt>
+        <dd class="mt-1 text-text">{{ item.createdAtUtc | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Revision</dt>
+        <dd class="mt-1 text-text">{{ item.revision }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Project ID</dt>
+        <dd class="mt-1 font-mono break-all text-text">{{ item.id }}</dd>
+      </div>
+    </dl>
+    <bm-project-actions [project]="item" (changed)="project.set($event)" (reload)="load()" />
+  </details>
 }

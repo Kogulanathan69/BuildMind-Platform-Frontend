@@ -30,3 +30,15 @@ GLTFLoader and DRACOLoader were not needed: the model is procedural, so there ar
 **Rules:** only a public, URL-restricted `pk.` token in `public/config.json` at deploy time — never an `sk.` token, never committed. The saved land location is the customer's own pin (`source: UserSelected`, never verified), so no permanent geocoding is stored.
 
 **Action for the Team Captain:** confirm the Mapbox terms and the free-tier limits (map loads and temporary search requests per month) are acceptable, and set a URL restriction on the production token.
+
+## Customer studio photographs (branch feat/premium-customer-experience-v3)
+
+Three WebP crops of the same Pexels photograph already registered above (`public/assets/marketing/buildmind-villa-pexels-28915352.jpg`, Vero Benedini, Pexels License). No new source images.
+
+| File | Crop of the 2400 × 1601 original (left, top, right, bottom) → size | Bytes | SHA-256 | Used by |
+| --- | --- | --- | --- | --- |
+| `public/assets/studio/villa-wide.webp` | 0, 90, 2400, 940 → 1600 × 567 | 190,648 | `d2f8a8b87e55f61efdca79bf3e055153f24b1be35d00dd72faab92456490044f` | Overview hero, project studio header |
+| `public/assets/studio/villa-card.webp` | 420, 120, 2160, 1208 → 960 × 600 | 109,270 | `a7b4249b0b3a333111f02f6dc381a3c19e0ef3a55a1323678dca44e462da1bee` | Project cards, sidebar project tile |
+| `public/assets/studio/villa-portrait.webp` | 1050, 0, 2250, 1601 → 720 × 960 | 113,984 | `668c25ad46468865f805e297ed1d0a81338594156522831a13a3a7880fa83475` | Create project panel, sidebar footer |
+
+Every use is marked as an illustrative photo ("Illustrative photo" on project cards, a note on the overview). It is never presented as the customer's generated design.

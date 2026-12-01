@@ -1,0 +1,14 @@
+/* The radio is visually hidden; show keyboard focus on its card. */
+.bm-type-card:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.bm-type-card:has(input:checked) {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+.bm-type-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+}

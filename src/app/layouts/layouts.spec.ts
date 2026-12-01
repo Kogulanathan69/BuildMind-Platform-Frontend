@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AdminLayout } from './admin-layout/admin-layout';
 import { AuthLayout } from './auth-layout/auth-layout';
-import { CustomerLayout } from './customer-layout/customer-layout';
+import { CustomerLayout, projectIdFromUrl } from './customer-layout/customer-layout';
 import { ADMIN_NAV } from './parts/nav.model';
 import { AccountMenu } from './parts/account-menu';
 import { SkipLink } from './parts/skip-link';
@@ -47,12 +47,21 @@ describe('PublicLayout', () => {
   });
 });
 
+describe('projectIdFromUrl', () => {
+  it('finds the project in project URLs only', () => {
+    expect(projectIdFromUrl('/app/projects/p-1')).toBe('p-1');
+    expect(projectIdFromUrl('/app/projects/p-1/land?x=1')).toBe('p-1');
+    expect(projectIdFromUrl('/app/projects')).toBeNull();
+    expect(projectIdFromUrl('/app/dashboard')).toBeNull();
+  });
+});
+
 describe('CustomerLayout', () => {
   it('shows the main nav and a neutral account label when no user is known', async () => {
     const { el } = await render(CustomerLayout);
     const navText = el.querySelector('nav[aria-label="Main"]')?.textContent ?? '';
-    expect(navText).toContain('Dashboard');
-    expect(navText).toContain('My Projects');
+    expect(navText).toContain('Overview');
+    expect(navText).toContain('My projects');
     expect(navText).not.toContain('Saved Ideas');
     expect(el.querySelector('bm-account-menu')?.textContent).toContain('Account');
   });

@@ -118,6 +118,8 @@
   --color-mk-chalk: #f5f1e8;
   --color-mk-silver: #b5bcbc;
   --color-mk-charcoal-line: #303a3c;
+  --color-mk-sage: #79a88b;
+  --color-mk-clay: #d87570;
 
   /* Existing public utility aliases. These can be remapped inside an editorial section. */
   --color-mk-navy: var(--color-mk-cinema);

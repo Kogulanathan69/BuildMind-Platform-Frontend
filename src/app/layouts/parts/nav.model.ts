@@ -16,17 +16,37 @@ export interface NavGroup {
 }
 
 /**
- * Customer navigation. Routes are the approved proposals from the plan; they resolve once
- * module A registers them (step 8 onward). "Saved Ideas" from the mockups is left out until the
- * Team Captain decides its content source.
+ * Customer studio navigation. Only destinations that exist are listed: "My designs" and a standalone
+ * "Reports" page from the mockups have no route of their own (designs and reports live inside each
+ * project), so they appear in the project menu instead.
  */
 export const CUSTOMER_NAV: readonly NavItem[] = [
-  { label: 'Dashboard', link: '/app/dashboard', icon: 'home' },
-  { label: 'My Projects', link: '/app/projects', icon: 'layers' },
+  { label: 'Overview', link: '/app/dashboard', icon: 'grid' },
+  { label: 'My projects', link: '/app/projects', icon: 'folder' },
+];
+
+/** Account and help entries in the studio sidebar. Support opens the public contact page. */
+export const CUSTOMER_PREFERENCES_NAV: readonly NavItem[] = [
+  { label: 'My account', link: '/app/profile', icon: 'user' },
+  { label: 'Plans and credits', link: '/app/plans', icon: 'layers' },
+  { label: 'Notifications', link: '/app/notifications', icon: 'bell' },
+  { label: 'Help and support', link: '/contact', icon: 'help-circle' },
+];
+
+/** Project-scoped studio menu, shown while a project is open. `link` is relative to the project. */
+export const CUSTOMER_PROJECT_NAV: readonly NavItem[] = [
+  { label: 'Project overview', link: '', icon: 'home', exact: true },
+  { label: 'Survey plan', link: 'survey', icon: 'upload' },
+  { label: 'Land and location', link: 'land', icon: 'map-pin' },
+  { label: 'Home requirements', link: 'requirements', icon: 'check-circle' },
+  { label: 'AI layouts', link: 'generation', icon: 'sparkles' },
+  { label: 'Reports', link: 'reports', icon: 'file-text' },
+  { label: 'Regulation evidence', link: 'regulations', icon: 'shield' },
+  { label: 'Architect review', link: 'review', icon: 'users' },
 ];
 
 export const CUSTOMER_PRIMARY_ACTION: NavItem = {
-  label: 'New Project',
+  label: 'New project',
   link: '/app/start',
   icon: 'plus',
 };

@@ -1,83 +1,174 @@
 <bm-skip-link />
-<header class="sticky top-0 z-30 border-b border-border bg-bg-deep/90 backdrop-blur">
-  <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-    <button
-      type="button"
-      class="-ml-2 flex size-11 items-center justify-center rounded-md text-text md:hidden"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="menuOpen.set(true)"
-    >
-      <bm-icon name="menu" [size]="24" label="Open navigation" />
-    </button>
-    <bm-brand-logo link="/app/dashboard" [showTagline]="false" />
+<div class="bm-studio-theme flex min-h-dvh flex-col bg-bg text-text">
+  <header class="sticky top-0 z-30 border-b border-border bg-bg-deep/95 backdrop-blur">
+    <div class="flex h-18 items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <button
+        type="button"
+        class="-ml-2 flex size-11 items-center justify-center rounded-md text-text lg:hidden"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(true)"
+      >
+        <bm-icon name="menu" [size]="24" label="Open navigation" />
+      </button>
+      <bm-brand-logo link="/app/dashboard" [showTagline]="true" />
+      <span class="mx-3 hidden h-8 w-px bg-border xl:block" aria-hidden="true"></span>
+      <p class="hidden text-xs font-medium tracking-[0.3em] text-muted uppercase xl:block">
+        AI architectural planning studio
+      </p>
 
-    <nav aria-label="Main" class="ml-6 hidden md:block">
-      <ul class="flex items-center gap-1">
+      <div class="ml-auto flex items-center gap-1 sm:gap-2">
+        <a bmButton size="sm" [routerLink]="primary.link" class="mr-2 max-sm:hidden">
+          <bm-icon [name]="primary.icon" [size]="18" />{{ primary.label }}
+        </a>
+        <a
+          routerLink="/app/notifications"
+          class="relative flex size-11 items-center justify-center rounded-pill text-muted hover:text-text"
+        >
+          <bm-icon name="bell" [size]="22" [label]="notificationLabel()" />
+          @if ((notificationCount() ?? 0) > 0) {
+            <span
+              class="absolute top-1.5 right-1.5 flex min-w-4.5 items-center justify-center rounded-pill bg-accent px-1 text-[0.65rem] font-bold text-on-accent"
+              aria-hidden="true"
+            >
+              {{ notificationCount() }}
+            </span>
+          }
+        </a>
+        <bm-account-menu [userName]="userName()" [items]="accountNav" (signOut)="signOut.emit()" />
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <aside
+      class="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-68 shrink-0 flex-col overflow-y-auto border-r border-border bg-bg-deep lg:flex"
+      aria-label="Studio"
+    >
+      <ng-container [ngTemplateOutlet]="menus" [ngTemplateOutletContext]="{ close: false }" />
+      <div class="relative mt-auto h-48 shrink-0 overflow-hidden" aria-hidden="true">
+        <img
+          src="assets/studio/villa-portrait.webp"
+          alt=""
+          loading="lazy"
+          width="720"
+          height="960"
+          class="absolute inset-0 size-full object-cover object-top opacity-35"
+        />
+        <div
+          class="absolute inset-0 bg-linear-to-b from-bg-deep via-bg-deep/40 to-transparent"
+        ></div>
+      </div>
+    </aside>
+
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="min-w-0 flex-1 px-4 py-6 focus:outline-none sm:px-8 sm:py-8 xl:px-12 xl:py-10"
+    >
+      <div class="mx-auto w-full max-w-[88rem]">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+  <bm-drawer [(open)]="menuOpen" label="Navigation">
+    <div>
+      <a bmButton [block]="true" [routerLink]="primary.link" (click)="menuOpen.set(false)">
+        <bm-icon [name]="primary.icon" [size]="18" />{{ primary.label }}
+      </a>
+      <ng-container [ngTemplateOutlet]="menus" [ngTemplateOutletContext]="{ close: true }" />
+    </div>
+  </bm-drawer>
+</div>
+
+<ng-template #menus let-close="close">
+  <div class="flex flex-col gap-7 px-4 py-6">
+    @if (projectId()) {
+      <div>
+        <p class="px-3 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase">
+          My project
+        </p>
+        <a
+          [routerLink]="projectLink('')"
+          class="mt-3 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline hover:border-accent"
+          (click)="close && menuOpen.set(false)"
+        >
+          <img
+            src="assets/studio/villa-card.webp"
+            alt=""
+            width="48"
+            height="48"
+            class="size-12 shrink-0 rounded-md object-cover"
+          />
+          <span class="min-w-0">
+            <span class="block truncate text-sm font-semibold">{{
+              projectName()?.name ?? 'This project'
+            }}</span>
+            @if (projectName()?.location; as loc) {
+              <span class="block truncate text-xs text-muted">{{ loc }}</span>
+            }
+          </span>
+        </a>
+        <nav aria-label="Project" class="mt-3">
+          <ul class="flex flex-col gap-0.5">
+            @for (item of projectNav; track item.label) {
+              <li>
+                <a
+                  [routerLink]="projectLink(item.link)"
+                  routerLinkActive="bg-accent/15 text-accent! font-semibold"
+                  [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                  ariaCurrentWhenActive="page"
+                  class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+                  (click)="close && menuOpen.set(false)"
+                >
+                  <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+      </div>
+    }
+
+    <nav aria-label="Main">
+      <p class="px-3 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase">
+        Workspace
+      </p>
+      <ul class="mt-3 flex flex-col gap-0.5">
         @for (item of nav; track item.link) {
           <li>
             <a
               [routerLink]="item.link"
-              routerLinkActive="bg-surface-raised text-text"
+              routerLinkActive="bg-accent/15 text-accent! font-semibold"
+              [routerLinkActiveOptions]="{ exact: !!projectId() || !!item.exact }"
               ariaCurrentWhenActive="page"
-              class="flex items-center gap-2 rounded-pill px-4 py-2 text-sm text-muted no-underline hover:text-text"
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+              (click)="close && menuOpen.set(false)"
             >
-              <bm-icon [name]="item.icon" [size]="18" />{{ item.label }}
+              <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+      <p
+        class="mt-7 border-t border-border px-3 pt-6 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase"
+      >
+        Preferences
+      </p>
+      <ul class="mt-3 flex flex-col gap-0.5">
+        @for (item of preferences; track item.link) {
+          <li>
+            <a
+              [routerLink]="item.link"
+              routerLinkActive="bg-accent/15 text-accent! font-semibold"
+              ariaCurrentWhenActive="page"
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+              (click)="close && menuOpen.set(false)"
+            >
+              <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
             </a>
           </li>
         }
       </ul>
     </nav>
-
-    <div class="ml-auto flex items-center gap-2 sm:gap-3">
-      <a bmButton size="sm" [routerLink]="primary.link" class="max-sm:hidden">
-        <bm-icon [name]="primary.icon" [size]="18" />{{ primary.label }}
-      </a>
-      <a
-        routerLink="/app/notifications"
-        class="relative flex size-11 items-center justify-center rounded-pill text-muted hover:text-text"
-      >
-        <bm-icon name="bell" [size]="22" [label]="notificationLabel()" />
-        @if ((notificationCount() ?? 0) > 0) {
-          <span
-            class="absolute top-1.5 right-1.5 flex min-w-4.5 items-center justify-center rounded-pill bg-danger px-1 text-[0.65rem] font-bold text-on-accent"
-            aria-hidden="true"
-          >
-            {{ notificationCount() }}
-          </span>
-        }
-      </a>
-      <bm-account-menu [userName]="userName()" [items]="accountNav" (signOut)="signOut.emit()" />
-    </div>
   </div>
-</header>
-
-<bm-drawer [(open)]="menuOpen" label="Navigation">
-  <a bmButton [block]="true" [routerLink]="primary.link" (click)="menuOpen.set(false)">
-    <bm-icon [name]="primary.icon" [size]="18" />{{ primary.label }}
-  </a>
-  <nav aria-label="Main" class="mt-4">
-    <ul class="flex flex-col gap-1">
-      @for (item of nav; track item.link) {
-        <li>
-          <a
-            [routerLink]="item.link"
-            routerLinkActive="bg-surface-raised text-text"
-            ariaCurrentWhenActive="page"
-            class="flex items-center gap-3 rounded-md px-3 py-3 text-muted no-underline hover:text-text"
-            (click)="menuOpen.set(false)"
-          >
-            <bm-icon [name]="item.icon" [size]="20" />{{ item.label }}
-          </a>
-        </li>
-      }
-    </ul>
-  </nav>
-</bm-drawer>
-
-<main
-  id="main-content"
-  tabindex="-1"
-  class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none sm:px-6 sm:py-8"
->
-  <router-outlet />
-</main>
+</ng-template>

@@ -1,0 +1,26 @@
+<section id="how-it-works" aria-labelledby="how-heading" class="scroll-mt-20 py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <bm-section-heading
+      headingId="how-heading"
+      eyebrow="How BuildMind works"
+      heading="Six steps from survey to a plan you can discuss"
+      intro="You stay in control at every step: BuildMind proposes, you review, and nothing is final until you confirm it."
+    />
+    <ol class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="rounded-xl border border-mk-line bg-mk-surface-2 p-6">
+          <div class="flex items-center gap-3">
+            <span
+              class="flex size-11 items-center justify-center rounded-pill border border-mk-cyan/60 text-mk-cyan"
+            >
+              <bm-icon [name]="step.icon" [size]="20" />
+            </span>
+            <span class="font-mono text-sm text-mk-muted">Step {{ i + 1 }}</span>
+          </div>
+          <h3 class="mt-4 text-lg font-semibold text-mk-white">{{ step.title }}</h3>
+          <p class="mt-2 text-sm text-mk-muted">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

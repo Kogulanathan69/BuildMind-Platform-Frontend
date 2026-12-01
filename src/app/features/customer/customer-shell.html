@@ -1,0 +1,5 @@
+<bm-customer-layout
+  [userName]="session.user()?.displayName ?? null"
+  [notificationCount]="unread()"
+  (signOut)="signOut()"
+/>

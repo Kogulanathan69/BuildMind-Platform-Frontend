@@ -1,0 +1,87 @@
+<section class="mt-12 border-t border-border pt-8" aria-labelledby="project-actions-heading">
+  <h2 id="project-actions-heading" class="text-xl text-text">Project actions</h2>
+  @if (done(); as message) {
+    <bm-form-alert class="mt-4" tone="success" [message]="message" />
+  }
+  @if (problem(); as p) {
+    <div class="mt-4">
+      <bm-form-alert tone="error" [heading]="p.heading" [message]="p.message" />
+      @if (p.reload) {
+        <button
+          class="mt-3"
+          bmButton
+          size="sm"
+          variant="secondary"
+          type="button"
+          (click)="reload.emit()"
+        >
+          Reload the project
+        </button>
+      }
+    </div>
+  }
+  <div class="mt-5 grid gap-8 lg:grid-cols-2">
+    <div>
+      <h3 class="font-medium text-text">
+        {{ archived() ? 'Restore this project' : 'Archive this project' }}
+      </h3>
+      <p class="mt-2 text-sm text-muted">
+        {{
+          archived()
+            ? 'Restoring puts the project back in your active list, as it was.'
+            : 'Archiving hides the project from your active list. Nothing is deleted, and you can restore it later.'
+        }}
+      </p>
+      <button
+        class="mt-4"
+        bmButton
+        variant="secondary"
+        type="button"
+        [loading]="busy() === 'archive'"
+        [disabled]="!!busy()"
+        (click)="toggleArchive()"
+      >
+        {{ archived() ? 'Restore project' : 'Archive project' }}
+      </button>
+    </div>
+    <div>
+      <h3 class="font-medium text-text">Transfer ownership</h3>
+      <p class="mt-2 text-sm text-muted">
+        Give this project to another BuildMind account. You will no longer be able to open it.
+      </p>
+      <label class="mt-4 block text-sm text-muted" for="new-owner">New owner’s account ID</label>
+      <input
+        id="new-owner"
+        class="mt-1 h-11 w-full rounded-md border border-border bg-surface px-3 font-mono text-sm text-text"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        [attr.aria-invalid]="touched() && !!ownerProblem() ? 'true' : null"
+        aria-describedby="new-owner-help"
+        [ngModel]="newOwner()"
+        (ngModelChange)="newOwner.set($event); touched.set(true)"
+      />
+      <p
+        id="new-owner-help"
+        class="mt-1 text-xs"
+        [class.text-danger]="touched() && !!ownerProblem()"
+        [class.text-muted]="!(touched() && !!ownerProblem())"
+      >
+        {{
+          touched() && ownerProblem() ? ownerProblem() : 'Ask the new owner for their account ID.'
+        }}
+      </p>
+      <button
+        class="mt-4"
+        bmButton
+        variant="danger"
+        type="button"
+        [loading]="busy() === 'transfer'"
+        [disabled]="!!busy() || !!ownerProblem()"
+        (click)="transfer()"
+      >
+        Transfer project
+      </button>
+    </div>
+  </div>
+</section>

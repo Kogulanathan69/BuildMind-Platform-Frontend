@@ -750,8 +750,21 @@ export function drawingSheets(input: SheetInput): Uint8Array {
       page.gray(0).polygon(pts(wp.points).map(T), 'fill');
     // building-to-boundary offsets (measured, not regulatory)
     page.gray(0.2).lineWidth(0.12);
+    // BL-14: an offset whose line would cross a parking bay or path is not drawn (the element is dimensioned by its legend).
+    const blocked = (input.siteElements ?? []).map((el) => el.polygon);
+    const crosses = (a: Point, b: Point) =>
+      blocked.some((poly) =>
+        poly.some((p, i) => {
+          const q = poly[(i + 1) % poly.length]!;
+          const d = (b.x - a.x) * (q.y - p.y) - (b.y - a.y) * (q.x - p.x);
+          if (Math.abs(d) < 1e-12) return false;
+          const t = ((p.x - a.x) * (q.y - p.y) - (p.y - a.y) * (q.x - p.x)) / d;
+          const u = ((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / d;
+          return t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6;
+        }),
+      );
     for (const o of boundaryOffsets(groundOutline(floors[0]), land)) {
-      if (o.distanceM < 0.05) continue;
+      if (o.distanceM < 0.05 || crosses(o.from, o.to)) continue;
       const a = T(o.from);
       const b = T(o.to);
       page.line(a, b);

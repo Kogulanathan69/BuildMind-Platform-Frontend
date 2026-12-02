@@ -495,7 +495,10 @@ describe('PlanPage editing', () => {
     it('never calls the layout approved or compliant', async () => {
       await render();
       await nudgeBedroom();
-      expect(text()).not.toMatch(/\b(approved by|compliant|vastu|cost|3d)\b/i);
+      // Scope change (Team Captain directive, 2026-12-02): a concept 3D model is now in scope; the page must
+      // still never claim approval, compliance, Vastu or cost.
+      expect(text()).not.toMatch(/\b(approved by|compliant|vastu|cost)\b/i);
+      expect(text()).toContain('not a structural design');
       expect(text()).toContain('not an approved building drawing');
     });
   });

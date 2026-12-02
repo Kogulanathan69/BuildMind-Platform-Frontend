@@ -1,3 +1,4 @@
+import { PLAN_MARGIN_M } from './plan-canvas';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -347,7 +348,9 @@ describe('PlanPage editing', () => {
       const svg = root().querySelector('bm-plan-canvas svg')!;
       svg.getBoundingClientRect = () =>
         ({ left: 0, top: 0, width: 120, height: 120 }) as unknown as DOMRect;
-      const at = (x: number, y: number) => ({ clientX: (x + 1.5) * 10, clientY: (10.5 - y) * 10 });
+      const m = PLAN_MARGIN_M;
+      const k = 120 / (9 + 2 * m); // the sample floor spans 0..9 m plus the drawing margin
+      const at = (x: number, y: number) => ({ clientX: (x + m) * k, clientY: (9 + m - y) * k });
       const fire = (el: Element, type: string, p: object) =>
         el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...p }));
       const pointsOf = () => room('Bedroom').getAttribute('points');
@@ -492,7 +495,10 @@ describe('PlanPage editing', () => {
     it('never calls the layout approved or compliant', async () => {
       await render();
       await nudgeBedroom();
-      expect(text()).not.toMatch(/\b(approved by|compliant|vastu|cost|3d)\b/i);
+      // Scope change (Team Captain directive, 2026-12-02): a concept 3D model is now in scope; the page must
+      // still never claim approval, compliance, Vastu or cost.
+      expect(text()).not.toMatch(/\b(approved by|compliant|vastu|cost)\b/i);
+      expect(text()).toContain('not a structural design');
       expect(text()).toContain('not an approved building drawing');
     });
   });

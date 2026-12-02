@@ -58,6 +58,7 @@
             [editable]="step() === 'idle'"
             [neighborPolicy]="neighborPolicy()"
             [zoom]="zoom()"
+            [schedule]="true"
             (selectionChange)="select($event)"
             (intent)="submit(item, $event)"
           />
@@ -78,6 +79,8 @@
         wall, or drag a door or window along its wall. With a room focused, the arrow keys move it
         by 10 cm (1 m with Shift). The forms offer every change without dragging.
       </p>
+      <bm-plan-exports [plan]="item" />
+      <bm-building-3d [floors]="item.geometry.floors" />
     </section>
     <aside class="bm-studio-card h-fit p-6">
       <h2 class="bm-display bm-display-md">Plan properties</h2>

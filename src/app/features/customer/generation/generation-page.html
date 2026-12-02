@@ -104,7 +104,7 @@
                 <div>
                   <h3 class="text-xl text-text">Alternative {{ candidate.ordinal }}</h3>
                   <p class="mt-1 text-sm text-muted">
-                    Rank {{ candidate.rank }} · {{ candidate.metrics.floorAreaM2 }} m² floor area ·
+                    Rank {{ candidate.rank }} · {{ grossArea(candidate) }} gross floor area ·
                     {{ candidate.metrics.roomCount }} rooms
                   </p>
                 </div>
@@ -116,9 +116,32 @@
                 >
               </div>
               <div class="mt-4">
+                @if (candidate.geometry.floors.length > 1) {
+                  <div
+                    class="mb-2 flex gap-2"
+                    role="group"
+                    [attr.aria-label]="'Floors of alternative ' + candidate.ordinal"
+                  >
+                    @for (f of candidate.geometry.floors; track f.id) {
+                      <button
+                        type="button"
+                        class="bm-plan-layer"
+                        [attr.aria-pressed]="firstFloor(candidate)?.level === f.level"
+                        (click)="showLevel(candidate, f.level)"
+                      >
+                        {{ levelName(f.level) }}
+                      </button>
+                    }
+                  </div>
+                }
                 <bm-plan-canvas
                   [floor]="firstFloor(candidate)"
-                  [label]="'Floor plan for alternative ' + candidate.ordinal"
+                  [label]="
+                    levelName(firstFloor(candidate)?.level ?? 0) +
+                    ' plan for alternative ' +
+                    candidate.ordinal
+                  "
+                  [schedule]="true"
                 />
               </div>
               @if (candidate.validation.diagnostics.length) {

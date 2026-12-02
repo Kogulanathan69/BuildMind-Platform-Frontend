@@ -25,6 +25,8 @@ import {
   PlanRevision,
   ProjectPlan,
 } from '../customer-api';
+import { PlanExports } from './plan-exports';
+import { Building3d } from './building-3d';
 import { PlanCanvas, PlanSelection } from './plan-canvas';
 import { PlanCommandPanel } from './plan-command-panel';
 import { PlanEditApi } from './plan-edit-api';
@@ -37,6 +39,8 @@ type EditStep = 'idle' | 'previewing' | 'review';
 @Component({
   selector: 'bm-plan-page',
   imports: [
+    PlanExports,
+    Building3d,
     FormsModule,
     RouterLink,
     Button,

@@ -1,13 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SAMPLE, sampleFloor } from '../../../shared/plan/plan-sample';
-import { PlanCanvas, PlanSelection } from './plan-canvas';
+import { PLAN_MARGIN_M, PlanCanvas, PlanSelection } from './plan-canvas';
 import { PlanIntent } from './plan-intents';
 
 /**
  * The sample floor spans 0..9 m both ways, so the canvas viewBox is (-1.5, -10.5, 12, 12). The svg is
  * given a 120 px square box, so one metre is 10 px: (x, y) metres is ((x+1.5)*10, (10.5-y)*10) px.
  */
-const px = (x: number, y: number) => ({ clientX: (x + 1.5) * 10, clientY: (10.5 - y) * 10 });
+// The sample floor spans 0..9 m; the 120 px test canvas shows it plus PLAN_MARGIN_M on each side.
+const M = PLAN_MARGIN_M;
+const S = 120 / (9 + 2 * M);
+const px = (x: number, y: number) => ({ clientX: (x + M) * S, clientY: (9 + M - y) * S });
 
 function mouse(
   target: Element,

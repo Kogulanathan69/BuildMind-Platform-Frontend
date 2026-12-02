@@ -1,0 +1,14 @@
+.bm-3d-viewport {
+  width: 100%;
+  min-height: 20rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-plan-sheet);
+}
+
+.bm-projection img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  background: var(--color-plan-sheet);
+}

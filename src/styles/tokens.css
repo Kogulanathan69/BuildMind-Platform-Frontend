@@ -52,6 +52,13 @@
   /* 2D drawing surface (plan paper) */
   --color-paper: #f7f4ee;
   --color-ink: #0b1626;
+  /* Architectural drawing (CAD-style, readability first) */
+  --color-plan-sheet: #fdfbf6;
+  --color-plan-room: #ffffff;
+  --color-plan-circulation: #f1ede4;
+  --color-plan-wall-interior: #4b4f57;
+  --color-plan-line: #5d6168;
+  --color-plan-furniture: #8a8d93;
 
   /* Utility */
   --color-transparent: transparent;

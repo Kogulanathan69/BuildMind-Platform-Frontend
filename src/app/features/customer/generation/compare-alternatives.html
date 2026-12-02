@@ -38,6 +38,7 @@
               <bm-plan-canvas
                 [floor]="column.candidate.geometry.floors[0]"
                 [label]="'Floor plan for alternative ' + column.candidate.ordinal"
+                [compact]="true"
               />
             </div>
             @if (column.figures; as f) {

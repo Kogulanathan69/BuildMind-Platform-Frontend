@@ -1,4 +1,36 @@
-<div class="overflow-auto border border-border bg-paper p-4">
+@if (!compact()) {
+  <div class="mb-2 flex flex-wrap items-center gap-2" role="group" aria-label="Drawing layers">
+    <button
+      type="button"
+      class="bm-plan-layer"
+      [attr.aria-pressed]="layers().furniture"
+      (click)="toggleLayer('furniture')"
+    >
+      Furniture
+    </button>
+    <button
+      type="button"
+      class="bm-plan-layer"
+      [attr.aria-pressed]="layers().dimensions"
+      (click)="toggleLayer('dimensions')"
+    >
+      Dimensions
+    </button>
+    <button
+      type="button"
+      class="bm-plan-layer"
+      [attr.aria-pressed]="layers().labels"
+      (click)="toggleLayer('labels')"
+    >
+      Room labels
+    </button>
+    <button type="button" class="bm-plan-layer" (click)="fullScreen()">Full screen</button>
+    <span class="ms-auto text-xs text-muted"
+      >Metres, to wall centres · Concept only, not for construction</span
+    >
+  </div>
+}
+<div class="bm-plan-sheet overflow-auto border border-border p-2">
   <svg
     #svg
     class="block min-h-[22rem] touch-none select-none"
@@ -16,11 +48,13 @@
       @for (room of floor()?.rooms ?? []; track room.id) {
         <polygon
           [attr.points]="points(room.polygon)"
-          class="outline-none focus-visible:[stroke:var(--color-ink)]"
+          class="outline-none focus-visible:[stroke:var(--color-accent-strong)]"
           [class.cursor-move]="editable()"
           [attr.fill]="roomFill(room)"
-          stroke="var(--color-accent-strong)"
-          [attr.stroke-width]="isSelected('room', room.id) ? 0.14 : 0.06"
+          [attr.stroke]="
+            isSelected('room', room.id) ? 'var(--color-accent-strong)' : 'var(--color-transparent)'
+          "
+          [attr.stroke-width]="isSelected('room', room.id) ? 0.12 : 0.02"
           tabindex="0"
           role="button"
           [attr.aria-pressed]="isSelected('room', room.id)"
@@ -29,24 +63,86 @@
           (keydown)="onRoomKey($event, room)"
         />
       }
+
+      @if (layers().furniture) {
+        <g
+          class="pointer-events-none"
+          fill="none"
+          stroke="var(--color-plan-furniture)"
+          stroke-width="0.025"
+          data-layer="furniture"
+        >
+          @for (m of furniture().marks; track $index) {
+            @switch (m.kind) {
+              @case ('rect') {
+                <rect
+                  [attr.x]="m.r.x0"
+                  [attr.y]="m.r.y0"
+                  [attr.width]="m.r.x1 - m.r.x0"
+                  [attr.height]="m.r.y1 - m.r.y0"
+                  [attr.rx]="m.rx ?? 0"
+                />
+              }
+              @case ('line') {
+                <line
+                  [attr.x1]="m.from.x"
+                  [attr.y1]="m.from.y"
+                  [attr.x2]="m.to.x"
+                  [attr.y2]="m.to.y"
+                />
+              }
+              @case ('ellipse') {
+                <ellipse [attr.cx]="m.c.x" [attr.cy]="m.c.y" [attr.rx]="m.rx" [attr.ry]="m.ry" />
+              }
+            }
+          }
+        </g>
+      }
+
+      <g
+        class="pointer-events-none"
+        stroke="var(--color-plan-line)"
+        stroke-width="0.025"
+        data-layer="stairs"
+      >
+        @for (stair of stairs(); track stair.id) {
+          @for (t of stair.treads; track $index) {
+            <line [attr.x1]="t.from.x" [attr.y1]="t.from.y" [attr.x2]="t.to.x" [attr.y2]="t.to.y" />
+          }
+          <line
+            [attr.x1]="stair.arrowFrom.x"
+            [attr.y1]="stair.arrowFrom.y"
+            [attr.x2]="stair.arrowTo.x"
+            [attr.y2]="stair.arrowTo.y"
+            stroke-width="0.035"
+          />
+          <circle
+            [attr.cx]="stair.arrowFrom.x"
+            [attr.cy]="stair.arrowFrom.y"
+            r="0.07"
+            fill="var(--color-plan-line)"
+          />
+        }
+      </g>
+
+      <!-- Wall bodies: solid exterior, darker-grey interior, cut at every opening -->
+      <g class="pointer-events-none" data-layer="walls">
+        @for (piece of walls(); track piece.id) {
+          <path
+            [attr.d]="wallPath(piece.points)"
+            [attr.fill]="piece.exterior ? 'var(--color-ink)' : 'var(--color-plan-wall-interior)'"
+          />
+        }
+      </g>
+
       @for (wall of floor()?.walls ?? []; track wall.id) {
         <line
           [attr.x1]="wall.start.x"
           [attr.y1]="wall.start.y"
           [attr.x2]="wall.end.x"
           [attr.y2]="wall.end.y"
-          stroke="var(--color-ink)"
-          [attr.stroke-width]="Math.max(0.12, wall.thickness)"
-          stroke-linecap="square"
-          class="pointer-events-none"
-        />
-        <line
-          [attr.x1]="wall.start.x"
-          [attr.y1]="wall.start.y"
-          [attr.x2]="wall.end.x"
-          [attr.y2]="wall.end.y"
           stroke="var(--color-transparent)"
-          stroke-width="0.5"
+          stroke-width="0.4"
           class="cursor-pointer outline-none"
           tabindex="0"
           role="button"
@@ -62,11 +158,43 @@
             [attr.x2]="wall.end.x"
             [attr.y2]="wall.end.y"
             stroke="var(--color-accent-strong)"
-            stroke-width="0.12"
+            [attr.stroke-width]="Math.max(0.12, wall.thickness)"
             class="pointer-events-none"
           />
         }
       }
+
+      <!-- Doors: leaf and swing arc; windows: jambs and glazing -->
+      <g class="pointer-events-none" fill="none" stroke="var(--color-ink)" data-layer="openings">
+        @for (door of doors(); track door.id) {
+          <line
+            [attr.x1]="door.hinge.x"
+            [attr.y1]="door.hinge.y"
+            [attr.x2]="door.leafEnd.x"
+            [attr.y2]="door.leafEnd.y"
+            stroke-width="0.04"
+            data-door-leaf
+          />
+          <path
+            [attr.d]="arc(door)"
+            stroke-width="0.02"
+            stroke-dasharray="0.08 0.05"
+            data-door-swing
+          />
+        }
+        @for (window of windows(); track window.id) {
+          @for (l of window.lines; track $index) {
+            <line
+              [attr.x1]="l.from.x"
+              [attr.y1]="l.from.y"
+              [attr.x2]="l.to.x"
+              [attr.y2]="l.to.y"
+              stroke-width="0.02"
+            />
+          }
+        }
+      </g>
+
       @for (opening of floor()?.openings ?? []; track opening.id) {
         @if (openingSegment(opening); as seg) {
           <line
@@ -74,19 +202,13 @@
             [attr.y1]="seg.from.y"
             [attr.x2]="seg.to.x"
             [attr.y2]="seg.to.y"
-            stroke="var(--color-paper)"
-            stroke-width="0.34"
-            class="pointer-events-none"
-          />
-          <line
-            [attr.x1]="seg.from.x"
-            [attr.y1]="seg.from.y"
-            [attr.x2]="seg.to.x"
-            [attr.y2]="seg.to.y"
-            stroke="var(--color-accent-strong)"
-            [attr.stroke-width]="isSelected('opening', opening.id) ? 0.3 : 0.2"
-            [attr.stroke-dasharray]="opening.type === 'window' ? '0.25 0.15' : null"
-            class="cursor-pointer outline-none focus-visible:[stroke:var(--color-ink)]"
+            [attr.stroke]="
+              isSelected('opening', opening.id)
+                ? 'var(--color-accent-strong)'
+                : 'var(--color-transparent)'
+            "
+            [attr.stroke-width]="isSelected('opening', opening.id) ? 0.3 : 0.34"
+            class="cursor-pointer outline-none focus-visible:[stroke:var(--color-accent-strong)]"
             tabindex="0"
             role="button"
             [attr.aria-pressed]="isSelected('opening', opening.id)"
@@ -96,6 +218,59 @@
           />
         }
       }
+
+      @if (layers().dimensions) {
+        <g
+          class="pointer-events-none"
+          stroke="var(--color-plan-line)"
+          stroke-width="0.018"
+          data-layer="dimensions"
+        >
+          @for (d of dimensions(); track $index) {
+            <line [attr.x1]="d.from.x" [attr.y1]="d.from.y" [attr.x2]="d.to.x" [attr.y2]="d.to.y" />
+            @for (e of d.extensions; track $index) {
+              <line
+                [attr.x1]="e.from.x"
+                [attr.y1]="e.from.y"
+                [attr.x2]="e.to.x"
+                [attr.y2]="e.to.y"
+              />
+            }
+            <!-- architectural slash ticks -->
+            <line
+              [attr.x1]="d.from.x - 0.1"
+              [attr.y1]="d.from.y - 0.1"
+              [attr.x2]="d.from.x + 0.1"
+              [attr.y2]="d.from.y + 0.1"
+              stroke-width="0.035"
+            />
+            <line
+              [attr.x1]="d.to.x - 0.1"
+              [attr.y1]="d.to.y - 0.1"
+              [attr.x2]="d.to.x + 0.1"
+              [attr.y2]="d.to.y + 0.1"
+              stroke-width="0.035"
+            />
+          }
+        </g>
+      }
+
+      @if (floor()?.rooms?.length) {
+        <g class="pointer-events-none" data-layer="scale-bar">
+          @for (t of scaleBar().ticks; track $index) {
+            <rect
+              [attr.x]="scaleBar().x + t"
+              [attr.y]="scaleBar().y"
+              [attr.width]="$last ? 0 : scaleBar().length / 2"
+              height="0.12"
+              [attr.fill]="$index % 2 === 0 ? 'var(--color-ink)' : 'var(--color-plan-sheet)'"
+              stroke="var(--color-ink)"
+              stroke-width="0.02"
+            />
+          }
+        </g>
+      }
+
       @if (editable()) {
         @if (selectedRoom(); as room) {
           @if (rectangle(room)) {
@@ -136,7 +311,7 @@
             <polygon
               [attr.points]="points(g.points)"
               fill="none"
-              stroke="var(--color-ink)"
+              stroke="var(--color-accent-strong)"
               stroke-width="0.1"
               stroke-dasharray="0.3 0.2"
               class="pointer-events-none"
@@ -149,7 +324,7 @@
               [attr.y1]="g.from.y"
               [attr.x2]="g.to.x"
               [attr.y2]="g.to.y"
-              stroke="var(--color-ink)"
+              stroke="var(--color-accent-strong)"
               stroke-width="0.14"
               stroke-dasharray="0.3 0.2"
               class="pointer-events-none"
@@ -159,18 +334,110 @@
         }
       }
     </g>
-    @for (room of floor()?.rooms ?? []; track room.id) {
+
+    @if (layers().labels) {
+      @for (l of labels(); track l.id) {
+        <text
+          class="bm-plan-text pointer-events-none"
+          [attr.x]="l.at.x"
+          [attr.y]="-l.at.y - ((l.lines.length - 1) * l.size * 1.25) / 2"
+          text-anchor="middle"
+          dominant-baseline="middle"
+          [attr.font-size]="l.size"
+        >
+          @for (line of l.lines; track $index) {
+            <tspan
+              [attr.x]="l.at.x"
+              [attr.dy]="$first ? 0 : l.size * 1.25"
+              [attr.font-weight]="$first ? 600 : 400"
+            >
+              {{ line }}
+            </tspan>
+          }
+        </text>
+      }
+    }
+    @if (layers().dimensions) {
+      @for (d of dimensions(); track $index) {
+        <text
+          class="bm-plan-text pointer-events-none"
+          [attr.x]="d.textAt.x"
+          [attr.y]="-d.textAt.y"
+          [attr.transform]="
+            d.vertical ? 'rotate(-90 ' + d.textAt.x + ' ' + -d.textAt.y + ')' : null
+          "
+          text-anchor="middle"
+          dominant-baseline="middle"
+          font-size="0.24"
+          data-dimension
+        >
+          {{ d.text }}
+        </text>
+      }
+    }
+    @if (floor()?.rooms?.length) {
       <text
-        class="pointer-events-none"
-        [attr.x]="centre(room).x"
-        [attr.y]="-centre(room).y"
-        text-anchor="middle"
-        dominant-baseline="middle"
-        font-size="0.6"
-        fill="var(--color-ink)"
+        class="bm-plan-text pointer-events-none"
+        [attr.x]="scaleBar().x"
+        [attr.y]="-scaleBar().y + 0.42"
+        font-size="0.22"
       >
-        {{ room.name }}
+        0
+      </text>
+      <text
+        class="bm-plan-text pointer-events-none"
+        [attr.x]="scaleBar().x + scaleBar().length"
+        [attr.y]="-scaleBar().y + 0.42"
+        text-anchor="middle"
+        font-size="0.22"
+      >
+        {{ scaleBar().length }} m
       </text>
     }
   </svg>
 </div>
+
+@if (!compact() && furniture().missing > 0 && layers().furniture) {
+  <p class="mt-2 text-xs text-warning">
+    Some rooms are too small for their standard furniture with walking space. Review their size.
+  </p>
+}
+
+@if (schedule() && areas(); as a) {
+  <div class="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm" aria-label="Area breakdown">
+      <dt class="text-muted">Gross floor area</dt>
+      <dd class="text-end tabular-nums">{{ formatArea(a.grossM2) }}</dd>
+      <dt class="text-muted">Room area (net)</dt>
+      <dd class="text-end tabular-nums">{{ formatArea(a.netRoomM2) }}</dd>
+      <dt class="text-muted">Corridors</dt>
+      <dd class="text-end tabular-nums">{{ formatArea(a.circulationM2) }}</dd>
+      @if (a.stairM2 > 0) {
+        <dt class="text-muted">Stairs</dt>
+        <dd class="text-end tabular-nums">{{ formatArea(a.stairM2) }}</dd>
+      }
+      <dt class="text-muted">Walls</dt>
+      <dd class="text-end tabular-nums">{{ formatArea(a.wallM2) }}</dd>
+    </dl>
+    <table class="w-full text-sm" aria-label="Room schedule">
+      <thead>
+        <tr class="text-start text-muted">
+          <th scope="col" class="text-start font-normal">Room</th>
+          <th scope="col" class="text-end font-normal">Size (m)</th>
+          <th scope="col" class="text-end font-normal">Clear area</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of scheduleRows(); track r.id) {
+          <tr>
+            <td>{{ r.name }}</td>
+            <td class="text-end tabular-nums">
+              {{ r.widthM.toFixed(2) }} × {{ r.depthM.toFixed(2) }}
+            </td>
+            <td class="text-end tabular-nums">{{ formatArea(r.clearAreaM2) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

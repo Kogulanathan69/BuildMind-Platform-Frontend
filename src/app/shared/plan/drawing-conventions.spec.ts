@@ -14,7 +14,7 @@ import {
   sectionMarkers,
   stairAnnotations,
 } from './drawing-conventions';
-import { drawingSheets } from './drawing-export';
+import { DXF_LAYERS, drawingSheets, plansDxf } from './drawing-export';
 import { pdfText } from './pdf-writer';
 import { PlanFloor, floorBounds } from './plan-geometry';
 
@@ -98,6 +98,28 @@ describe('drawing conventions', () => {
     expect(front.some((s) => s.kind === 'door')).toBe(true);
     expect(levelMm(0)).toBe('±0');
     expect(levelMm(3.45)).toBe('+3450');
+  });
+
+  it('writes the same type marks and mm dimensions to DXF as to the PDF', () => {
+    const dxf = plansDxf(twoStorey);
+    const { doors, windows } = openingTypes(twoStorey);
+    // Parse DXF group-code pairs and collect TEXT values per layer.
+    const lines = dxf.split('\n');
+    const texts: { layer: string; value: string }[] = [];
+    for (let k = 0; k < lines.length - 1; k += 2) {
+      if (lines[k] !== '0' || lines[k + 1] !== 'TEXT') continue;
+      let layer = '';
+      let value = '';
+      for (let m = k + 2; m < lines.length - 1 && lines[m] !== '0'; m += 2) {
+        if (lines[m] === '8') layer = lines[m + 1]!;
+        if (lines[m] === '1') value = lines[m + 1]!;
+      }
+      texts.push({ layer, value });
+    }
+    const marks = texts.filter((t) => t.layer === DXF_LAYERS.mark).map((t) => t.value);
+    expect(new Set(marks)).toEqual(new Set([...doors, ...windows].map((t) => t.mark)));
+    const total = formatMm(floorBounds(twoStorey[0]!).maxX - floorBounds(twoStorey[0]!).minX);
+    expect(texts.some((t) => t.layer === DXF_LAYERS.dimension && t.value === total)).toBe(true);
   });
 
   it('never cuts a section along a wall parallel to the cut plane', () => {

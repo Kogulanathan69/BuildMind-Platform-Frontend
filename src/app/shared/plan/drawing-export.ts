@@ -153,12 +153,14 @@ export const DXF_LAYERS = {
   stair: 'A-FLOR-STRS',
   dimension: 'A-ANNO-DIMS',
   label: 'A-ANNO-TEXT',
+  mark: 'A-ANNO-IDEN',
   room: 'A-AREA',
 } as const;
 
 /** One DXF with every floor on the same layers, upper floors offset along X so they sit side by side. */
 export function plansDxf(floors: readonly PlanFloor[]): string {
   const e: string[] = [];
+  const marks = openingTypes(floors).markOf;
   const g = (code: number, value: string | number) =>
     e.push(String(code), typeof value === 'number' ? fmt(value) : value);
   const fmt = (v: number) => (Math.round(v * 10000) / 10000).toString();
@@ -256,11 +258,23 @@ export function plansDxf(floors: readonly PlanFloor[]): string {
       for (const tr of s.treads) line(DXF_LAYERS.stair, t(tr.from), t(tr.to));
       line(DXF_LAYERS.stair, t(s.arrowFrom), t(s.arrowTo));
     }
-    for (const d of dimensionLines(floor)) {
+    // Millimetre dimension chains (same as the PDF sheets) with oblique tick terminators.
+    for (const d of dimensionChainsMm(floor)) {
       line(DXF_LAYERS.dimension, t(d.from), t(d.to));
       for (const x of d.extensions) line(DXF_LAYERS.dimension, t(x.from), t(x.to));
-      text(DXF_LAYERS.dimension, t(d.textAt), 0.22, d.text, d.vertical ? 90 : 0);
+      for (const end of [d.from, d.to]) {
+        const p = t(end);
+        line(
+          DXF_LAYERS.dimension,
+          { x: p.x - 0.08, y: p.y - 0.08 },
+          { x: p.x + 0.08, y: p.y + 0.08 },
+        );
+      }
+      text(DXF_LAYERS.dimension, t(d.textAt), 0.18, d.text, d.vertical ? 90 : 0);
     }
+    // Door and window type marks (building-wide, matching the type schedules).
+    for (const lbl of openingMarkLabels(floor, marks))
+      text(DXF_LAYERS.mark, t(lbl.at), 0.2, lbl.text);
     for (const l of roomLabels(floor)) text(DXF_LAYERS.label, t(l.at), 0.25, l.lines.join('  '));
     text(
       DXF_LAYERS.label,

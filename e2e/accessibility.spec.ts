@@ -479,3 +479,48 @@ test('has no automatically detectable WCAG A/AA violations: customer studio over
     expect(result.violations, url).toEqual([]);
   }
 });
+
+test('has no automatically detectable WCAG A/AA violations: land workspace tasks and the BuildMind AI panel (mock build)', async ({
+  page,
+}) => {
+  await page.goto('/auth/sign-in');
+  test.skip((await page.getByText('Demo data').count()) === 0, 'Needs the mock build.');
+  await page.getByLabel('Email').fill('customer@demo.test');
+  await page.locator('bm-password-input input').fill('DemoPassword-12345');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome home.' })).toBeVisible();
+  const open = async (url: string) =>
+    page.evaluate((u) => {
+      history.pushState({}, '', u);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, url);
+  const axe = async (label: string) => {
+    const result = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(result.violations, label).toEqual([]);
+  };
+
+  // A project without land opens on "locate your property".
+  await open('/app/projects/00000000-0000-4000-8000-0000000000aa/land');
+  await expect(page.getByRole('heading', { level: 2, name: 'Locate your property' })).toBeVisible();
+  await axe('locate');
+
+  await open('/app/projects/00000000-0000-4000-8000-000000000001/land');
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Review and confirm your land' }),
+  ).toBeVisible();
+  await axe('review');
+  await page.getByRole('button', { name: /Define the boundary/ }).click();
+  await page.getByRole('button', { name: /Advanced coordinates/ }).click();
+  await expect(page.getByText('Advanced boundary coordinates')).toBeVisible();
+  await axe('advanced coordinates');
+  await page.getByRole('button', { name: /Enter measurements/ }).click();
+  await axe('measurements');
+
+  await page.getByRole('button', { name: /Ask BuildMind AI/ }).click();
+  await expect(page.getByRole('dialog', { name: 'BuildMind AI' })).toBeVisible();
+  await page.locator('[aria-label="Suggested questions"] button').first().click();
+  await expect(page.getByText('Live AI chat is not enabled')).toBeVisible();
+  await axe('assistant');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'BuildMind AI' })).toHaveCount(0);
+});

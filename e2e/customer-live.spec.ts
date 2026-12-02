@@ -102,10 +102,14 @@ test.describe('live customer application', () => {
 
     await page.getByRole('link', { name: 'Start a project' }).first().click();
     await page.getByLabel('Project name').fill(`Browser verification ${suffix.slice(0, 8)}`);
-    await page.getByLabel('Location reference').fill('Synthetic local test');
     await page.getByRole('button', { name: 'Begin my journey' }).click();
 
-    await expect(page).toHaveURL(/\/app\/projects\/[0-9a-f-]+$/);
+    // A new home project opens on its land workspace, at the "locate your property" task.
+    await expect(page).toHaveURL(/\/app\/projects\/[0-9a-f-]+\/land$/);
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Locate your property' }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Project overview' }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Browser verification');
     await expect(page.getByRole('heading', { level: 2, name: 'Planning workspace' })).toBeVisible();
     await page.screenshot({ path: `${evidence}/customer-project-live.png`, fullPage: true });
@@ -128,8 +132,9 @@ test.describe('live customer application', () => {
     await page.getByRole('link', { name: 'Start a project' }).first().click();
     const projectName = `Lifecycle verification ${suffix.slice(0, 8)}`;
     await page.getByLabel('Project name').fill(projectName);
-    await page.getByLabel('Location reference').fill('Synthetic local test');
     await page.getByRole('button', { name: 'Begin my journey' }).click();
+    await expect(page).toHaveURL(/\/land$/);
+    await page.getByRole('link', { name: 'Project overview' }).first().click();
     await expect(page.getByRole('heading', { name: 'Project lifecycle' })).toBeVisible();
     await page.screenshot({
       path: `${evidence}/customer-project-lifecycle-live.png`,

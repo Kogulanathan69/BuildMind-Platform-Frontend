@@ -55,6 +55,7 @@ export const CUSTOMER_ACCOUNT_NAV: readonly NavItem[] = [
   { label: 'Profile', link: '/app/profile', icon: 'user' },
   { label: 'Plans and credits', link: '/app/plans', icon: 'layers' },
   { label: 'Notifications', link: '/app/notifications', icon: 'bell' },
+  { label: 'Help and support', link: '/contact', icon: 'help-circle' },
 ];
 
 /** Admin navigation. Entries are added as their pages are built (all admin pages are built). */

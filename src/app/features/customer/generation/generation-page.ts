@@ -5,6 +5,8 @@ import {
   inject,
   input,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -56,7 +58,11 @@ export class GenerationPage {
   protected readonly generating = signal(false);
   protected readonly selecting = signal<string | null>(null);
   constructor() {
-    queueMicrotask(() => this.load());
+    // Load again when the route switches to another project on the same page.
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
   }
   protected load(): void {
     this.loading.set(true);

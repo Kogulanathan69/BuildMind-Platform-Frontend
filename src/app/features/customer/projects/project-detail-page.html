@@ -63,6 +63,25 @@
       }
     </div>
     <div class="mt-7"><bm-journey-stepper [steps]="steps()" [projectId]="item.id" /></div>
+    <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted" aria-label="Step key">
+      <li class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-pill bg-success"></span>Completed
+      </li>
+      <li class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-pill bg-accent"></span>Current
+      </li>
+      <li class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-pill border border-accent"></span>Available now
+      </li>
+      <li class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-pill border border-border-strong"></span>Waits for an earlier
+        step
+      </li>
+      <li class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-pill border border-dashed border-border-strong"></span
+        >Optional
+      </li>
+    </ul>
     @if (!lifecycle()) {
       <p class="mt-5 text-sm text-muted">
         Progress appears once the project's lifecycle has loaded.

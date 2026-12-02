@@ -7,6 +7,8 @@ import {
   inject,
   input,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,6 +20,7 @@ import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { CustomerApi, ProjectLifecycle, ProjectSummary } from '../customer-api';
 import {
+  LandFacts,
   friendlyCode,
   friendlyStatus,
   journeySteps,
@@ -118,10 +121,12 @@ export class ProjectDetailPage {
   protected readonly statusLabel = friendlyStatus;
   protected readonly codeLabel = friendlyCode;
   protected readonly manageOpen = computed(() => this.fragment() === 'manage');
-  protected readonly steps = computed(() => journeySteps(this.lifecycle()));
+  /** Location and boundary facts from the land endpoint (null until loaded or when unavailable). */
+  protected readonly landFacts = signal<LandFacts | null>(null);
+  protected readonly steps = computed(() => journeySteps(this.lifecycle(), this.landFacts()));
   protected readonly next = computed(() => {
     const l = this.lifecycle();
-    return l ? recommendedAction(l) : null;
+    return l ? recommendedAction(l, this.landFacts()) : null;
   });
   protected readonly position = computed(() => {
     const steps = this.steps();
@@ -138,7 +143,11 @@ export class ProjectDetailPage {
   });
 
   constructor() {
-    queueMicrotask(() => this.load());
+    // Load again when the route switches to another project on the same page.
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
   }
   protected load(): void {
     this.loading.set(true);
@@ -162,6 +171,19 @@ export class ProjectDetailPage {
       .subscribe({
         next: (lifecycle) => this.lifecycle.set(lifecycle),
       });
+    if (typeof this.api.getLand === 'function') {
+      this.api
+        .getLand(this.id())
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (land) =>
+            this.landFacts.set({ hasBoundary: !!land, hasLocation: !!land?.location }),
+          error: (e: AppError) => {
+            if (e.kind === 'not-found')
+              this.landFacts.set({ hasBoundary: false, hasLocation: false });
+          },
+        });
+    }
   }
 
   protected staleCount(lifecycle: ProjectLifecycle): number {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { JourneyStep } from './journey';
@@ -9,7 +10,7 @@ import { JourneyStep } from './journey';
  */
 @Component({
   selector: 'bm-journey-stepper',
-  imports: [RouterLink, Icon],
+  imports: [NgTemplateOutlet, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './journey-stepper.html',
   styleUrl: './journey-stepper.css',
@@ -30,7 +31,18 @@ export class JourneyStepper {
       : ['/app/projects', this.projectId()];
   }
 
-  protected state(step: JourneyStep): string {
-    return step.done ? 'completed' : step.current ? 'current step' : 'not started';
+  protected statusText(step: JourneyStep): string {
+    switch (step.status) {
+      case 'completed':
+        return 'completed';
+      case 'current':
+        return 'current step';
+      case 'available':
+        return 'available now';
+      case 'blocked':
+        return 'waits for an earlier step';
+      default:
+        return 'optional';
+    }
   }
 }

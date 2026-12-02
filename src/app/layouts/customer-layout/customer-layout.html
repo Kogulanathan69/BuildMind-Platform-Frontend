@@ -41,11 +41,11 @@
 
   <div class="flex flex-1">
     <aside
-      class="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-68 shrink-0 flex-col overflow-y-auto border-r border-border bg-bg-deep lg:flex"
+      class="bm-sidebar sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-68 shrink-0 flex-col overflow-y-auto border-r border-border bg-bg-deep lg:flex"
       aria-label="Studio"
     >
       <ng-container [ngTemplateOutlet]="menus" [ngTemplateOutletContext]="{ close: false }" />
-      <div class="relative mt-auto h-48 shrink-0 overflow-hidden" aria-hidden="true">
+      <div class="bm-sidebar-art relative mt-auto h-40 shrink-0 overflow-hidden" aria-hidden="true">
         <img
           src="assets/studio/villa-portrait.webp"
           alt=""
@@ -63,7 +63,7 @@
     <main
       id="main-content"
       tabindex="-1"
-      class="min-w-0 flex-1 px-4 py-6 focus:outline-none sm:px-8 sm:py-8 xl:px-12 xl:py-10"
+      class="min-w-0 flex-1 px-4 pt-6 pb-28 focus:outline-none sm:px-8 sm:pt-8 xl:px-12 xl:pt-10"
     >
       <div class="mx-auto w-full max-w-[88rem]">
         <router-outlet />
@@ -81,7 +81,7 @@
 </div>
 
 <ng-template #menus let-close="close">
-  <div class="flex flex-col gap-7 px-4 py-6">
+  <div class="flex flex-col gap-6 px-4 py-5">
     @if (projectId()) {
       <div>
         <p class="px-3 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase">
@@ -117,7 +117,7 @@
                   routerLinkActive="bg-accent/15 text-accent! font-semibold"
                   [routerLinkActiveOptions]="{ exact: !!item.exact }"
                   ariaCurrentWhenActive="page"
-                  class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+                  class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-surface hover:text-text"
                   (click)="close && menuOpen.set(false)"
                 >
                   <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
@@ -141,7 +141,7 @@
               routerLinkActive="bg-accent/15 text-accent! font-semibold"
               [routerLinkActiveOptions]="{ exact: !!projectId() || !!item.exact }"
               ariaCurrentWhenActive="page"
-              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+              class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-surface hover:text-text"
               (click)="close && menuOpen.set(false)"
             >
               <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
@@ -149,26 +149,28 @@
           </li>
         }
       </ul>
-      <p
-        class="mt-7 border-t border-border px-3 pt-6 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase"
-      >
-        Preferences
-      </p>
-      <ul class="mt-3 flex flex-col gap-0.5">
-        @for (item of preferences; track item.link) {
-          <li>
-            <a
-              [routerLink]="item.link"
-              routerLinkActive="bg-accent/15 text-accent! font-semibold"
-              ariaCurrentWhenActive="page"
-              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted no-underline hover:bg-surface hover:text-text"
-              (click)="close && menuOpen.set(false)"
-            >
-              <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
-            </a>
-          </li>
-        }
-      </ul>
+      @if (!projectId()) {
+        <p
+          class="mt-7 border-t border-border px-3 pt-6 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase"
+        >
+          Preferences
+        </p>
+        <ul class="mt-3 flex flex-col gap-0.5">
+          @for (item of preferences; track item.link) {
+            <li>
+              <a
+                [routerLink]="item.link"
+                routerLinkActive="bg-accent/15 text-accent! font-semibold"
+                ariaCurrentWhenActive="page"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+                (click)="close && menuOpen.set(false)"
+              >
+                <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
     </nav>
   </div>
 </ng-template>

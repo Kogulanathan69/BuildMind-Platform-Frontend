@@ -6,6 +6,8 @@ import {
   inject,
   input,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -106,7 +108,11 @@ export class RequirementsPage {
   protected readonly roomLabel = roomLabel;
   protected readonly roomIcon = roomIcon;
   constructor() {
-    queueMicrotask(() => this.load());
+    // Load again when the route switches to another project on the same page.
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
   }
   protected load(): void {
     this.loading.set(true);

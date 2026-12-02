@@ -6,57 +6,130 @@ import { ProjectLifecycle } from '../customer-api';
  * (develop `ProjectLifecycleReader`): the codes are never changed, only translated. A step is done
  * only when every milestone behind it is satisfied; nothing is ever shown as a percentage.
  */
-export type JourneyKey = 'project' | 'land' | 'needs' | 'design' | 'review' | 'reports';
+export type JourneyKey =
+  | 'create'
+  | 'locate'
+  | 'boundary'
+  | 'confirm'
+  | 'needs'
+  | 'generate'
+  | 'design'
+  | 'reports'
+  | 'architect';
+
+/**
+ * completed: done · current: the next required step · available: can be done now, out of order ·
+ * blocked: waits for an earlier required step · optional: never required.
+ */
+export type JourneyStatus = 'completed' | 'current' | 'available' | 'blocked' | 'optional';
 
 export interface JourneyStep {
   readonly key: JourneyKey;
+  /** Short label for the stepper. */
   readonly label: string;
+  /** The stage name in full. */
+  readonly title: string;
   readonly icon: IconName;
   /** Project route segment that does this step ('' = project overview). */
   readonly segment: string;
+  readonly status: JourneyStatus;
   readonly done: boolean;
   readonly current: boolean;
+}
+
+/** What the land page knows that the lifecycle does not (location and an unconfirmed boundary). */
+export interface LandFacts {
+  readonly hasBoundary: boolean;
+  readonly hasLocation: boolean;
 }
 
 interface StepDef {
   readonly key: JourneyKey;
   readonly label: string;
+  readonly title: string;
   readonly icon: IconName;
   readonly segment: string;
-  /** Any one of these milestone sets satisfied marks the step done (mock and live code names). */
+  readonly optional?: boolean;
+  /** Steps the backend lets the customer do before earlier ones are finished. */
+  readonly anyOrder?: boolean;
+  /** Every milestone must be satisfied (develop `ProjectLifecycleReader` codes). */
   readonly milestones: readonly string[];
 }
 
 const STEPS: readonly StepDef[] = [
-  { key: 'project', label: 'Project', icon: 'folder', segment: '', milestones: [] },
-  { key: 'land', label: 'Land', icon: 'map-pin', segment: 'land', milestones: ['LAND_CONFIRMED'] },
+  {
+    key: 'create',
+    label: 'Project',
+    title: 'Create new home project',
+    icon: 'folder',
+    segment: '',
+    milestones: [],
+  },
+  {
+    key: 'locate',
+    label: 'Locate',
+    title: 'Locate your land',
+    icon: 'map-pin',
+    segment: 'land',
+    milestones: [],
+  },
+  {
+    key: 'boundary',
+    label: 'Boundary',
+    title: 'Define your land boundary',
+    icon: 'ruler',
+    segment: 'land',
+    milestones: [],
+  },
+  {
+    key: 'confirm',
+    label: 'Confirm',
+    title: 'Review and confirm land',
+    icon: 'check-circle',
+    segment: 'land',
+    milestones: ['LAND_CONFIRMED'],
+  },
   {
     key: 'needs',
     label: 'Needs',
+    title: 'Define home requirements',
     icon: 'grid',
     segment: 'requirements',
+    anyOrder: true,
     milestones: ['REQUIREMENTS_COMPLETED'],
+  },
+  {
+    key: 'generate',
+    label: 'Generate',
+    title: 'Generate AI floor plans',
+    icon: 'sparkles',
+    segment: 'generation',
+    milestones: ['PLAN_GENERATED'],
   },
   {
     key: 'design',
     label: 'Design',
-    icon: 'sparkles',
+    title: 'Compare, select and customise',
+    icon: 'layers',
     segment: 'generation',
-    milestones: ['PLAN_GENERATED', 'PLAN_SELECTED'],
-  },
-  {
-    key: 'review',
-    label: 'Review',
-    icon: 'shield',
-    segment: 'generation',
-    milestones: ['PLAN_CONFIRMED'],
+    milestones: ['PLAN_SELECTED', 'PLAN_CONFIRMED'],
   },
   {
     key: 'reports',
     label: 'Reports',
+    title: 'Regulation evidence and reports',
     icon: 'file-text',
     segment: 'reports',
     milestones: ['REPORT_READY'],
+  },
+  {
+    key: 'architect',
+    label: 'Architect',
+    title: 'Professional architect review',
+    icon: 'users',
+    segment: 'review',
+    optional: true,
+    milestones: ['ARCHITECT_REVIEW_REQUESTED'],
   },
 ];
 
@@ -104,19 +177,47 @@ export function projectTypeLabel(type: string | null | undefined): string {
   }
 }
 
-/** The six-step journey. Without a lifecycle only "Project" is done (the project exists). */
-export function journeySteps(lifecycle: ProjectLifecycle | null): readonly JourneyStep[] {
+/**
+ * The nine-stage journey. Land location and an unconfirmed boundary are not lifecycle milestones, so
+ * they come from `land` when the caller has loaded it; without it they count as done once the land
+ * is confirmed (a confirmed land needs a boundary). Nothing is shown as a percentage.
+ */
+export function journeySteps(
+  lifecycle: ProjectLifecycle | null,
+  land: LandFacts | null = null,
+): readonly JourneyStep[] {
   const satisfied = new Set(
     (lifecycle?.milestones ?? []).filter((m) => m.satisfied).map((m) => m.code),
   );
+  const landConfirmed = satisfied.has('LAND_CONFIRMED');
+  const isDone = (s: StepDef): boolean => {
+    if (s.key === 'create') return true;
+    if (s.key === 'locate') return land ? land.hasLocation : landConfirmed;
+    if (s.key === 'boundary') return land ? land.hasBoundary || landConfirmed : landConfirmed;
+    return s.milestones.every((code) => satisfied.has(code));
+  };
   let currentFound = false;
-  let chain = true;
   return STEPS.map((s) => {
-    const done = chain && s.milestones.every((code) => satisfied.has(code));
-    chain = done;
-    const current = !done && !currentFound;
-    if (current) currentFound = true;
-    return { key: s.key, label: s.label, icon: s.icon, segment: s.segment, done, current };
+    const done = isDone(s);
+    let status: JourneyStatus;
+    if (done) status = 'completed';
+    else if (s.optional) status = 'optional';
+    // The backend does not need a location to confirm land; once confirmed, adding it is open.
+    else if (s.key === 'locate' && landConfirmed) status = 'available';
+    else if (!currentFound) {
+      status = 'current';
+      currentFound = true;
+    } else status = s.anyOrder ? 'available' : 'blocked';
+    return {
+      key: s.key,
+      label: s.label,
+      title: s.title,
+      icon: s.icon,
+      segment: s.segment,
+      status,
+      done,
+      current: status === 'current',
+    };
   });
 }
 
@@ -129,6 +230,19 @@ export interface NextAction {
 
 /** Backend next-action codes (develop and the older mock names) → what the customer should do. */
 const ACTIONS: Readonly<Record<string, NextAction>> = {
+  // Page guidance for the first land tasks; these keys are never sent to or read from the backend.
+  LOCATE_LAND: {
+    title: 'Let’s find your land.',
+    description: 'Search the map for your area and place a pin on your property.',
+    cta: 'Locate your land',
+    segment: 'land',
+  },
+  DEFINE_BOUNDARY: {
+    title: 'Give us the shape of your land.',
+    description: 'Upload your survey plan, enter measurements or draw the boundary on the map.',
+    cta: 'Define your boundary',
+    segment: 'land',
+  },
   UPLOAD_SURVEY: {
     title: 'Add your survey plan.',
     description: 'Upload the survey plan of your land so its measurements can be read and checked.',
@@ -137,7 +251,7 @@ const ACTIONS: Readonly<Record<string, NextAction>> = {
   },
   CONFIRM_LAND: {
     title: 'Let’s understand your land.',
-    description: 'Mark where your land is and confirm its boundary before planning the home.',
+    description: 'Locate your land, define its boundary and confirm it before planning the home.',
     cta: 'Open land workspace',
     segment: 'land',
   },
@@ -205,20 +319,30 @@ export function nextActionFor(code: string): NextAction | null {
  * The single recommended step: the backend's first known next action; without one, the first
  * unfinished journey step. Null when everything is done.
  */
-export function recommendedAction(lifecycle: ProjectLifecycle | null): NextAction | null {
+export function recommendedAction(
+  lifecycle: ProjectLifecycle | null,
+  land: LandFacts | null = null,
+): NextAction | null {
+  const step = journeySteps(lifecycle, land).find((s) => s.current);
+  // Before the land is confirmed, the land page knows the finer next step (locate, then boundary).
+  if (step && (step.key === 'locate' || step.key === 'boundary') && land) {
+    return ACTIONS[step.key === 'locate' ? 'LOCATE_LAND' : 'DEFINE_BOUNDARY'] ?? null;
+  }
   for (const code of lifecycle?.nextActions ?? []) {
     const action = nextActionFor(code);
     if (action) return action;
   }
-  const step = journeySteps(lifecycle).find((s) => s.current);
   if (!step) return null;
   const byStep: Record<JourneyKey, string> = {
-    project: 'CONFIRM_LAND',
-    land: 'CONFIRM_LAND',
+    create: 'LOCATE_LAND',
+    locate: 'LOCATE_LAND',
+    boundary: 'DEFINE_BOUNDARY',
+    confirm: 'CONFIRM_LAND',
     needs: 'SAVE_REQUIREMENTS',
-    design: 'START_GENERATION',
-    review: 'EDIT_OR_CONFIRM_PLAN',
+    generate: 'START_GENERATION',
+    design: 'EDIT_OR_CONFIRM_PLAN',
     reports: 'GENERATE_REPORT',
+    architect: 'REQUEST_ARCHITECT_REVIEW_OPTIONAL',
   };
   return ACTIONS[byStep[step.key]] ?? null;
 }

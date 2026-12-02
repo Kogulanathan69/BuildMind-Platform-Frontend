@@ -1,0 +1,11 @@
+.bm-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* The decorative photo gives way on short screens so the menu never needs to scroll for it. */
+@media (height < 52rem) {
+  .bm-sidebar-art {
+    display: none;
+  }
+}

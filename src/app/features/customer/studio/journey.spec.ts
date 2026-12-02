@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ProjectLifecycle } from '../customer-api';
 import {
+  LandFacts,
   friendlyCode,
   friendlyStatus,
   journeySteps,
@@ -20,6 +21,7 @@ const lifecycle = (satisfied: string[], nextActions: string[] = []): ProjectLife
     'PLAN_SELECTED',
     'PLAN_CONFIRMED',
     'REPORT_READY',
+    'ARCHITECT_REVIEW_REQUESTED',
   ].map((code) => ({
     code,
     required: code !== 'SURVEY_UPLOADED',
@@ -29,50 +31,83 @@ const lifecycle = (satisfied: string[], nextActions: string[] = []): ProjectLife
   stale: { staleGenerationJobs: 0, stalePlans: 0, staleReports: 0, supersededConfirmations: 0 },
 });
 
-const view = (l: ProjectLifecycle | null) =>
-  journeySteps(l).map((s) => `${s.key}:${s.done ? 'done' : s.current ? 'current' : 'todo'}`);
+const ALL = [
+  'LAND_CONFIRMED',
+  'REQUIREMENTS_COMPLETED',
+  'PLAN_GENERATED',
+  'PLAN_SELECTED',
+  'PLAN_CONFIRMED',
+  'REPORT_READY',
+];
+const view = (l: ProjectLifecycle | null, land: LandFacts | null = null) =>
+  journeySteps(l, land).map((s) => `${s.key}:${s.status}`);
 
-describe('journey mapping', () => {
-  it('marks only the project as done when nothing else is satisfied, and land as current', () => {
+describe('nine-stage journey mapping', () => {
+  it('starts at locating the land, with requirements available and the rest waiting', () => {
     expect(view(lifecycle([]))).toEqual([
-      'project:done',
-      'land:current',
-      'needs:todo',
-      'design:todo',
-      'review:todo',
-      'reports:todo',
-    ]);
-    expect(view(null)[1]).toBe('land:current');
-  });
-
-  it('needs both generated and selected before design is done', () => {
-    const steps = view(lifecycle(['LAND_CONFIRMED', 'REQUIREMENTS_COMPLETED', 'PLAN_GENERATED']));
-    expect(steps.slice(1, 4)).toEqual(['land:done', 'needs:done', 'design:current']);
-  });
-
-  it('never marks a later step done while an earlier required one is missing', () => {
-    expect(view(lifecycle(['REQUIREMENTS_COMPLETED', 'REPORT_READY'])).slice(1)).toEqual([
-      'land:current',
-      'needs:todo',
-      'design:todo',
-      'review:todo',
-      'reports:todo',
+      'create:completed',
+      'locate:current',
+      'boundary:blocked',
+      'confirm:blocked',
+      'needs:available',
+      'generate:blocked',
+      'design:blocked',
+      'reports:blocked',
+      'architect:optional',
     ]);
   });
 
-  it('is complete only when every required milestone is satisfied', () => {
-    const all = journeySteps(
-      lifecycle([
-        'LAND_CONFIRMED',
-        'REQUIREMENTS_COMPLETED',
-        'PLAN_GENERATED',
-        'PLAN_SELECTED',
-        'PLAN_CONFIRMED',
-        'REPORT_READY',
-      ]),
+  it('uses land facts for location and an unconfirmed boundary', () => {
+    expect(view(lifecycle([]), { hasLocation: true, hasBoundary: false }).slice(1, 4)).toEqual([
+      'locate:completed',
+      'boundary:current',
+      'confirm:blocked',
+    ]);
+    expect(view(lifecycle([]), { hasLocation: true, hasBoundary: true }).slice(1, 4)).toEqual([
+      'locate:completed',
+      'boundary:completed',
+      'confirm:current',
+    ]);
+    // A boundary without a location: location stays the current step, the boundary counts.
+    expect(view(lifecycle([]), { hasLocation: false, hasBoundary: true }).slice(1, 3)).toEqual([
+      'locate:current',
+      'boundary:completed',
+    ]);
+  });
+
+  it('keeps a missing location open but not blocking once the land is confirmed', () => {
+    expect(
+      view(lifecycle(['LAND_CONFIRMED']), { hasLocation: false, hasBoundary: true }).slice(1, 5),
+    ).toEqual(['locate:available', 'boundary:completed', 'confirm:completed', 'needs:current']);
+  });
+
+  it('without land facts treats a confirmed land as located and bounded', () => {
+    expect(view(lifecycle(['LAND_CONFIRMED'])).slice(1, 5)).toEqual([
+      'locate:completed',
+      'boundary:completed',
+      'confirm:completed',
+      'needs:current',
+    ]);
+  });
+
+  it('needs selection and confirmation before the design stage is done', () => {
+    const steps = view(
+      lifecycle(['LAND_CONFIRMED', 'REQUIREMENTS_COMPLETED', 'PLAN_GENERATED', 'PLAN_SELECTED']),
     );
-    expect(all.every((s) => s.done)).toBe(true);
-    expect(all.some((s) => s.current)).toBe(false);
+    expect(steps.slice(5, 7)).toEqual(['generate:completed', 'design:current']);
+  });
+
+  it('shows what the backend reports, while the current step stays the first unfinished one', () => {
+    const steps = view(lifecycle(['REPORT_READY']));
+    expect(steps[7]).toBe('reports:completed');
+    expect(steps[1]).toBe('locate:current');
+  });
+
+  it('is complete with every required milestone; the architect stage stays optional', () => {
+    const steps = journeySteps(lifecycle(ALL));
+    expect(steps.filter((s) => s.key !== 'architect').every((s) => s.done)).toBe(true);
+    expect(steps.find((s) => s.key === 'architect')?.status).toBe('optional');
+    expect(steps.some((s) => s.current)).toBe(false);
   });
 });
 
@@ -90,19 +125,21 @@ describe('recommended next action', () => {
     );
   });
 
+  it('guides to locating, then the boundary, before the backend land action', () => {
+    const l = lifecycle([], ['CONFIRM_LAND']);
+    expect(recommendedAction(l, { hasLocation: false, hasBoundary: false })?.cta).toBe(
+      'Locate your land',
+    );
+    expect(recommendedAction(l, { hasLocation: true, hasBoundary: false })?.cta).toBe(
+      'Define your boundary',
+    );
+    expect(recommendedAction(l, { hasLocation: true, hasBoundary: true })?.cta).toBe(
+      'Open land workspace',
+    );
+  });
+
   it('returns nothing when the journey is complete and no action is given', () => {
-    expect(
-      recommendedAction(
-        lifecycle([
-          'LAND_CONFIRMED',
-          'REQUIREMENTS_COMPLETED',
-          'PLAN_GENERATED',
-          'PLAN_SELECTED',
-          'PLAN_CONFIRMED',
-          'REPORT_READY',
-        ]),
-      ),
-    ).toBeNull();
+    expect(recommendedAction(lifecycle([...ALL, 'ARCHITECT_REVIEW_REQUESTED']))).toBeNull();
   });
 });
 

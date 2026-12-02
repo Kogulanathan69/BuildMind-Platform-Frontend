@@ -5,6 +5,8 @@ import {
   inject,
   input,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -31,7 +33,11 @@ export class ReviewPage {
   protected readonly error = signal<AppError | null>(null);
 
   constructor() {
-    queueMicrotask(() => this.load());
+    // Load again when the route switches to another project on the same page.
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
   }
 
   protected load(): void {

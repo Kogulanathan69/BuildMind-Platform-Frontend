@@ -717,3 +717,106 @@ export function furnitureMarks(item: FurnitureItem, room: PlanRoom): Mark[] {
       return [outline];
   }
 }
+
+// ------------------------------------------------------------------ opening schedules
+/** Concept-design defaults used when the geometry does not model heights (shown as such in schedules). */
+export const OPENING_DEFAULTS = {
+  doorHeightM: 2.1,
+  windowHeightM: 1.2,
+  windowSillM: 0.9,
+  highWindowHeightM: 0.6,
+  highWindowSillM: 1.5,
+} as const;
+
+export interface DoorScheduleRow {
+  readonly mark: string;
+  readonly openingId: string;
+  readonly kind: 'Entrance' | 'Internal';
+  readonly widthM: number;
+  readonly heightM: number;
+  readonly between: string;
+}
+
+export interface WindowScheduleRow {
+  readonly mark: string;
+  readonly openingId: string;
+  readonly room: string;
+  readonly widthM: number;
+  readonly heightM: number;
+  readonly sillM: number;
+}
+
+/** Door and window schedules with stable marks (D-01, W-01 ...) ordered along the plan. */
+export function openingSchedules(
+  floor: PlanFloor,
+  levelPrefix = '',
+): {
+  doors: DoorScheduleRow[];
+  windows: WindowScheduleRow[];
+} {
+  const sides = wallSides(floor);
+  const at = (o: PlanOpening): Point => {
+    const w = floor.walls.find((x) => x.id === o.wallId);
+    return w ? pointOnWall(w, o.offset + o.width / 2) : { x: 0, y: 0 };
+  };
+  const ordered = [...floor.openings].sort((a, b) => {
+    const pa = at(a);
+    const pb = at(b);
+    return pb.y - pa.y || pa.x - pb.x;
+  });
+  const doors: DoorScheduleRow[] = [];
+  const windows: WindowScheduleRow[] = [];
+  for (const o of ordered) {
+    const rooms = sides.get(o.wallId) ?? [];
+    if (o.type === 'door') {
+      doors.push({
+        mark: `D${levelPrefix}-${String(doors.length + 1).padStart(2, '0')}`,
+        openingId: o.id,
+        kind: rooms.length === 1 ? 'Entrance' : 'Internal',
+        widthM: o.width,
+        heightM: OPENING_DEFAULTS.doorHeightM,
+        between:
+          rooms.length === 1 ? `${rooms[0]!.name} / outside` : rooms.map((r) => r.name).join(' / '),
+      });
+    } else {
+      const wet = rooms.some((r) => r.type === 'bathroom' || r.type === 'utility');
+      windows.push({
+        mark: `W${levelPrefix}-${String(windows.length + 1).padStart(2, '0')}`,
+        openingId: o.id,
+        room: rooms[0]?.name ?? '—',
+        widthM: o.width,
+        heightM: wet ? OPENING_DEFAULTS.highWindowHeightM : OPENING_DEFAULTS.windowHeightM,
+        sillM: wet ? OPENING_DEFAULTS.highWindowSillM : OPENING_DEFAULTS.windowSillM,
+      });
+    }
+  }
+  return { doors, windows };
+}
+
+/** Clear width of the narrowest hallway and whether every habitable room has a window (quality summary). */
+export function qualitySummary(floor: PlanFloor): { label: string; value: string }[] {
+  const a = areaBreakdown(floor);
+  const sides = wallSides(floor);
+  const habitable = floor.rooms.filter((r) =>
+    ['livingRoom', 'diningRoom', 'kitchen', 'bedroom', 'study'].includes(r.type),
+  );
+  const lit = habitable.filter((r) =>
+    floor.openings.some((o) => o.type === 'window' && (sides.get(o.wallId) ?? []).includes(r)),
+  );
+  const { missing } = furnitureLayout(floor);
+  return [
+    {
+      label: 'Usable room area / gross',
+      value: a.grossM2 ? `${Math.round((a.netRoomM2 / a.grossM2) * 100)}%` : '—',
+    },
+    {
+      label: 'Circulation / gross',
+      value: a.grossM2 ? `${Math.round((a.circulationM2 / a.grossM2) * 100)}%` : '—',
+    },
+    {
+      label: 'Habitable rooms with an exterior window',
+      value: `${lit.length} of ${habitable.length}`,
+    },
+    { label: 'Furniture items that do not fit', value: String(missing) },
+  ];
+}

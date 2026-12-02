@@ -199,6 +199,24 @@ export const CUSTOMER_CONTRACTS = {
     method: 'POST',
     path: '/api/v1/projects/{projectId}/land/validate',
   }),
+  assistantAsk: declareContract({
+    id: 'customer.assistant.ask',
+    owner: 'A',
+    status: 'VERIFIED',
+    evidence:
+      'BuildMind-Platform develop 0cb1a84: RegulationRetrievalEndpointModule.cs (POST regulations/assistant, AssistantQuestionHttpRequest/AssistantResponseHttpResponse), BuildMindAssistantService.cs. Feature-flagged: 404 when the server has not enabled it.',
+    method: 'POST',
+    path: '/api/v1/regulations/assistant',
+  }),
+  landTransformPreview: declareContract({
+    id: 'customer.land.transform-preview',
+    owner: 'A',
+    status: 'VERIFIED',
+    evidence:
+      'BuildMind-Platform develop 0cb1a84: V3RouteCompletionEndpointModule.cs (POST land/transform-preview), PlanningServices.PreviewFrameAsync, python land_frame.py (EPSG:4326 in Sri Lanka -> EPSG:5235)',
+    method: 'POST',
+    path: '/api/v1/projects/{projectId}/land/transform-preview',
+  }),
   landConfirm: declareContract({
     id: 'customer.land.confirm',
     ...verified,

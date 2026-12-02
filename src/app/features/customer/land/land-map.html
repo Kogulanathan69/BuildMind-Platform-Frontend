@@ -1,6 +1,7 @@
 <div
   #host
-  class="h-[22rem] w-full overflow-hidden border border-border bg-bg-deep sm:h-[28rem]"
+  class="w-full overflow-hidden rounded-xl border border-border bg-bg-deep"
+  [class]="tall() ? 'h-[26rem] sm:h-[34rem]' : 'h-[22rem] sm:h-[30rem]'"
   role="region"
   aria-label="Satellite map. Click the map or drag the pin to mark your land."
 ></div>

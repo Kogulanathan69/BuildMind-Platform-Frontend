@@ -16,3 +16,32 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.bm-method-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
+  background-color: var(--color-surface);
+  padding: 1.25rem;
+  text-align: left;
+}
+
+.bm-method-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+}
+
+.bm-method-card[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface));
+}
+
+.bm-method-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bm-task-active {
+  background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}

@@ -1,14 +1,22 @@
-<section class="mt-10 border-t border-border pt-8" aria-labelledby="land-location-title">
-  <h2 id="land-location-title" class="text-xl text-text">Land location</h2>
-  <p class="mt-2 max-w-3xl text-sm text-muted">
-    Search finds the area. Place the pin on your land yourself. This location is not verified by
+<section aria-labelledby="land-location-title">
+  <h2 id="land-location-title" class="bm-display bm-display-md">Locate your property</h2>
+  <p class="mt-2 max-w-3xl text-muted">
+    Search for the village, town or road, then place the pin on your land yourself. A search result
+    only moves the map; it is never saved as your location. This location is not verified by
     BuildMind.
   </p>
 
   @if (current(); as loc) {
-    <p class="mt-4 text-sm text-text" data-testid="saved-location">
+    <p class="mt-4 flex items-center gap-2 text-sm text-text" data-testid="saved-location">
+      <bm-icon name="check-circle" [size]="16" class="text-success" />
       Saved: {{ loc.localityName }} · {{ loc.latitude }}, {{ loc.longitude }}
       <span class="text-muted">(you placed this pin · not verified)</span>
+    </p>
+  } @else if (staged(); as kept) {
+    <p class="mt-4 flex items-center gap-2 text-sm text-text" data-testid="saved-location">
+      <bm-icon name="clock" [size]="16" class="text-accent" />
+      Kept for this visit: {{ kept.localityName }} · {{ kept.point.lat }}, {{ kept.point.lng }}
+      <span class="text-muted">(saved together with your boundary)</span>
     </p>
   } @else {
     <p class="mt-4 text-sm text-muted" data-testid="saved-location">No location saved yet.</p>
@@ -17,7 +25,36 @@
   <div class="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
     <div>
       @if (mapToken(); as token) {
+        <div class="mb-3 flex justify-end">
+          <div
+            class="flex rounded-pill border border-border bg-surface p-1 text-sm"
+            role="group"
+            aria-label="Map view"
+          >
+            <button
+              type="button"
+              class="rounded-pill px-4 py-1.5"
+              [class.bg-accent]="mapView() === 'satellite'"
+              [class.text-on-accent]="mapView() === 'satellite'"
+              [attr.aria-pressed]="mapView() === 'satellite'"
+              (click)="mapView.set('satellite')"
+            >
+              Satellite
+            </button>
+            <button
+              type="button"
+              class="rounded-pill px-4 py-1.5"
+              [class.bg-accent]="mapView() === 'streets'"
+              [class.text-on-accent]="mapView() === 'streets'"
+              [attr.aria-pressed]="mapView() === 'streets'"
+              (click)="mapView.set('streets')"
+            >
+              Map
+            </button>
+          </div>
+        </div>
         <bm-land-map
+          [view]="mapView()"
           [token]="token"
           [centre]="lookAt()"
           [pin]="pin()"
@@ -25,7 +62,7 @@
         />
       } @else {
         <div
-          class="border border-dashed border-border p-5 text-sm text-muted"
+          class="rounded-xl border border-dashed border-border p-5 text-sm text-muted"
           data-testid="map-off"
         >
           The map is not configured for this site. Enter the latitude and longitude of your land
@@ -40,7 +77,7 @@
           <label for="land-place-search" class="block text-sm text-text">Find the area</label>
           <input
             id="land-place-search"
-            class="mt-1 h-11 w-full border border-border bg-surface px-3 text-text"
+            class="mt-1 h-12 w-full rounded-lg border border-border bg-surface px-3 text-text"
             type="search"
             autocomplete="off"
             [ngModel]="query()"
@@ -53,7 +90,7 @@
           </p>
           @if (suggestions().length) {
             <ul
-              class="mt-2 divide-y divide-border border border-border"
+              class="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border"
               aria-label="Search results"
             >
               @for (s of suggestions(); track s.id) {
@@ -98,7 +135,7 @@
         <label class="text-xs text-muted"
           >Latitude
           <input
-            class="mt-1 h-11 w-full border border-border bg-surface px-3 text-text"
+            class="mt-1 h-12 w-full rounded-lg border border-border bg-surface px-3 text-text"
             type="number"
             step="any"
             name="lat"
@@ -108,7 +145,7 @@
         <label class="text-xs text-muted"
           >Longitude
           <input
-            class="mt-1 h-11 w-full border border-border bg-surface px-3 text-text"
+            class="mt-1 h-12 w-full rounded-lg border border-border bg-surface px-3 text-text"
             type="number"
             step="any"
             name="lng"
@@ -128,7 +165,7 @@
         >
         <input
           id="land-locality"
-          class="mt-1 h-11 w-full border border-border bg-surface px-3 text-text"
+          class="mt-1 h-12 w-full rounded-lg border border-border bg-surface px-3 text-text"
           type="text"
           [attr.maxlength]="localityMax"
           [ngModel]="locality()"
@@ -168,10 +205,14 @@
       }
 
       <button bmButton type="button" [disabled]="!canSave()" [loading]="saving()" (click)="save()">
-        Save land location
+        {{ land() ? 'Save land location' : 'Use this location' }}
       </button>
       <p class="text-xs text-muted">
-        Saving creates a new land revision. Confirm the land again before planning.
+        @if (land()) {
+          Saving creates a new land revision. Confirm the land again before planning.
+        } @else {
+          BuildMind saves the location with your first boundary, in the next step.
+        }
       </p>
     </div>
   </div>

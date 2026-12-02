@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { TEST_ENV } from '../../../testing/core-test-providers';
 import { AppError } from '../../core/api/app-error';
+import { BUILD_ENV } from '../../core/config/build-env.token';
 import { CustomerApi } from './customer-api';
 import { GenerationPage } from './generation/generation-page';
 import { LandPage } from './land/land-page';
@@ -16,6 +18,7 @@ describe('customer planning prerequisite states', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: BUILD_ENV, useValue: TEST_ENV },
         { provide: CustomerApi, useValue: { getLand: () => of(null) } },
       ],
     });
@@ -24,8 +27,9 @@ describe('customer planning prerequisite states', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('No land interpretation yet');
-    expect(fixture.nativeElement.textContent).toContain('Create / enter boundary');
+    // A new project starts at locating the land; no generic error is shown.
+    expect(fixture.nativeElement.textContent).toContain('Locate your property');
+    expect(fixture.nativeElement.querySelector('bm-error-state')).toBeNull();
   });
 
   it('offers catalogue-backed creation when no requirements revision exists', async () => {

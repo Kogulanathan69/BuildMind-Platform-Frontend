@@ -1,281 +1,717 @@
-<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-<header class="mt-5 border-b border-border pb-6">
-  <h1 class="bm-display bm-display-lg">Land interpretation</h1>
-  <p class="mt-2 max-w-3xl text-muted">
-    Inspect the current server-owned boundary before confirming it for planning. Measurements are
-    evidence, not a cadastral survey.
+<a
+  [routerLink]="['/app/projects', id()]"
+  class="inline-flex items-center gap-1.5 text-sm font-medium"
+  ><bm-icon name="chevron-left" [size]="16" />Project overview</a
+>
+<header class="mt-4">
+  <p class="bm-eyebrow">Steps 2–4 of 9 · Your land</p>
+  <h1 class="bm-display bm-display-xl mt-3">
+    Define your <span class="bm-display-accent">land.</span>
+  </h1>
+  <p class="mt-3 max-w-3xl text-muted">
+    Locate your property, give BuildMind its boundary, then review and confirm it. Measurements are
+    planning evidence, not a cadastral survey.
   </p>
 </header>
+
+<nav class="mt-7" aria-label="Land tasks">
+  <ol class="grid gap-3 sm:grid-cols-3">
+    @for (t of tasks(); track t.key; let i = $index) {
+      <li>
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-xl border p-4 text-left"
+          [class.border-accent]="task() === t.key"
+          [class.bm-task-active]="task() === t.key"
+          [class.border-border]="task() !== t.key"
+          [attr.aria-current]="task() === t.key ? 'step' : null"
+          [disabled]="t.key === 'review' && !land()"
+          (click)="task.set(t.key)"
+        >
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-pill border-2 text-sm font-semibold"
+            [class.border-success]="t.done"
+            [class.bg-success]="t.done"
+            [class.text-on-accent]="t.done"
+            [class.border-accent]="!t.done && task() === t.key"
+            [class.text-accent]="!t.done && task() === t.key"
+            [class.border-border]="!t.done && task() !== t.key"
+            [class.text-muted]="!t.done && task() !== t.key"
+          >
+            @if (t.done) {
+              <bm-icon name="check" [size]="16" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span>
+            <span class="block text-xs text-muted">Task {{ i + 1 }}</span>
+            <span class="block font-semibold text-text">{{ t.label }}</span>
+            <span class="sr-only">{{ t.done ? ', done' : '' }}</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+</nav>
+
 @if (loading()) {
   <div class="mt-8"><bm-skeleton height="30rem" /></div>
-} @else if (missing() && !editing()) {
-  <section class="mt-8 border-y border-border py-10">
-    <h2 class="bm-display bm-display-md">No land interpretation yet</h2>
-    <p class="mt-2 max-w-2xl text-sm text-muted">
-      BuildMind has not received boundary geometry for this project. Review the survey, then enter
-      measured coordinates. Measurements, lot references and reported area alone are not enough to
-      infer a polygon.
-    </p>
-    <div class="mt-5 flex flex-wrap gap-4">
-      <a class="text-sm" [routerLink]="['/app/projects', id(), 'survey']">Review survey →</a
-      ><button bmButton type="button" (click)="startBoundary()">Create / enter boundary</button>
-    </div>
-  </section>
-} @else if (editing()) {
-  <section class="mt-8 max-w-4xl">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h2 class="bm-display bm-display-md">
-          {{ land() ? 'Correct boundary coordinates' : 'Enter boundary coordinates' }}
-        </h2>
-        <p class="mt-2 max-w-2xl text-sm text-muted">
-          Enter vertices in order around the parcel in a local metric frame. The server closes and
-          validates the polygon; BuildMind does not infer coordinates from survey text.
-        </p>
-      </div>
-      <button type="button" class="text-sm" (click)="cancelBoundary()">Cancel</button>
-    </div>
-    <div class="mt-6 overflow-x-auto">
-      <table class="w-full border-y border-border text-sm">
-        <thead>
-          <tr class="text-left text-muted">
-            <th class="py-3">Point</th>
-            <th class="py-3">X (m)</th>
-            <th class="py-3">Y (m)</th>
-            <th class="py-3"><span class="sr-only">Action</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (point of draftPoints(); track $index; let i = $index) {
-            <tr class="border-t border-border">
-              <td class="py-3 text-text">P{{ i + 1 }}</td>
-              <td class="py-3 pr-3">
-                <input
-                  class="h-11 w-full border border-border bg-surface px-3 text-text"
-                  type="number"
-                  step="any"
-                  [ngModel]="point.x"
-                  (ngModelChange)="setDraftPoint(i, 'x', $event)"
-                  [attr.aria-label]="'Point ' + (i + 1) + ' X coordinate'"
-                />
-              </td>
-              <td class="py-3 pr-3">
-                <input
-                  class="h-11 w-full border border-border bg-surface px-3 text-text"
-                  type="number"
-                  step="any"
-                  [ngModel]="point.y"
-                  (ngModelChange)="setDraftPoint(i, 'y', $event)"
-                  [attr.aria-label]="'Point ' + (i + 1) + ' Y coordinate'"
-                />
-              </td>
-              <td class="py-3">
-                <button
-                  type="button"
-                  class="text-sm"
-                  [disabled]="draftPoints().length <= 3"
-                  (click)="removeDraftPoint(i)"
-                >
-                  Remove
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <div class="mt-5 flex flex-wrap gap-3">
-      <button bmButton type="button" variant="secondary" (click)="addDraftPoint()">Add point</button
-      ><button
-        bmButton
-        type="button"
-        variant="secondary"
-        [disabled]="!draftValid()"
-        [loading]="validating()"
-        (click)="validateDraft()"
-      >
-        Validate geometry</button
-      ><button
-        bmButton
-        type="button"
-        [disabled]="!draftValid() || !valid()"
-        [loading]="saving()"
-        (click)="saveDraft()"
-      >
-        Save boundary revision
-      </button>
-    </div>
-    @if (!draftValid()) {
-      <p class="mt-3 text-sm text-muted">Enter at least three distinct finite coordinate pairs.</p>
-    }
-    @if (validationMessage()) {
-      <bm-form-alert
-        class="mt-5"
-        [tone]="valid() ? 'success' : 'error'"
-        [message]="validationMessage()!"
-      />
-    }
-    @if (saveError(); as message) {
-      <bm-form-alert class="mt-5" tone="error" heading="Boundary not saved" [message]="message" />
-    }
-  </section>
 } @else if (error(); as failure) {
   <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
-} @else if (land(); as geometry) {
-  <div class="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-    <section>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="bm-display bm-display-md">Boundary drawing</h2>
-        <div class="flex gap-2">
-          <button type="button" class="text-sm" (click)="zoomOut()">Zoom out</button
-          ><button type="button" class="text-sm" (click)="zoomIn()">Zoom in</button>
-        </div>
-      </div>
-      <div class="mt-5 overflow-auto border border-border bg-paper p-5">
-        <svg
-          class="mx-auto block min-h-[28rem] min-w-[36rem]"
-          [attr.viewBox]="viewBox()"
-          [style.width.%]="zoom()"
-          role="img"
-          aria-label="Authoritative land boundary"
-        >
-          <defs>
-            <pattern id="minor-grid" width="10" height="10" patternUnits="userSpaceOnUse">
-              <path
-                d="M 10 0 L 0 0 0 10"
-                fill="none"
-                stroke="var(--color-border-strong)"
-                stroke-width="0.25"
-              />
-            </pattern>
-          </defs>
-          <rect
-            [attr.x]="bounds().minX - 10"
-            [attr.y]="bounds().minY - 10"
-            [attr.width]="bounds().width + 20"
-            [attr.height]="bounds().height + 20"
-            fill="url(#minor-grid)"
-          />
-          <polygon
-            [attr.points]="polygonPoints()"
-            fill="color-mix(in srgb, var(--color-accent) 16%, transparent)"
-            stroke="var(--color-ink)"
-            stroke-width="0.7"
-            vector-effect="non-scaling-stroke"
-          />
-          @for (point of geometry.exterior; track $index) {
-            <circle
-              [attr.cx]="point.x"
-              [attr.cy]="point.y"
-              r="0.8"
-              fill="var(--color-accent)"
-              stroke="var(--color-ink)"
-              stroke-width="0.25"
-              (click)="selectedPoint.set($index)"
-              class="cursor-pointer"
-            />
-            <text
-              [attr.x]="point.x + 1"
-              [attr.y]="point.y - 1"
-              font-size="2.2"
-              fill="var(--color-ink)"
-            >
-              P{{ $index + 1 }}
-            </text>
-          }
-          <g transform="translate(0 0)">
-            <path
-              d="M 0 7 L 0 -5 M -2 -1 L 0 -5 L 2 -1"
-              stroke="var(--color-ink)"
-              stroke-width="0.5"
-              fill="none"
-            />
-            <text x="0" y="-7" font-size="2.5" text-anchor="middle" fill="var(--color-ink)">N</text>
-          </g>
-        </svg>
-      </div>
-      <p class="mt-3 text-sm text-muted">
-        Coordinate system: {{ geometry.coordinateSystem.type }} ·
-        {{ geometry.coordinateSystem.unit }} · X {{ geometry.coordinateSystem.xDirection }}, Y
-        {{ geometry.coordinateSystem.yDirection }}
-      </p>
-    </section>
-    <aside class="border-l border-border pl-6">
-      <h2 class="bm-display bm-display-md">Geometry inspection</h2>
-      <dl class="mt-5 divide-y divide-border text-sm">
-        <div class="pb-3">
-          <dt class="text-muted">Area</dt>
-          <dd class="mt-1 text-text tabular-nums">{{ geometry.areaM2 }} m²</dd>
-        </div>
-        <div class="py-3">
-          <dt class="text-muted">Revision</dt>
-          <dd class="mt-1 text-text">{{ geometry.revisionNumber }}</dd>
-        </div>
-        <div class="py-3">
-          <dt class="text-muted">Provenance</dt>
-          <dd class="mt-1 text-text">{{ geometry.provenance }}</dd>
-        </div>
-        @if (selectedPointValue()) {
-          <div class="py-3">
-            <dt class="text-muted">{{ selectedPointLabel() }}</dt>
-            <dd class="mt-1 text-text tabular-nums">{{ selectedPointCoordinates() }}</dd>
-          </div>
-        }
-      </dl>
-      <h3 class="mt-7 font-medium text-text">Boundary edges</h3>
-      <ol class="mt-3 divide-y divide-border">
-        @for (edge of edges(); track edge.edgeId) {
-          <li class="py-3 text-sm">
-            <div class="flex justify-between gap-3">
-              <span class="text-text">{{ edge.edgeId }}</span><span class="text-text tabular-nums"
-                >{{ edge.lengthM }} m</span
-              >
-            </div>
-            <p class="mt-1 text-muted">{{ edge.gridBearingDeg }}° · {{ edge.role }}</p>
-          </li>
-        }
-      </ol>
-      <p class="mt-6 text-sm text-muted">
-        Setbacks and buildable area are not shown because the current land contract supplies no
-        authoritative statutory constraints.
-      </p>
-      @if (validationMessage()) {
-        <bm-form-alert
-          class="mt-5"
-          [tone]="valid() ? 'success' : 'error'"
-          [message]="validationMessage()!"
+} @else {
+  <div class="bm-studio-card mt-6 p-5 sm:p-8">
+    @switch (task()) {
+      @case ('locate') {
+        <bm-land-location-section
+          [projectId]="id()"
+          [land]="land()"
+          [staged]="staged()"
+          (stage)="stageLocation($event)"
+          (saved)="locationSaved($event)"
+          (reload)="load()"
         />
+        <div class="mt-8 flex flex-wrap justify-end gap-3 border-t border-border pt-6">
+          <button bmButton type="button" variant="ghost" (click)="task.set('boundary')">
+            Skip for now
+          </button>
+          <button
+            bmButton
+            type="button"
+            [disabled]="!hasLocation()"
+            (click)="task.set(land() ? 'review' : 'boundary')"
+          >
+            Continue to boundary <bm-icon name="arrow-right" [size]="18" />
+          </button>
+        </div>
       }
-      @if (confirmError(); as message) {
-        <bm-form-alert class="mt-5" tone="error" heading="Land not confirmed" [message]="message" />
+
+      @case ('boundary') {
+        <section aria-labelledby="boundary-title">
+          <h2 id="boundary-title" class="bm-display bm-display-md">
+            {{ land() ? 'Change the boundary' : 'Define the boundary' }}
+          </h2>
+          @if (missing() && !land()) {
+            <p class="mt-2 text-sm text-text">
+              No boundary yet. Choose how you want to give BuildMind the shape of your land.
+            </p>
+          }
+          @if (!hasLocation()) {
+            <p class="mt-3 flex items-center gap-2 text-sm text-warning">
+              <bm-icon name="map-pin" [size]="16" />No location chosen. You can still define the
+              boundary and add the location later.
+            </p>
+          }
+          <ul class="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4" aria-label="Boundary methods">
+            <li>
+              <button
+                type="button"
+                class="bm-method-card"
+                [attr.aria-pressed]="method() === 'survey'"
+                (click)="chooseMethod('survey')"
+              >
+                <bm-icon name="upload" [size]="26" class="text-accent" />
+                <span class="mt-3 block font-semibold text-text">Upload survey plan</span>
+                <span class="mt-1 block text-sm text-muted"
+                  >Most accurate, from a licensed surveyor</span
+                >
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="bm-method-card"
+                [attr.aria-pressed]="method() === 'dimensions'"
+                (click)="chooseMethod('dimensions')"
+              >
+                <bm-icon name="ruler" [size]="26" class="text-accent" />
+                <span class="mt-3 block font-semibold text-text">Enter measurements</span>
+                <span class="mt-1 block text-sm text-muted"
+                  >Rectangular plots: width and length</span
+                >
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="bm-method-card"
+                [attr.aria-pressed]="method() === 'map'"
+                [disabled]="!mapToken()"
+                (click)="chooseMethod('map')"
+              >
+                <bm-icon name="map-pin" [size]="26" class="text-accent" />
+                <span class="mt-3 block font-semibold text-text">Draw on the map</span>
+                <span class="mt-1 block text-sm text-muted">{{
+                  mapToken()
+                    ? 'Approximate, from satellite imagery'
+                    : 'Needs the map to be configured'
+                }}</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="bm-method-card"
+                [attr.aria-pressed]="method() === 'advanced'"
+                (click)="chooseMethod('advanced')"
+              >
+                <bm-icon name="grid" [size]="26" class="text-accent" />
+                <span class="mt-3 block font-semibold text-text">Advanced coordinates</span>
+                <span class="mt-1 block text-sm text-muted">Corner points in metres (P1, P2…)</span>
+              </button>
+            </li>
+          </ul>
+
+          @switch (method()) {
+            @case ('survey') {
+              <div class="mt-8 rounded-xl border border-border p-6">
+                <h3 class="text-lg font-semibold text-text">Upload your survey plan</h3>
+                <p class="mt-2 max-w-2xl text-sm text-muted">
+                  Upload the PDF or image of your survey plan. BuildMind reads it and shows what it
+                  found for you to review. Coordinates are never invented from survey text or area
+                  alone: when the plan has measured corner points, you review them before they
+                  become your boundary.
+                </p>
+                <a bmButton class="mt-5" [routerLink]="['/app/projects', id(), 'survey']"
+                  ><bm-icon name="upload" [size]="18" />Open survey upload</a
+                >
+              </div>
+            }
+            @case ('dimensions') {
+              <div
+                class="mt-8 grid gap-8 rounded-xl border border-border p-6 lg:grid-cols-[minmax(0,1fr)_18rem]"
+              >
+                <div>
+                  <h3 class="text-lg font-semibold text-text">Enter your plot measurements</h3>
+                  <p class="mt-2 max-w-xl text-sm text-muted">
+                    For a rectangular plot only. BuildMind assumes four right-angled corners. If
+                    your land is not a rectangle, use the survey plan, the map or advanced
+                    coordinates.
+                  </p>
+                  <div class="mt-5 grid max-w-md grid-cols-2 gap-4">
+                    <label class="text-sm text-text"
+                      >Width (front), metres
+                      <input
+                        class="mt-1 h-12 w-full rounded-lg border border-border bg-surface px-3 text-text"
+                        type="number"
+                        min="0"
+                        step="any"
+                        [ngModel]="rectWidth()"
+                        (ngModelChange)="setRect('w', $event)"
+                    /></label>
+                    <label class="text-sm text-text"
+                      >Length (depth), metres
+                      <input
+                        class="mt-1 h-12 w-full rounded-lg border border-border bg-surface px-3 text-text"
+                        type="number"
+                        min="0"
+                        step="any"
+                        [ngModel]="rectLength()"
+                        (ngModelChange)="setRect('l', $event)"
+                    /></label>
+                  </div>
+                  <p class="mt-3 text-xs text-muted">
+                    Rectangular assumption you supply · 1 perch ≈ 25.29 m²
+                  </p>
+                  <div class="mt-5 flex flex-wrap gap-3">
+                    <button
+                      bmButton
+                      type="button"
+                      variant="secondary"
+                      [disabled]="!rectValid()"
+                      [loading]="validating()"
+                      (click)="validateDraft()"
+                    >
+                      Check boundary
+                    </button>
+                    <button
+                      bmButton
+                      type="button"
+                      [disabled]="!rectValid() || !valid()"
+                      [loading]="saving()"
+                      (click)="saveDraft()"
+                    >
+                      Save boundary
+                    </button>
+                  </div>
+                </div>
+                <ng-container [ngTemplateOutlet]="draftPreview" />
+              </div>
+            }
+            @case ('map') {
+              @if (mapToken(); as token) {
+                <div class="mt-8 rounded-xl border border-border p-6">
+                  <h3 class="text-lg font-semibold text-text">Draw your boundary on the map</h3>
+                  <p class="mt-2 max-w-3xl text-sm text-muted">
+                    Click each corner of your land in order. BuildMind converts the corners into
+                    metres on its server and shows the result before anything is saved. Satellite
+                    imagery is not a legal survey: this is an approximate planning boundary.
+                  </p>
+                  <div class="mt-5">
+                    <bm-land-map
+                      [token]="token"
+                      [centre]="drawCentre()"
+                      [outline]="drawPoints()"
+                      [tall]="true"
+                      (pinChange)="addDrawPoint($event)"
+                    />
+                  </div>
+                  <p class="mt-3 text-sm text-text" aria-live="polite">
+                    {{ drawPoints().length }} corner{{ drawPoints().length === 1 ? '' : 's' }}
+                    placed
+                    @if (drawPreview(); as pv) {
+                      · about {{ area(pv) }} m² · {{ pv.localExterior.length }} corners (server
+                      projected)
+                    }
+                  </p>
+                  @if (drawError(); as message) {
+                    <bm-form-alert class="mt-4" tone="error" [message]="message" />
+                  }
+                  <div class="mt-4 flex flex-wrap gap-3">
+                    <button
+                      bmButton
+                      type="button"
+                      variant="ghost"
+                      [disabled]="drawPoints().length === 0"
+                      (click)="undoDrawPoint()"
+                    >
+                      Undo last corner
+                    </button>
+                    <button
+                      bmButton
+                      type="button"
+                      variant="ghost"
+                      [disabled]="drawPoints().length === 0"
+                      (click)="clearDraw()"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      bmButton
+                      type="button"
+                      variant="secondary"
+                      [disabled]="drawPoints().length < 3"
+                      [loading]="previewing()"
+                      (click)="previewDraw()"
+                    >
+                      Check boundary
+                    </button>
+                    <button
+                      bmButton
+                      type="button"
+                      [disabled]="!drawPreview()"
+                      [loading]="saving()"
+                      (click)="saveDraw()"
+                    >
+                      Save boundary
+                    </button>
+                  </div>
+                </div>
+              }
+            }
+            @case ('advanced') {
+              <div class="mt-8 rounded-xl border border-border p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h3 class="text-lg font-semibold text-text">Advanced boundary coordinates</h3>
+                    <p class="mt-2 max-w-2xl text-sm text-muted">
+                      Enter the corners in order around the land, in metres, using a local frame you
+                      choose: P1 is usually (0, 0), X grows to the east and Y to the north. The
+                      server closes and validates the polygon; nothing is inferred from survey text.
+                    </p>
+                  </div>
+                  <svg viewBox="0 0 120 80" class="w-40 shrink-0 text-muted" aria-hidden="true">
+                    <path
+                      d="M15 65 H95 V20 H15 Z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-dasharray="3 2"
+                    />
+                    <circle cx="15" cy="65" r="3" class="fill-accent" />
+                    <text x="6" y="77" font-size="8" fill="currentColor">P1 (0,0)</text>
+                    <text x="80" y="77" font-size="8" fill="currentColor">P2 (20,0)</text>
+                    <text x="80" y="14" font-size="8" fill="currentColor">P3 (20,15)</text>
+                    <text x="6" y="14" font-size="8" fill="currentColor">P4 (0,15)</text>
+                  </svg>
+                </div>
+                <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+                  <div>
+                    <div class="mt-6 overflow-x-auto">
+                      <table class="w-full border-y border-border text-sm">
+                        <thead>
+                          <tr class="text-left text-muted">
+                            <th class="py-3 pr-4">Point</th>
+                            <th class="py-3">X — metres east</th>
+                            <th class="py-3">Y — metres north</th>
+                            <th class="py-3"><span class="sr-only">Action</span></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (point of draftPoints(); track $index; let i = $index) {
+                            <tr class="border-t border-border">
+                              <td class="py-3 text-text">P{{ i + 1 }}</td>
+                              <td class="py-3 pr-3">
+                                <input
+                                  class="h-11 w-full rounded-lg border border-border bg-surface px-3 text-text"
+                                  type="number"
+                                  step="any"
+                                  [ngModel]="point.x"
+                                  (ngModelChange)="setDraftPoint(i, 'x', $event)"
+                                  [attr.aria-label]="'Point ' + (i + 1) + ' X coordinate'"
+                                />
+                              </td>
+                              <td class="py-3 pr-3">
+                                <input
+                                  class="h-11 w-full rounded-lg border border-border bg-surface px-3 text-text"
+                                  type="number"
+                                  step="any"
+                                  [ngModel]="point.y"
+                                  (ngModelChange)="setDraftPoint(i, 'y', $event)"
+                                  [attr.aria-label]="'Point ' + (i + 1) + ' Y coordinate'"
+                                />
+                              </td>
+                              <td class="py-3">
+                                <button
+                                  type="button"
+                                  class="text-sm"
+                                  [disabled]="draftPoints().length <= 3"
+                                  (click)="removeDraftPoint(i)"
+                                >
+                                  Remove
+                                </button>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="mt-5 flex flex-wrap gap-3">
+                      <button bmButton type="button" variant="secondary" (click)="addDraftPoint()">
+                        Add point
+                      </button>
+                      <button
+                        bmButton
+                        type="button"
+                        variant="secondary"
+                        [disabled]="!draftValid()"
+                        [loading]="validating()"
+                        (click)="validateDraft()"
+                      >
+                        Validate geometry
+                      </button>
+                      <button
+                        bmButton
+                        type="button"
+                        [disabled]="!draftValid() || !valid()"
+                        [loading]="saving()"
+                        (click)="saveDraft()"
+                      >
+                        Save boundary revision
+                      </button>
+                    </div>
+                    @if (!draftValid()) {
+                      <p class="mt-3 text-sm text-muted">
+                        Enter at least three distinct finite coordinate pairs.
+                      </p>
+                    }
+                  </div>
+                  <ng-container [ngTemplateOutlet]="draftPreview" />
+                </div>
+              </div>
+            }
+          }
+
+          @if (method() === 'dimensions' || method() === 'advanced') {
+            @if (validationMessage()) {
+              <bm-form-alert
+                class="mt-5"
+                [tone]="valid() ? 'success' : 'error'"
+                [message]="validationMessage()!"
+              />
+            }
+            @if (saveError(); as message) {
+              <bm-form-alert
+                class="mt-5"
+                tone="error"
+                heading="Boundary not saved"
+                [message]="message"
+              />
+            }
+          }
+          <div class="mt-8 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
+            <button bmButton type="button" variant="ghost" (click)="task.set('locate')">
+              <bm-icon name="arrow-left" [size]="18" />Location
+            </button>
+            @if (land()) {
+              <button bmButton type="button" variant="secondary" (click)="task.set('review')">
+                Review current boundary <bm-icon name="arrow-right" [size]="18" />
+              </button>
+            }
+          </div>
+        </section>
       }
-      <div class="mt-5 flex flex-wrap gap-3">
-        <button bmButton type="button" variant="secondary" (click)="startBoundary()">
-          Edit coordinates</button
-        ><button
-          bmButton
-          type="button"
-          variant="secondary"
-          [loading]="validating()"
-          (click)="validate(geometry)"
-        >
-          Validate boundary</button
-        ><button
-          bmButton
-          type="button"
-          [disabled]="!valid()"
-          [loading]="confirming()"
-          (click)="confirm(geometry)"
-        >
-          Confirm land
-        </button>
-      </div>
-    </aside>
+
+      @case ('review') {
+        @if (land(); as geometry) {
+          <section aria-labelledby="review-title">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="review-title" class="bm-display bm-display-md">
+                Review and confirm your land
+              </h2>
+              <div class="flex gap-2">
+                <button type="button" class="text-sm" (click)="zoomOut()">Zoom out</button
+                ><button type="button" class="text-sm" (click)="zoomIn()">Zoom in</button>
+              </div>
+            </div>
+            <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+              <div class="min-w-0">
+                <div class="mt-5 overflow-auto rounded-xl border border-border bg-paper p-5">
+                  @if (reviewDrawing(); as d) {
+                    <svg
+                      class="mx-auto block min-h-[16rem] min-w-[16rem] sm:min-h-[22rem]"
+                      [attr.viewBox]="d.viewBox"
+                      [style.width.%]="zoom()"
+                      role="img"
+                      aria-label="Authoritative land boundary. Y up, X right."
+                    >
+                      <polygon
+                        [attr.points]="d.points"
+                        fill="color-mix(in srgb, var(--color-accent) 16%, transparent)"
+                        stroke="var(--color-ink)"
+                        [attr.stroke-width]="d.unit * 0.35"
+                      />
+                      @for (c of d.corners; track $index) {
+                        <circle
+                          [attr.cx]="c.x"
+                          [attr.cy]="c.y"
+                          [attr.r]="d.unit"
+                          fill="var(--color-accent)"
+                          stroke="var(--color-ink)"
+                          [attr.stroke-width]="d.unit * 0.25"
+                          (click)="selectedPoint.set($index)"
+                          class="cursor-pointer"
+                        />
+                        <text
+                          [attr.x]="c.x + d.unit * 1.4"
+                          [attr.y]="c.y - d.unit * 1.4"
+                          [attr.font-size]="d.unit * 2.6"
+                          fill="var(--color-ink)"
+                        >
+                          P{{ $index + 1 }}
+                        </text>
+                      }
+                      <g
+                        [attr.transform]="'translate(' + d.axis.x + ' ' + d.axis.y + ')'"
+                        aria-hidden="true"
+                      >
+                        <path
+                          [attr.d]="'M 0 0 V ' + -d.unit * 6 + ' M 0 0 H ' + d.unit * 6"
+                          stroke="var(--color-ink)"
+                          [attr.stroke-width]="d.unit * 0.3"
+                          fill="none"
+                        />
+                        <text
+                          [attr.x]="-d.unit * 0.8"
+                          [attr.y]="-d.unit * 7"
+                          [attr.font-size]="d.unit * 2.4"
+                          fill="var(--color-ink)"
+                        >
+                          Y
+                        </text>
+                        <text
+                          [attr.x]="d.unit * 6.8"
+                          [attr.y]="d.unit * 0.8"
+                          [attr.font-size]="d.unit * 2.4"
+                          fill="var(--color-ink)"
+                        >
+                          X
+                        </text>
+                      </g>
+                    </svg>
+                  }
+                </div>
+
+                <p class="mt-3 text-sm text-muted">
+                  Coordinate system: {{ geometry.coordinateSystem.type }} ·
+                  {{ geometry.coordinateSystem.unit }} · X
+                  {{ geometry.coordinateSystem.xDirection }}, Y
+                  {{ geometry.coordinateSystem.yDirection }}
+                </p>
+              </div>
+              <aside class="mt-5">
+                <dl class="grid grid-cols-2 gap-4 text-sm">
+                  <div class="rounded-lg border border-border p-3">
+                    <dt class="text-muted">Area</dt>
+                    <dd class="bm-display mt-1 text-2xl tabular-nums">{{ geometry.areaM2 }} m²</dd>
+                  </div>
+                  <div class="rounded-lg border border-border p-3">
+                    <dt class="text-muted">Perimeter</dt>
+                    <dd class="bm-display mt-1 text-2xl tabular-nums">
+                      {{ perimeter().toFixed(2) }} m
+                    </dd>
+                  </div>
+                  <div class="rounded-lg border border-border p-3">
+                    <dt class="text-muted">Corners</dt>
+                    <dd class="mt-1 text-text">{{ geometry.edgeCount }}</dd>
+                  </div>
+                  <div class="rounded-lg border border-border p-3">
+                    <dt class="text-muted">Revision</dt>
+                    <dd class="mt-1 text-text">{{ geometry.revisionNumber }}</dd>
+                  </div>
+                  <div class="col-span-2 rounded-lg border border-border p-3">
+                    <dt class="text-muted">Location</dt>
+                    <dd class="mt-1 text-text">
+                      @if (geometry.location; as loc) {
+                        {{ loc.localityName }} · {{ loc.latitude }}, {{ loc.longitude }}
+                        <span class="block text-xs text-muted">Placed by you · not verified</span>
+                      } @else {
+                        Not set ·
+                        <button
+                          type="button"
+                          class="text-accent underline"
+                          (click)="task.set('locate')"
+                        >
+                          add location
+                        </button>
+                      }
+                    </dd>
+                  </div>
+                  <div class="col-span-2 rounded-lg border border-border p-3">
+                    <dt class="text-muted">Evidence</dt>
+                    <dd class="mt-1 text-text">
+                      {{ geometry.surveyId ? 'Linked survey plan' : 'No survey linked' }} ·
+                      {{ geometry.provenance }}
+                    </dd>
+                  </div>
+                  @if (selectedPointValue()) {
+                    <div class="col-span-2 rounded-lg border border-border p-3">
+                      <dt class="text-muted">{{ selectedPointLabel() }}</dt>
+                      <dd class="mt-1 text-text tabular-nums">{{ selectedPointCoordinates() }}</dd>
+                    </div>
+                  }
+                </dl>
+                <details class="mt-5">
+                  <summary class="cursor-pointer font-medium text-text">
+                    Boundary edges ({{ edges().length }})
+                  </summary>
+                  <ol class="mt-3 divide-y divide-border">
+                    @for (edge of edges(); track edge.edgeId) {
+                      <li class="py-2.5 text-sm">
+                        <div class="flex justify-between gap-3">
+                          <span class="text-text">{{ edge.edgeId }}</span><span
+                            class="text-text tabular-nums"
+                            >{{ edge.lengthM }} m</span
+                          >
+                        </div>
+                        <p class="mt-0.5 text-muted">
+                          {{ edge.gridBearingDeg }}° · {{ edge.role }}
+                        </p>
+                      </li>
+                    }
+                  </ol>
+                </details>
+                @if (validationMessage()) {
+                  <bm-form-alert
+                    class="mt-5"
+                    [tone]="valid() ? 'success' : 'error'"
+                    [message]="validationMessage()!"
+                  />
+                }
+                @if (confirmError(); as message) {
+                  <bm-form-alert
+                    class="mt-5"
+                    tone="error"
+                    heading="Land not confirmed"
+                    [message]="message"
+                  />
+                }
+                @if (confirmed()) {
+                  <div class="mt-5 rounded-xl border border-success/60 bg-success/10 p-4">
+                    <p class="flex items-center gap-2 font-semibold text-text">
+                      <bm-icon name="check-circle" [size]="18" class="text-success" />Land confirmed
+                    </p>
+                    <p class="mt-1 text-sm text-muted">
+                      Changing the boundary or location later needs a new confirmation.
+                    </p>
+                    <a
+                      bmButton
+                      class="mt-4"
+                      [block]="true"
+                      [routerLink]="['/app/projects', id(), 'requirements']"
+                      >Continue to home requirements <bm-icon name="arrow-right" [size]="18"
+                    /></a>
+                  </div>
+                } @else {
+                  <div class="mt-5 flex flex-col gap-3">
+                    <button
+                      bmButton
+                      type="button"
+                      variant="secondary"
+                      [loading]="validating()"
+                      (click)="validate(geometry)"
+                    >
+                      Validate boundary
+                    </button>
+                    <button
+                      bmButton
+                      type="button"
+                      [disabled]="!valid()"
+                      [loading]="confirming()"
+                      (click)="confirm(geometry)"
+                    >
+                      Confirm land
+                    </button>
+                    <p class="text-xs text-muted">
+                      Validate first; BuildMind's server checks the polygon before you confirm.
+                    </p>
+                  </div>
+                }
+                <button type="button" class="mt-5 text-sm" (click)="task.set('boundary')">
+                  Change the boundary
+                </button>
+              </aside>
+            </div>
+            <p class="mt-6 text-sm text-muted">
+              Setbacks and buildable area are not shown because the current land contract supplies
+              no authoritative statutory constraints.
+            </p>
+          </section>
+        }
+      }
+    }
   </div>
-  <bm-land-location-section
-    [projectId]="id()"
-    [land]="geometry"
-    (saved)="locationSaved($event)"
-    (reload)="load()"
-  />
 }
+
+<ng-template #draftPreview>
+  <figure class="rounded-xl border border-border bg-paper p-3">
+    @if (draftPolygon(); as poly) {
+      <svg
+        [attr.viewBox]="poly.viewBox"
+        class="aspect-square w-full"
+        role="img"
+        aria-label="Boundary preview"
+      >
+        <polygon
+          [attr.points]="poly.points"
+          fill="color-mix(in srgb, var(--color-accent) 18%, transparent)"
+          stroke="var(--color-ink)"
+          [attr.stroke-width]="poly.stroke"
+        />
+        @for (c of poly.corners; track $index) {
+          <circle
+            [attr.cx]="c.x"
+            [attr.cy]="c.y"
+            [attr.r]="poly.stroke * 2.5"
+            fill="var(--color-accent)"
+          />
+        }
+      </svg>
+    } @else {
+      <div class="flex aspect-square items-center justify-center text-center text-sm text-ink">
+        The preview appears once three corners are entered.
+      </div>
+    }
+    <figcaption class="mt-2 text-center text-xs text-ink">Preview, not saved</figcaption>
+  </figure>
+</ng-template>

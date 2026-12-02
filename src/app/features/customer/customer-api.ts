@@ -221,6 +221,14 @@ const landSchema = z.object({
   provenance: z.string(),
 });
 export const landResponseSchema = z.nullable(landSchema);
+const transformPreviewSchema = z.object({
+  crs: z.optional(z.unknown()),
+  anchor: z.optional(z.unknown()),
+  localExterior: z.array(pointSchema),
+  geometryDigest: z.optional(z.nullable(z.string())),
+  edges: z.optional(z.nullable(z.array(z.unknown()))),
+  persisted: z.boolean(),
+});
 const landValidationSchema = z.object({
   areaM2: z.nullable(z.number()),
   code: z.string(),
@@ -658,6 +666,34 @@ export interface LandReplaceExtras {
   };
 }
 export type LandEdge = z.infer<typeof landEdgeSchema>;
+export type LandTransformPreview = z.infer<typeof transformPreviewSchema>;
+
+/** WGS84 longitude/latitude ring as the backend georeference input (x = longitude, y = latitude). */
+export function georeferenceOf(lngLat: readonly { lng: number; lat: number }[]) {
+  return {
+    sourceCrs: 'EPSG:4326',
+    sourceExterior: lngLat.map((p) => ({ x: p.lng, y: p.lat })),
+  };
+}
+
+/** The saved location of a land revision as PUT input, or undefined when there is none. */
+export function locationInputOf(land: LandGeometry): LandLocationInput | undefined {
+  const l = land.location;
+  if (
+    !l ||
+    !l.localityName ||
+    typeof l.latitude !== 'number' ||
+    typeof l.longitude !== 'number' ||
+    (l.source !== 'UserSelected' && l.source !== 'SurveyDocument')
+  )
+    return undefined;
+  return {
+    localityName: l.localityName,
+    latitude: l.latitude,
+    longitude: l.longitude,
+    source: l.source,
+  };
+}
 export type RequirementsSnapshot = z.infer<typeof requirementsSchema>;
 export type RequirementsCatalogue = z.infer<typeof requirementsCatalogueSchema>;
 export interface SaveRequirementsInput {
@@ -962,6 +998,40 @@ export class CustomerApi {
     );
   }
 
+  /**
+   * Server-side preview of a map-drawn boundary: WGS84 longitude/latitude points are projected by the
+   * backend (PROJ; EPSG:5235 inside Sri Lanka) into the local metric frame. Nothing is saved.
+   */
+  previewLandTransform(
+    projectId: string,
+    lngLat: readonly { lng: number; lat: number }[],
+  ): Observable<LandTransformPreview> {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/land/transform-preview`,
+      georeferenceOf(lngLat),
+      transformPreviewSchema,
+      { contractId: CUSTOMER_CONTRACTS.landTransformPreview.id },
+    );
+  }
+
+  /**
+   * Saves a map-drawn boundary as a new land revision. The backend computes the local metric
+   * exterior from the georeference, so no `exterior` is sent (sending both is rejected).
+   */
+  replaceLandFromMap(
+    projectId: string,
+    lngLat: readonly { lng: number; lat: number }[],
+    expectedCurrentLandRevisionId: string | null,
+    extras: LandReplaceExtras = {},
+  ): Observable<LandGeometry> {
+    return this.api.put(
+      `api/v1/projects/${encodeURIComponent(projectId)}/land`,
+      { expectedCurrentLandRevisionId, georeference: georeferenceOf(lngLat), ...extras },
+      landSchema,
+      { contractId: CUSTOMER_CONTRACTS.landReplace.id },
+    );
+  }
+
   getLandEdges(projectId: string): Observable<readonly LandEdge[]> {
     return this.api
       .get(`api/v1/projects/${encodeURIComponent(projectId)}/land/edges`, landEdgesSchema, {
@@ -986,6 +1056,18 @@ export class CustomerApi {
         expectedCurrentLandRevisionId: land.landRevisionId,
         exterior: land.exterior,
         surveyId: land.surveyId ?? undefined,
+        // Carry the customer's pin and the reported area into the confirmed revision.
+        location: locationInputOf(land),
+        reportedArea: land.reportedArea
+          ? {
+              originalValue: land.reportedArea.originalValue,
+              unit: land.reportedArea.unit,
+              sourceFileId: land.reportedArea.sourceFileId,
+              sourcePageNumber: land.reportedArea.sourcePageNumber,
+              sourceReferenceText: land.reportedArea.sourceReferenceText,
+              reviewStatus: land.reportedArea.reviewStatus,
+            }
+          : undefined,
       },
       landSchema,
       { contractId: CUSTOMER_CONTRACTS.landConfirm.id },

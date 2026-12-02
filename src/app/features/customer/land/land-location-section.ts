@@ -16,6 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { AppError } from '../../../core/api/app-error';
 import { RuntimeConfigService } from '../../../core/config/runtime-config.service';
 import { Button } from '../../../shared/ui/button/button';
+import { Icon } from '../../../shared/ui/icon/icon';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { CustomerApi, LandGeometry } from '../customer-api';
 import {
@@ -30,7 +31,7 @@ import {
   savedPoint,
   userSelectedLocation,
 } from './land-location';
-import { LandMap } from './land-map';
+import { LandMap, MapView } from './land-map';
 import {
   PlaceSearchFactory,
   PlaceSuggestion,
@@ -39,6 +40,12 @@ import {
 } from './place-search';
 
 /** Seam for tests: the browser's geolocation, or null where it does not exist. */
+/** A confirmed pin waiting for the first boundary save. */
+export interface StagedLocation {
+  readonly localityName: string;
+  readonly point: LngLat;
+}
+
 export const GEOLOCATION = new InjectionToken<Geolocation | null>('GEOLOCATION', {
   providedIn: 'root',
   factory: () =>
@@ -53,16 +60,25 @@ export const GEOLOCATION = new InjectionToken<Geolocation | null>('GEOLOCATION',
  */
 @Component({
   selector: 'bm-land-location-section',
-  imports: [FormsModule, Button, FormAlert, LandMap],
+  imports: [FormsModule, Button, FormAlert, LandMap, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './land-location-section.html',
   styleUrl: './land-location-section.css',
 })
 export class LandLocationSection {
   readonly projectId = input.required<string>();
-  readonly land = input.required<LandGeometry>();
+  /** The current land revision; null before a boundary exists. */
+  readonly land = input<LandGeometry | null>(null);
+  /** A location chosen earlier in this visit but not yet saved (no land revision yet). */
+  readonly staged = input<StagedLocation | null>(null);
   readonly saved = output<LandGeometry>();
+  /**
+   * Without a land revision the backend has nowhere to store a location on its own (PUT land needs a
+   * boundary), so the confirmed pin is handed to the page and saved with the boundary.
+   */
+  readonly stage = output<StagedLocation>();
   readonly reload = output<void>();
+  protected readonly mapView = signal<MapView>('satellite');
 
   private readonly api = inject(CustomerApi);
   private readonly config = inject(RuntimeConfigService);
@@ -76,7 +92,7 @@ export class LandLocationSection {
     const map = this.config.config().map;
     return map.provider === 'mapbox' && map.publicToken.length > 0 ? map.publicToken : null;
   });
-  protected readonly current = computed(() => this.land().location ?? null);
+  protected readonly current = computed(() => this.land()?.location ?? null);
 
   protected readonly pin = signal<LngLat | null>(null);
   protected readonly lookAt = signal<LngLat | null>(null);
@@ -110,9 +126,10 @@ export class LandLocationSection {
     // Start from the saved location of whichever land revision is shown.
     effect(() => {
       const land = this.land();
+      const staged = this.staged();
       untracked(() => {
-        const point = savedPoint(land);
-        this.locality.set(land.location?.localityName ?? '');
+        const point = land ? savedPoint(land) : (staged?.point ?? null);
+        this.locality.set(land?.location?.localityName ?? staged?.localityName ?? '');
         this.showPin(point);
         this.lookAt.set(point);
         this.confirmed.set(false);
@@ -222,6 +239,11 @@ export class LandLocationSection {
     const point = this.pin();
     if (!this.canSave() || !point) return;
     const land = this.land();
+    if (!land) {
+      this.stage.emit({ localityName: this.locality().trim(), point });
+      this.savedNote.set('Location kept. It is saved with your boundary in the next step.');
+      return;
+    }
     this.saving.set(true);
     this.saveError.set(null);
     this.conflict.set(false);

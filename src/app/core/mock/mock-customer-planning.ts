@@ -365,6 +365,72 @@ function replaceLand(body: unknown): MockReply {
   return ok(LAND);
 }
 
+interface Georeference {
+  sourceCrs?: string;
+  sourceExterior?: { x: number; y: number }[];
+}
+
+/**
+ * Demo stand-in for the server's PROJ transform: a flat projection around the first corner. Mock
+ * builds only; the live backend projects to EPSG:5235.
+ */
+function projectDemo(geo: Georeference): { x: number; y: number }[] | null {
+  const pts = geo.sourceExterior ?? [];
+  if (geo.sourceCrs !== 'EPSG:4326' || pts.length < 3) return null;
+  const [lng0, lat0] = [pts[0]!.x, pts[0]!.y];
+  const k = Math.cos((lat0 * Math.PI) / 180);
+  return pts.map((p) => ({
+    x: Math.round((p.x - lng0) * 111320 * k * 100) / 100,
+    y: Math.round((p.y - lat0) * 110540 * 100) / 100,
+  }));
+}
+
+/** PUT with a georeference: the server computes the exterior (sending both is rejected). */
+function withLocalExterior(body: unknown): unknown {
+  const b = (body ?? {}) as { georeference?: Georeference; exterior?: unknown };
+  if (!b.georeference) return body;
+  if (b.exterior) return { ...b, exterior: [] };
+  return { ...b, exterior: projectDemo(b.georeference) ?? [] };
+}
+
+function edgesOf(exterior: { x: number; y: number }[]) {
+  return exterior.map((p, i) => {
+    const q = exterior[(i + 1) % exterior.length]!;
+    const bearing = ((Math.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI + 360) % 360;
+    return {
+      edgeId: `E${i + 1}`,
+      start: [p.x, p.y],
+      end: [q.x, q.y],
+      lengthM: Math.round(Math.hypot(q.x - p.x, q.y - p.y) * 100) / 100,
+      gridBearingDeg: Math.round(bearing * 10) / 10,
+      parentEdgeId: null,
+      role: 'UNASSIGNED',
+    };
+  });
+}
+
+function validateLand(body: unknown): MockReply {
+  const ext = ((body ?? {}) as { exterior?: { x: number; y: number }[] }).exterior ?? [];
+  const finite =
+    ext.length >= 3 && ext.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y));
+  const area = finite
+    ? Math.abs(
+        ext.reduce(
+          (s, p, i) => s + p.x * ext[(i + 1) % ext.length]!.y - ext[(i + 1) % ext.length]!.x * p.y,
+          0,
+        ) / 2,
+      )
+    : 0;
+  const valid = finite && area > 0;
+  return ok({
+    valid,
+    code: valid ? 'VALID' : 'POLYGON_INVALID',
+    areaM2: valid ? Math.round(area * 100) / 100 : null,
+    edgeCount: valid ? ext.length : null,
+    persisted: false,
+  });
+}
+
 /** The revisions the demo project is on now, so other demo endpoints can check what a request expected. */
 export function currentMockRevisions(): {
   landRevisionId: string;
@@ -383,7 +449,23 @@ const handler: MockHandler = ({ path, method, body }) => {
   if (!m || m[1] !== PROJECT) return null;
   const rest = m[2]!;
   if (rest === 'land' && method === 'GET') return ok(LAND);
-  if (rest === 'land' && method === 'PUT') return replaceLand(body);
+  if (rest === 'land' && method === 'PUT') return replaceLand(withLocalExterior(body));
+  if (rest === 'land/edges' && method === 'GET')
+    return ok({ landRevisionId: LAND.landRevisionId, edges: edgesOf(LAND.exterior) });
+  if (rest === 'land/validate' && method === 'POST') return validateLand(body);
+  if (rest === 'land/confirm' && method === 'POST') return replaceLand(body);
+  if (rest === 'land/transform-preview' && method === 'POST') {
+    const local = projectDemo((body ?? {}) as Georeference);
+    if (!local) return problem(400, 'GEOREFERENCE_INVALID');
+    return ok({
+      crs: 'DEMO-EQUIRECTANGULAR',
+      anchor: null,
+      localExterior: local,
+      geometryDigest: null,
+      edges: [],
+      persisted: false,
+    });
+  }
   if (rest === 'requirements/catalogue' && method === 'GET') return ok(CATALOGUE);
   if (rest === 'requirements' && method === 'GET') return ok(requirements);
   if (rest === 'requirements' && method === 'PUT') {

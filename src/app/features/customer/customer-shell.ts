@@ -10,10 +10,14 @@ import {
   projectIdFromUrl,
 } from '../../layouts/customer-layout/customer-layout';
 import { CustomerApi } from './customer-api';
+import { AssistantStore } from './assistant/assistant-store';
+import { AssistantWidget } from './assistant/assistant-widget';
 
 @Component({
   selector: 'bm-customer-shell',
-  imports: [CustomerLayout],
+  imports: [CustomerLayout, AssistantWidget],
+  // One assistant conversation per signed-in shell; it is discarded with the shell.
+  providers: [AssistantStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-shell.html',
   styleUrl: './customer-shell.css',
@@ -52,7 +56,11 @@ export class CustomerShell {
       .subscribe({ next: (count) => this.unread.set(count), error: () => this.unread.set(null) });
   }
 
+  private readonly assistant = inject(AssistantStore);
+
   protected signOut(): void {
+    // Forget the conversation before the session ends.
+    this.assistant.reset();
     this.auth
       .signOut()
       .pipe(takeUntilDestroyed(this.destroyRef))

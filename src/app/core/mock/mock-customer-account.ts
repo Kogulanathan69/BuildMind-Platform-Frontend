@@ -249,6 +249,9 @@ const handler: MockHandler = ({ path, method, body }) => {
   if (path === 'users/me/entitlement' && method === 'GET') return ok(entitlement);
   if (path === 'subscriptions/checkout' && method === 'POST') return checkout(body);
   if (path === 'projects' && method === 'GET') return ok(project ? [project] : []);
+  // The demo has no AI: it answers like a server where the assistant is not enabled, so the widget
+  // shows its guide-only state instead of invented answers.
+  if (path === 'regulations/assistant' && method === 'POST') return problem(404, 'NOT_FOUND');
 
   const m = /^projects\/([^/]+)(?:\/(.*))?$/.exec(path);
   if (!m || m[1] !== SAMPLE.projectId) return null;

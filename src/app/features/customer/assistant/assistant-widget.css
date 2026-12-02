@@ -1,0 +1,75 @@
+:host {
+  display: contents;
+}
+
+.bm-assistant-launcher {
+  right: 1.25rem;
+  bottom: 1.25rem;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  font-weight: 600;
+}
+
+/* Full-screen sheet on small screens; the launcher hides while it is open. */
+.bm-assistant-panel {
+  inset: 0;
+}
+
+@media (width < 40rem) {
+  .bm-assistant-launcher {
+    width: 3.25rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .bm-assistant-launcher.is-open {
+    display: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .bm-assistant-panel {
+    inset: auto 1.25rem 5.5rem auto;
+    width: min(26rem, calc(100vw - 2.5rem));
+    height: min(38rem, calc(100dvh - 8rem));
+    border-radius: 1.25rem;
+  }
+}
+
+.bm-typing {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.bm-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  animation: bm-typing 1s infinite ease-in-out;
+}
+
+.bm-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.bm-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes bm-typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-typing i {
+    animation: none;
+  }
+}

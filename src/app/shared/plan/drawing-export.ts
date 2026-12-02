@@ -339,6 +339,9 @@ export interface SheetInput {
   /** Buildable envelope parts from the V3 envelope engine, with its outcome. */
   readonly envelope?: readonly (readonly Point[])[] | null;
   readonly envelopeStatus?: string | null;
+  /** Parking bays and pedestrian path from bm-geometry/3.0 `siteElements` (design defaults). */
+  readonly siteElements?:
+    readonly { kind: 'PARKING_BAY' | 'PEDESTRIAN_PATH'; polygon: readonly Point[] }[] | null;
 }
 
 const SHEET_W = 420;
@@ -643,22 +646,28 @@ function table(
   page.gray(0).text(x, y, title, 3.6, { bold: true });
   y -= 6;
   const total = widths.reduce((a, b) => a + b, 0);
+  // Cells wrap within their column (no truncation); the row grows to the tallest cell.
   const row = (cells: string[], bold = false) => {
+    const wrapped = cells.map((c, i) => wrap(c, 2.6, widths[i]! - 2));
+    const lines = Math.max(1, ...wrapped.map((w) => w.length));
     let cx = x;
-    cells.forEach((c, i) => {
-      const right = i > 0 && /^[\d.,\s×m²%-]+$/.test(c);
-      page.text(right ? cx + widths[i]! - 1 : cx + 1, y, clip(c, 2.6, widths[i]! - 2), 2.6, {
-        bold,
-        align: right ? 'right' : 'left',
-      });
+    wrapped.forEach((cellLines, i) => {
+      const right = i > 0 && /^[\d.,\s×m²%-]+$/.test(cells[i]!);
+      cellLines.forEach((l, li) =>
+        page.text(right ? cx + widths[i]! - 1 : cx + 1, y - li * 3.4, l, 2.6, {
+          bold,
+          align: right ? 'right' : 'left',
+        }),
+      );
       cx += widths[i]!;
     });
+    const bottom = y - (lines - 1) * 3.4;
     page
       .lineWidth(0.1)
       .gray(0.6)
-      .line({ x, y: y - 1.6 }, { x: x + total, y: y - 1.6 })
+      .line({ x, y: bottom - 1.6 }, { x: x + total, y: bottom - 1.6 })
       .gray(0);
-    y -= 5;
+    y = bottom - 5;
   };
   row(head, true);
   rows.forEach((r) => row(r));
@@ -722,6 +731,19 @@ export function drawingSheets(input: SheetInput): Uint8Array {
         });
       }
     });
+    // site access (design defaults): pedestrian path hatched light, parking bays outlined with a bay cross
+    for (const el of input.siteElements ?? []) {
+      const poly = el.polygon.map(T);
+      if (el.kind === 'PEDESTRIAN_PATH') page.gray(0.4, 0.93).lineWidth(0.15).polygon(poly, 'both');
+      else {
+        page.gray(0).lineWidth(0.25).polygon(poly);
+        page.lineWidth(0.1).line(poly[0]!, poly[2]!).line(poly[1]!, poly[3]!);
+        const cx = poly.reduce((a, p) => a + p.x, 0) / poly.length;
+        const cy = poly.reduce((a, p) => a + p.y, 0) / poly.length;
+        page.gray(1, 1).rect(cx - 3.4, cy - 1.8, 6.8, 3.6, 'fill');
+        page.gray(0).text(cx, cy - 0.9, 'P', 2.8, { bold: true, align: 'center' });
+      }
+    }
     page.gray(0.85);
     for (const r of floors[0].rooms) page.polygon(r.polygon.map(T), 'fill');
     for (const wp of wallPieces(floors[0]).filter((x) => x.exterior))
@@ -774,6 +796,14 @@ export function drawingSheets(input: SheetInput): Uint8Array {
             .dash(),
       ],
       ['Building footprint', () => page.gray(0.85).rect(lx, ly, 10, 2, 'fill')],
+      [
+        'Parking bay (design default 2.5 x 5.0 m)',
+        () => page.gray(0).lineWidth(0.25).rect(lx, ly, 10, 2),
+      ],
+      [
+        'Pedestrian path (design default 1.2 m)',
+        () => page.gray(0.4, 0.93).lineWidth(0.15).rect(lx, ly, 10, 2, 'both'),
+      ],
     ];
     for (const [label, draw] of legend) {
       draw();

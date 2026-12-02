@@ -189,6 +189,17 @@ describe('drawing conventions', () => {
           ],
         ],
         envelopeStatus: 'REVIEW_REQUIRED',
+        siteElements: [
+          {
+            kind: 'PARKING_BAY',
+            polygon: [
+              { x: 10, y: -4 },
+              { x: 12.5, y: -4 },
+              { x: 12.5, y: 1 },
+              { x: 10, y: 1 },
+            ],
+          },
+        ],
       }),
     );
     for (const text of [
@@ -205,9 +216,12 @@ describe('drawing conventions', () => {
       'GROUND FLOOR PLAN',
       'Buildable envelope: REVIEW_REQUIRED',
       'grid north',
+      'Parking bay (design default 2.5 x 5.0 m)',
+      'High-level window, wet room',
     ])
       expect(pdf).toContain(pdfText(text));
     expect(pdf).not.toContain(pdfText('North not established'));
+    expect(pdf).not.toContain(pdfText('(co...'));
     expect(pdf).not.toMatch(/approved|certified|compliant/i);
   });
 });

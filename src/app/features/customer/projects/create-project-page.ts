@@ -12,6 +12,9 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { IconName } from '../../../shared/ui/icon/icon-paths';
 import { CustomerApi } from '../customer-api';
 
+/** The only project type customers can create today (develop `ProjectType.NewBuild`). */
+export const NEW_HOME_PROJECT_TYPE = 'NewBuild';
+
 @Component({
   selector: 'bm-create-project-page',
   imports: [ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput, Icon],
@@ -24,21 +27,35 @@ export class CreateProjectPage {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly submit$ = createSubmitState();
-  /** The project types the create contract accepts, as selection cards. */
-  protected readonly types: readonly {
-    value: string;
-    label: string;
-    hint: string;
-    icon: IconName;
-  }[] = [
-    { value: 'NewBuild', label: 'New home', hint: 'Build from the ground up', icon: 'home' },
-    { value: 'Renovation', label: 'Renovation', hint: 'Reimagine an existing home', icon: 'edit' },
-    { value: 'Extension', label: 'Extension', hint: 'Add space to your home', icon: 'plus' },
+  /**
+   * BuildMind plans new homes only. The create contract still takes `projectType`; the page always
+   * sends `NewBuild`. Projects created earlier with other types stay readable everywhere else.
+   */
+  protected readonly projectType = NEW_HOME_PROJECT_TYPE;
+  protected readonly journey: readonly { title: string; detail: string; icon: IconName }[] = [
+    {
+      title: 'Locate and define your land',
+      detail: 'Map pin, then survey plan, measurements or map outline',
+      icon: 'map-pin',
+    },
+    {
+      title: 'Tell us how you live',
+      detail: 'Floors, bedrooms, bathrooms and extra spaces',
+      icon: 'grid',
+    },
+    {
+      title: 'Generate and refine designs',
+      detail: 'Compare AI floor plan options and adjust your favourite',
+      icon: 'sparkles',
+    },
+    {
+      title: 'Reports and optional architect review',
+      detail: 'Regulation evidence and a report you can keep',
+      icon: 'file-text',
+    },
   ];
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, notBlank, Validators.maxLength(120)]],
-    projectType: ['NewBuild', [Validators.required]],
-    locationReference: ['', [Validators.maxLength(200)]],
   });
 
   constructor() {
@@ -56,10 +73,11 @@ export class CreateProjectPage {
       () =>
         this.api.createProject({
           name: value.name.trim(),
-          projectType: value.projectType,
-          locationReference: value.locationReference.trim() || null,
+          projectType: NEW_HOME_PROJECT_TYPE,
+          // The land location is chosen on the map in the next step, not typed here.
+          locationReference: null,
         }),
-      (project) => void this.router.navigate(['/app/projects', project.id]),
+      (project) => void this.router.navigate(['/app/projects', project.id, 'land']),
     );
   }
 }

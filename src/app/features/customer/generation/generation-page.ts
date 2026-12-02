@@ -15,6 +15,7 @@ import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { PlanCanvas } from '../plans/plan-canvas';
+import { formatArea } from '../../../shared/plan/architectural-drawing';
 import { CompareAlternatives } from './compare-alternatives';
 import { FeasibilityCard } from './feasibility-card';
 import {
@@ -120,8 +121,21 @@ export class GenerationPage {
         },
       });
   }
+  /** Level shown for each candidate (ground floor until the person switches). */
+  protected readonly shownLevel = signal<Readonly<Record<string, number>>>({});
   protected firstFloor(candidate: LayoutCandidate) {
-    return candidate.geometry.floors[0];
+    const level = this.shownLevel()[candidate.candidateId] ?? 0;
+    return candidate.geometry.floors.find((f) => f.level === level) ?? candidate.geometry.floors[0];
+  }
+  protected showLevel(candidate: LayoutCandidate, level: number): void {
+    this.shownLevel.update((m) => ({ ...m, [candidate.candidateId]: level }));
+  }
+  /** Server value, shown cleanly (a legacy job may report 44.25000000000001). */
+  protected grossArea(candidate: LayoutCandidate): string {
+    return formatArea(candidate.metrics.floorAreaM2);
+  }
+  protected levelName(level: number): string {
+    return level === 0 ? 'Ground floor' : level === 1 ? 'First floor' : `Floor ${level + 1}`;
   }
   protected points(points: readonly { x: number; y: number }[]): string {
     return points.map((p) => `${p.x},${p.y}`).join(' ');

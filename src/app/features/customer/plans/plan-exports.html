@@ -1,0 +1,14 @@
+<section class="mt-6 border-t border-border pt-5" aria-labelledby="plan-exports-heading">
+  <h2 id="plan-exports-heading" class="text-lg text-text">Concept drawings</h2>
+  <p class="mt-1 text-sm text-muted">
+    Made from this saved revision. Preliminary concept only, not for construction.
+  </p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <button type="button" class="bm-plan-layer" [disabled]="busy()" (click)="pdf()">
+      Drawing sheets (PDF, A3)
+    </button>
+    <button type="button" class="bm-plan-layer" (click)="dxf()">CAD file (DXF)</button>
+    <button type="button" class="bm-plan-layer" (click)="svg()">Plan image (SVG)</button>
+  </div>
+  <p class="mt-2 text-sm text-muted" role="status">{{ message() }}</p>
+</section>

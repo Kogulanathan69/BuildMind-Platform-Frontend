@@ -22,6 +22,7 @@ import {
   PlanRevision,
   ProjectPlan,
 } from '../customer-api';
+import { PlanExports } from './plan-exports';
 import { PlanCanvas, PlanSelection } from './plan-canvas';
 import { PlanCommandPanel } from './plan-command-panel';
 import { PlanEditApi } from './plan-edit-api';
@@ -34,6 +35,7 @@ type EditStep = 'idle' | 'previewing' | 'review';
 @Component({
   selector: 'bm-plan-page',
   imports: [
+    PlanExports,
     FormsModule,
     RouterLink,
     Button,

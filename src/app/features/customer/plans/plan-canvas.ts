@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -157,6 +158,11 @@ export class PlanCanvas {
   });
   protected readonly formatArea = formatArea;
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Shows the drawing (with its controls) using the whole screen; Escape returns. */
+  protected fullScreen(): void {
+    void this.host.nativeElement.requestFullscreen?.().catch(() => undefined);
+  }
   protected toggleLayer(layer: keyof PlanLayers): void {
     this.layers.update((l) => ({ ...l, [layer]: !l[layer] }));
   }

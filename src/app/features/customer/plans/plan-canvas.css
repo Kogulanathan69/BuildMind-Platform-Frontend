@@ -17,3 +17,9 @@
   stroke-width: 0.08px;
   stroke-linejoin: round;
 }
+
+:host(:fullscreen) {
+  overflow: auto;
+  padding: 1rem;
+  background: var(--color-bg);
+}

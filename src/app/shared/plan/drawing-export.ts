@@ -15,7 +15,6 @@ import {
   formatMetres,
   furnitureLayout,
   furnitureMarks,
-  openingSchedules,
   qualitySummary,
   roomLabels,
   stairSymbols,
@@ -32,6 +31,18 @@ import {
   sections,
 } from './building-drawings';
 import { roofPlan } from './building-model';
+import {
+  boundaryOffsets,
+  coverageAndFar,
+  dimensionChainsMm,
+  formatMm,
+  groundOutline,
+  northArrow,
+  openingMarkLabels,
+  openingTypes,
+  sectionMarkers,
+  stairAnnotations,
+} from './drawing-conventions';
 import { PlanFloor, Point, floorBounds, roomBounds } from './plan-geometry';
 
 export const CONCEPT_STATUS = 'PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION';
@@ -306,6 +317,13 @@ export interface SheetInput {
   readonly floors: readonly PlanFloor[];
   readonly land?: readonly Point[] | null; // confirmed parcel exterior in the plan frame, if known
   readonly regulatoryStatus: string;
+  /** Bearing of north clockwise from plan +Y (grid north for CRS frames). null/undefined = not established. */
+  readonly northBearingDeg?: number | null;
+  /** Confirmed role per parcel edge (same order as `land`); UNKNOWN when not reviewed. */
+  readonly edgeRoles?: readonly ('FRONT' | 'REAR' | 'SIDE' | 'UNKNOWN')[] | null;
+  /** Buildable envelope parts from the V3 envelope engine, with its outcome. */
+  readonly envelope?: readonly (readonly Point[])[] | null;
+  readonly envelopeStatus?: string | null;
 }
 
 const SHEET_W = 420;
@@ -346,7 +364,7 @@ function frameAndTitleBlock(
     ['Revision', input.revision],
     ['Date', input.date],
     ['Scale', scale],
-    ['Units', 'metres, dimensions to wall centres'],
+    ['Units', 'dimensions mm (wall centres), areas m²'],
   ];
   y -= 10;
   for (const [label, value] of rows) {
@@ -360,6 +378,16 @@ function frameAndTitleBlock(
   page.text(x + 3, y - 6, 'PRELIMINARY CONCEPT', 3.4, { bold: true });
   page.text(x + 3, y - 11, 'NOT FOR CONSTRUCTION', 3.4, { bold: true });
   wrap(REVIEW_NOTE, 2.4, BLOCK_W - 6).forEach((l, i) => page.text(x + 3, y - 18 - i * 3.4, l, 2.4));
+  // Professional review boxes: always empty and unsigned. Software never fills or signs them.
+  const ry = FRAME + 58;
+  page.lineWidth(0.15).line({ x, y: ry + 12 }, { x: SHEET_W - FRAME, y: ry + 12 });
+  page.text(x + 3, ry + 8, 'PROFESSIONAL REVIEW', 2.2);
+  (['Architect', 'Engineer'] as const).forEach((who, i) => {
+    const bx = x + 3 + i * ((BLOCK_W - 6) / 2);
+    page.lineWidth(0.15).rect(bx, ry - 14, (BLOCK_W - 6) / 2 - 2, 18);
+    page.text(bx + 1.5, ry + 1, who, 2.4, { bold: true });
+    page.text(bx + 1.5, ry - 3, 'Not reviewed', 2.4);
+  });
   wrap(`Regulatory evidence: ${input.regulatoryStatus}`, 2.4, BLOCK_W - 6).forEach((l, i) =>
     page.text(x + 3, FRAME + 16 - i * 3.4, l, 2.4),
   );
@@ -398,9 +426,28 @@ export function fitScale(widthM: number, heightM: number, area: { w: number; h: 
   return SCALES.find((s) => (widthM * 1000) / s <= area.w && (heightM * 1000) / s <= area.h) ?? 0;
 }
 
-function drawFloor(page: PdfPage, floor: PlanFloor, area: Area): number {
+interface FloorContext {
+  readonly floors: readonly PlanFloor[];
+  readonly markOf: ReadonlyMap<string, string>;
+  readonly northBearingDeg?: number | null;
+}
+
+/** North arrow with "N" (grid north when the frame comes from a projected CRS). */
+function drawNorth(page: PdfPage, cx: number, cy: number, bearingDeg: number, size = 7): void {
+  const { head, tip } = northArrow(bearingDeg);
+  const P = (p: Point): Pt => ({ x: cx + p.x * size, y: cy + p.y * size });
+  page
+    .gray(0)
+    .lineWidth(0.25)
+    .ellipse({ x: cx, y: cy }, size * 1.05, size * 1.05);
+  page.polygon(head.map(P), 'fill');
+  const t = P(tip);
+  page.text(t.x, t.y - 1.2, 'N', 3.2, { bold: true, align: 'center' });
+}
+
+function drawFloor(page: PdfPage, floor: PlanFloor, area: Area, ctx: FloorContext): number {
   const b = floorBounds(floor);
-  const m = 2.8;
+  const m = 3.4; // room for three dimension tiers and section bubbles
   const scale = fitScale(b.maxX - b.minX + 2 * m, b.maxY - b.minY + 2 * m, area);
   const k = scale
     ? 1000 / scale
@@ -427,8 +474,29 @@ function drawFloor(page: PdfPage, floor: PlanFloor, area: Area): number {
   page.gray(0.35).lineWidth(0.12);
   for (const s of stairSymbols(floor)) {
     for (const t of s.treads) page.line(T(t.from), T(t.to));
-    page.lineWidth(0.2).line(T(s.arrowFrom), T(s.arrowTo));
+    page.lineWidth(0.25).line(T(s.arrowFrom), T(s.arrowTo)).lineWidth(0.12);
+    const tip = T(s.arrowTo);
+    const tail = T(s.arrowFrom);
+    const ux = (tip.x - tail.x) / (Math.hypot(tip.x - tail.x, tip.y - tail.y) || 1);
+    const uy = (tip.y - tail.y) / (Math.hypot(tip.x - tail.x, tip.y - tail.y) || 1);
+    page.polygon(
+      [
+        tip,
+        { x: tip.x - ux * 2 - uy * 0.9, y: tip.y - uy * 2 + ux * 0.9 },
+        { x: tip.x - ux * 2 + uy * 0.9, y: tip.y - uy * 2 - ux * 0.9 },
+      ],
+      'fill',
+    );
   }
+  page.gray(0.25);
+  for (const a of stairAnnotations(floor, ctx.floors)) {
+    const at = T(a.at);
+    page.text(at.x, at.y - 0.6, a.text, Math.max(1.6, Math.min(2.6, a.size * k)), {
+      align: 'center',
+      bold: a.text === 'UP' || a.text === 'DN',
+    });
+  }
+  // walls: exterior poché black, interior dark grey
   for (const w of wallPieces(floor))
     page.gray(w.exterior ? 0 : 0.3).polygon(pts(w.points).map(T), 'fill');
   page.gray(0).lineWidth(0.2);
@@ -443,22 +511,57 @@ function drawFloor(page: PdfPage, floor: PlanFloor, area: Area): number {
   }
   page.lineWidth(0.12);
   for (const w of windowSymbols(floor)) for (const l of w.lines) page.line(T(l.from), T(l.to));
+  // opening type marks (D1, W2 ...) matching the type schedules
+  for (const lbl of openingMarkLabels(floor, ctx.markOf)) {
+    const at = T(lbl.at);
+    page.gray(0).text(at.x, at.y - 0.8, lbl.text, 2.3, { align: 'center', bold: true });
+  }
+  // dimension chains in millimetres, oblique tick terminators
   page.gray(0.35).lineWidth(0.1);
-  for (const d of dimensionLines(floor)) {
+  for (const d of dimensionChainsMm(floor)) {
     page.line(T(d.from), T(d.to));
     for (const x of d.extensions) page.line(T(x.from), T(x.to));
     for (const end of [d.from, d.to]) {
       const p = T(end);
       page
         .lineWidth(0.25)
-        .line({ x: p.x - 0.9, y: p.y - 0.9 }, { x: p.x + 0.9, y: p.y + 0.9 })
+        .line({ x: p.x - 0.8, y: p.y - 0.8 }, { x: p.x + 0.8, y: p.y + 0.8 })
         .lineWidth(0.1);
     }
     const at = T(d.textAt);
     page
       .gray(0)
-      .text(at.x, at.y - 0.9, d.text, 2.4, { align: 'center', rotate90: d.vertical })
+      .text(at.x, at.y - 0.8, d.text, 2.2, { align: 'center', rotate90: d.vertical })
       .gray(0.35);
+  }
+  // section cut markers, coordinated with the sections sheet
+  for (const sm of sectionMarkers(ctx.floors)) {
+    // Cut line drawn outside the building only (bubble to wall face) so it never crosses labels.
+    const vertical = sm.from.x === sm.to.x;
+    const inA = vertical ? { x: sm.from.x, y: b.minY } : { x: b.minX, y: sm.from.y };
+    const inB = vertical ? { x: sm.to.x, y: b.maxY } : { x: b.maxX, y: sm.to.y };
+    page.gray(0).lineWidth(0.3).dash(4, 1.2).line(T(sm.from), T(inA)).line(T(inB), T(sm.to)).dash();
+    for (const end of [sm.from, sm.to]) {
+      const c = T(end);
+      page.gray(1).ellipse(c, 2.6, 2.6, 'fill');
+      page.gray(0).lineWidth(0.3).ellipse(c, 2.6, 2.6);
+      const tip = { x: c.x + sm.look.x * 4.2, y: c.y + sm.look.y * 4.2 };
+      page.polygon(
+        [
+          tip,
+          {
+            x: c.x + sm.look.x * 2.4 - sm.look.y * 1.6,
+            y: c.y + sm.look.y * 2.4 + sm.look.x * 1.6,
+          },
+          {
+            x: c.x + sm.look.x * 2.4 + sm.look.y * 1.6,
+            y: c.y + sm.look.y * 2.4 - sm.look.x * 1.6,
+          },
+        ],
+        'fill',
+      );
+      page.text(c.x, c.y - 1.1, sm.id, 3, { align: 'center', bold: true });
+    }
   }
   page.gray(0);
   for (const l of roomLabels(floor)) {
@@ -487,7 +590,30 @@ function drawFloor(page: PdfPage, floor: PlanFloor, area: Area): number {
   page
     .text(bx, by + 2.6, '0', 2.2)
     .text(bx + barM * k, by + 2.6, `${barM} m`, 2.2, { align: 'center' });
+  if (ctx.northBearingDeg != null)
+    drawNorth(page, area.x + area.w - 10, area.y + area.h - 12, ctx.northBearingDeg);
+  else
+    page.text(area.x + area.w, area.y + area.h - 4, 'North not established', 2.4, {
+      align: 'right',
+    });
   return scale;
+}
+
+/** Underlined view title with scale and area, as on professional sheets. */
+function viewTitle(
+  page: PdfPage,
+  x: number,
+  y: number,
+  title: string,
+  scale: string,
+  area?: string,
+): void {
+  page.gray(0).text(x, y, title.toUpperCase(), 4.2, { bold: true });
+  page
+    .lineWidth(0.3)
+    .line({ x, y: y - 1.2 }, { x: x + textWidthMm(title.toUpperCase(), 4.2), y: y - 1.2 });
+  page.text(x, y - 5.4, `Scale: ${scale}`, 2.8);
+  if (area) page.text(x, y - 9.4, area, 2.8);
 }
 
 function table(
@@ -531,35 +657,69 @@ export function drawingSheets(input: SheetInput): Uint8Array {
   let sheet = 0;
   const no = (prefix: string) => `${prefix}-${String(++sheet).padStart(2, '0')}`;
 
+  const types = openingTypes(floors);
+  const calc = input.land && input.land.length >= 3 ? coverageAndFar(floors, input.land) : null;
+  const north = input.northBearingDeg ?? null;
+
   if (input.land && input.land.length >= 3 && floors[0]) {
     const page = doc.addPage(SHEET_W, SHEET_H);
     const area = drawingArea();
+    area.h -= 26; // calculation block under the drawing
+    area.y += 26;
     const land = input.land;
+    const roles =
+      input.edgeRoles && input.edgeRoles.length === land.length ? input.edgeRoles : null;
     const xs = land.map((p) => p.x);
     const ys = land.map((p) => p.y);
     const minX = Math.min(...xs);
     const minY = Math.min(...ys);
-    const w = Math.max(...xs) - minX + 8;
-    const h = Math.max(...ys) - minY + 8;
+    const w = Math.max(...xs) - minX + 12;
+    const h = Math.max(...ys) - minY + 12;
     const scale = fitScale(w, h, area);
     const k = scale ? 1000 / scale : Math.min(area.w / w, area.h / h);
-    const ox = area.x + (area.w - (w - 8) * k) / 2;
-    const oy = area.y + (area.h - (h - 8) * k) / 2;
+    const ox = area.x + (area.w - (w - 12) * k) / 2;
+    const oy = area.y + (area.h - (h - 12) * k) / 2;
     const T = (p: Point): Pt => ({ x: ox + (p.x - minX) * k, y: oy + (p.y - minY) * k });
+    const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
+    const cy = ys.reduce((a, b) => a + b, 0) / ys.length;
+    // buildable envelope (dashed) when the V3 engine supplied one
+    if (input.envelope?.length) {
+      page.gray(0.35).lineWidth(0.25).dash(1.6, 1);
+      for (const part of input.envelope) page.polygon(part.map(T));
+      page.dash();
+    }
     page.gray(0).lineWidth(0.35).dash(3, 1.2).polygon(land.map(T)).dash();
     land.forEach((p, i) => {
       const q = land[(i + 1) % land.length]!;
       const len = Math.hypot(q.x - p.x, q.y - p.y);
       if (len < 0.01) return;
-      const mid = T({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
-      page.text(mid.x, mid.y + 1.2, `${formatMetres(len)} m`, 2.6, { align: 'center' });
+      const mx = (p.x + q.x) / 2;
+      const my = (p.y + q.y) / 2;
+      const ux = (mx - cx) / (Math.hypot(mx - cx, my - cy) || 1);
+      const uy = (my - cy) / (Math.hypot(mx - cx, my - cy) || 1);
+      const lab = T({ x: mx + ux * 0.8, y: my + uy * 0.8 });
+      page.gray(0).text(lab.x, lab.y - 1, `${formatMetres(len)} m`, 2.6, { align: 'center' });
+      if (roles?.[i] === 'FRONT') {
+        const road = T({ x: mx + ux * 3.2, y: my + uy * 3.2 });
+        page.text(road.x, road.y - 1, 'ROAD (confirmed frontage)', 2.8, {
+          align: 'center',
+          bold: true,
+        });
+      }
     });
-    for (const w of wallPieces(floors[0]).filter((x) => x.exterior))
-      page.gray(0).polygon(pts(w.points).map(T), 'fill');
     page.gray(0.85);
     for (const r of floors[0].rooms) page.polygon(r.polygon.map(T), 'fill');
-    for (const w of wallPieces(floors[0]).filter((x) => x.exterior))
-      page.gray(0).polygon(pts(w.points).map(T), 'fill');
+    for (const wp of wallPieces(floors[0]).filter((x) => x.exterior))
+      page.gray(0).polygon(pts(wp.points).map(T), 'fill');
+    // building-to-boundary offsets (measured, not regulatory)
+    page.gray(0.2).lineWidth(0.12);
+    for (const o of boundaryOffsets(groundOutline(floors[0]), land)) {
+      if (o.distanceM < 0.05) continue;
+      const a = T(o.from);
+      const b = T(o.to);
+      page.line(a, b);
+      page.text((a.x + b.x) / 2 + 1, (a.y + b.y) / 2 + 0.6, formatMm(o.distanceM), 2.2);
+    }
     const gfp = areaBreakdown(floors[0]).grossM2;
     const fb = roomBounds({
       id: '',
@@ -573,12 +733,83 @@ export function drawingSheets(input: SheetInput): Uint8Array {
       align: 'center',
       bold: true,
     });
-    const notes = [
-      'Parcel boundary (dashed) as confirmed by the customer. Building footprint to the outer wall face.',
-      'Road edge and north direction are not established for this parcel, so no access side or north arrow is shown.',
-      'Setback lines are not shown: no reviewed regulatory setbacks apply to this project.',
+    if (north != null) drawNorth(page, area.x + area.w - 10, area.y + area.h - 12, north);
+    // legend
+    const lx = area.x;
+    let ly = SHEET_H - FRAME - 30; // below the four note lines
+    const legend: [string, () => void][] = [
+      [
+        'Parcel boundary (as confirmed)',
+        () =>
+          page
+            .gray(0)
+            .lineWidth(0.35)
+            .dash(3, 1.2)
+            .line({ x: lx, y: ly + 1 }, { x: lx + 10, y: ly + 1 })
+            .dash(),
+      ],
+      [
+        'Buildable envelope (V3 engine)',
+        () =>
+          page
+            .gray(0.35)
+            .lineWidth(0.25)
+            .dash(1.6, 1)
+            .line({ x: lx, y: ly + 1 }, { x: lx + 10, y: ly + 1 })
+            .dash(),
+      ],
+      ['Building footprint', () => page.gray(0.85).rect(lx, ly, 10, 2, 'fill')],
     ];
-    notes.forEach((t, i) => page.text(area.x, area.y + area.h + 8 - i * 4, t, 2.6));
+    for (const [label, draw] of legend) {
+      draw();
+      page.gray(0).text(lx + 12, ly + 0.2, label, 2.4);
+      ly -= 4;
+    }
+    // calculation block (coverage and FAR as calculations, not compliance)
+    if (calc) {
+      const bx = area.x;
+      const by = area.y - 6;
+      page
+        .gray(0)
+        .text(bx, by, 'PLOT COVERAGE AND FLOOR AREA RATIO (calculation)', 3, { bold: true });
+      page.text(
+        bx,
+        by - 5,
+        `Plot coverage = ${calc.footprintM2.toFixed(2)} / ${calc.landAreaM2.toFixed(2)} x 100 = ${calc.coveragePercent.toFixed(2)} %   (ground-floor gross / land area)`,
+        2.6,
+      );
+      page.text(
+        bx,
+        by - 9.5,
+        `Floor area ratio = ${calc.grossFloorAreaM2.toFixed(2)} / ${calc.landAreaM2.toFixed(2)} = ${calc.floorAreaRatio.toFixed(2)}   (total gross / land area)`,
+        2.6,
+      );
+      page.text(
+        bx,
+        by - 14,
+        'Limits: not established by a reviewed rule; no compliance is stated.',
+        2.6,
+      );
+    }
+    const notes: string[] = [];
+    if (!roles?.includes('FRONT'))
+      notes.push(
+        'Road edge and north direction are not established for this parcel, so no access side is shown.',
+      );
+    if (north == null) notes.push('North not established: no north arrow is shown.');
+    else
+      notes.push(
+        'North arrow shows grid north of the land coordinate frame (convergence not applied).',
+      );
+    notes.push(
+      input.envelope?.length
+        ? `Buildable envelope: ${input.envelopeStatus ?? 'status not supplied'}; setbacks from reviewed (or synthetic test) rules only.`
+        : 'Setback lines are not shown: no reviewed regulatory setbacks apply to this project.',
+    );
+    notes.push(
+      'Offsets (mm) are measured from the outer wall face to the boundary; they are not regulatory setbacks.',
+    );
+    notes.forEach((t, i) => page.text(area.x, SHEET_H - FRAME - 6 - i * 4, t, 2.5));
     frameAndTitleBlock(
       page,
       input,
@@ -591,15 +822,21 @@ export function drawingSheets(input: SheetInput): Uint8Array {
   for (const floor of floors) {
     const page = doc.addPage(SHEET_W, SHEET_H);
     const area = drawingArea();
-    const scale = drawFloor(page, floor, area);
-    page.text(area.x, area.y + area.h + 8, `${levelName(floor.level)} plan`, 5, { bold: true });
-    frameAndTitleBlock(
+    const scale = drawFloor(page, floor, area, {
+      floors,
+      markOf: types.markOf,
+      northBearingDeg: north,
+    });
+    const scaleText = scale ? `1:${scale} at A3` : 'Not to scale — use the dimensions';
+    viewTitle(
       page,
-      input,
+      area.x,
+      area.y + area.h + 9,
       `${levelName(floor.level)} plan`,
-      no('A1'),
-      scale ? `1:${scale} at A3` : 'Not to scale — use the dimensions',
+      scaleText,
+      `Gross area: ${formatArea(areaBreakdown(floor).grossM2)}`,
     );
+    frameAndTitleBlock(page, input, `${levelName(floor.level)} plan`, no('A1'), scaleText);
   }
 
   // elevations (2 x 2) and sections (1 x 2) at one exact scale per sheet
@@ -742,44 +979,89 @@ export function drawingSheets(input: SheetInput): Uint8Array {
       ]),
       [44, 30, 34, 26],
     );
-    const { doors, windows } = openingSchedules(floor, String(floor.level));
     const colX = x0 + 150;
-    let y2 = table(
-      page,
-      colX,
-      y,
-      'Door schedule',
-      ['Mark', 'Type', 'Width', 'Height*', 'Between'],
-      doors.map((d) => [
-        d.mark,
-        d.kind,
-        formatMetres(d.widthM),
-        formatMetres(d.heightM),
-        d.between,
-      ]),
-      [18, 20, 16, 16, 60],
-    );
-    y2 = table(
-      page,
-      colX,
-      y2,
-      'Window schedule',
-      ['Mark', 'Room', 'Width', 'Height*', 'Sill*'],
-      windows.map((w) => [
-        w.mark,
-        w.room,
-        formatMetres(w.widthM),
-        formatMetres(w.heightM),
-        formatMetres(w.sillM),
-      ]),
-      [18, 52, 16, 22, 22],
-    );
-    page.text(
-      colX,
-      y2,
-      '* Heights and sills are concept-design defaults; the plan geometry does not model them.',
-      2.4,
-    );
+    let y2 = y;
+    if (index === 0) {
+      y2 = table(
+        page,
+        colX,
+        y2,
+        'Door schedule (by type)',
+        ['Type', 'Width', 'Height*', 'Description', 'Count', 'Area'],
+        types.doors.map((d) => [
+          d.mark,
+          formatMm(d.widthM),
+          formatMm(d.heightM),
+          d.description,
+          String(d.count),
+          formatArea(d.unitAreaM2),
+        ]),
+        [14, 14, 16, 58, 12, 18],
+      );
+      y2 = table(
+        page,
+        colX,
+        y2,
+        'Window schedule (by type)',
+        ['Type', 'Width', 'Height*', 'Sill*', 'Description', 'Count', 'Area'],
+        types.windows.map((w) => [
+          w.mark,
+          formatMm(w.widthM),
+          formatMm(w.heightM),
+          formatMm(w.sillM),
+          w.description,
+          String(w.count),
+          formatArea(w.unitAreaM2),
+        ]),
+        [14, 14, 16, 12, 46, 12, 18],
+      );
+      page.text(
+        colX,
+        y2,
+        '* Heights and sills are concept-design defaults (mm); geometry does not model them.',
+        2.4,
+      );
+      y2 -= 8;
+      if (calc)
+        y2 = table(
+          page,
+          colX,
+          y2,
+          'Plot coverage and FAR (calculation)',
+          ['Quantity', 'Value'],
+          [
+            ['Land area', formatArea(calc.landAreaM2)],
+            ['Ground-floor gross (footprint)', formatArea(calc.footprintM2)],
+            ['Total gross floor area', formatArea(calc.grossFloorAreaM2)],
+            ['Plot coverage', `${calc.coveragePercent.toFixed(2)} %`],
+            ['Floor area ratio', calc.floorAreaRatio.toFixed(2)],
+            ['Limits', 'not established'],
+          ],
+          [70, 40],
+        );
+    } else {
+      const marks = new Map<string, number>();
+      for (const o of floor.openings) {
+        const mk = types.markOf.get(o.id);
+        if (mk) marks.set(mk, (marks.get(mk) ?? 0) + 1);
+      }
+      y2 = table(
+        page,
+        colX,
+        y2,
+        'Openings on this floor',
+        ['Type', 'Count'],
+        [...marks.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([m, n]) => [m, String(n)]),
+        [20, 20],
+      );
+      page.text(
+        colX,
+        y2,
+        'See the door and window type schedules on the first schedules sheet.',
+        2.4,
+      );
+      y2 -= 6;
+    }
     let y3 = Math.min(roomsY, y2 - 8);
     y3 = table(
       page,

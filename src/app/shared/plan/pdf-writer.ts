@@ -87,14 +87,14 @@ export class PdfPage {
     );
     return this;
   }
-  ellipse(c: Pt, rx: number, ry: number): this {
+  ellipse(c: Pt, rx: number, ry: number, mode: 'stroke' | 'fill' | 'both' = 'stroke'): this {
     const k = 0.5523;
     const p = (x: number, y: number) => `${n(x)} ${n(y)}`;
     this.ops.push(
       `${p(c.x + rx, c.y)} m ${p(c.x + rx, c.y + ry * k)} ${p(c.x + rx * k, c.y + ry)} ${p(c.x, c.y + ry)} c ` +
         `${p(c.x - rx * k, c.y + ry)} ${p(c.x - rx, c.y + ry * k)} ${p(c.x - rx, c.y)} c ` +
         `${p(c.x - rx, c.y - ry * k)} ${p(c.x - rx * k, c.y - ry)} ${p(c.x, c.y - ry)} c ` +
-        `${p(c.x + rx * k, c.y - ry)} ${p(c.x + rx, c.y - ry * k)} ${p(c.x + rx, c.y)} c S`,
+        `${p(c.x + rx * k, c.y - ry)} ${p(c.x + rx, c.y - ry * k)} ${p(c.x + rx, c.y)} c ${mode === 'stroke' ? 'S' : mode === 'fill' ? 'f' : 'B'}`,
     );
     return this;
   }

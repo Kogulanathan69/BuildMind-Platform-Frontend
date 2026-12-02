@@ -257,6 +257,35 @@ export function elevation(floors: readonly PlanFloor[], facing: Facing): Shape2D
   return shapes.sort((a, b) => b.depth - a.depth);
 }
 
+/**
+ * Cut position nearest `centre` that stays at least `clearance` m from the face of every wall parallel to the
+ * cut plane on every floor, so the section passes through rooms rather than along a wall (which would render the
+ * whole cut face as solid wall). Falls back to `centre` when no such position exists within the building.
+ */
+export function clearCut(
+  floors: readonly PlanFloor[],
+  axis: 'x' | 'y',
+  centre: number,
+  clearance = 0.3,
+): number {
+  const parallel = floors.flatMap((f) =>
+    f.walls
+      .filter((w) =>
+        axis === 'x' ? Math.abs(w.start.x - w.end.x) < 1e-6 : Math.abs(w.start.y - w.end.y) < 1e-6,
+      )
+      .map((w) => ({ at: axis === 'x' ? w.start.x : w.start.y, half: w.thickness / 2 })),
+  );
+  const bounds = floors.map(floorBounds);
+  const lo = Math.min(...bounds.map((b) => (axis === 'x' ? b.minX : b.minY)));
+  const hi = Math.max(...bounds.map((b) => (axis === 'x' ? b.maxX : b.maxY)));
+  const ok = (v: number) =>
+    v > lo && v < hi && parallel.every((w) => Math.abs(v - w.at) >= w.half + clearance);
+  for (let step = 0; step <= Math.ceil((hi - lo) / 0.05); step++)
+    for (const v of [centre - step * 0.05, centre + step * 0.05])
+      if (ok(v)) return Math.round(v * 1000) / 1000;
+  return centre;
+}
+
 /** Section through a vertical plane: cut boxes (walls, slabs, roof, stairs) as filled solids, beyond as outlines. */
 export function section(
   floors: readonly PlanFloor[],
@@ -265,7 +294,8 @@ export function section(
 ): { at: number; shapes: Shape2D[] } {
   const all = buildingBoxes(floors);
   const b = floorBounds(floors[0]);
-  const cut = at ?? (axis === 'x' ? (b.minX + b.maxX) / 2 : (b.minY + b.maxY) / 2);
+  const cut =
+    at ?? clearCut(floors, axis, axis === 'x' ? (b.minX + b.maxX) / 2 : (b.minY + b.maxY) / 2);
   const shapes: Shape2D[] = [];
   for (const box of all) {
     const c = axis === 'x' ? box.cx : box.cy;

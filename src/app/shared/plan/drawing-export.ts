@@ -23,6 +23,15 @@ import {
   windowSymbols,
 } from './architectural-drawing';
 import { PdfDocument, PdfPage, Pt, textWidthMm } from './pdf-writer';
+import {
+  HEIGHT_NOTE,
+  Projection,
+  drawProjection,
+  elevations,
+  projectionSize,
+  sections,
+} from './building-drawings';
+import { roofPlan } from './building-model';
 import { PlanFloor, Point, floorBounds, roomBounds } from './plan-geometry';
 
 export const CONCEPT_STATUS = 'PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION';
@@ -590,6 +599,98 @@ export function drawingSheets(input: SheetInput): Uint8Array {
       `${levelName(floor.level)} plan`,
       no('A1'),
       scale ? `1:${scale} at A3` : 'Not to scale — use the dimensions',
+    );
+  }
+
+  // elevations (2 x 2) and sections (1 x 2) at one exact scale per sheet
+  const gridSheet = (
+    title: string,
+    prefix: string,
+    views: Projection[],
+    cols: number,
+    rows: number,
+  ) => {
+    const page = doc.addPage(SHEET_W, SHEET_H);
+    const area = drawingArea();
+    const cellW = area.w / cols - 30; // room for level labels
+    const cellH = area.h / rows - 14;
+    const widest = Math.max(...views.map((v) => projectionSize(v).w));
+    const tallest = Math.max(...views.map((v) => projectionSize(v).h));
+    const scale = fitScale(widest, tallest, { w: cellW, h: cellH });
+    const k = scale ? 1000 / scale : Math.min(cellW / widest, cellH / tallest);
+    views.forEach((v, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      drawProjection(
+        page,
+        v,
+        area.x + col * (area.w / cols),
+        area.y + (rows - 1 - row) * (area.h / rows) + 6,
+        k,
+      );
+    });
+    page.text(area.x, area.y + area.h + 8, title, 5, { bold: true });
+    page.text(area.x, area.y - 2, HEIGHT_NOTE, 2.4);
+    frameAndTitleBlock(
+      page,
+      input,
+      title,
+      no(prefix),
+      scale ? `1:${scale} at A3` : 'Not to scale — use the levels',
+    );
+  };
+  if (floors.length) {
+    gridSheet('Elevations', 'A2', elevations(floors), 2, 2);
+    gridSheet('Sections', 'A3', sections(floors), 2, 1);
+    // roof plan
+    const page = doc.addPage(SHEET_W, SHEET_H);
+    const area = drawingArea();
+    const roofs = roofPlan(floors);
+    const rects = roofs.flatMap((r) => r.rects);
+    const minX = Math.min(...rects.map((r) => r.x0));
+    const minY = Math.min(...rects.map((r) => r.y0));
+    const w = Math.max(...rects.map((r) => r.x1)) - minX;
+    const h = Math.max(...rects.map((r) => r.y1)) - minY;
+    const scale = fitScale(w + 6, h + 6, area);
+    const k = scale ? 1000 / scale : Math.min(area.w / (w + 6), area.h / (h + 6));
+    const ox = area.x + (area.w - w * k) / 2;
+    const oy = area.y + (area.h - h * k) / 2;
+    roofs.forEach((roof, i) => {
+      for (const r of roof.rects)
+        page
+          .gray(0, i === 0 ? 0.85 : 0.95)
+          .lineWidth(0.3)
+          .rect(
+            ox + (r.x0 - minX) * k,
+            oy + (r.y0 - minY) * k,
+            (r.x1 - r.x0) * k,
+            (r.y1 - r.y0) * k,
+            'both',
+          );
+      const r = roof.rects[0]!;
+      page
+        .gray(0)
+        .text(
+          ox + ((r.x0 + r.x1) / 2 - minX) * k,
+          oy + ((r.y0 + r.y1) / 2 - minY) * k,
+          `${roof.label} ${formatArea(roof.areaM2)}, top +${formatMetres(roof.topZ)}`,
+          2.6,
+          { align: 'center' },
+        );
+    });
+    page.text(area.x, area.y + area.h + 8, 'Roof plan', 5, { bold: true });
+    page.text(
+      area.x,
+      area.y - 2,
+      'Flat roof with parapet (concept). Falls, drainage, waterproofing and structure need professional design.',
+      2.4,
+    );
+    frameAndTitleBlock(
+      page,
+      input,
+      'Roof plan',
+      no('A4'),
+      scale ? `1:${scale} at A3` : 'Not to scale',
     );
   }
 

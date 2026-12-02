@@ -37,7 +37,7 @@ describe('drawing exports', () => {
 
   it('has one plan sheet per floor plus schedules, with title block and concept status', () => {
     const pdf = latin1(drawingSheets(input(twoStorey)));
-    expect(/\/Count (\d+)/.exec(pdf)![1]).toBe('4'); // 2 plans + 2 schedule sheets (no parcel supplied)
+    expect(/\/Count (\d+)/.exec(pdf)![1]).toBe('7'); // 2 plans + elevations + sections + roof + 2 schedules
     for (const text of [
       'Ground floor plan',
       'First floor plan',
@@ -60,7 +60,7 @@ describe('drawing exports', () => {
       { x: 0, y: 30 },
     ];
     const pdf = latin1(drawingSheets(input(single, land)));
-    expect(/\/Count (\d+)/.exec(pdf)![1]).toBe('3');
+    expect(/\/Count (\d+)/.exec(pdf)![1]).toBe('6'); // site + plan + elevations + sections + roof + schedules
     expect(pdf).toContain(pdfText('Site plan'));
     expect(pdf).toContain(pdfText('20.00 m'));
     expect(pdf).toContain(pdfText('north direction are not established'));

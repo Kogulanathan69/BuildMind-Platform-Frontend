@@ -80,6 +80,7 @@
         by 10 cm (1 m with Shift). The forms offer every change without dragging.
       </p>
       <bm-plan-exports [plan]="item" />
+      <bm-v3-studio [projectId]="id()" [planId]="planId()" />
       <bm-building-3d [floors]="item.geometry.floors" />
     </section>
     <aside class="bm-studio-card h-fit p-6">

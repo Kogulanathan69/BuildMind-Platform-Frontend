@@ -1,3 +1,4 @@
+import { V3Api } from './v3/v3-api';
 import { PLAN_MARGIN_M } from './plan-canvas';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -75,6 +76,13 @@ describe('PlanPage editing', () => {
         provideRouter([{ path: 'app/projects/:id/reports', component: ReportsStub }]),
         { provide: CustomerApi, useValue: api },
         { provide: PlanEditApi, useValue: edits },
+        // V3 studio dependency: V3 is not enabled in these tests (honest unavailable state)
+        {
+          provide: V3Api,
+          useValue: {
+            revisions: () => throwError(() => new AppError({ kind: 'config', message: 'V3 off' })),
+          },
+        },
       ],
     });
     fixture = TestBed.createComponent(PlanPage);

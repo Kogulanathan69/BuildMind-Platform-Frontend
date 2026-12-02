@@ -237,3 +237,7 @@
     </aside>
   </div>
 }
+
+@if (!loading()) {
+  <bm-advanced-requirements [projectId]="id()" [floorCount]="floorCount()" [rooms]="rooms()" />
+}

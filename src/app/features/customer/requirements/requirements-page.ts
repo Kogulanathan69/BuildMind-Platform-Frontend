@@ -1,3 +1,4 @@
+import { AdvancedRequirements } from './advanced-requirements';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -63,6 +64,7 @@ interface SpaceDraft {
 @Component({
   selector: 'bm-requirements-page',
   imports: [
+    AdvancedRequirements,
     FormsModule,
     RouterLink,
     Button,

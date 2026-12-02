@@ -397,4 +397,72 @@ export const CUSTOMER_CONTRACTS = {
     method: 'POST',
     path: '/api/v1/projects/{projectId}/plans/{planId}/ai-edit/proposals',
   }),
+  // V3 (session 3): backend endpoints exist (PlanV3EndpointModule) but the .NET layer is not compiled or verified yet,
+  // so these are MOCK: usable only in demo builds against labelled demo data. Flip to VERIFIED with evidence after WSL.
+  v3Revisions: declareContract({
+    id: 'customer.v3.revisions',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/projects/{p}/plans/{pl}/revisions',
+  }),
+  v3Revision: declareContract({
+    id: 'customer.v3.revision',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET .../revisions/{n}',
+  }),
+  v3Edit: declareContract({
+    id: 'customer.v3.edit',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST .../edits',
+  }),
+  v3Refine: declareContract({
+    id: 'customer.v3.refine',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST .../refinements',
+  }),
+  v3Confirm: declareContract({
+    id: 'customer.v3.refine.confirm',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST .../refinements/{id}/confirm',
+  }),
+  v3Decline: declareContract({
+    id: 'customer.v3.refine.decline',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST .../refinements/{id}/decline',
+  }),
+  v3ArtifactCreate: declareContract({
+    id: 'customer.v3.artifacts.create',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST .../artifact-jobs',
+  }),
+  v3ArtifactJob: declareContract({
+    id: 'customer.v3.artifacts.job',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/artifact-jobs/{id}',
+  }),
+  v3ArtifactCancel: declareContract({
+    id: 'customer.v3.artifacts.cancel',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST /v3/artifact-jobs/{id}/cancel',
+  }),
+  v3ArtifactDownload: declareContract({
+    id: 'customer.v3.artifacts.download',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/artifacts/{id}/download',
+  }),
+  v3RequirementsSave: declareContract({
+    id: 'customer.v3.requirements.save',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'PUT /v3/projects/{p}/requirements',
+  }),
 } as const;

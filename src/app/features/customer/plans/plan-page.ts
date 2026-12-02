@@ -25,6 +25,7 @@ import {
   PlanRevision,
   ProjectPlan,
 } from '../customer-api';
+import { V3Studio } from './v3/v3-studio';
 import { PlanExports } from './plan-exports';
 import { Building3d } from './building-3d';
 import { PlanCanvas, PlanSelection } from './plan-canvas';
@@ -40,6 +41,7 @@ type EditStep = 'idle' | 'previewing' | 'review';
   selector: 'bm-plan-page',
   imports: [
     PlanExports,
+    V3Studio,
     Building3d,
     FormsModule,
     RouterLink,

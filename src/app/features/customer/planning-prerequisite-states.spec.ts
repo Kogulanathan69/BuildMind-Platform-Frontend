@@ -1,3 +1,4 @@
+import { V3Api } from './plans/v3/v3-api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -50,7 +51,17 @@ describe('customer planning prerequisite states', () => {
       saveRequirements: vi.fn(),
     };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: CustomerApi, useValue: api }],
+      providers: [
+        provideRouter([]),
+        { provide: CustomerApi, useValue: api },
+        {
+          provide: V3Api,
+          useValue: {
+            saveRequirements: () =>
+              throwError(() => new AppError({ kind: 'config', message: 'V3 off' })),
+          },
+        },
+      ],
     });
     const fixture = TestBed.createComponent(RequirementsPage);
     fixture.componentRef.setInput('id', 'project-1');

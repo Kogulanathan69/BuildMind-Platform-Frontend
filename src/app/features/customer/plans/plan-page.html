@@ -38,6 +38,7 @@
             [editable]="step() === 'idle'"
             [neighborPolicy]="neighborPolicy()"
             [zoom]="zoom()"
+            [schedule]="true"
             (selectionChange)="select($event)"
             (intent)="submit(item, $event)"
           />

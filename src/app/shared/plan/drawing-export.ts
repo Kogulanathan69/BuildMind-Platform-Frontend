@@ -24,6 +24,7 @@ import {
 import { PdfDocument, PdfPage, Pt, textWidthMm } from './pdf-writer';
 import {
   HEIGHT_NOTE,
+  PROJECTION_LEFT_GUTTER_MM,
   Projection,
   drawProjection,
   elevations,
@@ -849,7 +850,7 @@ export function drawingSheets(input: SheetInput): Uint8Array {
   ) => {
     const page = doc.addPage(SHEET_W, SHEET_H);
     const area = drawingArea();
-    const cellW = area.w / cols - 30; // room for level labels
+    const cellW = area.w / cols - 25 - PROJECTION_LEFT_GUTTER_MM; // room for datums and the level chain
     const cellH = area.h / rows - 14;
     const widest = Math.max(...views.map((v) => projectionSize(v).w));
     const tallest = Math.max(...views.map((v) => projectionSize(v).h));
@@ -858,11 +859,12 @@ export function drawingSheets(input: SheetInput): Uint8Array {
     views.forEach((v, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
+      const used = projectionSize(v).h * k;
       drawProjection(
         page,
         v,
         area.x + col * (area.w / cols),
-        area.y + (rows - 1 - row) * (area.h / rows) + 6,
+        area.y + (rows - 1 - row) * (area.h / rows) + Math.max(6, (area.h / rows - used) / 2),
         k,
       );
     });

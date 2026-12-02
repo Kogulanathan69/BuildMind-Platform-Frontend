@@ -1,6 +1,7 @@
 import sample from './fixtures/architectural-engine-sample.json';
 import { areaBreakdown } from './architectural-drawing';
-import { section } from './building-model';
+import { buildingBoxes, elevation, section } from './building-model';
+import { levelMm } from './building-drawings';
 import {
   boundaryOffsets,
   coverageAndFar,
@@ -19,7 +20,12 @@ import { PlanFloor, floorBounds } from './plan-geometry';
 
 const single = sample.single[0]!.floors as unknown as PlanFloor[];
 const twoStorey = sample.twoStorey[0]!.floors as unknown as PlanFloor[];
-const latin1 = (bytes: Uint8Array): string => String.fromCharCode(...bytes);
+const latin1 = (bytes: Uint8Array): string => {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8192)
+    out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return out;
+};
 const LAND = [
   { x: -3, y: -4 },
   { x: 16, y: -4 },
@@ -84,6 +90,14 @@ describe('drawing conventions', () => {
     expect(markers.map((m) => m.id)).toEqual(['A', 'B']);
     expect(markers[0]!.from.x).toBe(section(twoStorey, 'x').at);
     expect(markers[1]!.from.y).toBe(section(twoStorey, 'y').at);
+  });
+
+  it('draws entrance doors in elevations without changing the 3D viewer boxes', () => {
+    expect(buildingBoxes(twoStorey).some((b) => b.kind === 'door')).toBe(false); // 3D input unchanged (freeze)
+    const front = elevation(twoStorey, 'front');
+    expect(front.some((s) => s.kind === 'door')).toBe(true);
+    expect(levelMm(0)).toBe('±0');
+    expect(levelMm(3.45)).toBe('+3450');
   });
 
   it('never cuts a section along a wall parallel to the cut plane', () => {

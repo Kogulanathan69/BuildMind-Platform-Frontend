@@ -81,7 +81,11 @@ function openingSpans(floor: PlanFloor, wallId: string): OpeningSpan[] {
 }
 
 /** Boxes for walls (cut around openings), slabs, flat roofs with parapets and stair steps. */
-export function buildingBoxes(floors: readonly PlanFloor[]): Box[] {
+/**
+ * `withDoors` adds door-leaf boxes in exterior-wall openings for 2D elevations only. It defaults to false so the
+ * frozen 3D viewer receives exactly the same boxes as before (V3 Module 34).
+ */
+export function buildingBoxes(floors: readonly PlanFloor[], withDoors = false): Box[] {
   const boxes: Box[] = [];
   const sorted = [...floors].sort((a, b) => a.level - b.level);
   for (const floor of sorted) {
@@ -117,6 +121,7 @@ export function buildingBoxes(floors: readonly PlanFloor[]): Box[] {
         piece(o.a, o.b, 0, o.bottom);
         piece(o.a, o.b, o.top, h);
         if (o.kind === 'window') piece(o.a, o.b, o.bottom, o.top, 'glass');
+        else if (withDoors && ext && o.kind === 'door') piece(o.a, o.b, o.bottom, o.top, 'door');
         from = o.b;
       }
       piece(from, len + half, 0, h);
@@ -233,8 +238,8 @@ export interface Shape2D {
 
 /** Orthographic elevation: boxes projected onto the view plane, far to near (painter's order). */
 export function elevation(floors: readonly PlanFloor[], facing: Facing): Shape2D[] {
-  const keep = new Set<Box['kind']>(['wall-ext', 'glass', 'parapet', 'roof', 'slab']);
-  const shapes = buildingBoxes(floors)
+  const keep = new Set<Box['kind']>(['wall-ext', 'glass', 'door', 'parapet', 'roof', 'slab']);
+  const shapes = buildingBoxes(floors, true)
     .filter((b) => keep.has(b.kind))
     .map((b) => {
       const [u, du, d] =

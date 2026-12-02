@@ -6,7 +6,12 @@ import { PlanFloor } from './plan-geometry';
 
 const single = sample.single[0]!.floors as unknown as PlanFloor[];
 const twoStorey = sample.twoStorey[0]!.floors as unknown as PlanFloor[];
-const latin1 = (bytes: Uint8Array): string => String.fromCharCode(...bytes);
+const latin1 = (bytes: Uint8Array): string => {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8192)
+    out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return out;
+};
 
 const input = (floors: PlanFloor[], land: { x: number; y: number }[] | null = null) => ({
   projectName: 'Demo house',

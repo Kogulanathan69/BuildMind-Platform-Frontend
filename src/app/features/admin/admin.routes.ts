@@ -58,6 +58,11 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./regulations-page').then((m) => m.AdminRegulationsPage),
   },
   {
+    path: 'regulations/rules-v3',
+    title: 'Rule versions (V3)',
+    loadComponent: () => import('./rules-v3-page').then((m) => m.AdminRulesV3Page),
+  },
+  {
     path: 'regulations/extractions/:jobId',
     title: 'Extraction job',
     loadComponent: () => import('./regulation-job-page').then((m) => m.AdminRegulationJobPage),

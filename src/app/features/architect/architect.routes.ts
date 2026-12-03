@@ -15,4 +15,9 @@ export const ARCHITECT_ROUTES: Routes = [
     title: 'Review request',
     loadComponent: () => import('./request-page').then((m) => m.ArchitectRequestPage),
   },
+  {
+    path: 'plan-reviews',
+    title: 'Plan revision reviews',
+    loadComponent: () => import('./v3-reviews-page').then((m) => m.ArchitectV3ReviewsPage),
+  },
 ];

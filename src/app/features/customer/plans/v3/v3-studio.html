@@ -16,15 +16,15 @@
     </p>
   } @else {
     <nav class="v3__tabs" role="tablist" aria-label="Studio sections">
-      @for (t of ['drawings', 'edit', 'refine', 'history', 'downloads']; track t) {
+      @for (t of tabs; track t.id) {
         <button
           type="button"
           role="tab"
-          [attr.aria-selected]="tab() === t"
-          [class.active]="tab() === t"
-          (click)="tab.set($any(t))"
+          [attr.aria-selected]="tab() === t.id"
+          [class.active]="tab() === t.id"
+          (click)="selectTab(t.id)"
         >
-          {{ t === 'refine' ? 'Refine' : t.charAt(0).toUpperCase() + t.slice(1) }}
+          {{ t.label }}
         </button>
       }
     </nav>
@@ -157,6 +157,12 @@
             Interpreter: {{ r.interpreter
             }}{{ r.languageModelUsed ? '' : ' — rule-based, no AI model was used' }}.
           </p>
+          @if ($any(r)['fallback']) {
+            <p class="v3__hint" role="note">
+              Rule-based fallback ({{ $any(r)['fallbackReason'] }}). Every proposal is still
+              validated by the backend and saved only when you confirm it.
+            </p>
+          }
           @if (r.status !== 'PROPOSED') {
             <p class="v3__result" role="status">
               {{
@@ -244,6 +250,126 @@
             </tbody>
           </table>
         }
+      }
+      @case ('evidence') {
+        <p class="v3__hint">
+          Per-rule checks recomputed by the backend for revision {{ revisionNumber() }} only. This
+          is an automated check against stored rules, not an authority approval.
+        </p>
+        @if (evidenceUnavailable()) {
+          <p class="v3__empty" role="status">{{ evidenceUnavailable() }}</p>
+        }
+        @if (evidence(); as ev) {
+          <p class="v3__result" role="status">
+            Overall: <strong>{{ ev.overall }}</strong>
+            @for (c of ev.counts | keyvalue; track c.key) {
+              · {{ c.key }} {{ c.value }}
+            }
+          </p>
+          @if (ev.syntheticEvidence) {
+            <p class="v3__error" role="note">
+              SYNTHETIC TEST RULES — these are not regulations. Real rule activation is on hold.
+            </p>
+          }
+          <div class="v3__scroll">
+            <table class="v3__table">
+              <caption>
+                Regulation evidence for
+                <code>{{ ev.geometryIntegrityHash.slice(0, 19) }}…</code>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rule</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col">Measured</th>
+                  <th scope="col">Limit</th>
+                  <th scope="col">Outcome</th>
+                  <th scope="col">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of ev.checks; track $index) {
+                  <tr>
+                    <td>
+                      {{ c.category }}
+                      @if (c.ruleId) {
+                        <span class="v3__hint">{{ c.ruleId }} v{{ c.ruleVersion }}</span>
+                      }
+                    </td>
+                    <td>{{ c.scope }}</td>
+                    <td>{{ c.measured ?? '—' }} {{ c.unit ?? '' }}</td>
+                    <td>{{ c.operator ?? '' }} {{ c.limit ?? '—' }}</td>
+                    <td>{{ c.outcome }}</td>
+                    <td>
+                      {{ c.sourceDocument ?? c.basis
+                      }}{{ c.sourcePage ? ' p.' + c.sourcePage : '' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+      @case ('review') {
+        <p class="v3__hint">
+          Share this exact revision and its generated drawing package with an architect for
+          comments. Architect comments are not a professional approval, certification or permit.
+        </p>
+        @if (job()?.state !== 'SUCCEEDED' || job()?.revision !== revisionNumber()) {
+          <p class="v3__empty" role="status">
+            Generate the drawing package for revision {{ revisionNumber() }} under Downloads first.
+          </p>
+        }
+        <form class="v3__review" (ngSubmit)="submitReview()">
+          <label
+            >Architect account id
+            <input
+              name="architect"
+              [ngModel]="architectId()"
+              (ngModelChange)="architectId.set($event)"
+              autocomplete="off"
+          /></label>
+          <label
+            >Note (optional)
+            <textarea
+              name="note"
+              maxlength="2000"
+              [ngModel]="reviewNote()"
+              (ngModelChange)="reviewNote.set($event)"
+            ></textarea>
+          </label>
+          <label class="v3__consent"
+            ><input
+              type="checkbox"
+              name="consent"
+              [ngModel]="consent()"
+              (ngModelChange)="consent.set($event)"
+            />
+            I consent to sharing revision {{ revisionNumber() }} and its drawing package with this
+            architect (policy {{ policyVersion }}).</label
+          >
+          <button type="submit" [disabled]="loading() || !canSubmitReview()">
+            Share for review
+          </button>
+        </form>
+        <ul class="v3__files">
+          @for (r of reviews(); track r.id) {
+            <li>
+              <strong>{{ r.state.replaceAll('_', ' ') }}</strong> · revision {{ r.revision }} ·
+              <code>{{ r.integrityHash.slice(0, 19) }}…</code>
+              @for (e of r.entries; track e.id) {
+                <p class="v3__hint">{{ e.role }} · {{ e.kind }}: {{ e.text }}</p>
+              }
+              <p class="v3__hint">{{ r.disclaimer }}</p>
+              @if (r.state === 'SUBMITTED' || r.state === 'IN_REVIEW') {
+                <button type="button" (click)="withdraw(r.id)">Withdraw</button>
+              }
+            </li>
+          } @empty {
+            <li class="v3__hint">No reviews for this plan yet.</li>
+          }
+        </ul>
       }
       @case ('downloads') {
         <fieldset class="v3__kinds">

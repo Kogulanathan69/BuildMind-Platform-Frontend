@@ -91,6 +91,112 @@ const reset = () => {
 reset();
 registerMockReset(reset);
 
+export const REVIEW_DISCLAIMER =
+  'Architect review comments only. Not a professional approval, certification or authority permit.';
+
+interface DemoReview {
+  id: string;
+  projectId: string;
+  planId: string;
+  revision: number;
+  integrityHash: string;
+  artifactJobId: string;
+  architectId: string;
+  state: string;
+  policyVersion: string;
+  entries: {
+    id: string;
+    authorId: string;
+    role: string;
+    kind: string;
+    text: string;
+    atUtc: string;
+  }[];
+  createdAtUtc: string;
+  updatedAtUtc: string;
+  version: number;
+  disclaimer: string;
+}
+let reviews: DemoReview[] = [];
+interface DemoRule {
+  id: string;
+  ruleId: string;
+  version: number;
+  category: string;
+  payloadSha256: string;
+  synthetic: boolean;
+  publication: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  declaredReviewerId: string;
+  declaredReviewedOn: string;
+  createdBy: string;
+  createdAtUtc: string;
+  events: { action: string; actor: string; atUtc: string; note: string | null }[];
+}
+const seedRule = (): DemoRule => ({
+  id: 'demo-rule-0',
+  ruleId: 'SYN-SETBACK_FRONT',
+  version: 1,
+  category: 'SETBACK_FRONT',
+  payloadSha256: '0'.repeat(64),
+  synthetic: true,
+  publication: 'PUBLISHED',
+  effectiveFrom: '2020-01-01',
+  effectiveTo: null,
+  declaredReviewerId: 'synthetic-reviewer',
+  declaredReviewedOn: '2026-01-01',
+  createdBy: 'demo-admin-0',
+  createdAtUtc: '2026-12-03T00:00:00Z',
+  events: [
+    { action: 'PUBLISH', actor: 'demo-admin-2', atUtc: '2026-12-03T00:00:00Z', note: DEMO_LABEL },
+  ],
+});
+let rules: DemoRule[] = [seedRule()];
+registerMockReset(() => (rules = [seedRule()]));
+registerMockReset(() => (reviews = []));
+
+/** Demo per-rule evidence: synthetic test rules, clearly labelled; not regulations and not a compliance result. */
+export function demoEvidence(integrityHash: string) {
+  const check = (
+    category: string,
+    outcome: string,
+    measured: number,
+    operator: string,
+    limit: number,
+    unit: string,
+  ) => ({
+    category,
+    scope: 'building',
+    outcome,
+    measured,
+    limit,
+    operator,
+    unit,
+    basis: DEMO_LABEL,
+    ruleId: 'SYN-' + category,
+    ruleVersion: 1,
+    synthetic: true,
+    sourceDocument: 'SYNTHETIC-FIXTURE',
+    sourcePage: 1,
+    note: 'Synthetic test rule — not a regulation.',
+  });
+  return {
+    schemaVersion: 'captain-regulation-validation/3',
+    validatorVersion: 'demo',
+    overall: 'REVIEW_REQUIRED',
+    counts: { PASS: 2, REVIEW_REQUIRED: 1 },
+    syntheticEvidence: true,
+    notices: [DEMO_LABEL],
+    geometryIntegrityHash: integrityHash,
+    checks: [
+      check('PLOT_COVERAGE_MAX', 'PASS', 41.2, '<=', 65, 'percent'),
+      check('SETBACK_FRONT', 'PASS', 3.4, '>=', 3, 'm'),
+      check('BUILDING_HEIGHT_MAX', 'REVIEW_REQUIRED', 7.2, '<=', 15, 'm'),
+    ],
+  };
+}
+
 export const DEMO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" data-geometryHash="demo"><title>${DEMO_LABEL}</title>
 <g id="A-WALL" data-layer="A-WALL"><rect x="60" y="60" width="200" height="140" fill="none" stroke="currentColor" stroke-width="0.5"/></g>
 <g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT"><text x="160" y="135" text-anchor="middle" font-size="5">${DEMO_LABEL}</text></g></svg>`;
@@ -222,6 +328,160 @@ const handler: MockHandler = ({ path, method, body }) => {
   }
   m = path.match(/^v3\/artifacts\/([^/]+)\/download$/);
   if (m && method === 'GET') return ok(new Blob([DEMO_SVG], { type: 'image/svg+xml' }));
+  m = path.match(/^v3\/projects\/[^/]+\/plans\/[^/]+\/revisions\/(\d+)\/evidence$/);
+  if (m && method === 'GET') {
+    const rev = revisions.find((r) => r.revision === Number(m?.[1]));
+    return rev ? ok(demoEvidence(rev.integrityHash)) : problem(404, 'REVISION_NOT_FOUND');
+  }
+  m = path.match(/^v3\/projects\/[^/]+\/plans\/([^/]+)\/reviews$/);
+  if (m && method === 'POST') {
+    const b = body as {
+      revision: number;
+      artifactJobId: string;
+      architectId: string;
+      explicitConsent: boolean;
+      policyVersion: string;
+      note?: string;
+    };
+    if (!b.explicitConsent) return problem(400, 'CONSENT_OR_INPUT_INVALID');
+    if (!jobs[b.artifactJobId]) return problem(404, 'REVISION_OR_PACKAGE_NOT_FOUND');
+    const now = new Date().toISOString();
+    const review: DemoReview = {
+      id: 'demo-review-' + (reviews.length + 1),
+      projectId: 'demo-project',
+      planId: m[1] ?? '',
+      revision: b.revision,
+      integrityHash: hash(b.revision),
+      artifactJobId: b.artifactJobId,
+      architectId: b.architectId,
+      state: 'SUBMITTED',
+      policyVersion: b.policyVersion,
+      entries: b.note
+        ? [
+            {
+              id: 'e1',
+              authorId: 'demo-customer',
+              role: 'CUSTOMER',
+              kind: 'NOTE',
+              text: b.note,
+              atUtc: now,
+            },
+          ]
+        : [],
+      createdAtUtc: now,
+      updatedAtUtc: now,
+      version: 1,
+      disclaimer: REVIEW_DISCLAIMER,
+    };
+    reviews.push(review);
+    return ok(review, 201);
+  }
+  m = path.match(/^v3\/projects\/[^/]+\/reviews$/);
+  if (m && method === 'GET') return ok(reviews);
+  if (path === 'v3/reviews/assigned' && method === 'GET')
+    return ok(reviews.filter((r) => r.state !== 'WITHDRAWN'));
+  m = path.match(/^v3\/reviews\/[^/]+\/artifacts\/[^/]+\/download$/);
+  if (m && method === 'GET') return ok(new Blob([DEMO_SVG], { type: 'image/svg+xml' }));
+  m = path.match(/^v3\/reviews\/([^/]+)(?:\/(entries|close|withdraw))?$/);
+  if (m) {
+    const review = reviews.find((r) => r.id === m?.[1]);
+    if (!review) return problem(404, 'REVIEW_NOT_FOUND');
+    const closed = ['CHANGES_REQUESTED', 'NO_FURTHER_COMMENTS', 'WITHDRAWN'].includes(review.state);
+    if (!m[2] && method === 'GET')
+      return ok({
+        review,
+        superseded: revisions.length > review.revision,
+        latestRevision: revisions.length,
+        files:
+          review.state === 'WITHDRAWN'
+            ? []
+            : ((jobs[review.artifactJobId]?.['artifacts'] as Record<string, unknown>[]) ?? []).map(
+                (a) => ({
+                  ...a,
+                  downloadUrl: `/api/v1/v3/reviews/${review.id}/artifacts/${a['id']}/download`,
+                }),
+              ),
+      });
+    if (closed) return problem(409, 'REVIEW_CLOSED');
+    const now = new Date().toISOString();
+    if (m[2] === 'entries') {
+      const b = body as { kind: string; text: string };
+      const role = b.kind === 'RESPONSE' ? 'CUSTOMER' : 'ARCHITECT';
+      review.entries = [
+        ...review.entries,
+        {
+          id: 'e' + (review.entries.length + 1),
+          authorId: 'demo-' + role.toLowerCase(),
+          role,
+          kind: b.kind,
+          text: b.text,
+          atUtc: now,
+        },
+      ];
+      if (role === 'ARCHITECT') review.state = 'IN_REVIEW';
+    } else if (m[2] === 'close') {
+      const outcome = (body as { outcome: string }).outcome;
+      if (outcome !== 'CHANGES_REQUESTED' && outcome !== 'NO_FURTHER_COMMENTS')
+        return problem(400, 'OUTCOME_NOT_ALLOWED');
+      review.state = outcome;
+    } else if (m[2] === 'withdraw') review.state = 'WITHDRAWN';
+    review.updatedAtUtc = now;
+    review.version += 1;
+    return ok(review);
+  }
+  if (path === 'admin/v3/rules' && method === 'GET') return ok(rules);
+  if (path === 'admin/v3/rules' && method === 'POST') {
+    const b = body as {
+      ruleId?: string;
+      version?: number;
+      category?: string;
+      synthetic?: boolean;
+      publication?: string;
+    };
+    if (b.publication) return problem(422, 'RULE_PAYLOAD_INVALID', DEMO_LABEL);
+    if (!b.ruleId || !b.version || !b.category)
+      return problem(422, 'RULE_PAYLOAD_INVALID', DEMO_LABEL);
+    if (b.synthetic !== true) return problem(409, 'REAL_RULE_ACTIVATION_ON_HOLD');
+    if (rules.some((r) => r.ruleId === b.ruleId && r.version === b.version))
+      return problem(409, 'RULE_VERSION_EXISTS');
+    const id = 'demo-rule-' + (rules.length + 1);
+    rules.push({
+      id,
+      ruleId: b.ruleId,
+      version: b.version,
+      category: b.category,
+      payloadSha256: hash(rules.length + 100).slice(7),
+      synthetic: true,
+      publication: 'UNPUBLISHED',
+      effectiveFrom: '2020-01-01',
+      effectiveTo: null,
+      declaredReviewerId: 'synthetic-reviewer',
+      declaredReviewedOn: '2026-01-01',
+      createdBy: 'demo-admin',
+      createdAtUtc: new Date().toISOString(),
+      events: [],
+    });
+    return ok({ id, publication: 'UNPUBLISHED' }, 201);
+  }
+  m = path.match(/^admin\/v3\/rules\/([^/]+)\/(publish|unpublish)$/);
+  if (m && method === 'POST') {
+    const rule = rules.find((r) => r.id === m?.[1]);
+    if (!rule) return problem(404, 'RULE_VERSION_NOT_FOUND');
+    const publish = m[2] === 'publish';
+    if (publish && rule.createdBy === 'demo-admin' && !rule.events.length)
+      return problem(409, 'SECOND_ADMINISTRATOR_REQUIRED');
+    rule.publication = publish ? 'PUBLISHED' : 'UNPUBLISHED';
+    rule.events = [
+      ...rule.events,
+      {
+        action: publish ? 'PUBLISH' : 'UNPUBLISH',
+        actor: 'demo-admin-2',
+        atUtc: new Date().toISOString(),
+        note: null,
+      },
+    ];
+    return ok({ id: rule.id, publication: rule.publication });
+  }
   m = path.match(/^v3\/projects\/[^/]+\/requirements$/);
   if (m && method === 'PUT') {
     const r = body as { requirements?: { style?: string }; floorCount?: number };

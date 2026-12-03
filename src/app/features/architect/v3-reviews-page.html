@@ -1,0 +1,139 @@
+<h1 class="text-3xl text-text">Plan revision reviews</h1>
+<p class="mt-2 text-muted">
+  Exact plan revisions customers have shared with you, with the drawing package generated for that
+  revision. Your comments are review comments only — not a professional approval, certification or
+  authority permit.
+</p>
+@if (error()) {
+  <p class="mt-4 text-sm text-danger" role="alert">{{ error() }}</p>
+}
+<div class="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+  <ul class="divide-y divide-border border-y border-border" aria-label="Assigned reviews">
+    @for (r of reviews(); track r.id) {
+      <li>
+        <button
+          type="button"
+          class="w-full py-4 text-left text-text"
+          [attr.aria-current]="selected()?.review?.id === r.id"
+          (click)="open(r.id)"
+        >
+          <span class="font-medium">Revision {{ r.revision }}</span>
+          <span class="block text-sm text-muted"
+            >{{ r.state.replaceAll('_', ' ') }} · updated {{ r.updatedAtUtc }}</span
+          >
+        </button>
+      </li>
+    } @empty {
+      <li class="py-6 text-sm text-muted">No plan revisions have been shared with you.</li>
+    }
+  </ul>
+
+  @if (selected(); as v) {
+    <section aria-labelledby="review-title" class="grid gap-4">
+      <h2 id="review-title" class="text-xl text-text">
+        Revision {{ v.review.revision }} · {{ v.review.state.replaceAll('_', ' ') }}
+      </h2>
+      <p class="text-sm text-muted">
+        Geometry <code>{{ v.review.integrityHash.slice(0, 23) }}…</code>
+      </p>
+      @if (v.superseded) {
+        <p class="text-sm text-warning" role="note">
+          The customer has since created revision {{ v.latestRevision }}. Your review applies to
+          revision {{ v.review.revision }} only.
+        </p>
+      }
+      <p class="text-sm text-muted" role="note">{{ v.review.disclaimer }}</p>
+
+      <h3 class="text-lg text-text">Drawing package</h3>
+      <ul class="grid gap-2">
+        @for (f of v.files; track f.id) {
+          <li>
+            <button
+              type="button"
+              class="text-accent underline"
+              [disabled]="busy()"
+              (click)="download(f.id, f.fileName, f.mediaType)"
+            >
+              {{ f.fileName }}
+            </button>
+            <span class="text-sm text-muted">
+              · {{ (f.sizeBytes / 1024).toFixed(0) }} KB · sha256 {{ f.sha256.slice(0, 12) }}…</span
+            >
+          </li>
+        } @empty {
+          <li class="text-sm text-muted">No downloadable files (expired or withdrawn).</li>
+        }
+      </ul>
+
+      <h3 class="text-lg text-text">Conversation</h3>
+      <ol class="grid gap-2">
+        @for (e of v.review.entries; track e.id) {
+          <li class="border-l-2 border-border pl-3">
+            <span class="text-sm text-muted">{{ e.role }} · {{ e.kind.replaceAll('_', ' ') }}</span>
+            <p class="text-text">{{ e.text }}</p>
+          </li>
+        } @empty {
+          <li class="text-sm text-muted">No entries yet.</li>
+        }
+      </ol>
+
+      @if (!closed(v.review)) {
+        <form class="grid gap-3" (ngSubmit)="addEntry()">
+          <label class="grid gap-1 text-sm text-text"
+            >Entry type
+            <select
+              class="mt-1.5 min-h-11 w-full rounded-md border bg-surface-raised px-3.5 text-text"
+              name="kind"
+              [ngModel]="kind()"
+              (ngModelChange)="kind.set($event)"
+            >
+              <option value="COMMENT">Comment</option>
+              <option value="REQUESTED_CHANGE">Requested change</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm text-text"
+            >Text
+            <textarea
+              name="text"
+              maxlength="2000"
+              rows="4"
+              class="mt-1.5 w-full rounded-md border bg-surface-raised p-3 text-sm text-text"
+              [ngModel]="text()"
+              (ngModelChange)="text.set($event)"
+            ></textarea>
+          </label>
+          <button
+            bmButton
+            type="submit"
+            class="justify-self-start"
+            [disabled]="busy() || !text().trim()"
+          >
+            Add entry
+          </button>
+        </form>
+        <div class="flex flex-wrap gap-3">
+          <button
+            bmButton
+            variant="ghost"
+            type="button"
+            [disabled]="busy()"
+            (click)="close('CHANGES_REQUESTED')"
+          >
+            Close: changes requested
+          </button>
+          <button
+            bmButton
+            variant="ghost"
+            type="button"
+            [disabled]="busy()"
+            (click)="close('NO_FURTHER_COMMENTS')"
+          >
+            Close: no further comments
+          </button>
+        </div>
+      }
+    </section>
+  } @else {
+    <p class="text-sm text-muted">Select a review to see the revision, package and conversation.</p>
+  }
+</div>

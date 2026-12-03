@@ -5,7 +5,7 @@ import { TEST_API_BASE, provideCoreHttpTesting } from '../../../testing/core-tes
 import { AppError } from '../../core/api/app-error';
 import { listContracts } from '../../core/api/contract-status';
 import { AdminApi } from './admin-api';
-import { ADMIN_CONTRACTS, REGULATION_CONTRACTS } from './admin.contracts';
+import { ADMIN_CONTRACTS, REGULATION_CONTRACTS, RULE_V3_CONTRACTS } from './admin.contracts';
 
 const U = '00000000-0000-4000-8000-000000000009';
 const account = {
@@ -34,13 +34,25 @@ describe('AdminApi', () => {
   const url = (p: string) => `${TEST_API_BASE}/api/v1/admin/${p}`;
 
   it('declares every admin operation as VERIFIED with develop evidence', () => {
-    const declared = listContracts().filter((c) => c.id.startsWith('admin.'));
+    const declared = listContracts().filter(
+      (c) => c.id.startsWith('admin.') && !c.id.startsWith('admin.v3.'),
+    );
     expect(declared.length).toBe(
       Object.keys(ADMIN_CONTRACTS).length + Object.keys(REGULATION_CONTRACTS).length,
     );
     for (const c of declared) {
       expect(c.status).toBe('VERIFIED');
       expect(c.evidence).toContain('develop');
+    }
+  });
+
+  it('keeps the V3 rule-version operations MOCK until they are verified live', () => {
+    const v3 = listContracts().filter((c) => c.id.startsWith('admin.v3.'));
+    expect(v3.length).toBe(Object.keys(RULE_V3_CONTRACTS).length);
+    for (const c of v3) {
+      expect(c.status).toBe('MOCK');
+      expect(c.method).toBeUndefined();
+      expect(c.path).toBeUndefined();
     }
   });
 

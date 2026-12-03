@@ -154,6 +154,87 @@ export const requirementsSaveSchema = z.object({
 });
 export type RequirementsSave = z.infer<typeof requirementsSaveSchema>;
 
+/** captain-regulation-validation/3: one row per rule check, bound to the revision's integrity hash. */
+export const evidenceSchema = z.looseObject({
+  overall: z.string(),
+  counts: z.record(z.string(), z.number()),
+  syntheticEvidence: z.boolean(),
+  notices: z.array(z.unknown()),
+  geometryIntegrityHash: z.string(),
+  checks: z.array(
+    z.looseObject({
+      category: z.string(),
+      scope: z.string(),
+      outcome: z.string(),
+      measured: z.nullish(z.number()),
+      limit: z.nullish(z.number()),
+      operator: z.nullish(z.string()),
+      unit: z.nullish(z.string()),
+      basis: z.string(),
+      ruleId: z.nullish(z.string()),
+      ruleVersion: z.nullish(z.number()),
+      synthetic: z.nullish(z.boolean()),
+      sourceDocument: z.nullish(z.string()),
+      sourcePage: z.nullish(z.number()),
+      note: z.optional(z.string()),
+    }),
+  ),
+});
+export type Evidence = z.infer<typeof evidenceSchema>;
+
+/** Review states. There is deliberately no approval state (see the backend V3ArchitectReviewService). */
+export const REVIEW_STATES = [
+  'SUBMITTED',
+  'IN_REVIEW',
+  'CHANGES_REQUESTED',
+  'NO_FURTHER_COMMENTS',
+  'WITHDRAWN',
+] as const;
+export const reviewSchema = z.looseObject({
+  id: z.string(),
+  projectId: z.string(),
+  planId: z.string(),
+  revision: z.number(),
+  integrityHash: z.string(),
+  artifactJobId: z.string(),
+  architectId: z.string(),
+  state: z.enum(REVIEW_STATES),
+  policyVersion: z.string(),
+  entries: z.array(
+    z.object({
+      id: z.string(),
+      authorId: z.string(),
+      role: z.enum(['CUSTOMER', 'ARCHITECT']),
+      kind: z.string(),
+      text: z.string(),
+      atUtc: z.string(),
+    }),
+  ),
+  createdAtUtc: z.string(),
+  updatedAtUtc: z.string(),
+  version: z.number(),
+  disclaimer: z.string(),
+});
+export type Review = z.infer<typeof reviewSchema>;
+export const reviewViewSchema = z.object({
+  review: reviewSchema,
+  superseded: z.boolean(),
+  latestRevision: z.number(),
+  files: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.string(),
+      fileName: z.string(),
+      mediaType: z.string(),
+      sizeBytes: z.number(),
+      sha256: z.string(),
+      revision: z.number(),
+      downloadUrl: z.string(),
+    }),
+  ),
+});
+export type ReviewView = z.infer<typeof reviewViewSchema>;
+
 export type EditOperation =
   | {
       op: 'RESIZE_ROOM';
@@ -288,6 +369,82 @@ export class V3Api {
     return this.api.getBlob(`api/v1/v3/artifacts/${enc(artifactId)}/download`, {
       contractId: CUSTOMER_CONTRACTS.v3ArtifactDownload.id,
     });
+  }
+
+  evidence(projectId: string, planId: string, revision: number): Observable<Evidence> {
+    return this.api.get(
+      `${this.base(projectId, planId)}/revisions/${revision}/evidence`,
+      evidenceSchema,
+      { contractId: CUSTOMER_CONTRACTS.v3Evidence.id },
+    );
+  }
+
+  submitReview(
+    projectId: string,
+    planId: string,
+    body: {
+      revision: number;
+      artifactJobId: string;
+      architectId: string;
+      explicitConsent: boolean;
+      policyVersion: string;
+      note?: string;
+    },
+  ): Observable<Review> {
+    return this.api.post(`${this.base(projectId, planId)}/reviews`, body, reviewSchema, {
+      contractId: CUSTOMER_CONTRACTS.v3ReviewSubmit.id,
+    });
+  }
+
+  projectReviews(projectId: string): Observable<Review[]> {
+    return this.api.get(`api/v1/v3/projects/${enc(projectId)}/reviews`, z.array(reviewSchema), {
+      contractId: CUSTOMER_CONTRACTS.v3ReviewsList.id,
+    });
+  }
+
+  assignedReviews(): Observable<Review[]> {
+    return this.api.get('api/v1/v3/reviews/assigned', z.array(reviewSchema), {
+      contractId: CUSTOMER_CONTRACTS.v3ReviewsAssigned.id,
+    });
+  }
+
+  review(reviewId: string): Observable<ReviewView> {
+    return this.api.get(`api/v1/v3/reviews/${enc(reviewId)}`, reviewViewSchema, {
+      contractId: CUSTOMER_CONTRACTS.v3ReviewGet.id,
+    });
+  }
+
+  addReviewEntry(reviewId: string, kind: string, text: string): Observable<Review> {
+    return this.api.post(
+      `api/v1/v3/reviews/${enc(reviewId)}/entries`,
+      { kind, text },
+      reviewSchema,
+      {
+        contractId: CUSTOMER_CONTRACTS.v3ReviewEntry.id,
+      },
+    );
+  }
+
+  closeReview(
+    reviewId: string,
+    outcome: 'CHANGES_REQUESTED' | 'NO_FURTHER_COMMENTS',
+  ): Observable<Review> {
+    return this.api.post(`api/v1/v3/reviews/${enc(reviewId)}/close`, { outcome }, reviewSchema, {
+      contractId: CUSTOMER_CONTRACTS.v3ReviewClose.id,
+    });
+  }
+
+  withdrawReview(reviewId: string): Observable<Review> {
+    return this.api.post(`api/v1/v3/reviews/${enc(reviewId)}/withdraw`, {}, reviewSchema, {
+      contractId: CUSTOMER_CONTRACTS.v3ReviewWithdraw.id,
+    });
+  }
+
+  downloadReviewArtifact(reviewId: string, artifactId: string): Observable<Blob> {
+    return this.api.getBlob(
+      `api/v1/v3/reviews/${enc(reviewId)}/artifacts/${enc(artifactId)}/download`,
+      { contractId: CUSTOMER_CONTRACTS.v3ReviewDownload.id },
+    );
   }
 
   saveRequirements(

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../../core/api/app-error';
@@ -17,10 +18,12 @@ import {
   ARTIFACT_KINDS,
   ArtifactJob,
   ArtifactKind,
+  Evidence,
   EditOperation,
   EditResult,
   Proposal,
   Refinement,
+  Review,
   RevisionSummary,
   RevisionV3,
   V3Api,
@@ -36,7 +39,7 @@ import {
   zoomAt,
 } from './svg-sheet';
 
-type Tab = 'drawings' | 'edit' | 'refine' | 'history' | 'downloads';
+type Tab = 'drawings' | 'edit' | 'refine' | 'history' | 'evidence' | 'downloads' | 'review';
 interface UndoEntry {
   readonly op: EditOperation;
   readonly inverse: EditOperation;
@@ -50,7 +53,7 @@ interface UndoEntry {
 @Component({
   selector: 'bm-v3-studio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, KeyValuePipe],
   templateUrl: './v3-studio.html',
   styleUrl: './v3-studio.css',
 })
@@ -99,6 +102,30 @@ export class V3Studio implements OnInit {
     ),
   );
   protected readonly revisionNumber = computed(() => this.current()?.revision ?? 0);
+  protected readonly tabs: readonly { id: Tab; label: string }[] = [
+    { id: 'drawings', label: 'Drawings' },
+    { id: 'edit', label: 'Edit' },
+    { id: 'refine', label: 'Refine' },
+    { id: 'history', label: 'History' },
+    { id: 'evidence', label: 'Evidence' },
+    { id: 'downloads', label: 'Downloads' },
+    { id: 'review', label: 'Architect review' },
+  ];
+  protected readonly evidence = signal<Evidence | null>(null);
+  protected readonly evidenceUnavailable = signal('');
+  protected readonly reviews = signal<Review[]>([]);
+  protected readonly architectId = signal('');
+  protected readonly reviewNote = signal('');
+  protected readonly consent = signal(false);
+  /** The policy text version the customer acknowledges when sharing; shown next to the consent box. */
+  protected readonly policyVersion = 'architect-share-v3-2026-12';
+  protected readonly canSubmitReview = computed(
+    () =>
+      this.consent() &&
+      /^[0-9a-f-]{36}$/i.test(this.architectId().trim()) &&
+      this.job()?.state === 'SUCCEEDED' &&
+      this.job()?.revision === this.revisionNumber(),
+  );
   private fullBox: ViewBox | null = null;
   private svg: SVGSVGElement | null = null;
 
@@ -131,6 +158,89 @@ export class V3Studio implements OnInit {
       return;
     }
     this.error.set(err?.message ?? 'The request did not complete. Nothing was changed.');
+  }
+
+  // ---------------------------------------------------------------- evidence
+  protected async loadEvidence(): Promise<void> {
+    this.loading.set(true);
+    this.error.set('');
+    this.evidenceUnavailable.set('');
+    try {
+      const report = await firstValueFrom(
+        this.api.evidence(this.projectId(), this.planId(), this.revisionNumber()),
+      );
+      if (report.geometryIntegrityHash !== this.current()?.integrityHash) {
+        this.evidence.set(null);
+        this.evidenceUnavailable.set('The evidence returned does not belong to this revision.');
+        return;
+      }
+      this.evidence.set(report);
+    } catch (e) {
+      const err = e instanceof AppError ? e : null;
+      this.evidence.set(null);
+      this.evidenceUnavailable.set(
+        err?.kind === 'conflict' || err?.status === 409
+          ? 'No regulation context was recorded for this plan, so per-rule evidence cannot be computed.'
+          : (err?.message ?? 'Evidence is not available right now.'),
+      );
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  // ---------------------------------------------------------------- architect review
+  protected async loadReviews(): Promise<void> {
+    try {
+      const all = await firstValueFrom(this.api.projectReviews(this.projectId()));
+      this.reviews.set(all.filter((r) => r.planId === this.planId()));
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  protected async submitReview(): Promise<void> {
+    const job = this.job();
+    if (!this.canSubmitReview() || !job) return;
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      await firstValueFrom(
+        this.api.submitReview(this.projectId(), this.planId(), {
+          revision: this.revisionNumber(),
+          artifactJobId: job.id,
+          architectId: this.architectId().trim(),
+          explicitConsent: true,
+          policyVersion: this.policyVersion,
+          note: this.reviewNote().trim() || undefined,
+        }),
+      );
+      this.consent.set(false);
+      this.reviewNote.set('');
+      await this.loadReviews();
+    } catch (e) {
+      this.fail(e);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected async withdraw(reviewId: string): Promise<void> {
+    try {
+      await firstValueFrom(this.api.withdrawReview(reviewId));
+      await this.loadReviews();
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  protected selectTab(t: Tab): void {
+    this.tab.set(t);
+    if (
+      t === 'evidence' &&
+      this.evidence()?.geometryIntegrityHash !== this.current()?.integrityHash
+    )
+      void this.loadEvidence();
+    if (t === 'review') void this.loadReviews();
   }
 
   // ---------------------------------------------------------------- editing

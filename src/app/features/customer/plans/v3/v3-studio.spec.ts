@@ -101,4 +101,114 @@ describe('V3Studio', () => {
     expect(fixture.nativeElement.textContent).toContain('Not saved');
     expect(fixture.nativeElement.textContent).toContain('CORRIDOR_TOO_NARROW');
   });
+
+  function studioWith(api: Record<string, unknown>) {
+    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }] });
+    const fixture = TestBed.createComponent(V3Studio);
+    fixture.componentRef.setInput('projectId', 'p');
+    fixture.componentRef.setInput('planId', 'pl');
+    return fixture;
+  }
+  const base = {
+    revisions: () =>
+      of([{ revision: 1, integrityHash: 'sha256:1', source: 'GENERATED', createdAtUtc: '' }]),
+    revision: () => of(revision(1, 10)),
+  };
+  interface Hooks {
+    selectTab(t: string): void;
+    loadEvidence(): Promise<void>;
+    job: { set(v: unknown): void };
+    architectId: { set(v: string): void };
+    consent: { set(v: boolean): void };
+    canSubmitReview(): boolean;
+    submitReview(): Promise<void>;
+  }
+
+  it('shows per-rule evidence only when it is bound to the current revision and labels synthetic rules', async () => {
+    const check = {
+      category: 'SETBACK_FRONT',
+      scope: 'building',
+      outcome: 'PASS',
+      measured: 3.4,
+      limit: 3,
+      operator: '>=',
+      unit: 'm',
+      basis: 'b',
+      ruleId: 'SYN-SETBACK_FRONT',
+      ruleVersion: 1,
+      synthetic: true,
+      sourceDocument: 'SYNTHETIC-FIXTURE',
+      sourcePage: 1,
+    };
+    let hash = 'sha256:1';
+    const fixture = studioWith({
+      ...base,
+      evidence: () =>
+        of({
+          overall: 'PASS',
+          counts: { PASS: 1 },
+          syntheticEvidence: true,
+          notices: [],
+          geometryIntegrityHash: hash,
+          checks: [check],
+        }),
+    });
+    await fixture.componentInstance.ngOnInit();
+    const s = fixture.componentInstance as unknown as Hooks;
+    s.selectTab('evidence');
+    await s.loadEvidence();
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('SYN-SETBACK_FRONT v1');
+    expect(text).toContain('SYNTHETIC TEST RULES');
+    expect(text).toContain('SYNTHETIC-FIXTURE p.1');
+    hash = 'sha256:other';
+    await s.loadEvidence();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('does not belong to this revision');
+    expect(fixture.nativeElement.textContent).not.toContain('SYN-SETBACK_FRONT v1');
+  });
+
+  it('explains when no regulation context was recorded', async () => {
+    const fixture = studioWith({
+      ...base,
+      evidence: () =>
+        throwError(() => new AppError({ kind: 'conflict', status: 409, message: 'conflict' })),
+    });
+    await fixture.componentInstance.ngOnInit();
+    (fixture.componentInstance as unknown as Hooks).selectTab('evidence');
+    await (fixture.componentInstance as unknown as Hooks).loadEvidence();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No regulation context was recorded');
+  });
+
+  it('shares for architect review only with consent and a package for this exact revision', async () => {
+    const submitted: unknown[] = [];
+    const fixture = studioWith({
+      ...base,
+      projectReviews: () => of([]),
+      submitReview: (_p: string, _pl: string, body: unknown) => {
+        submitted.push(body);
+        return of({});
+      },
+    });
+    await fixture.componentInstance.ngOnInit();
+    const s = fixture.componentInstance as unknown as Hooks;
+    s.architectId.set('11111111-2222-3333-4444-555555555555');
+    s.consent.set(true);
+    s.job.set({ id: 'j1', revision: 2, state: 'SUCCEEDED' });
+    expect(s.canSubmitReview()).toBe(false); // package belongs to another revision
+    s.job.set({ id: 'j1', revision: 1, state: 'SUCCEEDED' });
+    s.consent.set(false);
+    expect(s.canSubmitReview()).toBe(false); // no consent
+    s.consent.set(true);
+    expect(s.canSubmitReview()).toBe(true);
+    await s.submitReview();
+    expect(submitted).toEqual([
+      expect.objectContaining({ revision: 1, artifactJobId: 'j1', explicitConsent: true }),
+    ]);
+    s.selectTab('review');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('not a professional approval');
+  });
 });

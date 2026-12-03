@@ -465,4 +465,60 @@ export const CUSTOMER_CONTRACTS = {
     status: 'MOCK',
     notes: 'PUT /v3/projects/{p}/requirements',
   }),
+  // Session 4: per-revision regulation evidence and architect review of an exact revision (no approval state).
+  v3Evidence: declareContract({
+    id: 'customer.v3.evidence',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET .../revisions/{n}/evidence',
+  }),
+  v3ReviewSubmit: declareContract({
+    id: 'customer.v3.review.submit',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST .../reviews',
+  }),
+  v3ReviewsList: declareContract({
+    id: 'customer.v3.reviews.list',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/projects/{p}/reviews',
+  }),
+  v3ReviewGet: declareContract({
+    id: 'customer.v3.review.get',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/reviews/{id}',
+  }),
+  v3ReviewEntry: declareContract({
+    id: 'customer.v3.review.entry',
+    owner: 'A',
+    status: 'MOCK',
+    notes:
+      'POST /v3/reviews/{id}/entries (customer RESPONSE / architect COMMENT, REQUESTED_CHANGE)',
+  }),
+  v3ReviewWithdraw: declareContract({
+    id: 'customer.v3.review.withdraw',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST /v3/reviews/{id}/withdraw',
+  }),
+  v3ReviewsAssigned: declareContract({
+    id: 'architect.v3.reviews.assigned',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/reviews/assigned',
+  }),
+  v3ReviewClose: declareContract({
+    id: 'architect.v3.review.close',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'POST /v3/reviews/{id}/close (CHANGES_REQUESTED | NO_FURTHER_COMMENTS)',
+  }),
+  v3ReviewDownload: declareContract({
+    id: 'architect.v3.review.download',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/reviews/{id}/artifacts/{artifactId}/download',
+  }),
 } as const;

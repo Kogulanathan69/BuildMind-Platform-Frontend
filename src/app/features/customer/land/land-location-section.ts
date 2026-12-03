@@ -33,11 +33,12 @@ import {
 } from './land-location';
 import { LandMap, MapView } from './land-map';
 import {
-  PlaceSearchFactory,
+  GisError,
+  GisService,
   PlaceSuggestion,
   SEARCH_DEBOUNCE_MS,
   SEARCH_MIN_CHARS,
-} from './place-search';
+} from '../../../core/gis';
 
 /** Seam for tests: the browser's geolocation, or null where it does not exist. */
 /** A confirmed pin waiting for the first boundary save. */
@@ -84,14 +85,15 @@ export class LandLocationSection {
   private readonly config = inject(RuntimeConfigService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly geolocation = inject(GEOLOCATION);
-  protected readonly search = inject(PlaceSearchFactory).create();
+  protected readonly gis = inject(GisService);
+  protected readonly searchAvailable = computed(() => this.gis.supports('addressSearch'));
   protected readonly minChars = SEARCH_MIN_CHARS;
   protected readonly localityMax = LOCALITY_MAX;
 
-  protected readonly mapToken = computed(() => {
-    const map = this.config.config().map;
-    return map.provider === 'mapbox' && map.publicToken.length > 0 ? map.publicToken : null;
-  });
+  /** The renderer's credential comes from the selected provider, never from a provider-specific lookup. */
+  protected readonly mapToken = computed(() =>
+    this.gis.supports('mapRendering') ? this.gis.provider().renderToken() : null,
+  );
   protected readonly current = computed(() => this.land()?.location ?? null);
 
   protected readonly pin = signal<LngLat | null>(null);
@@ -121,6 +123,7 @@ export class LandLocationSection {
 
   private timer: ReturnType<typeof setTimeout> | null = null;
   private searchSerial = 0;
+  private inFlight: AbortController | null = null;
 
   constructor() {
     // Start from the saved location of whichever land revision is shown.
@@ -137,7 +140,7 @@ export class LandLocationSection {
     });
     this.destroyRef.onDestroy(() => {
       if (this.timer) clearTimeout(this.timer);
-      this.search.endSession();
+      this.gis.endSession();
     });
   }
 
@@ -158,6 +161,31 @@ export class LandLocationSection {
     this.savedNote.set(null);
   }
 
+  /** Plain wording for a provider failure, so the page degrades instead of going silent. */
+  private gisMessage(error: unknown): string {
+    if (!(error instanceof GisError)) return 'Search is not available right now.';
+    switch (error.kind) {
+      case 'ON_HOLD':
+      case 'NOT_SUPPORTED':
+      case 'NOT_CONFIGURED':
+        return 'Place search is not available in this environment. Move the map or type the coordinates.';
+      case 'RATE_LIMITED':
+        return 'The map service is busy. Wait a moment, then search again.';
+      case 'TIMEOUT':
+      case 'NETWORK':
+        return 'The map service could not be reached. Move the map or type the coordinates.';
+      default:
+        return 'Search could not be completed. Move the map or type the coordinates.';
+    }
+  }
+
+  /** A new search cancels the one before it, so a late answer can never replace a newer one. */
+  private abortSearch(): AbortController {
+    this.inFlight?.abort();
+    this.inFlight = new AbortController();
+    return this.inFlight;
+  }
+
   protected onQuery(value: string): void {
     this.query.set(value ?? '');
     this.searchMessage.set(null);
@@ -173,15 +201,19 @@ export class LandLocationSection {
   private async runSuggest(q: string): Promise<void> {
     const serial = ++this.searchSerial;
     try {
-      const results = await this.search.suggest(q, this.pin() ?? this.lookAt() ?? DEFAULT_CENTRE);
+      const results = await this.gis.suggest(q, {
+        near: this.pin() ?? this.lookAt() ?? DEFAULT_CENTRE,
+        signal: this.abortSearch().signal,
+      });
       if (serial !== this.searchSerial) return;
       this.suggestions.set(results);
       if (!results.length) this.searchMessage.set('No places found. Try a nearby town.');
-    } catch {
-      if (serial === this.searchSerial)
-        this.searchMessage.set(
-          'Search is not available right now. Move the map or type the coordinates.',
-        );
+    } catch (error) {
+      if (
+        serial === this.searchSerial &&
+        !(error instanceof GisError && error.kind === 'CANCELLED')
+      )
+        this.searchMessage.set(this.gisMessage(error));
     }
   }
 
@@ -189,7 +221,7 @@ export class LandLocationSection {
   protected async choose(s: PlaceSuggestion): Promise<void> {
     this.suggestions.set([]);
     try {
-      const place = await this.search.retrieve(s.id);
+      const place = await this.gis.retrieve(s.id);
       if (!place) {
         this.searchMessage.set('That place could not be opened. Try another result.');
         return;
@@ -197,8 +229,8 @@ export class LandLocationSection {
       this.lookAt.set(place.point);
       if (!this.locality().trim()) this.locality.set(place.name.slice(0, LOCALITY_MAX));
       this.searchMessage.set(`Map moved to ${place.name}. Now place the pin on your land.`);
-    } catch {
-      this.searchMessage.set('That place could not be opened. Try another result.');
+    } catch (error) {
+      this.searchMessage.set(this.gisMessage(error));
     }
   }
 
@@ -257,7 +289,7 @@ export class LandLocationSection {
       .subscribe({
         next: (value) => {
           this.saving.set(false);
-          this.search.endSession();
+          this.gis.endSession();
           this.saved.emit(value);
           this.savedNote.set('Location saved. Confirm the land again before planning.');
         },

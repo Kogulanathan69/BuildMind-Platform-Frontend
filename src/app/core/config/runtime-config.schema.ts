@@ -19,7 +19,11 @@ export const runtimeConfigSchema = z.object({
   }),
   map: z._default(
     z.object({
-      provider: z._default(z.enum(['none', 'mapbox']), 'none'),
+      /**
+       * Map provider (WP01). 'google' is accepted so a configuration mistake is reported honestly rather than
+       * silently ignored; the provider itself stays ON HOLD and refuses every call.
+       */
+      provider: z._default(z.enum(['none', 'mapbox', 'test', 'google']), 'none'),
       /** Public, URL-restricted map token only. Never a secret key. */
       publicToken: z._default(z.string(), ''),
     }),

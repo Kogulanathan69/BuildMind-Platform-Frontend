@@ -149,7 +149,7 @@ interface Job {
 const DOC = {
   documentId: 'doc-synthetic-1',
   documentName: 'Synthetic planning rules (test document)',
-  documentSha256: null,
+  documentSha256: 'd4c3b2a1' + '0'.repeat(56),
   jurisdiction: 'DEMO-MC',
   authority: 'Demo Council',
   synthetic: true,

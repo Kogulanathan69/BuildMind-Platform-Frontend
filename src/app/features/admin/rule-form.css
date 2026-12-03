@@ -43,6 +43,12 @@
   font: inherit;
 }
 
+.rf__set input[type='checkbox'] {
+  min-height: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
 .rf__set input[readonly] {
   color: var(--color-muted);
 }

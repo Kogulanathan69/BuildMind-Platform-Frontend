@@ -116,8 +116,9 @@ export class EnvelopeViewer {
     return points.length ? `${points.map((p) => `${p.x},${p.y}`).join(' ')}` : '';
   }
 
-  protected midpoint(a: { x: number; y: number }, b: { x: number; y: number }) {
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  /** A point along an edge; edge labels sit at a quarter so they clear the band labels at the centre. */
+  protected along(a: { x: number; y: number }, b: { x: number; y: number }, t = 0.25) {
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   }
 
   /** Centre of a band, where its distance label sits. */

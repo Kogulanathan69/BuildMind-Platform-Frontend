@@ -96,9 +96,10 @@
   stroke-dasharray: 0.5 1;
 }
 
+/* No font-size here: a CSS declaration would override the per-element font-size attribute, which is in user
+   units and is what keeps labels the same size on screen at every zoom. */
 .envelope__label {
   fill: var(--color-muted);
-  font-size: inherit;
 }
 
 .envelope__north,

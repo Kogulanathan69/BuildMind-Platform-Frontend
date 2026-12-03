@@ -72,6 +72,13 @@
   justify-content: space-between;
   align-items: baseline;
   font-size: 0.9rem;
+  min-width: 0;
+  /* Long rule ids wrap instead of being cut off: a clipped identifier is worse than a wrapped one. */
+  overflow-wrap: anywhere;
+}
+
+.ev__cell > :last-child {
+  text-align: right;
 }
 
 .ev__k {
@@ -131,7 +138,7 @@
   .ev__head,
   .ev__row {
     display: grid;
-    grid-template-columns: minmax(9rem, 1.6fr) 7rem minmax(6rem, 1fr) minmax(6rem, 1fr) 10rem 7rem;
+    grid-template-columns: minmax(13rem, 1.8fr) 7rem minmax(6rem, 1fr) minmax(6rem, 1fr) 10rem 7rem;
     align-items: baseline;
     gap: 0.75rem;
   }
@@ -146,6 +153,10 @@
 
   .ev__cell {
     display: block;
+  }
+
+  .ev__cell > :last-child {
+    text-align: left;
   }
 
   .ev__k {

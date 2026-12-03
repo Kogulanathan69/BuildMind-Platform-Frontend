@@ -72,6 +72,49 @@ test('customer V3 studio screens (demo build)', async ({ page }) => {
   await studio.screenshot({ path: `${DIR}/09-studio-architect-review-shared.png` });
 });
 
+test('V3 envelope and alternatives on the generation page (demo build)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page, 'customer@demo.test');
+  await goTo(page, '/app/projects/00000000-0000-4000-8000-000000000001/generation');
+  const envelope = page.locator('bm-envelope-viewer');
+  await expect(envelope).toBeVisible();
+  await shot(page, '12-buildable-envelope');
+  await envelope.screenshot({ path: `${DIR}/12b-envelope-viewer.png` });
+  const alternatives = page.locator('bm-v3-alternatives');
+  if (await alternatives.count()) {
+    await alternatives.scrollIntoViewIfNeeded();
+    await alternatives.screenshot({ path: `${DIR}/13-v3-alternatives.png` });
+  }
+});
+
+/** WP12: the evidence panel has to stay readable, with its outcome column, at every supported width. */
+for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+  test(`regulation evidence at ${width} px (demo build)`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1280, height: 900 }); // a known start, whatever the previous test left
+    // Load at the default width, then resize: the layout is CSS-driven, so this exercises the same breakpoints
+    // without re-running the app bootstrap at every width.
+    await signIn(page, 'customer@demo.test');
+    await goTo(page, PLAN);
+    const studio = page.locator('bm-v3-studio');
+    await expect(studio).toBeAttached({ timeout: 20_000 });
+    await expect(studio.getByRole('tab', { name: 'Drawings' })).toBeVisible({ timeout: 20_000 });
+    await page.setViewportSize({ width, height: width < 768 ? 820 : 900 });
+    await studio.scrollIntoViewIfNeeded();
+    const panel = studio.locator('bm-evidence-panel');
+    // The tab row wraps at narrow widths; click until the panel is up rather than assuming the first click landed.
+    await expect(async () => {
+      await studio.getByRole('tab', { name: 'Evidence' }).click();
+      await expect(panel.getByText('Overall:')).toBeVisible({ timeout: 4_000 });
+    }).toPass({ timeout: 30_000 });
+    // No horizontal overflow, and every outcome is on screen.
+    const overflow = await panel.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expect(panel.locator('.ev__badge').first()).toBeVisible();
+    await panel.screenshot({ path: `${DIR}/14-evidence-${width}.png` });
+  });
+}
+
 test('architect plan review screen (demo build)', async ({ page }) => {
   await signIn(page, 'architect@demo.test');
   await expect(page).toHaveURL(/\/architect/);
@@ -91,4 +134,9 @@ test('admin V3 rule versions screen (demo build)', async ({ page }) => {
   await goTo(page, '/admin/regulations/rules-v3');
   await expect(page.getByRole('heading', { name: 'Rule versions (V3)' })).toBeVisible();
   await shot(page, '11-admin-rule-versions-v3');
+  const form = page.locator('bm-rule-form');
+  await form.scrollIntoViewIfNeeded();
+  await form.getByLabel('Uploaded regulatory document').selectOption({ index: 1 });
+  await expect(form.getByText('indexed sections')).toBeVisible();
+  await form.screenshot({ path: `${DIR}/15-admin-structured-rule-form.png` });
 });

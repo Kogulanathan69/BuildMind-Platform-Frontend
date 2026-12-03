@@ -1,0 +1,289 @@
+<form class="rf" (ngSubmit)="submit()">
+  <p class="rf__note">
+    Registering stores the version UNPUBLISHED and checks its structure only. It does not verify
+    that the rule is legally current. A second administrator publishes it. Only synthetic test rules
+    can be activated while STEP 8B / G06 is on hold.
+  </p>
+
+  <fieldset class="rf__set">
+    <legend>Rule</legend>
+    <label
+      >Rule identifier
+      <input
+        name="ruleId"
+        [ngModel]="draft().ruleId"
+        (ngModelChange)="set('ruleId', $event)"
+        placeholder="SYN-SETBACK_FRONT"
+        required
+    /></label>
+    <label
+      >Version
+      <input
+        name="version"
+        type="number"
+        min="1"
+        step="1"
+        [ngModel]="draft().version"
+        (ngModelChange)="set('version', +$event)"
+    /></label>
+    <label
+      >Category
+      <select
+        name="category"
+        [ngModel]="draft().category"
+        (ngModelChange)="set('category', $event)"
+      >
+        @for (c of categories; track c) {
+          <option [value]="c">{{ c.replaceAll('_', ' ') }}</option>
+        }
+      </select>
+    </label>
+    <label
+      >Threshold ({{ operator() }} value in {{ unit() }})
+      <input
+        name="value"
+        type="number"
+        step="any"
+        [ngModel]="draft().value"
+        (ngModelChange)="set('value', number($event))"
+        required
+    /></label>
+    <p class="rf__hint">
+      The unit and the direction of the comparison follow from the category and are not editable:
+      <strong>{{ operator() }} {{ unit() }}</strong
+      >. The threshold itself is never supplied for you.
+    </p>
+  </fieldset>
+
+  <fieldset class="rf__set">
+    <legend>Applies to</legend>
+    <label
+      >Jurisdictions (comma separated)
+      <input
+        name="jurisdictions"
+        [ngModel]="draft().jurisdictionIds"
+        (ngModelChange)="set('jurisdictionIds', $event)"
+        required
+    /></label>
+    <label
+      >Building classifications
+      <input
+        name="buildingTypes"
+        [ngModel]="draft().buildingTypes"
+        (ngModelChange)="set('buildingTypes', $event)"
+        placeholder="RESIDENTIAL"
+    /></label>
+    <label
+      >Room types
+      <input
+        name="roomTypes"
+        [ngModel]="draft().roomTypes"
+        (ngModelChange)="set('roomTypes', $event)"
+      />
+    </label>
+    <label
+      >Minimum storeys
+      <input
+        name="minFloors"
+        type="number"
+        min="1"
+        [ngModel]="draft().minFloors"
+        (ngModelChange)="set('minFloors', number($event))"
+    /></label>
+    <label
+      >Maximum storeys
+      <input
+        name="maxFloors"
+        type="number"
+        min="1"
+        [ngModel]="draft().maxFloors"
+        (ngModelChange)="set('maxFloors', number($event))"
+    /></label>
+    <label
+      >Minimum plot area (m²)
+      <input
+        name="minPlotAreaM2"
+        type="number"
+        step="any"
+        [ngModel]="draft().minPlotAreaM2"
+        (ngModelChange)="set('minPlotAreaM2', number($event))"
+    /></label>
+    <label class="rf__wide"
+      >Exceptions (comma separated)
+      <input
+        name="exceptions"
+        [ngModel]="draft().exceptions"
+        (ngModelChange)="set('exceptions', $event)"
+    /></label>
+  </fieldset>
+
+  <fieldset class="rf__set">
+    <legend>In force</legend>
+    <label
+      >Effective from
+      <input
+        name="effectiveFrom"
+        type="date"
+        [ngModel]="draft().effectiveFrom"
+        (ngModelChange)="set('effectiveFrom', $event)"
+        required
+    /></label>
+    <label
+      >Effective to (optional)
+      <input
+        name="effectiveTo"
+        type="date"
+        [ngModel]="draft().effectiveTo"
+        (ngModelChange)="set('effectiveTo', $event)"
+    /></label>
+  </fieldset>
+
+  <fieldset class="rf__set">
+    <legend>Source</legend>
+    @if (documentError(); as message) {
+      <p class="rf__problem rf__wide" role="alert">{{ message }}</p>
+    }
+    <label class="rf__wide"
+      >Uploaded regulatory document
+      <select
+        name="documentId"
+        [ngModel]="draft().documentId"
+        (ngModelChange)="chooseDocument($event)"
+        required
+      >
+        <option value="">Select a document…</option>
+        @for (d of documents(); track d.documentId) {
+          <option [value]="d.documentId">
+            {{ d.documentName }}{{ d.synthetic ? ' (synthetic)' : '' }}
+          </option>
+        }
+      </select>
+    </label>
+    @if (document(); as doc) {
+      <p class="rf__hint rf__wide">
+        {{ doc.authority ?? 'Authority not recorded' }} ·
+        {{ doc.jurisdiction ?? 'jurisdiction not recorded' }} · {{ doc.chunkCount }} indexed
+        sections ·
+        {{ doc.synthetic ? 'SYNTHETIC document' : 'real document — activation on hold' }}
+      </p>
+    }
+    <label
+      >Document version (checksum)
+      <input name="documentVersion" [ngModel]="draft().documentVersion" readonly />
+    </label>
+    <label
+      >Issuing authority
+      <input
+        name="issuingAuthority"
+        [ngModel]="draft().issuingAuthority"
+        (ngModelChange)="set('issuingAuthority', $event)"
+        required
+    /></label>
+    <label
+      >Source page
+      <input
+        name="pdfPage"
+        type="number"
+        min="1"
+        [ngModel]="draft().pdfPage"
+        (ngModelChange)="set('pdfPage', number($event))"
+        required
+    /></label>
+    <label
+      >Clause (optional)
+      <input name="clause" [ngModel]="draft().clause" (ngModelChange)="set('clause', $event)" />
+    </label>
+    <label class="rf__wide"
+      >Supporting excerpt from that page
+      <textarea
+        name="originalText"
+        rows="4"
+        maxlength="4000"
+        [ngModel]="draft().originalText"
+        (ngModelChange)="set('originalText', $event)"
+        required
+      ></textarea>
+    </label>
+  </fieldset>
+
+  <fieldset class="rf__set">
+    <legend>Review</legend>
+    <label
+      >Reviewer
+      <input
+        name="reviewerId"
+        [ngModel]="draft().reviewerId"
+        (ngModelChange)="set('reviewerId', $event)"
+        required
+    /></label>
+    <label
+      >Reviewed on
+      <input
+        name="reviewedOn"
+        type="date"
+        [ngModel]="draft().reviewedOn"
+        (ngModelChange)="set('reviewedOn', $event)"
+        required
+    /></label>
+    <label class="rf__wide"
+      >Review comments — what was checked against the source
+      <textarea
+        name="evidenceNote"
+        rows="3"
+        maxlength="2000"
+        [ngModel]="draft().evidenceNote"
+        (ngModelChange)="set('evidenceNote', $event)"
+        required
+      ></textarea>
+    </label>
+    <label class="rf__wide rf__check">
+      <input
+        type="checkbox"
+        name="synthetic"
+        [ngModel]="draft().synthetic"
+        (ngModelChange)="set('synthetic', $event)"
+      />
+      This is a synthetic test rule, not a regulation
+    </label>
+  </fieldset>
+
+  @if (problems().length) {
+    <div class="rf__problems" role="status">
+      <h3>Before this can be registered</h3>
+      <ul>
+        @for (problem of problems(); track problem) {
+          <li class="rf__problem">{{ problem }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (importError(); as message) {
+    <p class="rf__problem" role="alert">{{ message }}</p>
+  }
+
+  <div class="rf__actions">
+    <button type="submit" [disabled]="busy() || problems().length > 0">Check and register</button>
+    <button type="button" (click)="reset()">Clear</button>
+    <button type="button" [attr.aria-expanded]="advanced()" (click)="advanced.set(!advanced())">
+      {{ advanced() ? 'Hide' : 'Show' }} JSON
+    </button>
+  </div>
+
+  @if (advanced()) {
+    <section class="rf__advanced">
+      <h3>Advanced: bm-rule/3.0 payload</h3>
+      <pre>{{ preview() }}</pre>
+      <label
+        >Import a prepared payload
+        <textarea
+          name="importJson"
+          rows="4"
+          #importBox
+          placeholder="Paste a bm-rule/3.0 payload"
+        ></textarea>
+      </label>
+      <button type="button" (click)="importJson(importBox.value)">Load into the form</button>
+    </section>
+  }
+</form>

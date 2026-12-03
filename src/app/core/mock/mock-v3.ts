@@ -72,6 +72,175 @@ function demoGeometry(revision: number, kitchenWidth: number): Record<string, un
   };
 }
 
+// ---------------------------------------------------------------- WP06 / WP07 / WP08 demo customer views
+const DEMO_PARCEL = [
+  { x: 0, y: 0 },
+  { x: 15, y: 0 },
+  { x: 15, y: 25 },
+  { x: 0, y: 25 },
+];
+
+function demoEnvelope() {
+  const band = (x0: number, y0: number, x1: number, y1: number) => [
+    { x: x0, y: y0 },
+    { x: x1, y: y0 },
+    { x: x1, y: y1 },
+    { x: x0, y: y1 },
+  ];
+  const edge = (
+    index: number,
+    role: string,
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+  ) => ({
+    index,
+    role,
+    start: a,
+    end: b,
+    lengthM: Math.round(Math.hypot(b.x - a.x, b.y - a.y) * 1000) / 1000,
+  });
+  const setback = (
+    category: string,
+    edgeIndex: number,
+    distanceM: number,
+    polygon: { x: number; y: number }[],
+  ) => ({
+    category,
+    edgeIndex,
+    distanceM,
+    unit: 'm',
+    ruleId: 'SYN-' + category,
+    ruleVersion: 1,
+    synthetic: true,
+    polygon,
+  });
+  return {
+    projectId: 'demo-project',
+    landRevisionId: 'demo-land-revision-3',
+    ruleSetVersion: 'ruleset:demo0000000000',
+    computedAtUtc: new Date().toISOString(),
+    envelope: {
+      schemaVersion: 'captain-envelope-result/3',
+      status: 'REVIEW_REQUIRED',
+      landAreaM2: 375,
+      buildableAreaM2: 260,
+      maxFootprintM2: 225,
+      maxGrossFloorAreaM2: 562.5,
+      maxFloors: null,
+      syntheticEvidence: true,
+      diagnostics: ['SYNTHETIC_REGULATORY_EVIDENCE', 'HEIGHT_DATUM_REVIEW'],
+      demo: DEMO_LABEL,
+      layers: {
+        parcel: DEMO_PARCEL,
+        edges: [
+          edge(0, 'FRONT', DEMO_PARCEL[0]!, DEMO_PARCEL[1]!),
+          edge(1, 'SIDE', DEMO_PARCEL[1]!, DEMO_PARCEL[2]!),
+          edge(2, 'REAR', DEMO_PARCEL[2]!, DEMO_PARCEL[3]!),
+          edge(3, 'SIDE', DEMO_PARCEL[3]!, DEMO_PARCEL[0]!),
+        ],
+        setbacks: [
+          setback('SETBACK_FRONT', 0, 3, band(0, 0, 15, 3)),
+          setback('SETBACK_SIDE', 1, 1, band(14, 0, 15, 25)),
+          setback('SETBACK_REAR', 2, 2, band(0, 23, 15, 25)),
+          setback('SETBACK_SIDE', 3, 1, band(0, 0, 1, 25)),
+        ],
+        restrictedAreas: [
+          {
+            kind: 'EASEMENT',
+            label: 'Drain reserve (declared)',
+            provenance: 'USER_DECLARED',
+            polygon: band(1, 20, 14, 21),
+          },
+        ],
+        envelope: [band(1, 3, 14, 20)],
+        missing: ['BUILDING_HEIGHT_MAX'],
+      },
+    },
+  };
+}
+
+function demoAlternatives() {
+  const geometry = (footprint: string, kitchen: number) => ({
+    ...demoGeometry(1, kitchen),
+    footprint,
+  });
+  return [
+    {
+      alternativeId: 'demo-alt-1',
+      planId: 'demo-plan',
+      strategy: 'linear-gallery',
+      footprint: 'RECTANGULAR',
+      floors: 1,
+      grossFloorAreaM2: 72.4,
+      netUsableM2: 61.2,
+      roomCount: 3,
+      parkingBays: 1,
+      circulationShare: 0.11,
+      qualityScore: 0.68,
+      requirementsStatus: 'MET',
+      evidenceStatus: 'REVIEW_REQUIRED',
+      warnings: [],
+      detail: { geometryV3: geometry('RECTANGULAR', 3.1), demo: DEMO_LABEL },
+    },
+    {
+      alternativeId: 'demo-alt-2',
+      planId: 'demo-plan-2',
+      strategy: 'l-shaped-wings',
+      footprint: 'L_SHAPED',
+      floors: 2,
+      grossFloorAreaM2: 118.6,
+      netUsableM2: 96.4,
+      roomCount: 5,
+      parkingBays: 2,
+      circulationShare: 0.16,
+      qualityScore: 0.74,
+      requirementsStatus: 'MET',
+      evidenceStatus: 'REVIEW_REQUIRED',
+      warnings: ['UPPER_FLOOR_HEADROOM_REVIEW_REQUIRED'],
+      detail: { geometryV3: geometry('L_SHAPED', 4.4), demo: DEMO_LABEL },
+    },
+  ];
+}
+
+function demoComparison() {
+  const alts = demoAlternatives();
+  const row = (
+    label: string,
+    unit: string,
+    pick: (a: ReturnType<typeof demoAlternatives>[number]) => number,
+    higherIsBetter: boolean,
+  ) => ({
+    label,
+    unit,
+    higherIsBetter,
+    cells: alts.map((a) => ({ alternativeId: a.alternativeId, value: pick(a) })),
+  });
+  return {
+    schemaVersion: 'bm-alternative-comparison/1',
+    alternatives: alts.map((a) => ({
+      alternativeId: a.alternativeId,
+      strategy: a.strategy,
+      footprint: a.footprint,
+      floors: a.floors,
+      requirementsStatus: a.requirementsStatus,
+      evidenceStatus: a.evidenceStatus,
+      warnings: a.warnings,
+    })),
+    rows: [
+      row('Gross floor area', 'm²', (a) => a.grossFloorAreaM2, true),
+      row('Net usable area', 'm²', (a) => a.netUsableM2, true),
+      row('Rooms', 'count', (a) => a.roomCount, true),
+      row('Parking bays', 'count', (a) => a.parkingBays, true),
+      row('Circulation share', 'fraction', (a) => a.circulationShare, false),
+      row('Architectural quality', 'score', (a) => a.qualityScore, true),
+    ],
+    qualityIsNotCompliance: true,
+    note:
+      'Architectural quality is a design score. It says nothing about regulatory compliance, which is reported ' +
+      'separately per rule.',
+  };
+}
+
 let revisions: DemoRevision[] = [];
 let jobs: Record<string, Record<string, unknown>> = {};
 const reset = () => {
@@ -328,6 +497,31 @@ const handler: MockHandler = ({ path, method, body }) => {
   }
   m = path.match(/^v3\/artifacts\/([^/]+)\/download$/);
   if (m && method === 'GET') return ok(new Blob([DEMO_SVG], { type: 'image/svg+xml' }));
+  if (
+    path === 'v3/projects/demo-project/envelope' ||
+    /^v3\/projects\/[^/]+\/envelope$/.test(path)
+  ) {
+    if (method === 'GET') return ok(demoEnvelope());
+  }
+  m = path.match(
+    /^v3\/projects\/[^/]+\/generation-jobs\/([^/]+)\/(outcome|alternatives|alternatives\/comparison)$/,
+  );
+  if (m && method === 'GET') {
+    if (m[2] === 'outcome')
+      return ok({
+        contractVersion: 'bm-generation-result/3',
+        engineVersion: 'v3',
+        status: 'SUCCEEDED',
+        reasonCode: null,
+        reasonCategory: 'NONE',
+        customerMessage: 'Two distinct architectural concepts were produced for this land.',
+        feasibleDistinctConcepts: 2,
+        evidenceStatus: 'SYNTHETIC',
+        correlationId: 'demo-correlation',
+        detail: { demo: DEMO_LABEL },
+      });
+    return ok(m[2] === 'alternatives' ? demoAlternatives() : demoComparison());
+  }
   m = path.match(/^v3\/projects\/[^/]+\/plans\/[^/]+\/revisions\/(\d+)\/evidence$/);
   if (m && method === 'GET') {
     const rev = revisions.find((r) => r.revision === Number(m?.[1]));

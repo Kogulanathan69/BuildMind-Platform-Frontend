@@ -18,7 +18,10 @@ import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { PlanCanvas } from '../plans/plan-canvas';
 import { formatArea } from '../../../shared/plan/architectural-drawing';
+import { EnvelopeViewer } from '../envelope/envelope-viewer';
+import { EnvelopeView, V3Alternative, V3Api, V3GenerationOutcome } from '../plans/v3/v3-api';
 import { CompareAlternatives } from './compare-alternatives';
+import { V3Alternatives } from './v3-alternatives';
 import { FeasibilityCard } from './feasibility-card';
 import {
   CustomerApi,
@@ -39,6 +42,8 @@ import {
     CompareAlternatives,
     PlanCanvas,
     FeasibilityCard,
+    EnvelopeViewer,
+    V3Alternatives,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './generation-page.html',
@@ -48,6 +53,7 @@ export class GenerationPage {
   readonly id = input.required<string>();
   protected readonly Math = Math;
   private readonly api = inject(CustomerApi);
+  private readonly v3 = inject(V3Api);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   protected readonly land = signal<LandGeometry | null>(null);
@@ -58,6 +64,11 @@ export class GenerationPage {
   protected readonly actionError = signal<string | null>(null);
   protected readonly generating = signal(false);
   protected readonly selecting = signal<string | null>(null);
+  /** WP06: the project's buildable envelope, or the reason it cannot be computed yet. */
+  protected readonly envelope = signal<EnvelopeView | null>(null);
+  protected readonly envelopeMessage = signal<string | null>(null);
+  /** WP08: what the V3 engine reported for the finished run, in its own words. */
+  protected readonly v3Outcome = signal<V3GenerationOutcome | null>(null);
   constructor() {
     // Load again when the route switches to another project on the same page.
     effect(() => {
@@ -90,6 +101,7 @@ export class GenerationPage {
           this.land.set(value.land);
           this.requirements.set(value.requirements);
           this.loading.set(false);
+          if (value.land) this.loadEnvelope();
         },
         error: (error: AppError) => {
           this.error.set(error);
@@ -97,6 +109,56 @@ export class GenerationPage {
         },
       });
   }
+  /** The envelope is read, never computed in the browser; a project that is not ready says why. */
+  protected loadEnvelope(): void {
+    this.envelopeMessage.set(null);
+    this.v3
+      .envelope(this.id())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (view) => this.envelope.set(view),
+        error: (error: AppError) => {
+          this.envelope.set(null);
+          this.envelopeMessage.set(
+            error.code === 'PROJECT_CONTEXT_NOT_READY'
+              ? 'The buildable envelope needs a confirmed land boundary with a road frontage and side roles on every edge.'
+              : error.message,
+          );
+        },
+      });
+  }
+
+  /** True once a job reports the V3 engine: the V3 views are shown only for a V3 run. */
+  protected isV3(job: GenerationJob): boolean {
+    return (job.algorithmVersion ?? '').includes('/3');
+  }
+
+  protected loadV3Outcome(job: GenerationJob): void {
+    this.v3
+      .generationOutcome(this.id(), job.jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (outcome) => this.v3Outcome.set(outcome),
+        error: () => this.v3Outcome.set(null),
+      });
+  }
+
+  protected chooseV3(job: GenerationJob, alternative: V3Alternative): void {
+    this.selecting.set(alternative.alternativeId);
+    this.actionError.set(null);
+    this.api
+      .selectLayout(this.id(), job.jobId, alternative.planId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (plan) =>
+          void this.router.navigate(['/app/projects', this.id(), 'plans', plan.planId]),
+        error: (error: AppError) => {
+          this.actionError.set(error.message);
+          this.selecting.set(null);
+        },
+      });
+  }
+
   protected roomTotal(): number {
     return this.requirements()?.groundFloorRooms.reduce((n, r) => n + r.count, 0) ?? 0;
   }
@@ -120,6 +182,7 @@ export class GenerationPage {
         next: (job) => {
           this.job.set(job);
           this.generating.set(false);
+          if (this.isV3(job)) this.loadV3Outcome(job);
         },
         error: (error: AppError) => {
           this.actionError.set(error.message);

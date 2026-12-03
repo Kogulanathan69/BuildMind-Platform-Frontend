@@ -182,6 +182,119 @@ export const evidenceSchema = z.looseObject({
 });
 export type Evidence = z.infer<typeof evidenceSchema>;
 
+// ---------------------------------------------------------------- WP06: buildable envelope for the customer viewer
+const ring = z.array(pt);
+export const envelopeLayersSchema = z.looseObject({
+  parcel: ring,
+  edges: z.array(
+    z.looseObject({ index: z.number(), role: z.string(), start: pt, end: pt, lengthM: z.number() }),
+  ),
+  setbacks: z.array(
+    z.looseObject({
+      category: z.string(),
+      edgeIndex: z.number(),
+      distanceM: z.number(),
+      unit: z.nullish(z.string()),
+      ruleId: z.nullish(z.string()),
+      ruleVersion: z.nullish(z.number()),
+      synthetic: z.nullish(z.boolean()),
+      polygon: ring,
+    }),
+  ),
+  restrictedAreas: z.array(
+    z.looseObject({
+      kind: z.string(),
+      label: z.nullish(z.string()),
+      provenance: z.string(),
+      polygon: ring,
+    }),
+  ),
+  envelope: z.array(ring),
+  missing: z.array(z.string()),
+});
+export type EnvelopeLayers = z.infer<typeof envelopeLayersSchema>;
+
+export const envelopeViewSchema = z.object({
+  projectId: z.string(),
+  landRevisionId: z.string(),
+  ruleSetVersion: z.string(),
+  computedAtUtc: z.string(),
+  envelope: z.looseObject({
+    status: z.string(),
+    landAreaM2: z.nullish(z.number()),
+    buildableAreaM2: z.nullish(z.number()),
+    maxFootprintM2: z.nullish(z.number()),
+    maxGrossFloorAreaM2: z.nullish(z.number()),
+    maxFloors: z.nullish(z.number()),
+    syntheticEvidence: z.nullish(z.boolean()),
+    diagnostics: z.optional(z.array(z.string())),
+    evidence: z.optional(z.array(z.looseObject({ category: z.string(), status: z.string() }))),
+    layers: envelopeLayersSchema,
+  }),
+});
+export type EnvelopeView = z.infer<typeof envelopeViewSchema>;
+
+// ---------------------------------------------------------------- WP07: generated alternatives and their comparison
+export const alternativeSchema = z.looseObject({
+  alternativeId: z.string(),
+  planId: z.string(),
+  strategy: z.string(),
+  footprint: z.string(),
+  floors: z.number(),
+  grossFloorAreaM2: z.number(),
+  netUsableM2: z.number(),
+  roomCount: z.number(),
+  parkingBays: z.number(),
+  circulationShare: z.number(),
+  qualityScore: z.number(),
+  requirementsStatus: z.string(),
+  evidenceStatus: z.string(),
+  warnings: z.array(z.string()),
+  detail: z.optional(z.unknown()),
+});
+export type V3Alternative = z.infer<typeof alternativeSchema>;
+
+export const comparisonSchema = z.looseObject({
+  schemaVersion: z.string(),
+  alternatives: z.array(
+    z.looseObject({
+      alternativeId: z.string(),
+      strategy: z.string(),
+      footprint: z.string(),
+      floors: z.number(),
+      requirementsStatus: z.string(),
+      evidenceStatus: z.string(),
+      warnings: z.array(z.string()),
+    }),
+  ),
+  rows: z.array(
+    z.looseObject({
+      label: z.string(),
+      unit: z.string(),
+      higherIsBetter: z.boolean(),
+      cells: z.array(z.object({ alternativeId: z.string(), value: z.number() })),
+    }),
+  ),
+  qualityIsNotCompliance: z.boolean(),
+  note: z.string(),
+});
+export type V3Comparison = z.infer<typeof comparisonSchema>;
+
+/** bm-generation-result/3 as the customer sees it: what happened, why, and what is safe to show. */
+export const generationOutcomeSchema = z.looseObject({
+  contractVersion: z.string(),
+  engineVersion: z.string(),
+  status: z.string(),
+  reasonCode: z.nullish(z.string()),
+  reasonCategory: z.string(),
+  customerMessage: z.string(),
+  feasibleDistinctConcepts: z.number(),
+  evidenceStatus: z.nullish(z.string()),
+  correlationId: z.nullish(z.string()),
+  detail: z.optional(z.unknown()),
+});
+export type V3GenerationOutcome = z.infer<typeof generationOutcomeSchema>;
+
 /** Review states. There is deliberately no approval state (see the backend V3ArchitectReviewService). */
 export const REVIEW_STATES = [
   'SUBMITTED',
@@ -369,6 +482,39 @@ export class V3Api {
     return this.api.getBlob(`api/v1/v3/artifacts/${enc(artifactId)}/download`, {
       contractId: CUSTOMER_CONTRACTS.v3ArtifactDownload.id,
     });
+  }
+
+  /** The buildable envelope of a project, with the geometry the viewer draws and what is not established. */
+  envelope(projectId: string): Observable<EnvelopeView> {
+    return this.api.get(`api/v1/v3/projects/${enc(projectId)}/envelope`, envelopeViewSchema, {
+      contractId: CUSTOMER_CONTRACTS.v3Envelope.id,
+    });
+  }
+
+  /** What the V3 engine reported for a run: success, partial or refusal with its reason. */
+  generationOutcome(projectId: string, jobId: string): Observable<V3GenerationOutcome> {
+    return this.api.get(
+      `api/v1/v3/projects/${enc(projectId)}/generation-jobs/${enc(jobId)}/outcome`,
+      generationOutcomeSchema,
+      { contractId: CUSTOMER_CONTRACTS.v3GenerationOutcome.id },
+    );
+  }
+
+  /** The alternatives a generation job produced — only what the engine found feasible. */
+  alternatives(projectId: string, jobId: string): Observable<V3Alternative[]> {
+    return this.api.get(
+      `api/v1/v3/projects/${enc(projectId)}/generation-jobs/${enc(jobId)}/alternatives`,
+      z.array(alternativeSchema),
+      { contractId: CUSTOMER_CONTRACTS.v3Alternatives.id },
+    );
+  }
+
+  comparison(projectId: string, jobId: string): Observable<V3Comparison> {
+    return this.api.get(
+      `api/v1/v3/projects/${enc(projectId)}/generation-jobs/${enc(jobId)}/alternatives/comparison`,
+      comparisonSchema,
+      { contractId: CUSTOMER_CONTRACTS.v3Comparison.id },
+    );
   }
 
   evidence(projectId: string, planId: string, revision: number): Observable<Evidence> {

@@ -9,8 +9,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { EvidencePanel } from './evidence-panel';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../../core/api/app-error';
 import { downloadFile } from '../plan-exports';
@@ -53,7 +53,7 @@ interface UndoEntry {
 @Component({
   selector: 'bm-v3-studio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, KeyValuePipe],
+  imports: [FormsModule, EvidencePanel],
   templateUrl: './v3-studio.html',
   styleUrl: './v3-studio.css',
 })

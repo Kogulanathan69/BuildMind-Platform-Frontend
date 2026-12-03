@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../core/api/app-error';
 import { Button } from '../../shared/ui/button/button';
+import { RuleForm } from './rule-form';
 import { RuleV3Api, RuleVersion } from './rule-v3-api';
 
 /**
@@ -13,7 +14,7 @@ import { RuleV3Api, RuleVersion } from './rule-v3-api';
  */
 @Component({
   selector: 'bm-admin-rules-v3',
-  imports: [FormsModule, RouterLink, Button],
+  imports: [FormsModule, RouterLink, Button, RuleForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rules-v3-page.html',
 })
@@ -23,7 +24,6 @@ export class AdminRulesV3Page {
   protected readonly error = signal('');
   protected readonly notice = signal('');
   protected readonly busy = signal(false);
-  protected readonly payload = signal('');
   protected readonly note = signal('');
 
   constructor() {
@@ -34,17 +34,10 @@ export class AdminRulesV3Page {
     await this.run(async () => this.rules.set(await firstValueFrom(this.api.list())));
   }
 
-  protected async register(): Promise<void> {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(this.payload());
-    } catch {
-      this.error.set('The payload is not valid JSON.');
-      return;
-    }
+  /** The form hands over a complete bm-rule/3.0 payload; the backend checks it before anything is stored. */
+  protected async register(payload: Record<string, unknown>): Promise<void> {
     await this.run(async () => {
-      await firstValueFrom(this.api.register(parsed));
-      this.payload.set('');
+      await firstValueFrom(this.api.register(payload));
       this.notice.set('Registered as UNPUBLISHED. A second administrator must publish it.');
       this.rules.set(await firstValueFrom(this.api.list()));
     });

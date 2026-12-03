@@ -465,6 +465,31 @@ export const CUSTOMER_CONTRACTS = {
     status: 'MOCK',
     notes: 'PUT /v3/projects/{p}/requirements',
   }),
+  // WP06 / WP07: buildable envelope and generated alternatives for the customer.
+  v3Envelope: declareContract({
+    id: 'customer.v3.envelope',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/projects/{p}/envelope',
+  }),
+  v3GenerationOutcome: declareContract({
+    id: 'customer.v3.generation.outcome',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/projects/{p}/generation-jobs/{j}/outcome',
+  }),
+  v3Alternatives: declareContract({
+    id: 'customer.v3.alternatives',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/projects/{p}/generation-jobs/{j}/alternatives',
+  }),
+  v3Comparison: declareContract({
+    id: 'customer.v3.comparison',
+    owner: 'A',
+    status: 'MOCK',
+    notes: 'GET /v3/projects/{p}/generation-jobs/{j}/alternatives/comparison',
+  }),
   // Session 4: per-revision regulation evidence and architect review of an exact revision (no approval state).
   v3Evidence: declareContract({
     id: 'customer.v3.evidence',

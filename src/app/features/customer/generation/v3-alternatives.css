@@ -1,0 +1,89 @@
+.alts {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.alts__cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.alts__card {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.alts__preview {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--color-surface);
+  border-radius: 0.5rem;
+}
+
+.alts__space {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 0.12;
+}
+
+.alts__space--room {
+  fill: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  stroke: var(--color-accent);
+}
+
+.alts__levels {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.alts__levels button[aria-pressed='true'] {
+  text-decoration: underline;
+}
+
+.alts__facts {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.alts__warn {
+  color: var(--color-text);
+  border-left: 3px solid var(--color-warning);
+  padding-left: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.alts__table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.alts__table th,
+.alts__table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+}
+
+.alts__best {
+  font-weight: 600;
+}
+
+.alts__scroll {
+  overflow-x: auto;
+}
+
+.alts__note {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}

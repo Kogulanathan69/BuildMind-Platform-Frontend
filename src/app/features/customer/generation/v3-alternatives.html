@@ -1,0 +1,140 @@
+<section class="alts" aria-labelledby="alts-heading">
+  <div>
+    <h2 id="alts-heading" class="text-xl text-text">Architectural alternatives</h2>
+    <p class="alts__note">
+      Produced by the V3 engine for this land and these requirements. Each one is a distinct
+      architectural strategy, not a restyling of the same plan. Only feasible alternatives are
+      listed.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <p role="status" class="alts__note">Loading the generated alternatives…</p>
+  }
+  @if (failure(); as message) {
+    <p role="alert" class="alts__warn">{{ message }}</p>
+  }
+
+  <div class="alts__cards">
+    @for (alt of alternatives(); track alt.alternativeId) {
+      <article class="alts__card">
+        <h3 class="text-lg text-text">
+          {{ alt.footprint.replaceAll('_', ' ') }} · {{ alt.floors }}
+          {{ alt.floors === 1 ? 'storey' : 'storeys' }}
+        </h3>
+        <p class="alts__note">{{ alt.strategy }}</p>
+
+        @if (preview(alt); as p) {
+          <svg
+            class="alts__preview"
+            [attr.viewBox]="p.viewBox"
+            role="img"
+            [attr.aria-label]="
+              levelName(shownLevel(alt)) + ' of the ' + alt.footprint + ' alternative'
+            "
+          >
+            <g transform="scale(1 -1)" [attr.transform-origin]="'center'">
+              @for (space of p.spaces; track $index) {
+                <polygon
+                  class="alts__space"
+                  [class.alts__space--room]="space.room"
+                  [attr.points]="space.points"
+                />
+              }
+            </g>
+          </svg>
+          @if (levels(alt).length > 1) {
+            <div class="alts__levels" role="group" aria-label="Floor">
+              @for (level of levels(alt); track level) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="shownLevel(alt) === level"
+                  (click)="showLevel(alt, level)"
+                >
+                  {{ levelName(level) }}
+                </button>
+              }
+            </div>
+          }
+        }
+
+        <dl class="alts__facts">
+          <div>Gross floor area: {{ alt.grossFloorAreaM2.toFixed(1) }} m²</div>
+          <div>Net usable: {{ alt.netUsableM2.toFixed(1) }} m²</div>
+          <div>Rooms: {{ alt.roomCount }} · parking bays: {{ alt.parkingBays }}</div>
+          <div>Circulation: {{ (alt.circulationShare * 100).toFixed(1) }}% of floor area</div>
+          <div>Architectural quality score: {{ alt.qualityScore.toFixed(2) }}</div>
+          <div>{{ statusText(alt) }}</div>
+          <div>
+            Regulation evidence:
+            {{ alt.evidenceStatus.replaceAll('_', ' ') }}
+          </div>
+        </dl>
+
+        @for (warning of alt.warnings; track warning) {
+          <p class="alts__warn">{{ warning.replaceAll('_', ' ') }}</p>
+        }
+
+        <button bmButton type="button" [disabled]="!!selecting()" (click)="choose.emit(alt)">
+          {{ selecting() === alt.alternativeId ? 'Opening…' : 'Select and open in the studio' }}
+        </button>
+      </article>
+    } @empty {
+      @if (!loading() && !failure()) {
+        <p class="alts__note">
+          No alternative was feasible for this land and these requirements. Nothing is shown rather
+          than a design that does not fit.
+        </p>
+      }
+    }
+  </div>
+
+  @if (comparison(); as table) {
+    @if (table.alternatives.length > 1) {
+      <div>
+        <h3 class="text-lg text-text">Side by side</h3>
+        <div class="alts__scroll">
+          <table class="alts__table">
+            <caption class="alts__note">
+              {{
+                table.note
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Measure</th>
+                @for (a of table.alternatives; track a.alternativeId) {
+                  <th scope="col">{{ a.footprint.replaceAll('_', ' ') }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.rows; track row.label) {
+                <tr>
+                  <th scope="row">{{ row.label }} ({{ row.unit }})</th>
+                  @for (a of table.alternatives; track a.alternativeId) {
+                    <td [class.alts__best]="isBest(row, a.alternativeId)">
+                      {{ cell(row, a.alternativeId) }}
+                    </td>
+                  }
+                </tr>
+              }
+              <tr>
+                <th scope="row">Requirements</th>
+                @for (a of table.alternatives; track a.alternativeId) {
+                  <td>{{ a.requirementsStatus.replaceAll('_', ' ') }}</td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">Regulation evidence</th>
+                @for (a of table.alternatives; track a.alternativeId) {
+                  <td>{{ a.evidenceStatus.replaceAll('_', ' ') }}</td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</section>

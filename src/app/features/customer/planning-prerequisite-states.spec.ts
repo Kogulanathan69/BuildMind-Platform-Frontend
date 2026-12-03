@@ -77,6 +77,7 @@ describe('customer planning prerequisite states', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: BUILD_ENV, useValue: TEST_ENV },
         { provide: CustomerApi, useValue: { getLand: () => of(null), getRequirements: notFound } },
       ],
     });

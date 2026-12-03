@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AppError } from '../../core/api/app-error';
+import { RegulationApi } from './regulation-api';
 import { RuleV3Api } from './rule-v3-api';
 import { AdminRulesV3Page } from './rules-v3-page';
 
@@ -28,14 +29,17 @@ describe('AdminRulesV3Page', () => {
       providers: [
         provideRouter([]),
         { provide: RuleV3Api, useValue: { list: () => of([rule]), ...api } },
+        {
+          provide: RegulationApi,
+          useValue: { documents: () => of({ synthetic: true, documents: [] }) },
+        },
       ],
     });
     const fixture = TestBed.createComponent(AdminRulesV3Page);
     return fixture;
   }
   interface Hooks {
-    payload: { set(v: string): void };
-    register(): Promise<void>;
+    register(payload: Record<string, unknown>): Promise<void>;
     setPublication(r: typeof rule, p: boolean): Promise<void>;
   }
 
@@ -67,19 +71,17 @@ describe('AdminRulesV3Page', () => {
     expect(fixture.nativeElement.textContent).toContain('a different administrator must publish');
   });
 
-  it('rejects invalid JSON locally without calling the API', async () => {
-    let called = false;
+  it('passes a structured payload straight to the backend check', async () => {
+    const sent: unknown[] = [];
     const fixture = render({
-      register: () => {
-        called = true;
-        return of({});
+      register: (payload: unknown) => {
+        sent.push(payload);
+        return of({ id: 'new', publication: 'UNPUBLISHED' });
       },
     });
-    const s = fixture.componentInstance as unknown as Hooks;
-    s.payload.set('{not json');
-    await s.register();
+    await (fixture.componentInstance as unknown as Hooks).register({ ruleId: 'SYN-X', version: 2 });
     fixture.detectChanges();
-    expect(called).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('not valid JSON');
+    expect(sent).toEqual([{ ruleId: 'SYN-X', version: 2 }]);
+    expect(fixture.nativeElement.textContent).toContain('A second administrator must publish it');
   });
 });

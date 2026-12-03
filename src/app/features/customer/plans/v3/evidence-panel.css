@@ -1,0 +1,154 @@
+.ev {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--color-text);
+}
+
+.ev__bind,
+.ev__rule,
+.ev__notices,
+.ev__empty {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.ev__bind code {
+  overflow-wrap: anywhere;
+}
+
+.ev__synthetic {
+  border-left: 3px solid var(--color-warning);
+  padding-left: 0.6rem;
+  font-weight: 600;
+}
+
+.ev__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ev__filters label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.ev__filters select {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.ev__list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Narrow screens: one card per check, every field labelled — nothing is clipped or scrolled away. */
+.ev__head {
+  display: none;
+}
+
+.ev__row {
+  display: grid;
+  gap: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface-raised);
+}
+
+.ev__cell {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+.ev__k {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ev__rule {
+  display: block;
+  color: var(--color-muted);
+}
+
+.ev__badge {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ev__badge--pass {
+  color: var(--color-success);
+}
+.ev__badge--fail {
+  color: var(--color-danger);
+}
+.ev__badge--review-required {
+  color: var(--color-warning);
+}
+.ev__badge--insufficient-evidence,
+.ev__badge--not-applicable {
+  color: var(--color-muted);
+}
+
+.ev__cell--more button {
+  min-height: 2.75rem;
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.ev__details {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--color-border);
+  font-size: 0.85rem;
+}
+
+.ev__details dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+/* From tablet up the same cards line up as a table, with one header row. */
+@media (min-width: 48rem) {
+  .ev__head,
+  .ev__row {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1.6fr) 7rem minmax(6rem, 1fr) minmax(6rem, 1fr) 10rem 7rem;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .ev__head {
+    padding: 0 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ev__cell {
+    display: block;
+  }
+
+  .ev__k {
+    display: none;
+  }
+}

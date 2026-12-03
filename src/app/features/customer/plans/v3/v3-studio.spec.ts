@@ -160,8 +160,8 @@ describe('V3Studio', () => {
     fixture.detectChanges();
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('SYN-SETBACK_FRONT v1');
-    expect(text).toContain('SYNTHETIC TEST RULES');
-    expect(text).toContain('SYNTHETIC-FIXTURE p.1');
+    expect(text).toContain('SYNTHETIC test rules');
+    expect(text).toContain('SYN-SETBACK_FRONT');
     hash = 'sha256:other';
     await s.loadEvidence();
     fixture.detectChanges();

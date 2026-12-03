@@ -58,6 +58,20 @@
       </p>
     </div>
   </section>
+  <section class="mt-8" aria-labelledby="envelope-heading">
+    <h2 id="envelope-heading" class="text-lg text-text">Buildable envelope</h2>
+    <p class="mt-1 max-w-3xl text-sm text-muted">
+      What can be built on this land once the confirmed setbacks and declared restricted areas are
+      taken off it. A constraint that is not established is named, not assumed.
+    </p>
+    @if (envelope(); as view) {
+      <div class="mt-4">
+        <bm-envelope-viewer [view]="view" />
+      </div>
+    } @else if (envelopeMessage(); as message) {
+      <p class="mt-3 text-sm text-muted" role="status">{{ message }}</p>
+    }
+  </section>
   <bm-feasibility-card
     [projectId]="id()"
     [landRevisionId]="land()!.landRevisionId"
@@ -89,7 +103,36 @@
           Algorithm {{ result.algorithmVersion }} · seed {{ result.seed }}
         </p>
       </div>
-      @if (result.candidates.length === 0) {
+      @if (isV3(result)) {
+        @if (v3Outcome(); as outcome) {
+          <p class="mt-4 text-sm text-muted" role="status">
+            Engine {{ outcome.engineVersion }} · {{ outcome.status.replaceAll('_', ' ') }}
+            @if (outcome.reasonCode) {
+              · {{ outcome.reasonCode.replaceAll('_', ' ') }} ({{
+                outcome.reasonCategory.replaceAll('_', ' ')
+              }})
+            }
+          </p>
+          <p class="mt-1 max-w-3xl text-sm text-text">{{ outcome.customerMessage }}</p>
+          @if (outcome.feasibleDistinctConcepts === 0) {
+            <button
+              class="mt-4"
+              bmButton
+              type="button"
+              [loading]="generating()"
+              (click)="generate()"
+            >
+              Try again
+            </button>
+          }
+        }
+        <bm-v3-alternatives
+          [projectId]="id()"
+          [jobId]="result.jobId"
+          [selecting]="selecting()"
+          (choose)="chooseV3(result, $event)"
+        />
+      } @else if (result.candidates.length === 0) {
         <p class="mt-6 border-y border-border py-6 text-sm text-muted">
           No layout candidates were returned.
           @if (result.reasonCode) {
@@ -165,12 +208,14 @@
           }
         </div>
       }
-      <bm-compare-alternatives
-        [projectId]="id()"
-        [job]="result"
-        [selecting]="selecting()"
-        (choose)="select(result, $event)"
-      />
+      @if (!isV3(result)) {
+        <bm-compare-alternatives
+          [projectId]="id()"
+          [job]="result"
+          [selecting]="selecting()"
+          (choose)="select(result, $event)"
+        />
+      }
     </section>
   }
 }

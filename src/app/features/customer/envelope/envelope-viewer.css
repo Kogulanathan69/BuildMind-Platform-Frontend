@@ -1,0 +1,203 @@
+.envelope {
+  display: grid;
+  gap: 0.75rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+.envelope--full {
+  background: var(--color-surface);
+  height: 100vh;
+  grid-template-rows: auto 1fr auto;
+}
+
+.envelope__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.envelope__group {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.envelope__group button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.envelope__svg {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  touch-action: none;
+  background: var(--color-surface);
+  border-radius: 0.5rem;
+}
+
+.envelope--full .envelope__svg {
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+.layer {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.layer--parcel {
+  stroke: var(--color-text);
+}
+
+.layer--road {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+}
+
+.layer--setback {
+  fill: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  stroke: var(--color-warning);
+  stroke-dasharray: 1.5 1.5;
+}
+
+.layer--picked {
+  fill: color-mix(in srgb, var(--color-warning) 42%, transparent);
+}
+
+.layer--restricted {
+  fill: color-mix(in srgb, var(--color-danger) 20%, transparent);
+  stroke: var(--color-danger);
+}
+
+.layer--envelope {
+  fill: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  stroke: var(--color-accent);
+}
+
+.layer--footprint {
+  fill: color-mix(in srgb, var(--color-text) 22%, transparent);
+  stroke: var(--color-text);
+}
+
+.layer--parking {
+  stroke: var(--color-muted);
+  stroke-dasharray: 1 1;
+}
+
+.layer--path {
+  stroke: var(--color-muted);
+  stroke-dasharray: 0.5 1;
+}
+
+.envelope__label {
+  fill: var(--color-muted);
+  font-size: inherit;
+}
+
+.envelope__north,
+.envelope__scale {
+  stroke: var(--color-muted);
+  vector-effect: non-scaling-stroke;
+}
+
+.envelope__north-head {
+  fill: var(--color-muted);
+}
+
+.envelope__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.envelope__legend label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.envelope__swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--color-border-strong);
+}
+
+.envelope__swatch--parcel {
+  background: var(--color-text);
+}
+.envelope__swatch--road {
+  background: var(--color-accent);
+}
+.envelope__swatch--setback {
+  background: var(--color-warning);
+}
+.envelope__swatch--restricted {
+  background: var(--color-danger);
+}
+.envelope__swatch--envelope {
+  background: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+.envelope__swatch--footprint {
+  background: color-mix(in srgb, var(--color-text) 50%, transparent);
+}
+.envelope__swatch--parking,
+.envelope__swatch--path,
+.envelope__swatch--label {
+  background: var(--color-muted);
+}
+
+.envelope__facts {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  color: var(--color-text);
+}
+
+.envelope__grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.envelope__grid dt {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.envelope__warn {
+  color: var(--color-text);
+  border-left: 3px solid var(--color-warning);
+  padding-left: 0.6rem;
+}
+
+.envelope__missing ul,
+.envelope__diagnostics,
+.envelope__bands {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.envelope__bands button {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.envelope__rule {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}

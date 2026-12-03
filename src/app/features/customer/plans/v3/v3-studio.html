@@ -260,55 +260,7 @@
           <p class="v3__empty" role="status">{{ evidenceUnavailable() }}</p>
         }
         @if (evidence(); as ev) {
-          <p class="v3__result" role="status">
-            Overall: <strong>{{ ev.overall }}</strong>
-            @for (c of ev.counts | keyvalue; track c.key) {
-              · {{ c.key }} {{ c.value }}
-            }
-          </p>
-          @if (ev.syntheticEvidence) {
-            <p class="v3__error" role="note">
-              SYNTHETIC TEST RULES — these are not regulations. Real rule activation is on hold.
-            </p>
-          }
-          <div class="v3__scroll">
-            <table class="v3__table">
-              <caption>
-                Regulation evidence for
-                <code>{{ ev.geometryIntegrityHash.slice(0, 19) }}…</code>
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Rule</th>
-                  <th scope="col">Scope</th>
-                  <th scope="col">Measured</th>
-                  <th scope="col">Limit</th>
-                  <th scope="col">Outcome</th>
-                  <th scope="col">Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (c of ev.checks; track $index) {
-                  <tr>
-                    <td>
-                      {{ c.category }}
-                      @if (c.ruleId) {
-                        <span class="v3__hint">{{ c.ruleId }} v{{ c.ruleVersion }}</span>
-                      }
-                    </td>
-                    <td>{{ c.scope }}</td>
-                    <td>{{ c.measured ?? '—' }} {{ c.unit ?? '' }}</td>
-                    <td>{{ c.operator ?? '' }} {{ c.limit ?? '—' }}</td>
-                    <td>{{ c.outcome }}</td>
-                    <td>
-                      {{ c.sourceDocument ?? c.basis
-                      }}{{ c.sourcePage ? ' p.' + c.sourcePage : '' }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <bm-evidence-panel [evidence]="ev" [revision]="revisionNumber()" />
         }
       }
       @case ('review') {

@@ -68,6 +68,8 @@ export class LandMap {
   private readonly load = inject(MAPBOX_LOADER);
   protected readonly ready = signal(false);
   protected readonly failed = signal<string | null>(null);
+  /** The map works but some tiles were refused, for example imagery the map account cannot use. */
+  protected readonly partial = signal(false);
   private map: MapboxMap | null = null;
   private marker: MapboxMarker | null = null;
   private lib: MapboxModule | null = null;
@@ -116,12 +118,19 @@ export class LandMap {
       });
       map.addControl(new this.lib.NavigationControl({ showCompass: false }), 'top-right');
       map.on('click', (e) => this.report({ lng: e.lngLat.lng, lat: e.lngLat.lat }));
-      map.on('error', () =>
-        this.failed.set(
-          'The map could not be loaded. You can still type the latitude and longitude.',
-        ),
-      );
-      map.on('load', () => this.ready.set(true));
+      map.on('error', () => {
+        if (this.ready()) this.partial.set(true);
+        else
+          this.failed.set(
+            'The map could not be loaded. You can still type the latitude and longitude.',
+          );
+      });
+      map.on('load', () => {
+        // It loaded after all, so an earlier error only cost some of the tiles.
+        if (this.failed()) this.partial.set(true);
+        this.failed.set(null);
+        this.ready.set(true);
+      });
       // A style switch drops custom layers; draw the outline again once the new style is in.
       map.on('style.load', () => {
         this.outlineAdded = false;
@@ -140,6 +149,7 @@ export class LandMap {
   private setView(view: MapView): void {
     if (!this.map || view === this.currentView) return;
     this.currentView = view;
+    this.partial.set(false);
     this.map.setStyle(view === 'streets' ? STREET_STYLE : MAP_STYLE);
   }
 

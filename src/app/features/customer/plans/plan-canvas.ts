@@ -96,6 +96,8 @@ export class PlanCanvas {
   readonly schedule = input(false);
   /** Compact previews hide the layer switches and legend. */
   readonly compact = input(false);
+  /** Optional land boundary polygon (metres) drawn behind the floor plan. */
+  readonly landBoundary = input<readonly Point[] | null>(null);
 
   readonly selectionChange = output<PlanSelection | null>();
   /** What the person asked for. Never applied by the canvas. */
@@ -175,9 +177,22 @@ export class PlanCanvas {
 
   protected readonly view = computed(() => {
     const b = floorBounds(this.floor());
-    const w = boundsWidth(b) + MARGIN_M * 2;
-    const h = boundsHeight(b) + MARGIN_M * 2;
-    return { x: b.minX - MARGIN_M, y: -(b.maxY + MARGIN_M), w, h };
+    const land = this.landBoundary();
+    let minX = b.minX,
+      maxX = b.maxX,
+      minY = b.minY,
+      maxY = b.maxY;
+    if (land && land.length >= 3) {
+      for (const p of land) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    const w = Math.max(maxX - minX, 1) + MARGIN_M * 2;
+    const h = Math.max(maxY - minY, 1) + MARGIN_M * 2;
+    return { x: minX - MARGIN_M, y: -(maxY + MARGIN_M), w, h };
   });
   protected readonly viewBox = computed(() => {
     const v = this.view();

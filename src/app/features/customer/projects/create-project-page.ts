@@ -11,13 +11,23 @@ import { BmInput } from '../../../shared/ui/form-field/input.directive';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { IconName } from '../../../shared/ui/icon/icon-paths';
 import { CustomerApi } from '../customer-api';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 /** The only project type customers can create today (develop `ProjectType.NewBuild`). */
 export const NEW_HOME_PROJECT_TYPE = 'NewBuild';
 
 @Component({
   selector: 'bm-create-project-page',
-  imports: [ReactiveFormsModule, RouterLink, Button, FormAlert, FormField, BmInput, Icon],
+  imports: [
+    AiAgentButton,
+    ReactiveFormsModule,
+    RouterLink,
+    Button,
+    FormAlert,
+    FormField,
+    BmInput,
+    Icon,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './create-project-page.html',
   styleUrl: './create-project-page.css',
@@ -56,6 +66,7 @@ export class CreateProjectPage {
   ];
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, notBlank, Validators.maxLength(120)]],
+    locationReference: ['', [Validators.maxLength(240)]],
   });
 
   constructor() {
@@ -74,8 +85,8 @@ export class CreateProjectPage {
         this.api.createProject({
           name: value.name.trim(),
           projectType: NEW_HOME_PROJECT_TYPE,
-          // The land location is chosen on the map in the next step, not typed here.
-          locationReference: null,
+          // A helpful reference is optional; the authoritative pin/boundary is still chosen next.
+          locationReference: value.locationReference.trim() || null,
         }),
       (project) => void this.router.navigate(['/app/projects', project.id, 'land']),
     );

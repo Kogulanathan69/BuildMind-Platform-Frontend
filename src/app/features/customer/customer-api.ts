@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, Subject, map, tap } from 'rxjs';
 import * as z from 'zod/mini';
 import { ApiClient } from '../../core/api/api-client';
 import { CUSTOMER_CONTRACTS } from './customer.contracts';
@@ -123,6 +123,151 @@ const extractedMeasurementSchema = z.object({
   source: evidenceSourceSchema,
   review_status: z.string(),
 });
+/** One value read from a survey, with the evidence for it. Nothing here is confirmed by anyone. */
+const surveyFieldSchema = z.object({
+  key: z.string(),
+  value: z.string(),
+  number: z.nullish(z.number()),
+  unit: z.nullish(z.string()),
+  canonical: z.nullish(z.string()),
+  original_text: z.string(),
+  page_number: z.number(),
+  method: z.string(),
+  region: z.nullish(z.array(z.number())),
+  classification: z.string(),
+  evidence: z.optional(z.array(z.string())),
+  warnings: z.optional(z.array(z.string())),
+});
+const reviewedSurveyFieldSchema = z.object({
+  key: z.string(),
+  fieldIndex: z.nullish(z.number()),
+  action: z.string(),
+  extractedValue: z.nullish(z.string()),
+  value: z.nullish(z.string()),
+  unit: z.nullish(z.string()),
+  number: z.nullish(z.number()),
+  basis: z.string(),
+  classification: z.nullish(z.string()),
+});
+const locationAcknowledgementSchema = z.object({ outcome: z.string(), explanation: z.string() });
+const surveyFieldReviewSchema = z.object({
+  reviewId: z.string(),
+  extractionId: z.string(),
+  surveyId: z.string(),
+  version: z.number(),
+  reviewedBy: z.string(),
+  createdAtUtc: z.string(),
+  fields: z.array(reviewedSurveyFieldSchema),
+  locationAcknowledgement: z.nullish(locationAcknowledgementSchema),
+  note: z.nullish(z.string()),
+});
+const surveyFieldReviewListSchema = z.object({ reviews: z.array(surveyFieldReviewSchema) });
+const surveyFieldReviewCreatedSchema = z.object({
+  review: surveyFieldReviewSchema,
+  notice: z.string(),
+});
+const projectLocationSchema = z.object({
+  pin: z.nullable(
+    z.object({
+      latitude: z.number(),
+      longitude: z.number(),
+      localityName: z.string(),
+      version: z.number(),
+      updatedAtUtc: z.string(),
+      source: z.string(),
+      verificationStatus: z.string(),
+    }),
+  ),
+});
+/** What the drawing on a page shows. Every value is a candidate: nothing here is a measured boundary. */
+const drawingDimensionSchema = z.object({
+  value: z.nullish(z.number()),
+  original_text: z.nullish(z.string()),
+  unit: z.nullish(z.string()),
+  unit_status: z.string(),
+  status: z.string(),
+  method: z.string(),
+  line: z.optional(z.array(z.number())),
+  region: z.nullish(z.array(z.number())),
+  length_pt: z.optional(z.number()),
+  warnings: z.optional(z.array(z.string())),
+});
+const surveyDrawingSchema = z.object({
+  analysed: z.boolean(),
+  page_number: z.number(),
+  dimensions: z.array(drawingDimensionSchema),
+  scale: z.object({
+    stated: z.nullish(z.string()),
+    implied_if_metres: z.nullish(z.number()),
+    status: z.string(),
+    warning: z.nullish(z.string()),
+  }),
+  outline: z.object({
+    status: z.string(),
+    reference: z.string(),
+    points: z.array(z.array(z.number())),
+    edges: z.array(
+      z.object({ from: z.number(), to: z.number(), dimension_index: z.nullish(z.number()) }),
+    ),
+    open_segments: z.array(z.array(z.number())),
+    reason: z.nullish(z.string()),
+    warnings: z.array(z.string()),
+  }),
+  north: z.object({
+    status: z.string(),
+    reference: z.string(),
+    angle_deg: z.nullish(z.number()),
+    axis_deg: z.nullish(z.number()),
+    region: z.nullish(z.array(z.number())),
+    warning: z.nullish(z.string()),
+  }),
+  notes: z.optional(z.array(z.string())),
+});
+/** A customer's work-in-progress boundary on a survey. `content` is the editor's own document-space draft. */
+const boundaryDraftViewSchema = z.object({
+  version: z.number(),
+  draft: z.nullish(
+    z.object({
+      extractionId: z.string(),
+      updatedAtUtc: z.string(),
+      content: z.record(z.string(), z.unknown()),
+    }),
+  ),
+});
+const surveyReprocessSchema = z.object({
+  surveyId: z.string(),
+  status: z.string(),
+  reprocessedFrom: z.string(),
+  alreadyRunning: z.boolean(),
+});
+export type SurveyBoundaryDraftView = z.infer<typeof boundaryDraftViewSchema>;
+export type SurveyReprocessResult = z.infer<typeof surveyReprocessSchema>;
+
+const locationEvidenceSchema = z.object({
+  source: z.string(),
+  field: z.string(),
+  value: z.string(),
+});
+const surveyLocationCheckSchema = z.object({
+  comparison: z.object({
+    outcome: z.string(),
+    exactParcel: z.string(),
+    reasons: z.array(z.string()),
+    evidence: z.array(locationEvidenceSchema),
+    distanceMetres: z.nullish(z.number()),
+    requiresAcknowledgement: z.boolean(),
+    uncertainty: z.array(z.string()),
+  }),
+  selected: z.nullish(
+    z.object({
+      localityName: z.string(),
+      latitude: z.nullish(z.number()),
+      longitude: z.nullish(z.number()),
+      origin: z.string(),
+    }),
+  ),
+  acknowledgement: z.nullish(locationAcknowledgementSchema),
+});
 export const surveyExtractionSchema = z.object({
   extraction: z.nullable(
     z.object({
@@ -148,6 +293,21 @@ export const surveyExtractionSchema = z.object({
         ),
         diagnostics: z.array(z.string()),
         completed_at_utc: z.nullable(z.string()),
+        // Absent on extractions made before survey intelligence.
+        fields: z.optional(z.array(surveyFieldSchema)),
+        not_detected: z.optional(z.array(z.string())),
+        coverage: z.optional(z.string()),
+        drawing: z.nullish(surveyDrawingSchema),
+        pages: z.optional(
+          z.array(
+            z.object({
+              page_number: z.number(),
+              width: z.number(),
+              height: z.number(),
+              text_source: z.string(),
+            }),
+          ),
+        ),
       }),
     }),
   ),
@@ -219,6 +379,10 @@ const landSchema = z.object({
   createdAtUtc: z.string(),
   geometryDigest: z.string(),
   provenance: z.string(),
+  /** How the boundary's scale was established; estimated scales are preliminary planning estimates, not measurements. */
+  measurementBasis: z.optional(z.nullable(z.string())),
+  measurementEstimated: z.optional(z.boolean()),
+  measurementNotice: z.optional(z.nullable(z.string())),
 });
 export const landResponseSchema = z.nullable(landSchema);
 const transformPreviewSchema = z.object({
@@ -236,6 +400,8 @@ const landValidationSchema = z.object({
   persisted: z.boolean(),
   valid: z.boolean(),
 });
+export type LandEdgeRole = 'UNASSIGNED' | 'ROAD_FRONTAGE' | 'SIDE' | 'REAR';
+
 const landEdgeSchema = z.object({
   edgeId: z.string(),
   start: z.array(z.number()),
@@ -378,6 +544,20 @@ const generationJobSchema = z.object({
   notice: z.string(),
   candidates: z.array(candidateSchema),
 });
+const generationJobListSchema = z.object({
+  items: z.array(
+    z.object({
+      jobId: z.string(),
+      status: z.string(),
+      outcome: z.nullable(z.string()),
+      algorithmVersion: z.nullable(z.string()),
+      landRevisionId: z.string(),
+      requirementsRevisionId: z.string(),
+      createdAtUtc: z.string(),
+    }),
+  ),
+});
+export type GenerationJobSummary = z.infer<typeof generationJobListSchema>['items'][number];
 export const selectedPlanSchema = z.object({
   planId: z.string(),
   projectId: z.string(),
@@ -400,15 +580,18 @@ export const selectedPlanSchema = z.object({
   changeSummary: z.string(),
   notice: z.string(),
 });
-const confirmationSchema = z.object({
+const confirmationSummaryFields = {
   confirmationId: z.string(),
-  projectId: z.string(),
-  planId: z.string(),
   confirmedRevisionId: z.string(),
   geometryHash: z.string(),
   validationId: z.string(),
   confirmedAtUtc: z.string(),
   warningAcknowledgement: z.boolean(),
+};
+const confirmationSchema = z.object({
+  ...confirmationSummaryFields,
+  projectId: z.string(),
+  planId: z.string(),
   publication: z.string(),
   notice: z.string(),
 });
@@ -431,7 +614,7 @@ const planSchema = z.object({
     hasBlockingIssues: z.boolean(),
     validatedAtUtc: z.string(),
   }),
-  confirmation: z.nullable(confirmationSchema),
+  confirmation: z.nullable(z.object(confirmationSummaryFields)),
   createdAtUtc: z.string(),
   changeSummary: z.nullable(z.string()),
   notice: z.string(),
@@ -471,6 +654,65 @@ export const feasibilitySchema = z.object({
   ruleSetVersion: z.nullable(z.string()),
   feasibilityPolicyVersion: z.string(),
   diagnostics: z.array(z.object({ code: z.string(), severity: z.string(), message: z.string() })),
+  persisted: z.boolean(),
+  notice: z.string(),
+});
+const capacityChoiceSchema = z.object({ roomType: z.string(), count: z.number() });
+/** What the customer may still add to an unsaved selection, on the confirmed land (server-evaluated). */
+export const capacitySchema = z.object({
+  status: z.string(),
+  floorCount: z.number(),
+  landAreaM2: z.nullable(z.number()),
+  buildableAreaM2: z.nullable(z.number()),
+  requiredAreaM2: z.nullable(z.number()),
+  requiredTotalM2: z.nullable(z.number()),
+  availableTotalM2: z.nullable(z.number()),
+  remainingAreaM2: z.nullable(z.number()),
+  limitingFloor: z.nullable(z.number()),
+  regulatoryEvidenceStatus: z.string(),
+  ruleSetVersion: z.nullable(z.string()),
+  syntheticConstraints: z.boolean(),
+  policyLabel: z.string(),
+  landMeasurementBasis: z.optional(z.nullable(z.string())),
+  landMeasurementEstimated: z.optional(z.boolean()),
+  rooms: z.array(
+    z.object({
+      roomType: z.string(),
+      count: z.number(),
+      minimum: z.number(),
+      maximum: z.number(),
+      maxFeasible: z.number(),
+      canAdd: z.boolean(),
+      supported: z.boolean(),
+      reasonCode: z.nullable(z.string()),
+    }),
+  ),
+  spaces: z.array(
+    z.object({
+      option: z.string(),
+      selected: z.boolean(),
+      canAdd: z.boolean(),
+      areaEstimated: z.boolean(),
+      reasonCode: z.nullable(z.string()),
+    }),
+  ),
+  floors: z.array(
+    z.object({ floorCount: z.number(), feasible: z.boolean(), reasonCode: z.nullable(z.string()) }),
+  ),
+  dependencies: z.array(
+    z.object({ roomType: z.string(), code: z.string(), minimumFloors: z.number() }),
+  ),
+  unsupportedRoomTypes: z.array(z.string()),
+  alternatives: z.array(
+    z.object({
+      kind: z.string(),
+      summary: z.string(),
+      floorCount: z.number(),
+      rooms: z.array(capacityChoiceSchema),
+      additionalSpaces: z.array(z.string()),
+      requiredAreaM2: z.nullable(z.number()),
+    }),
+  ),
   persisted: z.boolean(),
   notice: z.string(),
 });
@@ -634,6 +876,18 @@ export type SurveySummary = z.infer<typeof surveySummarySchema>;
 export type SurveyStatus = z.infer<typeof surveyStatusSchema>;
 export type SurveyUpload = z.infer<typeof surveyUploadSchema>;
 export type SurveyExtraction = z.infer<typeof surveyExtractionSchema>;
+export type SurveyField = z.infer<typeof surveyFieldSchema>;
+export type SurveyFieldReview = z.infer<typeof surveyFieldReviewSchema>;
+export type SurveyDrawing = z.infer<typeof surveyDrawingSchema>;
+export type SurveyLocationCheck = z.infer<typeof surveyLocationCheckSchema>;
+export type ProjectLocationPin = NonNullable<z.infer<typeof projectLocationSchema>['pin']>;
+export interface SurveyFieldDecision {
+  readonly key: string;
+  readonly fieldIndex: number | null;
+  readonly action: 'CONFIRM' | 'CORRECT' | 'REJECT' | 'SUPPLY';
+  readonly value?: string;
+  readonly acknowledgeConflict?: boolean;
+}
 export interface SurveyReviewDecision {
   readonly measurementIndex: number;
   readonly action: 'CONFIRM' | 'CORRECT' | 'REJECT';
@@ -656,6 +910,8 @@ export interface LandLocationInput {
 export interface LandReplaceExtras {
   readonly surveyId?: string | null;
   readonly location?: LandLocationInput;
+  /** VERIFIED_DISTANCES, ESTIMATED_FROM_REPORTED_AREA or ESTIMATED_FROM_STATED_SCALE; omitted when not stated. */
+  readonly measurementBasis?: string | null;
   readonly reportedArea?: {
     readonly originalValue: number;
     readonly unit: string;
@@ -715,6 +971,7 @@ export type ProjectPlan = z.infer<typeof planSchema>;
 export type SubscriptionPlan = z.infer<typeof subscriptionPlanSchema>;
 export type Entitlement = z.infer<typeof entitlementSchema>;
 export type Feasibility = z.infer<typeof feasibilitySchema>;
+export type Capacity = z.infer<typeof capacitySchema>;
 export type AlternativeComparison = z.infer<typeof comparisonSchema>;
 export type PlanGeometry = z.infer<typeof planGeometrySchema>;
 export type SelectedPlan = z.infer<typeof selectedPlanSchema>;
@@ -734,6 +991,8 @@ export interface CreateProjectInput {
 @Injectable({ providedIn: 'root' })
 export class CustomerApi {
   private readonly api = inject(ApiClient);
+  /** Fires after notifications are marked read, so the shell can refresh the unread badge. */
+  readonly notificationsChanged = new Subject<void>();
 
   listProjects(): Observable<readonly ProjectSummary[]> {
     return this.api.get('api/v1/projects', projectsSchema, {
@@ -806,7 +1065,10 @@ export class CustomerApi {
       .post(`api/v1/notifications/${encodeURIComponent(notificationId)}/read`, {}, emptySchema, {
         contractId: CUSTOMER_CONTRACTS.notificationRead.id,
       })
-      .pipe(map(() => undefined));
+      .pipe(
+        map(() => undefined),
+        tap(() => this.notificationsChanged.next()),
+      );
   }
 
   markAllNotificationsRead(): Observable<number> {
@@ -814,7 +1076,10 @@ export class CustomerApi {
       .post('api/v1/notifications/read-all', {}, markedSchema, {
         contractId: CUSTOMER_CONTRACTS.notificationsReadAll.id,
       })
-      .pipe(map((value) => value.marked));
+      .pipe(
+        map((value) => value.marked),
+        tap(() => this.notificationsChanged.next()),
+      );
   }
 
   getNotificationPreferences(): Observable<NotificationPreferences> {
@@ -956,6 +1221,74 @@ export class CustomerApi {
     );
   }
 
+  /** One page of the survey as an image, rendered by the server for this project's owner only. */
+  getSurveyPageImage(projectId: string, surveyId: string, page: number): Observable<Blob> {
+    return this.api.getBlob(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/pages/${page}`,
+      { contractId: CUSTOMER_CONTRACTS.surveyPageImage.id, timeoutMs: 30_000 },
+    );
+  }
+
+  getSurveyBoundaryDraft(projectId: string, surveyId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/boundary-draft`,
+      boundaryDraftViewSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyBoundaryDraftGet.id },
+    );
+  }
+
+  saveSurveyBoundaryDraft(
+    projectId: string,
+    surveyId: string,
+    body: {
+      readonly extractionId: string;
+      readonly expectedVersion: number;
+      readonly draft: Record<string, unknown>;
+    },
+  ) {
+    return this.api.put(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/boundary-draft`,
+      body,
+      boundaryDraftViewSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyBoundaryDraftSave.id },
+    );
+  }
+
+  discardSurveyBoundaryDraft(projectId: string, surveyId: string, expectedVersion: number) {
+    return this.api.delete(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/boundary-draft?expectedVersion=${expectedVersion}`,
+      boundaryDraftViewSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyBoundaryDraftDiscard.id },
+    );
+  }
+
+  /** Runs the latest engine on the stored original as a new survey; the original and its reviews are untouched. */
+  reprocessSurvey(projectId: string, surveyId: string) {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/reprocess`,
+      {},
+      surveyReprocessSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyReprocess.id },
+    );
+  }
+
+  /** How the saved location compares with the survey's stated place. Read only. */
+  getSurveyLocationCheck(projectId: string, surveyId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/location-check`,
+      surveyLocationCheckSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyLocationCheck.id },
+    );
+  }
+
+  listSurveyReviews(projectId: string, surveyId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/extraction/reviews`,
+      z.object({ reviews: z.array(z.object({ version: z.number() })) }),
+      { contractId: CUSTOMER_CONTRACTS.surveyReviewList.id },
+    );
+  }
+
   submitSurveyReview(
     projectId: string,
     surveyId: string,
@@ -969,6 +1302,59 @@ export class CustomerApi {
       { extractionId, expectedVersion, decisions, note },
       surveyReviewSchema,
       { contractId: CUSTOMER_CONTRACTS.surveyReviewCreate.id },
+    );
+  }
+
+  listSurveyFieldReviews(projectId: string, surveyId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/field-reviews`,
+      surveyFieldReviewListSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyFieldReviewList.id },
+    );
+  }
+
+  reviewSurveyFields(
+    projectId: string,
+    surveyId: string,
+    review: {
+      readonly extractionId: string;
+      readonly expectedVersion: number;
+      readonly decisions: readonly SurveyFieldDecision[];
+      readonly locationAcknowledgement?: { outcome: string; explanation: string } | null;
+      readonly note?: string | null;
+    },
+  ) {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/surveys/${encodeURIComponent(surveyId)}/field-reviews`,
+      review,
+      surveyFieldReviewCreatedSchema,
+      { contractId: CUSTOMER_CONTRACTS.surveyFieldReviewCreate.id },
+    );
+  }
+
+  /** The pin the customer saved for this project, with or without a boundary. */
+  getProjectLocation(projectId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/location`,
+      projectLocationSchema,
+      { contractId: CUSTOMER_CONTRACTS.projectLocationGet.id },
+    );
+  }
+
+  saveProjectLocation(
+    projectId: string,
+    pin: {
+      readonly expectedVersion: number;
+      readonly latitude: number;
+      readonly longitude: number;
+      readonly localityName: string;
+    },
+  ) {
+    return this.api.put(
+      `api/v1/projects/${encodeURIComponent(projectId)}/location`,
+      pin,
+      projectLocationSchema,
+      { contractId: CUSTOMER_CONTRACTS.projectLocationSave.id },
     );
   }
 
@@ -1037,6 +1423,27 @@ export class CustomerApi {
       .get(`api/v1/projects/${encodeURIComponent(projectId)}/land/edges`, landEdgesSchema, {
         contractId: CUSTOMER_CONTRACTS.landEdges.id,
       })
+      .pipe(map((result) => result.edges ?? []));
+  }
+
+  setLandEdgeRole(
+    projectId: string,
+    edgeId: string,
+    expectedLandRevisionId: string,
+    role: LandEdgeRole,
+    evidenceNote?: string,
+  ): Observable<readonly LandEdge[]> {
+    return this.api
+      .put(
+        `api/v1/projects/${encodeURIComponent(projectId)}/land/edges/${encodeURIComponent(edgeId)}/role`,
+        {
+          expectedLandRevisionId,
+          role,
+          ...(evidenceNote ? { evidenceNote } : {}),
+        },
+        landEdgesSchema,
+        { contractId: CUSTOMER_CONTRACTS.landEdgeRole.id },
+      )
       .pipe(map((result) => result.edges ?? []));
   }
 
@@ -1122,6 +1529,17 @@ export class CustomerApi {
     );
   }
 
+  /** Earlier runs of this project, newest first, so a saved run can be shown again without regenerating. */
+  listGenerationJobs(projectId: string): Observable<readonly GenerationJobSummary[]> {
+    return this.api
+      .get(
+        `api/v1/projects/${encodeURIComponent(projectId)}/generation-jobs`,
+        generationJobListSchema,
+        { contractId: CUSTOMER_CONTRACTS.generationList.id },
+      )
+      .pipe(map((r) => r.items));
+  }
+
   getGeneration(projectId: string, jobId: string): Observable<GenerationJob> {
     return this.api.get(
       `api/v1/projects/${encodeURIComponent(projectId)}/generation-jobs/${encodeURIComponent(jobId)}`,
@@ -1168,6 +1586,37 @@ export class CustomerApi {
       body,
       feasibilitySchema,
       { contractId: CUSTOMER_CONTRACTS.feasibilityAssess.id },
+    );
+  }
+
+  /** Read-only what-if of an unsaved selection on the confirmed land. Nothing is saved and no revision is created. */
+  previewFeasibility(
+    projectId: string,
+    selection: {
+      readonly floorCount: number;
+      readonly catalogueVersion: string;
+      readonly rooms: readonly { readonly roomType: string; readonly count: number }[];
+      readonly additionalSpaces: readonly string[];
+    },
+  ): Observable<Feasibility> {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/feasibility/preview`,
+      selection,
+      feasibilitySchema,
+      { contractId: CUSTOMER_CONTRACTS.feasibilityPreview.id },
+    );
+  }
+
+  /** Which rooms may still be added to an unsaved selection, what is left of the buildable area, and fitting alternatives. */
+  capacity(
+    projectId: string,
+    selection: Parameters<CustomerApi['previewFeasibility']>[1],
+  ): Observable<Capacity> {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/feasibility/capacity`,
+      selection,
+      capacitySchema,
+      { contractId: CUSTOMER_CONTRACTS.feasibilityCapacity.id },
     );
   }
 
@@ -1245,6 +1694,24 @@ export class CustomerApi {
       { alternativeId: candidateId },
       selectedPlanSchema,
       { contractId: CUSTOMER_CONTRACTS.generationSelect.id },
+    );
+  }
+
+  listProjectPlans(projectId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/plans`,
+      z.object({
+        plans: z.array(
+          z.object({
+            planId: z.string(),
+            headRevisionId: z.nullable(z.string()),
+            headVersionNumber: z.nullable(z.number()),
+            headCreatedAtUtc: z.nullable(z.string()),
+            confirmation: z.nullable(z.object(confirmationSummaryFields)),
+          }),
+        ),
+      }),
+      { contractId: CUSTOMER_CONTRACTS.planList.id },
     );
   }
 

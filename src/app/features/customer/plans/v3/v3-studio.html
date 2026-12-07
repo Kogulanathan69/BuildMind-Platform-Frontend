@@ -38,34 +38,56 @@
 
     @switch (tab()) {
       @case ('drawings') {
-        <div class="v3__toolbar" role="toolbar" aria-label="Drawing view">
-          @for (s of sheets(); track s.id) {
-            <button type="button" [class.active]="activeSheet() === s.id" (click)="showSheet(s.id)">
-              {{ s.label }}
+        @if (sheets().length === 0) {
+          <div
+            class="my-3 flex flex-col items-center justify-center rounded-xl border border-border bg-bg-deep/60 p-6 text-center"
+          >
+            <p class="text-sm font-semibold text-text">
+              Architectural drawing sheets have not been generated for this revision yet
+            </p>
+            <p class="mt-1 max-w-md text-xs text-muted">
+              Generate the server-side drawing package (Floor Plans, Elevations, Sections, Roof
+              Plan, Site Plan, PDF A3/A1, DXF, and Layered SVG) to preview them here.
+            </p>
+            <button
+              type="button"
+              class="mt-3 rounded-pill bg-accent px-4 py-2 text-xs font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
+              [disabled]="loading()"
+              (click)="generate()"
+            >
+              {{ loading() ? 'Generating drawings…' : 'Generate architectural drawings' }}
             </button>
-          } @empty {
-            <span class="v3__hint"
-              >Generate an SVG package under Downloads to view the server drawings here.</span
-            >
-          }
-        </div>
-        <div class="v3__toolbar" role="toolbar" aria-label="Zoom and layers">
-          <button type="button" (click)="zoom(1.4)" aria-label="Zoom in">+</button>
-          <button type="button" (click)="zoom(1 / 1.4)" aria-label="Zoom out">−</button>
-          <button type="button" (click)="move(-1, 0)" aria-label="Pan left">←</button>
-          <button type="button" (click)="move(1, 0)" aria-label="Pan right">→</button>
-          <button type="button" (click)="move(0, -1)" aria-label="Pan up">↑</button>
-          <button type="button" (click)="move(0, 1)" aria-label="Pan down">↓</button>
-          <button type="button" (click)="fit()">Fit</button>
-          <button type="button" (click)="fullscreen()">Fullscreen</button>
-          @for (g of layerGroups; track g) {
-            <label class="v3__toggle"
-              ><input type="checkbox" [checked]="!hidden()[g]" (change)="toggleGroup(g)" />
-              {{ g }}</label
-            >
-          }
-        </div>
-        <div #sheetHost class="v3__sheet" tabindex="0" aria-label="Drawing sheet"></div>
+          </div>
+        } @else {
+          <div class="v3__toolbar" role="toolbar" aria-label="Drawing view">
+            @for (s of sheets(); track s.id) {
+              <button
+                type="button"
+                [class.active]="activeSheet() === s.id"
+                (click)="showSheet(s.id)"
+              >
+                {{ s.label }}
+              </button>
+            }
+          </div>
+          <div class="v3__toolbar" role="toolbar" aria-label="Zoom and layers">
+            <button type="button" (click)="zoom(1.4)" aria-label="Zoom in">+</button>
+            <button type="button" (click)="zoom(1 / 1.4)" aria-label="Zoom out">−</button>
+            <button type="button" (click)="move(-1, 0)" aria-label="Pan left">←</button>
+            <button type="button" (click)="move(1, 0)" aria-label="Pan right">→</button>
+            <button type="button" (click)="move(0, -1)" aria-label="Pan up">↑</button>
+            <button type="button" (click)="move(0, 1)" aria-label="Pan down">↓</button>
+            <button type="button" (click)="fit()">Fit</button>
+            <button type="button" (click)="fullscreen()">Fullscreen</button>
+            @for (g of layerGroups; track g) {
+              <label class="v3__toggle"
+                ><input type="checkbox" [checked]="!hidden()[g]" (change)="toggleGroup(g)" />
+                {{ g }}</label
+              >
+            }
+          </div>
+          <div #sheetHost class="v3__sheet" tabindex="0" aria-label="Drawing sheet"></div>
+        }
       }
       @case ('edit') {
         <div class="v3__edit">
@@ -74,7 +96,7 @@
             <select [ngModel]="selectedSpace()" (ngModelChange)="selectedSpace.set($event)">
               <option value="">Select a room</option>
               @for (r of rooms(); track r.id) {
-                <option [value]="r.id">{{ r.name }} ({{ r.polygonAreaM2 }} m²)</option>
+                <option [value]="r.id">{{ r.name }} ({{ r.polygonAreaM2 | measure }} m²)</option>
               }
             </select>
           </label>
@@ -275,13 +297,25 @@
         }
         <form class="v3__review" (ngSubmit)="submitReview()">
           <label
-            >Architect account id
-            <input
+            >Architect
+            <select
               name="architect"
               [ngModel]="architectId()"
               (ngModelChange)="architectId.set($event)"
-              autocomplete="off"
-          /></label>
+            >
+              <option value="">Choose a listed architect</option>
+              @for (a of architects() ?? []; track a.recipientId) {
+                <option [value]="a.recipientId">
+                  {{ a.displayName }} · {{ a.verificationStatus }}
+                </option>
+              }
+            </select></label
+          >
+          @if (architects()?.length === 0) {
+            <p class="v3__empty" role="status">
+              No architect is currently listed and accepting requests.
+            </p>
+          }
           <label
             >Note (optional)
             <textarea
@@ -358,6 +392,23 @@
               </li>
             }
           </ul>
+          @if (j.state === 'SUCCEEDED' && j.artifacts.length && j.revision === revisionNumber()) {
+            @if (sheets().length) {
+              <a
+                [routerLink]="['/app/projects', projectId(), 'gallery']"
+                [queryParams]="{ plan: planId(), job: j.id, revision: j.revision }"
+              >
+                Preview drawings in Gallery
+              </a>
+            }
+            <button
+              type="button"
+              [disabled]="packagingDrawings()"
+              (click)="downloadDrawingPackage()"
+            >
+              {{ packagingDrawings() ? 'Preparing ZIP…' : 'Download generated drawings (ZIP)' }}
+            </button>
+          }
         }
       }
     }

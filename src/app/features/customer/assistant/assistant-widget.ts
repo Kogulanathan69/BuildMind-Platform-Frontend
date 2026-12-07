@@ -1,24 +1,29 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  Injector,
   computed,
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { catchError, filter, map, of } from 'rxjs';
 import { Icon } from '../../../shared/ui/icon/icon';
-import { ASSISTANT_MAX_QUESTION } from './assistant-api';
-import { assistantContextFor } from './assistant-context';
+import { ASSISTANT_MAX_JURISDICTION, ASSISTANT_MAX_QUESTION } from './assistant-api';
+import { assistantContextFor, projectIdOf, projectPlanningArea } from './assistant-context';
+import { CustomerApi } from '../customer-api';
 import { AssistantStore } from './assistant-store';
 
 /**
- * BuildMind AI launcher and chat panel, mounted once by the customer shell (signed-in pages only).
+ * BuildMind AI chat panel, mounted once by the customer shell (signed-in pages only). It is opened by
+ * the BuildMind AI Agent button in each page heading.
  * Desktop: a floating panel at the bottom right. Small screens: a full-screen sheet.
  */
 @Component({
@@ -32,10 +37,11 @@ import { AssistantStore } from './assistant-store';
 export class AssistantWidget {
   protected readonly store = inject(AssistantStore);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly maxLength = ASSISTANT_MAX_QUESTION;
+  protected readonly maxArea = ASSISTANT_MAX_JURISDICTION;
   protected readonly draft = signal('');
   private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
-  private readonly launcher = viewChild<ElementRef<HTMLButtonElement>>('launcher');
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
 
   private readonly url = toSignal(
@@ -63,7 +69,19 @@ export class AssistantWidget {
     }
   });
 
+  private readonly injector = inject(Injector);
+
   constructor() {
+    // The open project's planning area follows the saved land location; other screens have none.
+    effect(() => {
+      const id = projectIdOf(this.url());
+      untracked(() => this.loadProjectArea(id));
+    });
+    // Opening the panel moves focus to the question box.
+    effect(() => {
+      const box = this.input()?.nativeElement;
+      if (box) queueMicrotask(() => box.focus());
+    });
     // Keep the newest message in view.
     effect(() => {
       this.store.messages();
@@ -75,17 +93,37 @@ export class AssistantWidget {
     });
   }
 
-  protected toggle(): void {
-    if (this.store.open()) this.close();
-    else {
-      this.store.open.set(true);
-      queueMicrotask(() => this.input()?.nativeElement.focus());
+  private loadProjectArea(id: string | null): void {
+    this.store.projectArea.set(null);
+    if (!id) return;
+    let api: CustomerApi;
+    try {
+      api = this.injector.get(CustomerApi);
+    } catch {
+      return;
     }
+    api
+      .getLand(id)
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((land) => {
+        if (projectIdOf(this.url()) === id)
+          this.store.projectArea.set(projectPlanningArea(land?.location?.localityName));
+      });
   }
 
   protected close(): void {
     this.store.open.set(false);
-    queueMicrotask(() => this.launcher()?.nativeElement.focus());
+    queueMicrotask(() => {
+      // The page may have changed since opening: fall back to the trigger now on screen.
+      const opener = this.store.opener;
+      const target = opener?.isConnected
+        ? opener
+        : document.querySelector<HTMLElement>('bm-ai-agent button');
+      target?.focus();
+    });
   }
 
   protected onEscape(): void {

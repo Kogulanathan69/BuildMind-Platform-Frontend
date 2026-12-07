@@ -1,22 +1,40 @@
-.alts {
-  display: grid;
-  gap: 1.5rem;
-}
-
 .alts__cards {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+@media (width >= 48rem) {
+  .alts__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 75rem) {
+  .alts__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .alts__card {
-  display: grid;
-  gap: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  padding: 1rem;
+  border-radius: 0.875rem;
+  padding: 0.9rem;
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.alts__canvas-wrap {
+  overflow: hidden;
+  border-radius: 0.625rem;
+}
+
+/* The drawing component owns its svg; it takes its height from this property. */
+.alts__canvas-wrap bm-plan-canvas {
+  --bm-plan-preview-height: max(12.5rem, 28dvh);
 }
 
 .alts__preview {
@@ -44,39 +62,34 @@
 }
 
 .alts__levels button[aria-pressed='true'] {
-  text-decoration: underline;
-}
-
-.alts__facts {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-  color: var(--color-muted);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .alts__warn {
   color: var(--color-text);
   border-left: 3px solid var(--color-warning);
   padding-left: 0.5rem;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
 }
 
 .alts__table {
   width: 100%;
   border-collapse: collapse;
   color: var(--color-text);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
 }
 
 .alts__table th,
 .alts__table td {
   border-bottom: 1px solid var(--color-border);
-  padding: 0.5rem 0.6rem;
+  padding: 0.45rem 0.6rem;
   text-align: left;
 }
 
 .alts__best {
   font-weight: 600;
+  color: var(--color-accent);
 }
 
 .alts__scroll {
@@ -85,5 +98,5 @@
 
 .alts__note {
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }

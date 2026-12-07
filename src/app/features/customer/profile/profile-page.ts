@@ -32,10 +32,12 @@ import {
   SecurityEvent,
   SecurityStatus,
 } from '../customer-api';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 @Component({
   selector: 'bm-profile-page',
   imports: [
+    AiAgentButton,
     DatePipe,
     ReactiveFormsModule,
     Button,
@@ -50,11 +52,26 @@ import {
   styleUrl: './profile-page.css',
 })
 export class ProfilePage {
+  protected readonly tabs = [
+    { key: 'profile', label: 'Profile' },
+    { key: 'preferences', label: 'Preferences' },
+    { key: 'security', label: 'Privacy & Security' },
+    { key: 'sessions', label: 'Active Sessions' },
+  ] as const;
+  protected readonly tab = signal<'profile' | 'preferences' | 'security' | 'sessions'>('profile');
   private readonly api = inject(CustomerApi);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly profile = signal<CustomerProfile | null>(null);
+  protected avatarInitial(): string {
+    const p = this.profile();
+    const raw =
+      (typeof p?.fullName === 'string' && p.fullName.trim()) ||
+      (typeof p?.email === 'string' && p.email.trim()) ||
+      'U';
+    return raw.slice(0, 1).toUpperCase();
+  }
   protected readonly security = signal<SecurityStatus | null>(null);
   protected readonly sessions = signal<readonly AccountSession[]>([]);
   protected readonly events = signal<readonly SecurityEvent[]>([]);

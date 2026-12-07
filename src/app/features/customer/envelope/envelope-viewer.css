@@ -13,6 +13,30 @@
   grid-template-rows: auto 1fr auto;
 }
 
+.envelope--compact {
+  gap: 0.45rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.envelope--compact .envelope__bar {
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.envelope--compact .envelope__group button {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+}
+
+.envelope--compact:not(.envelope--full) .envelope__svg {
+  height: 11.25rem;
+  min-height: 10rem;
+}
+
 .envelope__bar {
   display: flex;
   flex-wrap: wrap;

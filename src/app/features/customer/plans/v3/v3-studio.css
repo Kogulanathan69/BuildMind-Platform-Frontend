@@ -129,6 +129,11 @@
   max-width: 40rem;
 }
 
+.v3__review textarea,
+.v3__review select {
+  width: 100%;
+}
+
 .v3__review textarea {
   min-height: 5rem;
 }

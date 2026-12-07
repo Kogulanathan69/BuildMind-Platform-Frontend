@@ -39,7 +39,41 @@ export class RuntimeConfigService {
   async load(): Promise<void> {
     try {
       const raw = await firstValueFrom(this.http.get<unknown>(this.env.runtimeConfigUrl));
-      const parsed = runtimeConfigSchema.safeParse(raw);
+      let merged: unknown = raw;
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        const localUrl = this.env.runtimeConfigUrl.replace(
+          /config\.json(\?.*)?$/,
+          'config.local.json$1',
+        );
+        if (localUrl !== this.env.runtimeConfigUrl) {
+          try {
+            const local = await firstValueFrom(this.http.get<unknown>(localUrl));
+            if (local && typeof local === 'object' && !Array.isArray(local)) {
+              const baseObj = raw as Record<string, unknown>;
+              const localObj = local as Record<string, unknown>;
+              merged = {
+                ...baseObj,
+                ...localObj,
+                api: {
+                  ...(baseObj['api'] as Record<string, unknown> | undefined),
+                  ...(localObj['api'] as Record<string, unknown> | undefined),
+                },
+                map: {
+                  ...(baseObj['map'] as Record<string, unknown> | undefined),
+                  ...(localObj['map'] as Record<string, unknown> | undefined),
+                },
+                features: {
+                  ...(baseObj['features'] as Record<string, unknown> | undefined),
+                  ...(localObj['features'] as Record<string, unknown> | undefined),
+                },
+              };
+            }
+          } catch {
+            // Optional local override absent — fall back cleanly to base config.json.
+          }
+        }
+      }
+      const parsed = runtimeConfigSchema.safeParse(merged);
       if (!parsed.success) {
         this._status.set('invalid');
         this._problems.set(

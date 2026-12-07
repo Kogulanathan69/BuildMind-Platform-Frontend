@@ -1,221 +1,634 @@
-<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-<header class="mt-5 border-b border-border pb-6">
-  <h1 class="bm-display bm-display-lg">Generate planning layouts</h1>
-  <p class="mt-2 max-w-3xl text-muted">
-    Generate alternatives from the current confirmed land and requirements revisions. Results remain
-    preliminary planning layouts.
-  </p>
-</header>
+@if (comparingAlternatives()) {
+  <header
+    class="bm-workspace-banner flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3"
+  >
+    <div>
+      <p class="text-xs font-semibold tracking-widest text-accent uppercase">Step 04 / 06</p>
+      <h1 class="mt-1 text-2xl font-semibold text-text">Layout Comparison</h1>
+      <p class="mt-1 text-sm text-muted">
+        Compare generated plans, usable area, circulation and design metrics.
+      </p>
+    </div>
+    <bm-ai-agent />
+  </header>
+} @else {
+  <bm-studio-hero-header
+    eyebrow="Step 04 / 06"
+    lead="AI Layout"
+    accent="Generation"
+    subtitle="Generate optimized house layout alternatives for your confirmed land and home requirements."
+  />
+}
+
 @if (loading()) {
-  <div class="mt-8"><bm-skeleton height="24rem" /></div>
+  <div class="mt-5"><bm-skeleton height="20rem" /></div>
 } @else if (error(); as failure) {
-  <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
+  <div class="mt-5"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (!land() || !requirements()) {
-  <section class="mt-8 border-y border-border py-10">
-    <h2 class="bm-display bm-display-md">Planning prerequisites are incomplete</h2>
-    <p class="mt-2 max-w-2xl text-sm text-muted">
+  <section class="mt-5 rounded-xl border border-border/80 bg-surface p-6">
+    <h2 class="text-lg font-semibold text-text">Planning prerequisites are incomplete</h2>
+    <p class="mt-1.5 max-w-2xl text-sm text-muted">
       Layout generation requires both a confirmed land revision and a saved requirements revision.
       No placeholder geometry or rooms will be generated.
     </p>
-    <ul class="mt-5 space-y-3 text-sm">
-      <li>
-        <span [class.text-accent]="!!land()"
-          >{{ land() ? 'Complete' : 'Required' }} · Confirmed land revision</span
-        >
+    <ul class="mt-4 space-y-2.5 text-sm">
+      <li class="flex flex-wrap items-center gap-3">
+        <span [class.text-success]="!!land()" [class.text-warning]="!land()">
+          {{ land() ? '✓ Complete' : '• Required' }} · Confirmed land revision
+        </span>
         @if (!land()) {
-          <a class="ml-3" [routerLink]="['/app/projects', id(), 'land']">Complete land boundary</a>
+          <a bmButton size="sm" variant="secondary" [routerLink]="['/app/projects', id(), 'land']">
+            Complete land boundary
+          </a>
         }
       </li>
-      <li>
-        <span [class.text-accent]="!!requirements()"
-          >{{ requirements() ? 'Complete' : 'Required' }} · Requirements revision</span
-        >
+      <li class="flex flex-wrap items-center gap-3">
+        <span [class.text-success]="!!requirements()" [class.text-warning]="!requirements()">
+          {{ requirements() ? '✓ Complete' : '• Required' }} · Requirements revision
+        </span>
         @if (!requirements()) {
-          <a class="ml-3" [routerLink]="['/app/projects', id(), 'requirements']"
-            >Create home requirements</a
+          <a
+            bmButton
+            size="sm"
+            variant="secondary"
+            [routerLink]="['/app/projects', id(), 'requirements']"
           >
+            Create home requirements
+          </a>
         }
       </li>
     </ul>
-    <a class="mt-5 inline-block text-sm" [routerLink]="['/app/projects', id()]"
-      >Return to project →</a
-    >
   </section>
 } @else {
-  <section class="mt-8 grid gap-6 border-y border-border py-6 sm:grid-cols-2">
-    <div>
-      <h2 class="text-lg text-text">Land prerequisite</h2>
-      <p class="mt-2 text-sm text-muted">
-        Revision {{ land()?.revisionNumber }} · {{ land()?.areaM2 }} m² ·
-        {{ land()?.edgeCount }} edges
-      </p>
-    </div>
-    <div>
-      <h2 class="text-lg text-text">Requirements prerequisite</h2>
-      <p class="mt-2 text-sm text-muted">
-        Revision {{ requirements()?.revisionNumber }} · {{ roomTotal() }} requested rooms ·
-        {{ requirements()?.floorCount }} floor(s)
-      </p>
-    </div>
-  </section>
-  <section class="mt-8" aria-labelledby="envelope-heading">
-    <h2 id="envelope-heading" class="text-lg text-text">Buildable envelope</h2>
-    <p class="mt-1 max-w-3xl text-sm text-muted">
-      What can be built on this land once the confirmed setbacks and declared restricted areas are
-      taken off it. A constraint that is not established is named, not assumed.
-    </p>
-    @if (envelope(); as view) {
-      <div class="mt-4">
-        <bm-envelope-viewer [view]="view" />
-      </div>
-    } @else if (envelopeMessage(); as message) {
-      <p class="mt-3 text-sm text-muted" role="status">{{ message }}</p>
-    }
-  </section>
-  <bm-feasibility-card
-    [projectId]="id()"
-    [landRevisionId]="land()!.landRevisionId"
-    [requirementsRevisionId]="requirements()!.revisionId"
-    (reload)="load()"
-  />
-  @if (actionError(); as message) {
-    <bm-form-alert class="mt-6" tone="error" heading="Generation unavailable" [message]="message" />
-  }
-  @if (!job()) {
-    <div class="mt-6 flex flex-wrap items-center gap-4">
-      <button bmButton type="button" [loading]="generating()" (click)="generate()">
-        Generate layout alternatives</button
-      ><a class="text-sm" [routerLink]="['/app/projects', id(), 'manual-plan']"
-        >Or draw your own layout</a
-      >
-    </div>
-  }
-  @if (job(); as result) {
-    <section class="mt-10">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl text-text">Generated alternatives</h2>
-          <p class="mt-2 text-sm text-muted">
-            {{ result.status }} · {{ result.outcome }} · {{ result.notice }}
+  @if (!comparingAlternatives()) {
+    @if (job() && readyToGenerate()) {
+      <!-- With results on screen the inputs collapse to a summary so the alternatives lead -->
+      <div class="mt-3.5 grid gap-3.5 md:grid-cols-3">
+        <section class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <h2 class="text-xs text-muted">Buildable Envelope</h2>
+          <p class="mt-1 text-sm font-semibold text-text tabular-nums">
+            {{
+              envelopeAreaM2() !== null
+                ? envelopeAreaM2()!.toFixed(1) + ' m² available'
+                : 'Not established'
+            }}
           </p>
-        </div>
-        <p class="text-sm text-muted">
-          Algorithm {{ result.algorithmVersion }} · seed {{ result.seed }}
-        </p>
-      </div>
-      @if (isV3(result)) {
-        @if (v3Outcome(); as outcome) {
-          <p class="mt-4 text-sm text-muted" role="status">
-            Engine {{ outcome.engineVersion }} · {{ outcome.status.replaceAll('_', ' ') }}
-            @if (outcome.reasonCode) {
-              · {{ outcome.reasonCode.replaceAll('_', ' ') }} ({{
-                outcome.reasonCategory.replaceAll('_', ' ')
-              }})
-            }
+          <p class="text-xs text-muted tabular-nums">{{ land()?.areaM2 | measure }} m² plot</p>
+        </section>
+        <section class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <h2 class="text-xs text-muted">Saved Programme</h2>
+          <p class="mt-1 text-sm font-semibold text-text">
+            {{ requirements()?.floorCount }} floor · {{ roomTotal() }} rooms
           </p>
-          <p class="mt-1 max-w-3xl text-sm text-text">{{ outcome.customerMessage }}</p>
-          @if (outcome.feasibleDistinctConcepts === 0) {
+          <a
+            [routerLink]="['/app/projects', id(), 'requirements']"
+            class="text-xs text-accent no-underline hover:underline"
+            >Edit home requirements</a
+          >
+        </section>
+        <section class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs text-muted">Readiness &amp; Rule Status</h2>
+            <span class="flex flex-wrap items-center gap-1.5">
+              <span
+                class="rounded-pill border border-success/40 bg-success/10 px-2.5 py-0.5 text-[0.7rem] font-medium text-success"
+                >Ready</span
+              >
+              @if (syntheticRules()) {
+                <span
+                  class="rounded-pill border border-warning/40 bg-warning/10 px-2.5 py-0.5 text-[0.7rem] font-medium text-warning"
+                  >Synthetic test rules active</span
+                >
+              }
+            </span>
+          </div>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <a
+              [routerLink]="['/app/projects', id(), 'manual-plan']"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-muted no-underline hover:text-text"
+            >
+              <bm-icon name="edit" [size]="14" />Start Manual Design
+            </a>
             <button
-              class="mt-4"
               bmButton
               type="button"
+              size="sm"
+              [disabled]="generating()"
               [loading]="generating()"
               (click)="generate()"
             >
-              Try again
+              <bm-icon name="sparkles" [size]="15" />Regenerate AI Layouts
             </button>
+          </div>
+        </section>
+      </div>
+    } @else {
+      <!-- Compact 4-step horizontal progress tracker -->
+      <ol
+        aria-label="Generation workflow progress"
+        class="mt-3.5 grid grid-cols-2 gap-2 rounded-xl border border-border/80 bg-surface/80 p-2 sm:grid-cols-4"
+      >
+        <li class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-pill text-xs font-bold"
+            [class.bg-success]="landConfirmed() && rolesResolved()"
+            [class.text-on-accent]="landConfirmed() && rolesResolved()"
+            [class.bg-warning/20]="!(landConfirmed() && rolesResolved())"
+            [class.text-warning]="!(landConfirmed() && rolesResolved())"
+          >
+            @if (landConfirmed() && rolesResolved()) {
+              <bm-icon name="check" [size]="13" />
+            } @else {
+              1
+            }
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-text">Land &amp; Location</p>
+            <p class="truncate text-[0.68rem] text-muted">
+              {{ landConfirmed() && rolesResolved() ? 'Completed' : 'Action needed' }}
+            </p>
+          </div>
+        </li>
+        <li class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-pill bg-success text-xs font-bold text-on-accent"
+          >
+            <bm-icon name="check" [size]="13" />
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-text">Home Requirements</p>
+            <p class="truncate text-[0.68rem] text-muted">Completed</p>
+          </div>
+        </li>
+        <li class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-pill text-xs font-bold"
+            [class.bg-success]="!!envelope()"
+            [class.text-on-accent]="!!envelope()"
+            [class.border]="!envelope()"
+            [class.border-border-strong]="!envelope()"
+            [class.text-muted]="!envelope()"
+          >
+            @if (envelope()) {
+              <bm-icon name="check" [size]="13" />
+            } @else {
+              3
+            }
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-text">Buildable Envelope</p>
+            <p class="truncate text-[0.68rem] text-muted">
+              {{ envelope() ? 'Calculated' : 'Pending' }}
+            </p>
+          </div>
+        </li>
+        <li
+          class="flex items-center gap-2.5 rounded-lg border px-2.5 py-1.5"
+          [class.border-accent/60]="!job()"
+          [class.bg-accent/10]="!job()"
+          [class.border-success/50]="!!job()"
+          [class.bg-success/10]="!!job()"
+        >
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-pill text-xs font-bold text-on-accent"
+            [class.bg-accent]="!job()"
+            [class.bg-success]="!!job()"
+          >
+            @if (job()) {
+              <bm-icon name="check" [size]="13" />
+            } @else {
+              4
+            }
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-text">Generate Layouts</p>
+            <p
+              class="truncate text-[0.68rem]"
+              [class.text-accent]="!job()"
+              [class.text-success]="!!job()"
+            >
+              {{ generating() ? 'Generating…' : job() ? 'Completed' : 'In Progress' }}
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <!-- Three compact, content-driven dashboard cards -->
+      <div class="mt-3.5 grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+        <!-- Card A: Land & Buildable Envelope -->
+        <section
+          class="flex flex-col rounded-xl border border-border/80 bg-surface p-3.5"
+          aria-labelledby="envelope-heading"
+        >
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h2
+              id="envelope-heading"
+              class="flex items-center gap-1.5 text-sm font-semibold text-text"
+            >
+              <bm-icon name="map-pin" [size]="15" class="text-accent" />
+              Land &amp; Buildable Envelope
+            </h2>
+            <span class="text-xs font-semibold text-accent tabular-nums"
+              >{{ land()?.areaM2 | measure }} m²</span
+            >
+          </div>
+          @if (envelope(); as view) {
+            <bm-envelope-viewer [view]="view" [compact]="true" />
+          } @else {
+            <div
+              class="flex min-h-[11.25rem] flex-1 flex-col items-center justify-center rounded-lg border border-border/70 bg-bg-deep/60 p-4 text-center"
+            >
+              <p class="text-sm font-semibold text-text tabular-nums">
+                {{ land()?.areaM2 | measure }} m² · {{ land()?.edgeCount }} edges
+              </p>
+              <p class="mt-1 text-xs text-muted" role="status">
+                @if (rolesResolved() && landConfirmed() && envelopeMessage(); as message) {
+                  {{ message }}
+                } @else {
+                  Assignable once boundary roles are complete.
+                }
+              </p>
+            </div>
+          }
+        </section>
+
+        <!-- Card B: Project Summary -->
+        <section class="flex flex-col rounded-xl border border-border/80 bg-surface p-3.5">
+          <h2 class="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text">
+            <bm-icon name="file-text" [size]="15" class="text-accent" />
+            Project Summary
+          </h2>
+          <dl class="divide-y divide-border/50 text-xs">
+            <div class="flex items-center justify-between py-1.5">
+              <dt class="text-muted">Total land area</dt>
+              <dd class="font-semibold text-text tabular-nums">
+                {{ land()?.areaM2 | measure }} m²
+              </dd>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <dt class="text-muted">Available buildable area</dt>
+              <dd class="font-semibold text-text tabular-nums">
+                {{ envelopeAreaM2() !== null ? envelopeAreaM2()!.toFixed(1) + ' m²' : 'Pending' }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <dt class="text-muted">Coverage limit</dt>
+              <dd class="font-semibold text-text tabular-nums">
+                {{
+                  coverageLimitM2() !== null
+                    ? coverageLimitM2()!.toFixed(1) + ' m²'
+                    : 'Not established'
+                }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <dt class="text-muted">Floor-area limit</dt>
+              <dd class="font-semibold text-text tabular-nums">
+                {{
+                  floorAreaLimitM2() !== null
+                    ? floorAreaLimitM2()!.toFixed(1) + ' m²'
+                    : 'Not established'
+                }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <dt class="text-muted">Storeys allowed</dt>
+              <dd class="font-semibold text-text">
+                {{ storeysAllowed() !== null ? storeysAllowed() : 'Not established' }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <dt class="text-muted">Requested programme</dt>
+              <dd class="font-semibold text-text">
+                {{ requirements()?.floorCount }} floor · {{ roomTotal() }} rooms
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Card C: Generation Readiness -->
+        <section
+          class="flex flex-col justify-between rounded-xl border border-border/80 bg-surface p-3.5 md:col-span-2 lg:col-span-1"
+          aria-labelledby="readiness-heading"
+        >
+          <div>
+            <h2
+              id="readiness-heading"
+              class="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text"
+            >
+              <bm-icon
+                [name]="readyToGenerate() ? 'check-circle' : 'alert-triangle'"
+                [size]="15"
+                [class]="readyToGenerate() ? 'text-success' : 'text-warning'"
+              />
+              Generation Readiness
+            </h2>
+            <ul class="divide-y divide-border/50 text-xs">
+              <li class="flex items-center justify-between py-1.5 text-text">
+                <span>Land geometry</span>
+                <span class="font-semibold text-success">✓ Saved</span>
+              </li>
+              <li class="flex items-center justify-between py-1.5 text-text">
+                <span>Land confirmation</span>
+                <span
+                  class="font-semibold"
+                  [class.text-success]="landConfirmed()"
+                  [class.text-warning]="!landConfirmed()"
+                >
+                  {{ landConfirmed() ? '✓ Confirmed' : '• Pending' }}
+                </span>
+              </li>
+              <li class="flex items-center justify-between gap-2 py-1.5 text-text">
+                <span class="shrink-0">Boundary roles</span>
+                <span
+                  class="text-right font-semibold"
+                  [class.text-success]="rolesResolved()"
+                  [class.text-warning]="!rolesResolved()"
+                >
+                  @if (rolesResolved()) {
+                    ✓ Resolved
+                  } @else if (unresolvedEdgeCount() > 0) {
+                    Boundary roles unresolved ({{ unresolvedEdgeCount() }} of {{ edges().length }}
+                    boundary edges are unassigned)
+                  } @else {
+                    • Road needed
+                  }
+                </span>
+              </li>
+              <li class="flex items-center justify-between py-1.5 text-text">
+                <span>Home requirements</span>
+                <span class="font-semibold text-success">✓ Saved</span>
+              </li>
+              <li class="flex items-center justify-between py-1.5 text-text">
+                <span>Buildable envelope</span>
+                <span
+                  class="font-semibold"
+                  [class.text-success]="!!envelope()"
+                  [class.text-muted]="!envelope()"
+                >
+                  {{ envelope() ? '✓ Calculated' : '• Pending' }}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          @if (!readyToGenerate()) {
+            <div
+              class="mt-2.5 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5"
+            >
+              <span class="text-[0.72rem] text-warning">Complete boundary roles first.</span>
+              <a
+                bmButton
+                size="sm"
+                variant="secondary"
+                [routerLink]="['/app/projects', id(), 'land']"
+              >
+                Configure boundary →
+              </a>
+            </div>
+          }
+        </section>
+      </div>
+
+      <!-- Compact Generation Action Bar -->
+      <div
+        class="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-surface px-4 py-2.5"
+      >
+        <div
+          class="inline-flex items-center gap-1 rounded-pill border border-border bg-bg-deep p-1"
+        >
+          <span
+            class="inline-flex items-center gap-1.5 rounded-pill bg-accent px-3.5 py-1.5 text-xs font-semibold text-on-accent"
+          >
+            <bm-icon name="sparkles" [size]="14" />AI Generate Layouts
+          </span>
+          <a
+            [routerLink]="['/app/projects', id(), 'manual-plan']"
+            class="inline-flex items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-xs font-medium text-muted no-underline transition hover:text-text"
+          >
+            <bm-icon name="edit" [size]="14" />Start Manual Design
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          @if (syntheticRules()) {
+            <span
+              class="inline-flex items-center gap-1 rounded-pill border border-warning/40 bg-warning/10 px-2.5 py-1 text-[0.7rem] font-medium text-warning"
+            >
+              <bm-icon name="alert-triangle" [size]="12" />Synthetic test rules active
+            </span>
+          }
+          <button
+            bmButton
+            type="button"
+            size="sm"
+            [disabled]="!readyToGenerate() || generating()"
+            [attr.aria-describedby]="
+              generationDisabledReason() ? 'generation-disabled-reason' : null
+            "
+            [loading]="generating()"
+            (click)="generate()"
+          >
+            <bm-icon name="sparkles" [size]="15" />
+            {{ job() ? 'Regenerate AI Layouts' : 'Generate layout alternatives' }}
+          </button>
+        </div>
+      </div>
+
+      @if (generationDisabledReason(); as reason) {
+        <p id="generation-disabled-reason" class="mt-2 text-sm text-muted" role="status">
+          {{ reason }}
+        </p>
+      }
+    }
+  }
+
+  @if (actionError(); as message) {
+    <bm-form-alert
+      class="mt-3.5"
+      tone="error"
+      heading="Generation unavailable"
+      [message]="message"
+    />
+    @if (actionDiagnostic(); as diag) {
+      <details class="mt-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-muted">
+        <summary class="cursor-pointer font-medium text-text">Technical diagnostics</summary>
+        <p class="mt-1 font-mono">{{ diag }}</p>
+      </details>
+    }
+  }
+
+  <!-- Generated Layout Alternatives Section -->
+  @if (job(); as result) {
+    <section id="generated-alternatives" class="mt-4">
+      @if (isV3(result)) {
+        @if (v3Outcome(); as outcome) {
+          @if (outcome.feasibleDistinctConcepts === 0) {
+            <div class="mb-3 rounded-xl border border-warning/50 bg-warning/10 p-4">
+              <p class="text-sm font-medium text-text" role="status">
+                {{ outcome.customerMessage }}
+              </p>
+              <button
+                class="mt-3"
+                bmButton
+                size="sm"
+                type="button"
+                [loading]="generating()"
+                (click)="generate()"
+              >
+                Try again
+              </button>
+            </div>
           }
         }
         <bm-v3-alternatives
           [projectId]="id()"
           [jobId]="result.jobId"
           [selecting]="selecting()"
+          [(comparing)]="comparingAlternatives"
           (choose)="chooseV3(result, $event)"
         />
       } @else if (result.candidates.length === 0) {
-        <p class="mt-6 border-y border-border py-6 text-sm text-muted">
+        <p class="rounded-xl border border-border bg-surface p-5 text-sm text-muted">
           No layout candidates were returned.
           @if (result.reasonCode) {
             Reason: {{ result.reasonCode }}
           }
         </p>
       } @else {
-        <div class="mt-7 grid gap-8 xl:grid-cols-2">
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           @for (candidate of result.candidates; track candidate.candidateId) {
-            <article class="border-t border-border pt-5">
-              <div class="flex justify-between gap-4">
-                <div>
-                  <h3 class="text-xl text-text">Alternative {{ candidate.ordinal }}</h3>
-                  <p class="mt-1 text-sm text-muted">
-                    Rank {{ candidate.rank }} · {{ grossArea(candidate) }} gross floor area ·
-                    {{ candidate.metrics.roomCount }} rooms
-                  </p>
-                </div>
+            <article class="rounded-xl border border-border/80 bg-surface p-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-semibold text-text">
+                  Alternative {{ candidate.ordinal }}
+                </h3>
                 <span
+                  class="text-xs font-medium"
                   [class]="candidate.validation.hasBlockingIssues ? 'text-danger' : 'text-accent'"
-                  >{{
-                    candidate.validation.hasBlockingIssues ? 'Review required' : 'Validated'
-                  }}</span
                 >
+                  {{ candidate.validation.hasBlockingIssues ? 'Blocking issues' : 'Valid concept' }}
+                </span>
               </div>
-              <div class="mt-4">
-                @if (candidate.geometry.floors.length > 1) {
-                  <div
-                    class="mb-2 flex gap-2"
-                    role="group"
-                    [attr.aria-label]="'Floors of alternative ' + candidate.ordinal"
-                  >
-                    @for (f of candidate.geometry.floors; track f.id) {
-                      <button
-                        type="button"
-                        class="bm-plan-layer"
-                        [attr.aria-pressed]="firstFloor(candidate)?.level === f.level"
-                        (click)="showLevel(candidate, f.level)"
-                      >
-                        {{ levelName(f.level) }}
-                      </button>
-                    }
-                  </div>
-                }
+              <p class="mt-1 text-xs text-muted">
+                {{ grossArea(candidate) }} gross · {{ candidate.metrics.roomCount }} rooms
+              </p>
+              <div class="mt-3">
                 <bm-plan-canvas
-                  [floor]="firstFloor(candidate)"
-                  [label]="
-                    levelName(firstFloor(candidate)?.level ?? 0) +
-                    ' plan for alternative ' +
-                    candidate.ordinal
-                  "
-                  [schedule]="true"
+                  [floor]="candidate.geometry.floors[0]"
+                  [label]="'Alternative ' + candidate.ordinal"
+                  [compact]="true"
                 />
               </div>
-              @if (candidate.validation.diagnostics.length) {
-                <ul class="mt-3 space-y-1 text-sm text-muted">
-                  @for (diagnostic of candidate.validation.diagnostics; track diagnostic.code) {
-                    <li>{{ diagnostic.severity }} · {{ diagnostic.message }}</li>
-                  }
-                </ul>
-              }
               <button
-                class="mt-4"
                 bmButton
+                size="sm"
+                [block]="true"
+                class="mt-3"
                 type="button"
-                [disabled]="candidate.validation.hasBlockingIssues"
+                [disabled]="candidate.validation.hasBlockingIssues || !!selecting()"
                 [loading]="selecting() === candidate.candidateId"
                 (click)="select(result, candidate)"
               >
-                Select this layout
+                Open in Studio
               </button>
             </article>
           }
         </div>
-      }
-      @if (!isV3(result)) {
-        <bm-compare-alternatives
-          [projectId]="id()"
-          [job]="result"
-          [selecting]="selecting()"
-          (choose)="select(result, $event)"
-        />
+        <bm-compare-alternatives [projectId]="id()" [job]="result" />
       }
     </section>
   }
+
+  <!-- Requirement fit: does the requested room programme fit the confirmed land? Read-only, visible before generating. -->
+  @if (!comparingAlternatives() && land() && requirements()) {
+    <section class="mt-4" aria-label="Does your home fit your land">
+      <bm-feasibility-card
+        [projectId]="id()"
+        [landRevisionId]="land()!.landRevisionId"
+        [requirementsRevisionId]="requirements()!.revisionId"
+        (reload)="load()"
+      />
+    </section>
+  }
+
+  <!-- Collapsed Advanced Details (keeps default screen clean & scannable) -->
+  @if (!comparingAlternatives()) {
+    <details
+      class="mt-4 rounded-xl border border-border/70 bg-surface/60 px-4 py-3 text-xs text-muted"
+    >
+      <summary class="cursor-pointer font-semibold text-text">
+        Advanced Details (Applied setbacks, rule versions, area feasibility &amp; diagnostics)
+      </summary>
+      <div class="mt-3 space-y-4">
+        @if (job() && readyToGenerate() && envelope(); as view) {
+          <bm-envelope-viewer [view]="view" [compact]="true" />
+        }
+        @if (envelope(); as view) {
+          <div class="grid gap-3 md:grid-cols-2">
+            <div class="rounded-lg border border-border/70 bg-bg-deep/60 p-3">
+              <h3 class="font-semibold text-text">Applied Setbacks</h3>
+              <ul class="mt-2 space-y-1">
+                @for (band of view.envelope.layers.setbacks; track $index) {
+                  <li class="flex items-center justify-between gap-2">
+                    <span class="text-text">{{ band.category.replaceAll('_', ' ') }}</span>
+                    <span class="tabular-nums">
+                      {{ band.distanceM }} {{ band.unit ?? 'm' }} · <code>{{ band.ruleId }}</code>
+                      @if (band.synthetic) {
+                        (synthetic)
+                      }
+                    </span>
+                  </li>
+                } @empty {
+                  <li>No setback rules applied.</li>
+                }
+              </ul>
+            </div>
+            <div class="rounded-lg border border-border/70 bg-bg-deep/60 p-3">
+              <h3 class="font-semibold text-text">Revisions &amp; Rules</h3>
+              <dl class="mt-2 space-y-1">
+                <div class="flex justify-between gap-2">
+                  <dt>Rule set</dt>
+                  <dd class="font-mono text-text">{{ view.ruleSetVersion }}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt>Land revision</dt>
+                  <dd class="font-mono text-text">{{ view.landRevisionId.slice(0, 12) }}…</dd>
+                </div>
+                @if (job(); as j) {
+                  <div class="flex justify-between gap-2">
+                    <dt>Algorithm</dt>
+                    <dd class="font-mono text-text">
+                      {{ j.algorithmVersion }} · seed {{ j.seed }}
+                    </dd>
+                  </div>
+                }
+              </dl>
+              @if (view.envelope.layers.missing.length) {
+                <p class="mt-2 text-warning">
+                  Not established:
+                  {{ view.envelope.layers.missing.join(', ').replaceAll('_', ' ') }}
+                </p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </details>
+  }
+
+  <!-- Concise bottom planning disclaimer -->
+  <p
+    class="mt-3.5 flex items-center gap-2 rounded-xl border border-border/70 bg-surface/70 px-4 py-2.5 text-xs text-muted"
+  >
+    <bm-icon name="info" [size]="15" class="shrink-0 text-accent" />
+    <span>
+      Concept layouts for preliminary planning only. Not certified architectural drawings or
+      statutory approval.
+      @if (syntheticRules()) {
+        Setbacks and checks are computed from synthetic test rules, not official municipal
+        regulations.
+      }
+    </span>
+  </p>
 }

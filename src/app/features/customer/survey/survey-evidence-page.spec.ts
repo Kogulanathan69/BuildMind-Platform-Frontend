@@ -1,8 +1,29 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { CustomerApi } from '../customer-api';
 import { SurveyEvidencePage } from './survey-evidence-page';
+
+/** The survey intelligence calls every page makes. A page image that cannot be rendered falls back to the PDF frame. */
+const intelligence = (extra: Record<string, unknown> = {}) => ({
+  listSurveyFieldReviews: () => of({ reviews: [] }),
+  getSurveyLocationCheck: () =>
+    of({
+      comparison: {
+        outcome: 'INSUFFICIENT_INFORMATION',
+        exactParcel: 'NOT_VERIFIED',
+        reasons: ['No location has been selected for this project.'],
+        evidence: [],
+        distanceMetres: null,
+        requiresAcknowledgement: false,
+        uncertainty: [],
+      },
+      selected: null,
+      acknowledgement: null,
+    }),
+  getSurveyPageImage: () => throwError(() => new Error('unavailable')),
+  ...extra,
+});
 
 describe('SurveyEvidencePage', () => {
   it('shows the actual backend limitation when no extraction exists', async () => {
@@ -13,6 +34,8 @@ describe('SurveyEvidencePage', () => {
         {
           provide: CustomerApi,
           useValue: {
+            listSurveyReviews: () => of({ reviews: [] }),
+            ...intelligence(),
             getSurveyExtraction: () =>
               of({
                 extraction: null,
@@ -45,6 +68,8 @@ describe('SurveyEvidencePage', () => {
         {
           provide: CustomerApi,
           useValue: {
+            listSurveyReviews: () => of({ reviews: [] }),
+            ...intelligence(),
             getSurveyExtraction: () =>
               of({
                 surveyId: 'survey-1',
@@ -102,6 +127,8 @@ describe('SurveyEvidencePage', () => {
         {
           provide: CustomerApi,
           useValue: {
+            listSurveyReviews: () => of({ reviews: [] }),
+            ...intelligence(),
             getSurveyExtraction: () =>
               of({
                 surveyId: 'survey-1',
@@ -143,5 +170,71 @@ describe('SurveyEvidencePage', () => {
       fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>,
     ).find((item) => item.textContent?.includes('Enter boundary manually'));
     expect(link?.getAttribute('href')).toBe('/app/projects/project-1/land');
+  });
+
+  async function renderWithFile(type: string) {
+    TestBed.configureTestingModule({
+      imports: [SurveyEvidencePage],
+      providers: [
+        provideRouter([]),
+        {
+          provide: CustomerApi,
+          useValue: {
+            listSurveyReviews: () => of({ reviews: [] }),
+            ...intelligence(),
+            getSurveyExtraction: () =>
+              of({
+                surveyId: 'survey-1',
+                processingStatus: 'Completed',
+                failureCode: null,
+                notice: 'Processing completed.',
+                extraction: {
+                  extractionId: 'e1',
+                  outcome: 'NO_EVIDENCE',
+                  method: 'OCR',
+                  createdAtUtc: '2026-11-29T00:00:00Z',
+                  evidence: { measurements: [], lot_reference: null, reported_area: null },
+                },
+              }),
+            getSurveyFile: () => of(new Blob(['survey'], { type })),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(SurveyEvidencePage);
+    fixture.componentRef.setInput('id', 'project-1');
+    fixture.componentRef.setInput('surveyId', 'survey-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const buttons = (host: HTMLElement) =>
+    Array.from(host.querySelectorAll('button'), (b) => b.textContent?.trim());
+
+  it('frames a PDF and leaves zooming to the browser viewer', async () => {
+    const host = await renderWithFile('application/pdf');
+    expect(host.querySelector('iframe')).not.toBeNull();
+    expect(host.querySelector('a[download]')?.getAttribute('href')).toMatch(/^blob:/);
+    expect(buttons(host)).not.toContain('Zoom in');
+  });
+
+  it('offers the document instead of an empty frame where PDFs cannot display inline', async () => {
+    Object.defineProperty(navigator, 'pdfViewerEnabled', { value: false, configurable: true });
+    try {
+      const host = await renderWithFile('application/pdf');
+      expect(host.querySelector('iframe')).toBeNull();
+      expect(host.textContent).toContain('This browser cannot show PDF files inside the page.');
+      expect(host.querySelector('a[download]')?.getAttribute('href')).toMatch(/^blob:/);
+    } finally {
+      delete (navigator as { pdfViewerEnabled?: boolean }).pdfViewerEnabled;
+    }
+  });
+
+  it('keeps zoom controls for an image', async () => {
+    const host = await renderWithFile('image/png');
+    expect(host.querySelector('img')).not.toBeNull();
+    expect(buttons(host)).toContain('Zoom in');
   });
 });

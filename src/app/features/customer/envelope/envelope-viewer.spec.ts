@@ -116,4 +116,23 @@ describe('EnvelopeViewer', () => {
     expect(svg.getAttribute('viewBox')).toBe(before);
     expect(element.querySelector('g')?.getAttribute('transform')).toContain('scale(1.25');
   });
+
+  it('renders structured backend diagnostics and envelopeAreaM2 fallback cleanly', () => {
+    const fixture = render(
+      view({
+        buildableAreaM2: null,
+        envelopeAreaM2: 143.97,
+        diagnostics: [
+          {
+            code: 'PRELIMINARY_NOT_APPROVAL',
+            message: 'Preliminary planning calculation only; not a building approval.',
+          },
+        ],
+      }),
+    );
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('144.0 m²');
+    expect(text).toContain('PRELIMINARY NOT APPROVAL');
+    expect(text).toContain('Preliminary planning calculation only');
+  });
 });

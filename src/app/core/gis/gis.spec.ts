@@ -5,7 +5,7 @@ import { GIS_FETCH } from './gis-fetch.token';
 import { GisError, withReliability } from './gis-provider';
 import { GisService } from './gis.service';
 import { MapboxGisProvider } from './mapbox-provider';
-import { GoogleMapsGisProvider, NoGisProvider, TestGisProvider } from './other-providers';
+import { NoGisProvider, TestGisProvider } from './other-providers';
 
 function configure(
   map: { provider: string; publicToken: string },
@@ -49,16 +49,6 @@ describe('GIS provider abstraction', () => {
     expect(gis.status().availability).toBe('NOT_CONFIGURED');
     expect(gis.status().reason).toContain('No map provider is configured');
     expect(gis.supports('mapRendering')).toBe(false);
-  });
-
-  it('keeps Google Maps on hold: no capability, no call, an explicit refusal', async () => {
-    const gis = configure({ provider: 'google', publicToken: '' });
-    expect(gis.status().availability).toBe('ON_HOLD');
-    expect(gis.status().capabilities).toEqual([]);
-    await expect(gis.suggest('kandy')).rejects.toMatchObject({ kind: 'ON_HOLD' });
-    const provider = new GoogleMapsGisProvider();
-    await expect(provider.geocode()).rejects.toBeInstanceOf(GisError);
-    expect(provider.renderToken()).toBeNull();
   });
 
   it('uses the explicit test provider without any network call', async () => {

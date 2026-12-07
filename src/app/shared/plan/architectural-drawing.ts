@@ -16,6 +16,7 @@ import {
   PlanRoom,
   PlanWall,
   Point,
+  isRectangle,
   floorBounds,
   pointOnWall,
   roomBounds,
@@ -578,17 +579,68 @@ export interface RoomLabel {
   readonly size: number;
 }
 
+function contains(ring: readonly Point[], p: Point): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i]!;
+    const b = ring[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/**
+ * The box a label may occupy: the bounds of a rectangular room, otherwise the largest rectangle
+ * that fits inside the room along its own corner lines, so the text never lands on a neighbour.
+ */
+function labelBox(room: PlanRoom): Bounds {
+  const bounds = roomBounds(room);
+  if (isRectangle(room)) return bounds;
+  const xs = [...new Set(room.polygon.map((p) => p.x))].sort((a, b) => a - b);
+  const ys = [...new Set(room.polygon.map((p) => p.y))].sort((a, b) => a - b);
+  const inside = (x: number, y: number) =>
+    contains(room.polygon, { x: (xs[x]! + xs[x + 1]!) / 2, y: (ys[y]! + ys[y + 1]!) / 2 });
+  let best = bounds;
+  let bestArea = 0;
+  for (let x0 = 0; x0 < xs.length - 1; x0++) {
+    for (let y0 = 0; y0 < ys.length - 1; y0++) {
+      for (let x1 = x0 + 1; x1 < xs.length; x1++) {
+        for (let y1 = y0 + 1; y1 < ys.length; y1++) {
+          const area = (xs[x1]! - xs[x0]!) * (ys[y1]! - ys[y0]!);
+          if (area <= bestArea) continue;
+          let filled = true;
+          for (let x = x0; x < x1 && filled; x++) {
+            for (let y = y0; y < y1 && filled; y++) filled = inside(x, y);
+          }
+          if (filled) {
+            best = { minX: xs[x0]!, minY: ys[y0]!, maxX: xs[x1]!, maxY: ys[y1]! };
+            bestArea = area;
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
 /** Name, centreline size and clear area, scaled down to fit narrow rooms. */
 export function roomLabels(floor: PlanFloor): RoomLabel[] {
   const schedule = new Map(areaBreakdown(floor).rooms.map((r) => [r.id, r]));
   return floor.rooms.map((room) => {
-    const b = roomBounds(room);
+    const outer = roomBounds(room);
+    const b = labelBox(room);
     const w = b.maxX - b.minX;
     const h = b.maxY - b.minY;
     const s = schedule.get(room.id);
     const lines = CIRCULATION_TYPES.has(room.type)
       ? [room.name]
-      : [room.name, `${formatMetres(w)} × ${formatMetres(h)}`, s ? formatArea(s.clearAreaM2) : ''];
+      : [
+          room.name,
+          `${formatMetres(outer.maxX - outer.minX)} × ${formatMetres(outer.maxY - outer.minY)}`,
+          s ? formatArea(s.clearAreaM2) : '',
+        ];
     const longest = Math.max(...lines.map((l) => l.length));
     const size = Math.max(
       0.16,

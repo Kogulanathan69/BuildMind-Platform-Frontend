@@ -9,15 +9,18 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
+import { forkJoin, of, switchMap } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { CustomerApi } from '../customer-api';
-import { friendlyStatus, projectTypeLabel } from '../studio/journey';
-import { ProjectProgress, byRecent, loadProgress, progressOf } from '../studio/project-progress';
+import { PreviewTile } from './preview-tile';
+import { friendlyCode, projectTypeLabel, studioStages } from '../studio/journey';
+import { byRecent, loadProgress, progressOf } from '../studio/project-progress';
+import { ProjectCard, loadPreview } from './project-preview';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 export type ProjectFilter = 'all' | 'active' | 'archived';
 
@@ -27,7 +30,16 @@ const PROGRESS_LIMIT = 12;
 /** C07 My projects: a card gallery with search and All / In progress / Archived tabs. */
 @Component({
   selector: 'bm-projects-page',
-  imports: [FormsModule, RouterLink, Button, Icon, ErrorState, Skeleton],
+  imports: [
+    AiAgentButton,
+    FormsModule,
+    RouterLink,
+    Button,
+    Icon,
+    ErrorState,
+    Skeleton,
+    PreviewTile,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './projects-page.html',
   styleUrl: './projects-page.css',
@@ -35,17 +47,18 @@ const PROGRESS_LIMIT = 12;
 export class ProjectsPage {
   private readonly api = inject(CustomerApi);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly items = signal<readonly ProjectProgress[]>([]);
+  protected readonly items = signal<readonly ProjectCard[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<AppError | null>(null);
   protected readonly query = signal('');
   protected readonly filter = signal<ProjectFilter>('all');
   protected readonly menuFor = signal<string | null>(null);
   protected readonly typeLabel = projectTypeLabel;
-  protected readonly statusLabel = friendlyStatus;
+  protected readonly codeLabel = friendlyCode;
+  protected readonly stagesOf = studioStages;
   protected readonly tabs: readonly { key: ProjectFilter; label: string }[] = [
-    { key: 'all', label: 'All projects' },
-    { key: 'active', label: 'In progress' },
+    { key: 'all', label: 'All' },
+    { key: 'active', label: 'In Progress' },
     { key: 'archived', label: 'Archived' },
   ];
 
@@ -91,6 +104,11 @@ export class ProjectsPage {
           const sorted = [...projects].sort(byRecent);
           this.items.set(sorted.map((p) => progressOf(p, null)));
           return loadProgress(this.api, sorted, PROGRESS_LIMIT);
+        }),
+        switchMap((items) => {
+          this.items.set(items);
+          if (!items.length) return of(items);
+          return forkJoin(items.map((item) => loadPreview(this.api, item)));
         }),
         takeUntilDestroyed(this.destroyRef),
       )

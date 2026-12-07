@@ -1,3 +1,4 @@
+import { displayMeasure } from '../../../shared/format/area.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -60,7 +61,8 @@ const FAILURES: Readonly<Record<string, { heading: string; message: string; relo
   },
 };
 
-const area = (value: number | null): string => (value === null ? 'Not checked' : `${value} m²`);
+const area = (value: number | null): string =>
+  value === null ? 'Not checked' : `${displayMeasure(value)} m²`;
 
 /**
  * A quick pre-design estimate: is the plot, after setbacks, big enough for the rooms asked for? It is

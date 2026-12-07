@@ -1,3 +1,4 @@
+import { MeasurePipe } from '../../../../shared/format/area.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,7 +14,10 @@ import { FormsModule } from '@angular/forms';
 import { EvidencePanel } from './evidence-panel';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../../core/api/app-error';
+import { ArchitectDirectoryEntry, CustomerApi } from '../../customer-api';
 import { downloadFile } from '../plan-exports';
+import { RouterLink } from '@angular/router';
+import { buildZipBlob } from '../../../../shared/plan/zip-builder';
 import {
   ARTIFACT_KINDS,
   ArtifactJob,
@@ -27,6 +31,7 @@ import {
   RevisionSummary,
   RevisionV3,
   V3Api,
+  V3_REVIEW_POLICY,
   inverseOf,
 } from './v3-api';
 import {
@@ -53,7 +58,7 @@ interface UndoEntry {
 @Component({
   selector: 'bm-v3-studio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, EvidencePanel],
+  imports: [MeasurePipe, FormsModule, EvidencePanel, RouterLink],
   templateUrl: './v3-studio.html',
   styleUrl: './v3-studio.css',
 })
@@ -61,6 +66,7 @@ export class V3Studio implements OnInit {
   readonly projectId = input.required<string>();
   readonly planId = input.required<string>();
   private readonly api = inject(V3Api);
+  private readonly customer = inject(CustomerApi);
   private readonly sheetHost = viewChild<ElementRef<HTMLDivElement>>('sheetHost');
 
   protected readonly tab = signal<Tab>('drawings');
@@ -94,6 +100,7 @@ export class V3Studio implements OnInit {
   protected readonly hidden = signal<Record<string, boolean>>({});
   protected readonly viewBox = signal<ViewBox | null>(null);
   protected readonly artifactKinds = ARTIFACT_KINDS;
+  protected readonly packagingDrawings = signal(false);
   protected readonly layerGroups = Object.keys(LAYER_GROUPS);
 
   protected readonly rooms = computed(() =>
@@ -115,10 +122,12 @@ export class V3Studio implements OnInit {
   protected readonly evidenceUnavailable = signal('');
   protected readonly reviews = signal<Review[]>([]);
   protected readonly architectId = signal('');
+  /** Directory of eligible architects; null until it has loaded. */
+  protected readonly architects = signal<readonly ArchitectDirectoryEntry[] | null>(null);
   protected readonly reviewNote = signal('');
   protected readonly consent = signal(false);
   /** The policy text version the customer acknowledges when sharing; shown next to the consent box. */
-  protected readonly policyVersion = 'architect-share-v3-2026-12';
+  protected readonly policyVersion = V3_REVIEW_POLICY;
   protected readonly canSubmitReview = computed(
     () =>
       this.consent() &&
@@ -198,6 +207,14 @@ export class V3Studio implements OnInit {
     }
   }
 
+  protected async loadArchitects(): Promise<void> {
+    try {
+      this.architects.set(await firstValueFrom(this.customer.listArchitects()));
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
   protected async submitReview(): Promise<void> {
     const job = this.job();
     if (!this.canSubmitReview() || !job) return;
@@ -240,7 +257,10 @@ export class V3Studio implements OnInit {
       this.evidence()?.geometryIntegrityHash !== this.current()?.integrityHash
     )
       void this.loadEvidence();
-    if (t === 'review') void this.loadReviews();
+    if (t === 'review') {
+      void this.loadReviews();
+      void this.loadArchitects();
+    }
   }
 
   // ---------------------------------------------------------------- editing
@@ -430,10 +450,68 @@ export class V3Studio implements OnInit {
     }
   }
 
+  protected async downloadDrawingPackage(): Promise<void> {
+    const job = this.job();
+    if (job?.state !== 'SUCCEEDED' || !job.artifacts.length || this.packagingDrawings()) return;
+    const projectId = this.projectId();
+    const planId = this.planId();
+    if (job.revision !== this.revisionNumber()) return;
+    this.packagingDrawings.set(true);
+    try {
+      const entries = [];
+      for (const artifact of job.artifacts) {
+        const blob = await firstValueFrom(this.api.download(artifact.id));
+        if (
+          this.job()?.id !== job.id ||
+          this.projectId() !== projectId ||
+          this.planId() !== planId ||
+          this.revisionNumber() !== job.revision
+        )
+          return;
+        entries.push({
+          name: artifact.fileName.replace(/[^a-zA-Z0-9._-]/g, '_'),
+          data: new Uint8Array(await blob.arrayBuffer()),
+        });
+      }
+      if (
+        this.job()?.id !== job.id ||
+        this.projectId() !== projectId ||
+        this.planId() !== planId ||
+        this.revisionNumber() !== job.revision
+      )
+        return;
+      downloadFile(
+        `buildmind-drawings-r${job.revision}.zip`,
+        'application/zip',
+        buildZipBlob(entries),
+      );
+    } catch (error) {
+      this.fail(error);
+    } finally {
+      this.packagingDrawings.set(false);
+    }
+  }
+
   protected async showSheet(id: string): Promise<void> {
     this.activeSheet.set(id);
-    const blob = await firstValueFrom(this.api.download(id));
-    const svg = sanitizeSheet(await blob.text());
+    const projectId = this.projectId();
+    const planId = this.planId();
+    const revision = this.revisionNumber();
+    const isCurrent = () =>
+      this.activeSheet() === id &&
+      this.projectId() === projectId &&
+      this.planId() === planId &&
+      this.revisionNumber() === revision;
+    let svg: ReturnType<typeof sanitizeSheet>;
+    try {
+      const blob = await firstValueFrom(this.api.download(id));
+      if (!isCurrent()) return;
+      svg = sanitizeSheet(await blob.text());
+    } catch (error) {
+      if (isCurrent()) this.fail(error);
+      return;
+    }
+    if (!isCurrent()) return;
     const host = this.sheetHost()?.nativeElement;
     if (!svg || !host) {
       this.error.set('The drawing sheet could not be displayed.');

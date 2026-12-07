@@ -1,7 +1,12 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppError } from '../../../core/api/app-error';
-import { ASSISTANT_MAX_QUESTION, AssistantApi, AssistantCitation } from './assistant-api';
+import {
+  ASSISTANT_MAX_JURISDICTION,
+  ASSISTANT_MAX_QUESTION,
+  AssistantApi,
+  AssistantCitation,
+} from './assistant-api';
 
 export type AssistantAvailability = 'unknown' | 'available' | 'unavailable';
 
@@ -30,14 +35,28 @@ export class AssistantStore {
   readonly messages = signal<readonly AssistantMessage[]>([]);
   readonly pending = signal(false);
   readonly availability = signal<AssistantAvailability>('unknown');
+  /** Optional planning area typed by the customer; limits regulation passages to that area. */
+  readonly jurisdiction = signal('');
+  /** Planning area of the open project, derived from its saved land location; null on other screens. */
+  readonly projectArea = signal<string | null>(null);
+  /** What is sent: the area the customer typed, otherwise the open project's area. */
+  readonly effectiveArea = computed(() => this.jurisdiction().trim() || this.projectArea() || '');
+  /** The trigger that opened the panel; focus goes back to it on close. */
+  opener: HTMLElement | null = null;
+
+  toggle(trigger: HTMLElement | null): void {
+    if (!this.open()) this.opener = trigger;
+    this.open.update((open) => !open);
+  }
 
   ask(raw: string): void {
     const question = raw.trim().slice(0, ASSISTANT_MAX_QUESTION);
     if (!question || this.pending() || this.availability() === 'unavailable') return;
-    this.push({ role: 'user', text: question });
+    const area = this.effectiveArea().slice(0, ASSISTANT_MAX_JURISDICTION);
+    this.push({ role: 'user', text: area ? `${question} (planning area: ${area})` : question });
     this.pending.set(true);
     this.api
-      .ask(question)
+      .ask(question, area || undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (r) => {
@@ -90,8 +109,11 @@ export class AssistantStore {
   reset(): void {
     this.messages.set([]);
     this.open.set(false);
+    this.opener = null;
     this.pending.set(false);
     this.availability.set('unknown');
+    this.jurisdiction.set('');
+    this.projectArea.set(null);
   }
 
   private push(message: Omit<AssistantMessage, 'id'>): void {

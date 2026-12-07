@@ -54,6 +54,20 @@ export function sanitizeSheet(markup: string): SVGSVGElement | null {
   return root as unknown as SVGSVGElement;
 }
 
+/** The sheet number and name the drawing engine wrote into the sheet, when it has one. */
+export function sheetTitle(svg: Element): string | null {
+  const title = Array.from(svg.children).find((c) => c.nodeName.toLowerCase() === 'title');
+  return title?.textContent?.trim() || null;
+}
+
+/** The sheet a viewer should open on: the floor plan when the set has one. */
+export function primarySheetIndex(titles: readonly string[]): number {
+  return Math.max(
+    0,
+    titles.findIndex((title) => /floor plan/i.test(title)),
+  );
+}
+
 /** CAD layer names present in the sheet (group ids written by the drawing engine). */
 export function sheetLayers(svg: Element): string[] {
   return Array.from(svg.querySelectorAll('g[data-layer]'))

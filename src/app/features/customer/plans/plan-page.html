@@ -1,165 +1,336 @@
-<a
-  [routerLink]="['/app/projects', id()]"
-  class="inline-flex items-center gap-1.5 text-sm font-medium"
-  ><bm-icon name="chevron-left" [size]="16" />Project overview</a
->
-<header class="mt-4">
-  <p class="bm-eyebrow">BuildMind design studio</p>
-  <h1 class="bm-display bm-display-xl mt-3">
-    Explore your <span class="bm-display-accent">future home.</span>
-  </h1>
-  <p class="mt-3 max-w-3xl text-muted">
-    Select a room, wall, door or window, then drag it or use the forms. Every change is previewed
-    and checked by the planner first, and nothing is saved until you apply it. This is a concept
-    plan, not an approved building drawing.
-  </p>
-</header>
+<bm-studio-hero-header
+  eyebrow="Step 05 / 06"
+  lead="Design Studio –"
+  accent="Architectural Plan Editor"
+  subtitle="Select any room to inspect its dimensions or refine your layout. Preliminary concept plan only — not an approved building drawing."
+  [backLink]="['/app/projects', id(), 'generation']"
+  backLabel="AI Layouts"
+/>
 <p class="sr-only" role="status" aria-live="polite">{{ status() }}</p>
+
 @if (loading()) {
-  <div class="mt-8"><bm-skeleton height="30rem" /></div>
+  <div class="mt-6"><bm-skeleton height="28rem" /></div>
 } @else if (error(); as failure) {
-  <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
+  <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (plan(); as item) {
-  <div class="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_23rem]">
-    <section>
-      <div class="flex flex-wrap justify-between gap-4">
-        <h2 class="bm-display bm-display-md">
-          {{ candidate() ? 'Before and after' : 'Current floor plan' }}
-        </h2>
+  <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_21.5rem]">
+    <!-- Primary Canvas Workspace -->
+    <section class="min-w-0 space-y-3">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-surface px-4 py-2.5"
+      >
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-sm font-semibold text-text">
+            {{ candidate() ? 'Before and after preview' : 'Floor Plan' }}
+          </h2>
+          <span class="rounded-pill bg-bg-deep px-2.5 py-0.5 text-xs text-muted">
+            Saved revision {{ item.versionNumber }}
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-xs font-medium"
+            [class.bg-success/15]="
+              item.validation.geometryValid && item.validation.requirementsMatch
+            "
+            [class.text-success]="
+              item.validation.geometryValid && item.validation.requirementsMatch
+            "
+            [class.bg-warning/15]="
+              !(item.validation.geometryValid && item.validation.requirementsMatch)
+            "
+            [class.text-warning]="
+              !(item.validation.geometryValid && item.validation.requirementsMatch)
+            "
+          >
+            <bm-icon
+              [name]="item.validation.geometryValid ? 'check-circle' : 'alert-triangle'"
+              [size]="13"
+            />
+            {{ item.validation.geometryValid ? 'Geometry valid' : 'Geometry invalid' }} ·
+            {{ item.validation.requirementsMatch ? 'Requirements match' : 'Requirements mismatch' }}
+          </span>
+        </div>
+
         <div
-          class="flex items-center gap-1 rounded-pill border border-border bg-surface p-1"
+          class="flex items-center gap-1 rounded-pill border border-border bg-bg-deep p-0.5"
           role="group"
           aria-label="Zoom"
         >
           <button
-            class="flex size-9 items-center justify-center rounded-pill text-text hover:bg-surface-raised"
+            class="flex size-7 items-center justify-center rounded-pill text-sm text-text hover:bg-surface"
             type="button"
             (click)="zoom.set(Math.max(50, zoom() - 25))"
           >
-            <span aria-hidden="true" class="text-lg">−</span><span class="sr-only">Zoom out</span>
+            <span aria-hidden="true">−</span><span class="sr-only">Zoom out</span>
           </button>
-          <span class="w-12 text-center text-sm text-muted">{{ zoom() }}%</span>
+          <span class="w-11 text-center text-xs font-medium text-muted tabular-nums"
+            >{{ zoom() }}%</span
+          >
           <button
-            class="flex size-9 items-center justify-center rounded-pill text-text hover:bg-surface-raised"
+            class="flex size-7 items-center justify-center rounded-pill text-sm text-text hover:bg-surface"
             type="button"
             (click)="zoom.set(Math.min(200, zoom() + 25))"
           >
-            <span aria-hidden="true" class="text-lg">+</span><span class="sr-only">Zoom in</span>
+            <span aria-hidden="true">+</span><span class="sr-only">Zoom in</span>
           </button>
         </div>
       </div>
-      <div class="mt-5 grid gap-5" [class.lg:grid-cols-2]="candidate()">
-        <div>
-          <p class="mb-2 text-sm text-muted">Saved revision {{ item.versionNumber }}</p>
-          <bm-plan-canvas
-            [floor]="floor()"
-            label="Saved plan"
-            [selection]="selection()"
-            [editable]="step() === 'idle'"
-            [neighborPolicy]="neighborPolicy()"
-            [zoom]="zoom()"
-            [schedule]="true"
-            (selectionChange)="select($event)"
-            (intent)="submit(item, $event)"
-          />
+
+      @if (floors().length > 1) {
+        <div
+          class="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Floor"
+          data-testid="floor-tabs"
+        >
+          @for (f of floors(); track f.id) {
+            <button
+              type="button"
+              class="rounded-pill border px-3 py-1 text-xs font-semibold"
+              [class.border-accent]="level() === f.level"
+              [class.text-accent]="level() === f.level"
+              [class.border-border]="level() !== f.level"
+              [class.text-muted]="level() !== f.level"
+              [attr.aria-pressed]="level() === f.level"
+              [disabled]="step() !== 'idle'"
+              (click)="setLevel(f.level)"
+            >
+              {{ floorName(f.level) }}
+            </button>
+          }
         </div>
+      }
+      <div class="grid gap-4" [class.lg:grid-cols-2]="candidate()">
+        <bm-plan-canvas
+          [style.--bm-plan-preview-height]="zoom() <= 100 ? 'max(22rem, 56dvh)' : null"
+          [floor]="floor()"
+          label="Saved plan"
+          [selection]="selection()"
+          [editable]="step() === 'idle'"
+          [neighborPolicy]="neighborPolicy()"
+          [zoom]="zoom()"
+          [schedule]="false"
+          (selectionChange)="select($event)"
+          (intent)="submit(item, $event)"
+        />
         @if (candidate(); as preview) {
           <div>
-            <p class="mb-2 text-sm text-muted">Preview · not saved</p>
+            <p class="mb-1.5 text-xs font-semibold text-accent">Preview · not saved</p>
             <bm-plan-canvas
-              [floor]="preview.candidateGeometry.floors[0]"
+              [style.--bm-plan-preview-height]="zoom() <= 100 ? 'max(22rem, 56dvh)' : null"
+              [floor]="previewFloor(preview.candidateGeometry)"
               label="Preview of the change"
               [zoom]="zoom()"
             />
           </div>
         }
       </div>
-      <p class="mt-3 text-sm text-muted">
-        Drag a room to move it, drag a corner handle to resize it, drag a wall end to reshape the
-        wall, or drag a door or window along its wall. With a room focused, the arrow keys move it
-        by 10 cm (1 m with Shift). The forms offer every change without dragging.
-      </p>
-      <bm-plan-exports [plan]="item" />
-      <bm-v3-studio [projectId]="id()" [planId]="planId()" />
-      <bm-building-3d [floors]="item.geometry.floors" />
-    </section>
-    <aside class="bm-studio-card h-fit p-6">
-      <h2 class="bm-display bm-display-md">Plan properties</h2>
-      <dl class="mt-5 divide-y divide-border text-sm">
-        <div class="pb-3">
-          <dt class="text-muted">Revision</dt>
-          <dd class="mt-1 text-text">{{ item.versionNumber }}</dd>
-        </div>
-        <div class="py-3">
-          <dt class="text-muted">Validation</dt>
-          <dd class="mt-1 text-text">
-            {{ item.validation.geometryValid ? 'Geometry valid' : 'Geometry invalid' }} ·
-            {{ item.validation.requirementsMatch ? 'Requirements match' : 'Requirements mismatch' }}
-          </dd>
-        </div>
-        <div class="py-3">
-          <dt class="text-muted">Selection</dt>
-          <dd class="mt-1 text-text">{{ selectedLabel() || 'Select something to edit it' }}</dd>
-        </div>
-      </dl>
 
-      @if (failure(); as problem) {
-        <div class="mt-5">
-          <bm-form-alert tone="error" [heading]="problem.heading" [message]="problem.message" />
-          @if (problem.reloadable) {
-            <button
-              class="mt-3"
-              bmButton
-              size="sm"
-              variant="secondary"
-              type="button"
-              (click)="reload()"
+      <!-- Progressive-Disclosure Studio Accordions (all collapsed by default) -->
+      <div class="space-y-2.5 pt-1">
+        @if (floorSummary(); as summary) {
+          <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
             >
-              Reload the plan
-            </button>
-          }
-        </div>
-      }
+              <span class="flex items-center gap-2">
+                <bm-icon name="ruler" [size]="15" class="text-accent" />
+                Room Measurements &amp; Area Summary
+              </span>
+              <span class="text-xs font-normal text-muted">
+                {{ formatArea(summary.grossM2) }} gross · {{ formatArea(summary.netRoomM2) }} net ▾
+              </span>
+            </summary>
+            <div class="mt-3 grid gap-3 border-t border-border/60 pt-3 text-xs sm:grid-cols-3">
+              <div class="rounded-lg border border-border/60 bg-bg-deep/60 p-2.5">
+                <p class="text-muted">Gross floor area</p>
+                <p class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                  {{ formatArea(summary.grossM2) }}
+                </p>
+              </div>
+              <div class="rounded-lg border border-border/60 bg-bg-deep/60 p-2.5">
+                <p class="text-muted">Net usable area</p>
+                <p class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                  {{ formatArea(summary.netRoomM2) }}
+                </p>
+              </div>
+              <div class="rounded-lg border border-border/60 bg-bg-deep/60 p-2.5">
+                <p class="text-muted">Circulation</p>
+                <p class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                  {{ formatArea(summary.circulationM2) }}
+                </p>
+              </div>
+            </div>
+            <ul class="mt-3 grid gap-1.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+              @for (r of summary.rooms; track r.id) {
+                <li
+                  class="flex items-center justify-between rounded-lg border border-border/50 bg-bg-deep/40 px-3 py-1.5"
+                >
+                  <span class="text-text">{{ r.name }}</span>
+                  <span class="font-medium text-muted tabular-nums">
+                    {{ r.widthM.toFixed(1) }}×{{ r.depthM.toFixed(1) }}m ·
+                    {{ formatArea(r.clearAreaM2) }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </details>
+        }
 
+        <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
+          >
+            <span class="flex items-center gap-2">
+              <bm-icon name="layers" [size]="15" class="text-accent" />
+              Architectural Drawings, Regulatory Evidence &amp; Architect Review
+            </span>
+            <span class="text-xs font-normal text-muted">Elevations · Sections · Evidence ▾</span>
+          </summary>
+          <div class="mt-3 border-t border-border/60 pt-3">
+            <bm-v3-studio [projectId]="id()" [planId]="planId()" />
+          </div>
+        </details>
+
+        <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
+          >
+            <span class="flex items-center gap-2">
+              <bm-icon name="download" [size]="15" class="text-accent" />
+              Export &amp; Download Options
+            </span>
+            <span class="text-xs font-normal text-muted">PDF · DXF · SVG ▾</span>
+          </summary>
+          <div class="mt-3 border-t border-border/60 pt-3">
+            <bm-plan-exports [plan]="item" />
+          </div>
+        </details>
+
+        <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
+          >
+            <span class="flex items-center gap-2">
+              <bm-icon name="home" [size]="15" class="text-accent" />
+              3D Concept Preview
+            </span>
+            <span class="text-xs font-normal text-muted">Illustrative massing ▾</span>
+          </summary>
+          <div class="mt-3 border-t border-border/60 pt-3">
+            <bm-building-3d [floors]="item.geometry.floors" />
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Calm Homeowner Right Inspector -->
+    <aside class="flex h-fit flex-col gap-3">
+      <!-- Selected Room Summary -->
+      <section class="rounded-xl border border-border/80 bg-surface p-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-text">Selected Space</h2>
+          <span class="text-xs text-muted">Rev {{ item.versionNumber }}</span>
+        </div>
+        @if (selectedRoomStats(); as stats) {
+          <p class="mt-2 text-base font-semibold text-accent">{{ stats.name }}</p>
+          <dl class="mt-2.5 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-lg border border-border/60 bg-bg-deep/60 p-2">
+              <dt class="text-[0.65rem] text-muted">Width</dt>
+              <dd class="mt-0.5 font-semibold text-text tabular-nums">
+                {{ stats.widthM.toFixed(2) }} m
+              </dd>
+            </div>
+            <div class="rounded-lg border border-border/60 bg-bg-deep/60 p-2">
+              <dt class="text-[0.65rem] text-muted">Depth</dt>
+              <dd class="mt-0.5 font-semibold text-text tabular-nums">
+                {{ stats.depthM.toFixed(2) }} m
+              </dd>
+            </div>
+            <div class="rounded-lg border border-border/60 bg-bg-deep/60 p-2">
+              <dt class="text-[0.65rem] text-muted">Area</dt>
+              <dd class="mt-0.5 font-semibold text-text tabular-nums">
+                {{ stats.areaM2.toFixed(1) }} m²
+              </dd>
+            </div>
+          </dl>
+        } @else {
+          <p class="mt-2 text-xs text-muted">
+            {{
+              selectedLabel() ||
+                'Click any room, wall, door or window on the floor plan to inspect or adjust it.'
+            }}
+          </p>
+        }
+
+        <!-- Contextual inline edit rejection notice -->
+        @if (failure(); as problem) {
+          <div
+            role="alert"
+            class="mt-3 rounded-lg border border-danger/50 bg-danger/10 p-3 text-xs"
+          >
+            <p class="font-semibold text-text">{{ problem.heading }}</p>
+            @if (problem.message) {
+              <details class="mt-1">
+                <summary class="cursor-pointer font-medium text-accent">View details</summary>
+                <p class="mt-1 text-muted">{{ problem.message }}</p>
+              </details>
+            }
+            @if (problem.reloadable) {
+              <button
+                class="mt-2"
+                bmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                (click)="reload()"
+              >
+                Reload the plan
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Active Candidate Review OR Collapsible Edit Room Accordion -->
       @if (candidate(); as preview) {
-        <section class="mt-6 border-t border-border pt-5" aria-labelledby="preview-heading">
-          <h3 id="preview-heading" class="font-medium text-text">Review this change</h3>
-          <p class="mt-2 text-sm text-text">{{ summary() }}</p>
-          <ol class="mt-3 space-y-1 text-sm text-muted">
-            <li>1. Previewed by the planner</li>
-            <li>
-              2. Checked:
-              {{ preview.validation.geometryValid ? 'geometry valid' : 'geometry invalid' }},
-              {{
-                preview.validation.requirementsMatch
-                  ? 'requirements match'
-                  : 'requirements do not match'
-              }}
-            </li>
-            <li>3. Your decision: apply or reject</li>
-          </ol>
+        <section
+          class="rounded-xl border border-accent/70 bg-surface p-4"
+          aria-labelledby="preview-heading"
+        >
+          <h3 id="preview-heading" class="text-sm font-semibold text-accent">Review this change</h3>
+          <p class="mt-1 text-xs text-text">{{ summary() }}</p>
+          <p class="mt-1.5 text-xs text-muted">
+            Checked:
+            {{ preview.validation.geometryValid ? 'geometry valid' : 'geometry invalid' }},
+            {{
+              preview.validation.requirementsMatch
+                ? 'requirements match'
+                : 'requirements do not match'
+            }}
+          </p>
           @if (preview.validation.hasBlockingIssues) {
-            <p class="mt-3 text-sm text-danger">
+            <p class="mt-2 text-xs text-danger">
               The planner found blocking problems, so this change cannot be applied.
             </p>
           }
           @if (hasEditWarnings(preview.validation)) {
-            <label class="mt-3 flex items-start gap-3 text-sm text-muted"
-              ><input
-                class="mt-1"
+            <label class="mt-2.5 flex items-start gap-2 text-xs text-muted">
+              <input
+                class="mt-0.5"
                 type="checkbox"
                 aria-label="Acknowledge edit warnings"
                 [ngModel]="editWarningsAcknowledged()"
                 (ngModelChange)="editWarningsAcknowledged.set($event)"
-              /><span
-                >I understand this edit uses unverified regulatory evidence and remains
-                preliminary.</span
-              ></label
-            >
+              />
+              <span>
+                I understand this edit uses unverified regulatory evidence and remains preliminary.
+              </span>
+            </label>
           }
-          <div class="mt-4 flex flex-wrap gap-3">
+          <div class="mt-3 flex flex-wrap gap-2">
             <button
               bmButton
+              size="sm"
               type="button"
               [disabled]="
                 preview.validation.hasBlockingIssues ||
@@ -172,6 +343,7 @@
             </button>
             <button
               bmButton
+              size="sm"
               type="button"
               variant="secondary"
               [loading]="rejecting()"
@@ -182,14 +354,22 @@
           </div>
         </section>
       } @else {
-        <section class="mt-6 border-t border-border pt-5">
-          <h3 class="font-medium text-text">Edit the plan</h3>
-          @if (step() === 'previewing') {
-            <p class="mt-2 text-sm text-muted" role="status">
-              Asking the planner to preview: {{ summary() }}…
-            </p>
-          }
-          <div class="mt-4">
+        <!-- Collapsible Homeowner Editing Tools (collapsed by default) -->
+        <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
+          >
+            <span class="flex items-center gap-2">
+              <bm-icon name="edit" [size]="15" class="text-accent" />Edit the plan
+            </span>
+            <span class="text-xs font-normal text-muted">Move · Resize ▾</span>
+          </summary>
+          <div class="mt-3 border-t border-border/60 pt-3">
+            @if (step() === 'previewing') {
+              <p class="mb-2 text-xs text-muted" role="status">
+                Asking the planner to preview: {{ summary() }}…
+              </p>
+            }
             <bm-plan-command-panel
               [floor]="floor()"
               [selection]="selection()"
@@ -198,142 +378,203 @@
               (intent)="submit(item, $event)"
             />
           </div>
-        </section>
+        </details>
       }
 
-      <div class="mt-7 border-t border-border pt-5">
-        <h3 class="font-medium text-text">Instruction refinement</h3>
-        <p class="mt-2 text-sm text-muted">
-          Describe one supported room-resize change. The server proposes and validates a candidate;
-          it never applies automatically.
-        </p>
-        <textarea
-          class="mt-3 min-h-24 w-full rounded-md border border-border bg-surface p-3 text-sm text-text"
-          maxlength="1000"
-          aria-label="Plan refinement instruction"
-          [(ngModel)]="instruction"
-        ></textarea
-        ><button
-          class="mt-3"
-          bmButton
-          type="button"
-          variant="secondary"
-          [disabled]="!instruction.trim()"
-          [loading]="proposing()"
-          (click)="propose(item)"
+      <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
         >
-          Propose refinement
-        </button>
-        @if (aiProposal(); as proposal) {
-          <div class="mt-4 border-l-2 border-accent pl-3">
-            <p class="text-sm text-text">
-              {{ proposal.proposedCommand.commandType }} · target
-              {{ proposal.proposedCommand.targetId }}
-            </p>
-            <p class="mt-1 text-sm text-muted">
-              Source: {{ proposal.proposalSource }}. {{ proposal.notice }}
-            </p>
-            @if (proposal.candidate.validation.hasBlockingIssues) {
-              <p class="mt-2 text-sm text-danger">
-                Blocking validation issues prevent applying this proposal.
+          <span class="flex items-center gap-2">
+            <bm-icon name="sparkles" [size]="15" class="text-accent" />AI Refinement
+          </span>
+          <span class="text-xs font-normal text-muted">Instruction ▾</span>
+        </summary>
+        <div class="mt-3 border-t border-border/60 pt-3">
+          <p class="text-xs text-muted">
+            Describe one supported room-resize change. The server validates a proposal first and
+            never applies automatically.
+          </p>
+          <textarea
+            class="mt-2.5 min-h-20 w-full rounded-md border border-border bg-bg-deep p-2.5 text-xs text-text"
+            maxlength="1000"
+            aria-label="Plan refinement instruction"
+            [(ngModel)]="instruction"
+          ></textarea>
+          <button
+            class="mt-2.5"
+            bmButton
+            size="sm"
+            type="button"
+            variant="secondary"
+            [disabled]="!instruction.trim()"
+            [loading]="proposing()"
+            (click)="propose(item)"
+          >
+            Propose refinement
+          </button>
+          @if (aiProposal(); as proposal) {
+            <div class="mt-3 border-l-2 border-accent pl-3 text-xs">
+              <p class="font-medium text-text">
+                {{ proposal.proposedCommand.commandType }} · target
+                {{ proposal.proposedCommand.targetId }}
               </p>
-            }
-            @if (hasEditWarnings(proposal.candidate.validation)) {
-              <label class="mt-3 flex items-start gap-3 text-sm text-muted"
-                ><input
-                  class="mt-1"
-                  type="checkbox"
-                  aria-label="Acknowledge proposal warnings"
-                  [ngModel]="editWarningsAcknowledged()"
-                  (ngModelChange)="editWarningsAcknowledged.set($event)"
-                /><span
-                  >I understand this proposal uses unverified regulatory evidence and remains
-                  preliminary.</span
-                ></label
-              >
-            }
-            <div class="mt-3 flex gap-3">
-              <button
-                bmButton
-                size="sm"
-                type="button"
-                [disabled]="
-                  proposal.candidate.validation.hasBlockingIssues ||
-                  (hasEditWarnings(proposal.candidate.validation) && !editWarningsAcknowledged())
-                "
-                [loading]="applying()"
-                (click)="applyAi(item, proposal)"
-              >
-                Apply proposal</button
-              ><button
-                bmButton
-                size="sm"
-                variant="secondary"
-                type="button"
-                [loading]="rejecting()"
-                (click)="rejectAi(item, proposal)"
-              >
-                Reject
-              </button>
+              <p class="mt-1 text-muted">
+                Source: {{ proposal.proposalSource }}. {{ proposal.notice }}
+              </p>
+              @if (proposal.candidate.validation.hasBlockingIssues) {
+                <p class="mt-1.5 text-danger">
+                  Blocking validation issues prevent applying this proposal.
+                </p>
+              }
+              @if (hasEditWarnings(proposal.candidate.validation)) {
+                <label class="mt-2 flex items-start gap-2 text-muted">
+                  <input
+                    class="mt-0.5"
+                    type="checkbox"
+                    aria-label="Acknowledge proposal warnings"
+                    [ngModel]="editWarningsAcknowledged()"
+                    (ngModelChange)="editWarningsAcknowledged.set($event)"
+                  />
+                  <span>
+                    I understand this proposal uses unverified regulatory evidence and remains
+                    preliminary.
+                  </span>
+                </label>
+              }
+              <div class="mt-2.5 flex gap-2">
+                <button
+                  bmButton
+                  size="sm"
+                  type="button"
+                  [disabled]="
+                    proposal.candidate.validation.hasBlockingIssues ||
+                    (hasEditWarnings(proposal.candidate.validation) && !editWarningsAcknowledged())
+                  "
+                  [loading]="applying()"
+                  (click)="applyAi(item, proposal)"
+                >
+                  Apply proposal
+                </button>
+                <button
+                  bmButton
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  [loading]="rejecting()"
+                  (click)="rejectAi(item, proposal)"
+                >
+                  Reject
+                </button>
+              </div>
             </div>
-          </div>
-        }
-      </div>
-      <div class="mt-7 border-t border-border pt-5">
-        <h3 class="font-medium text-text">Revision history</h3>
-        <ol class="mt-3 divide-y divide-border">
+          }
+        </div>
+      </details>
+
+      <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
+        >
+          <span class="flex items-center gap-2">
+            <bm-icon name="clock" [size]="15" class="text-accent" />Revision History
+          </span>
+          <span class="text-xs font-normal text-muted">{{ revisions().length }} version(s) ▾</span>
+        </summary>
+        <ol class="mt-3 divide-y divide-border/60 border-t border-border/60 pt-2">
           @for (revision of revisions(); track revision.revisionId) {
-            <li class="py-3 text-sm">
-              <div class="flex justify-between gap-3">
-                <span class="text-text">Version {{ revision.versionNumber }}</span
-                ><span class="text-muted">{{ revision.changeSummary || 'No summary' }}</span>
+            <li class="py-2 text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="font-medium text-text">Version {{ revision.versionNumber }}</span>
+                <span class="text-muted">{{ revision.changeSummary || 'No summary' }}</span>
               </div>
               @if (revision.revisionId !== item.revisionId) {
-                <button type="button" class="mt-2 text-sm" (click)="revert(item, revision)">
+                <button
+                  type="button"
+                  class="mt-1 text-xs text-accent hover:underline"
+                  (click)="revert(item, revision)"
+                >
                   Revert to this version
                 </button>
               }
             </li>
           }
         </ol>
-      </div>
-      <div class="mt-6 border-t border-border pt-5">
-        <h3 class="font-medium text-text">Planning confirmation</h3>
-        <p class="mt-2 text-sm text-muted">
-          Confirmation records the exact revision and geometry hash. It is not professional
-          approval.
+      </details>
+
+      <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
+        >
+          <span class="flex items-center gap-2">
+            <bm-icon name="shield" [size]="15" class="text-accent" />Validation &amp; Technical
+            Details
+          </span>
+          <span class="text-xs font-normal text-muted">Controls · Hash ▾</span>
+        </summary>
+        <div class="mt-3 space-y-2 border-t border-border/60 pt-3 text-xs text-muted">
+          <p>
+            Drag a room to move it, drag a corner handle to resize, drag a wall end to reshape, or
+            use arrow keys (10 cm; 1 m with Shift).
+          </p>
+          <p class="font-mono text-[0.7rem] break-all">Hash: {{ item.geometryHash }}</p>
+        </div>
+      </details>
+
+      <!-- Primary Homeowner Confirmation & Next Step -->
+      <section class="rounded-xl border border-accent/40 bg-surface p-4">
+        <h3 class="text-sm font-semibold text-text">Review &amp; Continue</h3>
+        <p class="mt-1 text-xs text-muted">
+          Confirming records this exact revision for preliminary planning reports. It is not
+          professional approval.
         </p>
         @if (confirmationId()) {
           <bm-form-alert
             class="mt-3"
             tone="success"
             message="This exact plan revision is confirmed."
-          /><button
-            class="mt-3"
-            bmButton
-            type="button"
-            [loading]="creatingReport()"
-            (click)="createReport(item)"
-          >
-            Create preliminary PDF report
-          </button>
+          />
+          <div class="mt-3 flex flex-col gap-2">
+            <button
+              bmButton
+              size="sm"
+              [block]="true"
+              type="button"
+              [loading]="creatingReport()"
+              (click)="createReport(item)"
+            >
+              Create preliminary PDF report
+            </button>
+            <a
+              bmButton
+              variant="secondary"
+              size="sm"
+              [block]="true"
+              [routerLink]="['/app/projects', id(), 'reports']"
+            >
+              Open Reports &amp; Drawings →
+            </a>
+          </div>
         } @else {
           @if (hasConfirmationWarnings(item)) {
-            <label class="mt-4 flex items-start gap-3 text-sm text-muted"
-              ><input
-                class="mt-1"
+            <label class="mt-3 flex items-start gap-2.5 text-xs text-muted">
+              <input
+                class="mt-0.5"
                 type="checkbox"
                 [ngModel]="warningsAcknowledged()"
                 (ngModelChange)="warningsAcknowledged.set($event)"
-              /><span
-                >I understand that regulatory evidence is not verified and this remains a
-                preliminary planning layout, not an approval.</span
-              ></label
-            >
+              />
+              <span>
+                I understand that regulatory evidence is not verified and this remains a preliminary
+                planning layout, not an approval.
+              </span>
+            </label>
           }
           <button
             class="mt-3"
             bmButton
+            size="sm"
+            [block]="true"
             type="button"
             [disabled]="
               item.validation.hasBlockingIssues ||
@@ -345,7 +586,7 @@
             Confirm this revision
           </button>
         }
-      </div>
+      </section>
     </aside>
   </div>
 }

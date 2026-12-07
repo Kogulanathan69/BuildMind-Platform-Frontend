@@ -1,164 +1,273 @@
-<section class="bm-studio-card mt-8 p-6" aria-labelledby="adv-title">
-  <h2 id="adv-title" class="bm-display bm-display-md">Advanced requirements</h2>
-  <p class="mt-2 text-sm text-muted">
-    Mandatory requirements must be met by every concept; preferences guide the choice between
-    concepts.
-  </p>
-  <form class="mt-4 grid gap-4" (ngSubmit)="save()">
-    <label
-      >Architectural style
-      <select name="style" [ngModel]="form().style" (ngModelChange)="set('style', $event)">
-        <option value="ANY">No preference</option>
-        <option value="COMPACT_MODERN">Compact modern</option>
-        <option value="LINEAR">Linear (narrow sites)</option>
-        <option value="L_SHAPED">L-shaped</option>
-        <option value="COURTYARD">Courtyard</option>
-        <option value="U_SHAPED">U-shaped court</option>
-      </select>
-      <select
-        name="stylePriority"
-        aria-label="Style priority"
-        [ngModel]="form().stylePriority"
-        (ngModelChange)="set('stylePriority', $event)"
-      >
-        <option value="PREFERRED">Preferred</option>
-        <option value="MANDATORY">Mandatory</option>
-      </select>
-    </label>
-    <label
-      >Privacy
-      <select name="privacy" [ngModel]="form().privacy" (ngModelChange)="set('privacy', $event)">
-        <option value="STANDARD">Standard</option>
-        <option value="HIGH">High (bedrooms away from day rooms)</option>
-      </select>
-    </label>
-    <label
-      >Natural light
-      <select
-        name="light"
-        [ngModel]="form().naturalLight"
-        (ngModelChange)="set('naturalLight', $event)"
-      >
-        <option value="STANDARD">Standard</option>
-        <option value="HIGH">High (courtyards, dual aspect)</option>
-      </select>
-    </label>
-    <label
-      >Budget
-      <select name="budget" [ngModel]="form().budget" (ngModelChange)="set('budget', $event)">
-        <option value="ECONOMY">Economy (smallest compliant sizes)</option>
-        <option value="STANDARD">Standard</option>
-        <option value="PREMIUM">Premium (preferred sizes)</option>
-      </select>
-    </label>
-    <label
-      >Target building area (m²)
-      <input
-        name="area"
-        type="number"
-        min="20"
-        max="2000"
-        [ngModel]="form().targetBuildingAreaM2"
-        (ngModelChange)="set('targetBuildingAreaM2', $event ? +$event : null)"
-      />
-      <select
-        name="areaPriority"
-        aria-label="Target area priority"
-        [ngModel]="form().targetAreaPriority"
-        (ngModelChange)="set('targetAreaPriority', $event)"
-      >
-        <option value="PREFERRED">Preferred</option>
-        <option value="MANDATORY">Mandatory</option>
-      </select>
-    </label>
-    <label
-      >Bedrooms with an attached bathroom
-      <input
-        name="ensuite"
-        type="number"
-        min="0"
-        max="10"
-        [ngModel]="form().ensuiteBedrooms"
-        (ngModelChange)="set('ensuiteBedrooms', +$event)"
-      />
-      <select
-        name="ensuitePriority"
-        aria-label="En-suite priority"
-        [ngModel]="form().ensuitePriority"
-        (ngModelChange)="set('ensuitePriority', $event)"
-      >
-        <option value="PREFERRED">Preferred</option>
-        <option value="MANDATORY">Mandatory</option>
-      </select>
-    </label>
-    <fieldset>
-      <legend>Accessibility</legend>
-      <label
-        ><input
-          type="checkbox"
-          name="gfb"
-          [ngModel]="form().groundFloorBedroom"
-          (ngModelChange)="set('groundFloorBedroom', $event)"
-        />
-        Bedroom and bathroom on the ground floor</label
-      >
-      <label
-        ><input
-          type="checkbox"
-          name="sfe"
-          [ngModel]="form().stepFreeEntrance"
-          (ngModelChange)="set('stepFreeEntrance', $event)"
-        />
-        Step-free entrance (needs professional ramp design)</label
-      >
-      <label
-        >Minimum door width (m)
-        <input
-          name="door"
-          type="number"
-          min="0.7"
-          max="1.5"
-          step="0.05"
-          [ngModel]="form().minDoorWidthM"
-          (ngModelChange)="set('minDoorWidthM', $event ? +$event : null)"
-        />
-      </label>
-      <select
-        name="accPriority"
-        aria-label="Accessibility priority"
-        [ngModel]="form().accessibilityPriority"
-        (ngModelChange)="set('accessibilityPriority', $event)"
-      >
-        <option value="PREFERRED">Preferred</option>
-        <option value="MANDATORY">Mandatory</option>
-      </select>
-    </fieldset>
-    <label
-      >Parking spaces
-      <input
-        name="parking"
-        type="number"
-        min="0"
-        max="10"
-        [ngModel]="form().parkingSpaces"
-        (ngModelChange)="set('parkingSpaces', $event === '' || $event === null ? null : +$event)"
-      />
-    </label>
-    <button type="submit" class="bm-button" [disabled]="saving()">Check and save</button>
-  </form>
+<details open class="bm-studio-card mt-8 p-6">
+  <summary class="cursor-pointer list-none">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 id="adv-title" class="bm-display bm-display-md">V3 design preferences</h2>
+        <p class="mt-1 text-sm text-muted">
+          Style, daylight, accessibility, en-suite, target area, and parking rules. Mandatory
+          choices must be met by every generated concept.
+        </p>
+      </div>
+      <span class="rounded-pill border border-border px-3 py-1 text-xs font-medium text-accent">
+        Expand / collapse
+      </span>
+    </div>
+  </summary>
+
+  @if (loading()) {
+    <p class="mt-5 text-sm text-muted" role="status">Loading saved advanced preferences…</p>
+  } @else {
+    <form class="mt-6 grid gap-5 md:grid-cols-2" (ngSubmit)="save()">
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4">
+        <label for="adv-style" class="block text-sm font-medium text-text"
+          >Architectural style</label
+        >
+        <div class="mt-2 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+          <select
+            id="adv-style"
+            name="style"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+            [ngModel]="form().style"
+            (ngModelChange)="set('style', $event)"
+          >
+            <option value="ANY">No preference</option>
+            <option value="COMPACT_MODERN">Compact modern</option>
+            <option value="LINEAR">Linear (narrow sites)</option>
+            <option value="L_SHAPED">L-shaped</option>
+            <option value="COURTYARD">Courtyard</option>
+            <option value="U_SHAPED">U-shaped court</option>
+          </select>
+          <select
+            name="stylePriority"
+            aria-label="Style priority"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+            [ngModel]="form().stylePriority"
+            (ngModelChange)="set('stylePriority', $event)"
+          >
+            <option value="PREFERRED">Preferred</option>
+            <option value="MANDATORY">Mandatory</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4">
+        <label for="adv-budget" class="block text-sm font-medium text-text"
+          >Space &amp; sizing tier</label
+        >
+        <select
+          id="adv-budget"
+          name="budget"
+          class="mt-2 h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+          [ngModel]="form().budget"
+          (ngModelChange)="set('budget', $event)"
+        >
+          <option value="ECONOMY">Economy (smallest compliant sizes)</option>
+          <option value="STANDARD">Standard</option>
+          <option value="PREMIUM">Premium (generous room sizes)</option>
+        </select>
+      </div>
+
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4">
+        <label for="adv-privacy" class="block text-sm font-medium text-text">Privacy</label>
+        <select
+          id="adv-privacy"
+          name="privacy"
+          class="mt-2 h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+          [ngModel]="form().privacy"
+          (ngModelChange)="set('privacy', $event)"
+        >
+          <option value="STANDARD">Standard</option>
+          <option value="HIGH">High (bedrooms away from living spaces)</option>
+        </select>
+      </div>
+
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4">
+        <label for="adv-light" class="block text-sm font-medium text-text">Natural light</label>
+        <select
+          id="adv-light"
+          name="light"
+          class="mt-2 h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+          [ngModel]="form().naturalLight"
+          (ngModelChange)="set('naturalLight', $event)"
+        >
+          <option value="STANDARD">Standard</option>
+          <option value="HIGH">High (courtyards, dual aspect)</option>
+        </select>
+      </div>
+
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4">
+        <label for="adv-area" class="block text-sm font-medium text-text">
+          Target building area (m²)
+        </label>
+        <div class="mt-2 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+          <input
+            id="adv-area"
+            name="area"
+            type="number"
+            min="20"
+            max="2000"
+            placeholder="e.g. 160"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-subtle"
+            [ngModel]="form().targetBuildingAreaM2"
+            (ngModelChange)="set('targetBuildingAreaM2', $event ? +$event : null)"
+          />
+          <select
+            name="areaPriority"
+            aria-label="Target area priority"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+            [ngModel]="form().targetAreaPriority"
+            (ngModelChange)="set('targetAreaPriority', $event)"
+          >
+            <option value="PREFERRED">Preferred</option>
+            <option value="MANDATORY">Mandatory</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4">
+        <label for="adv-ensuite" class="block text-sm font-medium text-text">
+          Bedrooms with an attached bathroom
+        </label>
+        <div class="mt-2 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+          <input
+            id="adv-ensuite"
+            name="ensuite"
+            type="number"
+            min="0"
+            max="10"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+            [ngModel]="form().ensuiteBedrooms"
+            (ngModelChange)="set('ensuiteBedrooms', +$event)"
+          />
+          <select
+            name="ensuitePriority"
+            aria-label="En-suite priority"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+            [ngModel]="form().ensuitePriority"
+            (ngModelChange)="set('ensuitePriority', $event)"
+          >
+            <option value="PREFERRED">Preferred</option>
+            <option value="MANDATORY">Mandatory</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-border bg-bg-deep/40 p-4 md:col-span-2">
+        <label for="adv-parking" class="block text-sm font-medium text-text">Parking spaces</label>
+        <div class="mt-2 grid max-w-md grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+          <input
+            id="adv-parking"
+            name="parking"
+            type="number"
+            min="0"
+            max="10"
+            placeholder="e.g. 1"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-subtle"
+            [ngModel]="form().parkingSpaces"
+            (ngModelChange)="
+              set('parkingSpaces', $event === '' || $event === null ? null : +$event)
+            "
+          />
+          <select
+            name="parkingPriority"
+            aria-label="Parking priority"
+            class="h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+            [ngModel]="form().parkingPriority"
+            (ngModelChange)="set('parkingPriority', $event)"
+          >
+            <option value="PREFERRED">Preferred</option>
+            <option value="MANDATORY">Mandatory</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="rounded-xl border border-border bg-bg-deep/40 p-4 md:col-span-2">
+        <legend class="px-1 text-sm font-semibold text-text">Accessibility</legend>
+        <div class="mt-2 space-y-3">
+          <label class="flex cursor-pointer items-start gap-3 text-sm text-text">
+            <input
+              type="checkbox"
+              name="gfb"
+              class="mt-0.5 size-4 shrink-0 accent-accent"
+              [ngModel]="form().groundFloorBedroom"
+              (ngModelChange)="set('groundFloorBedroom', $event)"
+            />
+            <span>Bedroom and bathroom on the ground floor</span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-3 text-sm text-text">
+            <input
+              type="checkbox"
+              name="sfe"
+              class="mt-0.5 size-4 shrink-0 accent-accent"
+              [ngModel]="form().stepFreeEntrance"
+              (ngModelChange)="set('stepFreeEntrance', $event)"
+            />
+            <span>Step-free entrance (requires professional ramp design)</span>
+          </label>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="adv-door" class="block text-xs font-medium text-muted">
+              Minimum door width (m)
+            </label>
+            <input
+              id="adv-door"
+              name="door"
+              type="number"
+              min="0.7"
+              max="1.5"
+              step="0.05"
+              placeholder="e.g. 0.90"
+              class="mt-1.5 h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-subtle"
+              [ngModel]="form().minDoorWidthM"
+              (ngModelChange)="set('minDoorWidthM', $event ? +$event : null)"
+            />
+          </div>
+          <div>
+            <label for="adv-acc-prio" class="block text-xs font-medium text-muted">
+              Accessibility priority
+            </label>
+            <select
+              id="adv-acc-prio"
+              name="accPriority"
+              aria-label="Accessibility priority"
+              class="mt-1.5 h-11 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-text"
+              [ngModel]="form().accessibilityPriority"
+              (ngModelChange)="set('accessibilityPriority', $event)"
+            >
+              <option value="PREFERRED">Preferred</option>
+              <option value="MANDATORY">Mandatory</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 md:col-span-2">
+        <button bmButton variant="secondary" type="submit" [loading]="saving()">
+          Check and save preferences
+        </button>
+      </div>
+    </form>
+  }
+
   @if (error()) {
-    <p class="mt-4" role="alert">{{ error() }}</p>
+    <p
+      class="mt-4 rounded-lg border border-danger/50 bg-danger/10 p-3 text-sm text-text"
+      role="alert"
+    >
+      {{ error() }}
+    </p>
   }
   @if (result(); as r) {
-    <div class="mt-4" role="status">
-      <p>
-        <strong>{{
+    <div class="mt-4 rounded-lg border border-border bg-bg-deep/50 p-4 text-sm" role="status">
+      <p class="font-semibold text-text">
+        {{
           r.valid
             ? 'Saved as revision ' + r.revision
             : 'Saved, but there are blocking conflicts (revision ' + r.revision + ')'
-        }}</strong>
+        }}
       </p>
-      <ul>
+      <ul class="mt-2 space-y-1 text-muted">
         @for (c of r.conflicts; track $index) {
           <li>{{ c.severity === 'BLOCKING' ? 'Blocking' : 'Note' }}: {{ c.message }}</li>
         } @empty {
@@ -167,4 +276,4 @@
       </ul>
     </div>
   }
-</section>
+</details>

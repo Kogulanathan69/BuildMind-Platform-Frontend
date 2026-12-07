@@ -1,7 +1,7 @@
 import { V3Api } from './plans/v3/v3-api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TEST_ENV } from '../../../testing/core-test-providers';
 import { AppError } from '../../core/api/app-error';
@@ -49,6 +49,7 @@ describe('customer planning prerequisite states', () => {
       getRequirementsCatalogue: () => of(catalogue),
       getRequirements: () => of(null),
       saveRequirements: vi.fn(),
+      capacity: () => NEVER,
     };
     TestBed.configureTestingModule({
       providers: [
@@ -71,6 +72,71 @@ describe('customer planning prerequisite states', () => {
     expect(fixture.nativeElement.textContent).toContain('Create the first requirements revision');
     expect(fixture.nativeElement.textContent).toContain('Bedroom');
     expect(api.saveRequirements).not.toHaveBeenCalled();
+  });
+
+  describe('saved layout recovery', () => {
+    const summary = (jobId: string, land: string, req: string) => ({
+      jobId,
+      status: 'Completed',
+      outcome: 'Succeeded',
+      algorithmVersion: 'buildmind/3',
+      landRevisionId: land,
+      requirementsRevisionId: req,
+      createdAtUtc: '2026-12-06T10:00:00Z',
+    });
+    async function open(jobs: unknown[]) {
+      const api = {
+        getLand: () => of({ landRevisionId: 'L2', areaM2: 400, edgeCount: 4 }),
+        getRequirements: () => of({ revisionId: 'R2', groundFloorRooms: [], floorCount: 1 }),
+        listGenerationJobs: () => of(jobs),
+        getGeneration: vi.fn((_p: string, jobId: string) =>
+          of({ jobId, algorithmVersion: 'buildmind/3', candidates: [] }),
+        ),
+        startGeneration: vi.fn(),
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          { provide: BUILD_ENV, useValue: TEST_ENV },
+          { provide: CustomerApi, useValue: api },
+          {
+            provide: V3Api,
+            useValue: {
+              envelope: () => notFound(),
+              generationOutcome: () => notFound(),
+              alternatives: () => notFound(),
+              comparison: () => notFound(),
+            },
+          },
+        ],
+      });
+      const fixture = TestBed.createComponent(GenerationPage);
+      fixture.componentRef.setInput('id', 'project-1');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return {
+        api,
+        page: fixture.componentInstance as unknown as { job(): { jobId: string } | null },
+      };
+    }
+
+    it('shows the newest run made from the current land and requirements again, without regenerating', async () => {
+      const { api, page } = await open([
+        summary('stale', 'L1', 'R2'),
+        summary('current', 'L2', 'R2'),
+        summary('older-current', 'L2', 'R2'),
+      ]);
+      expect(api.getGeneration).toHaveBeenCalledWith('project-1', 'current');
+      expect(page.job()?.jobId).toBe('current');
+      expect(api.startGeneration).not.toHaveBeenCalled();
+    });
+
+    it('leaves a run made from outdated land or requirements for a fresh generation', async () => {
+      const { api, page } = await open([summary('stale', 'L1', 'R2')]);
+      expect(api.getGeneration).not.toHaveBeenCalled();
+      expect(page.job()).toBeNull();
+    });
   });
 
   it('identifies each missing generation prerequisite without requesting layout generation', async () => {

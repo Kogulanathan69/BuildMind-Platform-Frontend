@@ -1,52 +1,178 @@
-<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-<header class="mt-5 border-b border-border pb-6">
-  <h1 class="bm-display bm-display-lg">Architect review</h1>
-  <p class="mt-2 max-w-3xl text-muted">
-    Review verified architect recipients and track consented professional-review requests.
-  </p>
+<header
+  class="bm-workspace-banner flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3"
+>
+  <div>
+    <p class="text-xs font-semibold tracking-widest text-accent uppercase">Professional guidance</p>
+    <h1 class="mt-1 text-2xl font-semibold text-text">Architect review</h1>
+    <p class="mt-1 text-sm text-muted">
+      Select a verified architect, record explicit consent and track revision feedback.
+    </p>
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <bm-ai-agent />
+    <a
+      [routerLink]="['/app/projects', id()]"
+      class="rounded-pill border border-border px-3 py-1.5 text-sm"
+      >Back to project</a
+    >
+  </div>
 </header>
 @if (loading()) {
   <div class="mt-8"><bm-skeleton height="20rem" /></div>
 } @else if (error(); as failure) {
   <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else {
-  <div class="mt-8 grid gap-10 lg:grid-cols-2">
-    <section>
-      <h2 class="bm-display bm-display-md">Verified directory</h2>
-      <div class="mt-5 divide-y divide-border border-y border-border">
+  <div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
+    <section class="rounded-xl border border-border bg-surface p-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-semibold text-text">Verified architects directory</h2>
+        <span
+          class="shrink-0 rounded-pill border border-border px-2 py-0.5 text-xs whitespace-nowrap text-muted"
+          >Verified only</span
+        >
+      </div>
+      <fieldset class="mt-3 grid gap-2">
+        <legend class="sr-only">Choose an architect</legend>
         @for (architect of architects(); track architect.recipientId) {
-          <article class="py-4">
-            <p class="font-medium text-text">{{ architect.displayName }}</p>
-            <p class="mt-1 text-sm text-muted">{{ architect.verificationStatus }}</p>
-          </article>
+          <label
+            class="flex cursor-pointer items-center gap-3 rounded-lg border bg-bg-deep/60 p-3"
+            [class.border-accent]="architectId() === architect.recipientId"
+            [class.border-border]="architectId() !== architect.recipientId"
+          >
+            <input
+              type="radio"
+              name="architect"
+              [value]="architect.recipientId"
+              [checked]="architectId() === architect.recipientId"
+              (change)="architectId.set(architect.recipientId)"
+            />
+            <span class="min-w-0">
+              <span class="block font-medium break-words text-text">{{
+                architect.displayName
+              }}</span>
+              <span class="block text-sm text-muted">{{
+                label(architect.verificationStatus)
+              }}</span>
+            </span>
+          </label>
         } @empty {
           <p class="py-5 text-sm text-muted">No architects are currently listed.</p>
         }
-      </div>
-    </section>
-    <section class="lg:border-l lg:border-border lg:pl-8">
-      <h2 class="bm-display bm-display-md">Review requests</h2>
-      <div class="mt-5 divide-y divide-border border-y border-border">
-        @for (request of requests(); track request.requestId) {
-          <article class="py-4">
-            <div class="flex justify-between gap-4">
-              <p class="font-medium text-text">{{ request.status }}</p>
-              <span class="text-sm text-muted">{{ request.delivery }}</span>
-            </div>
-            <p class="mt-1 text-sm text-muted">
-              Policy {{ request.policyVersion }} · explicit consent recorded
-              {{ request.consentedAtUtc }}
-            </p>
-          </article>
-        } @empty {
-          <p class="py-5 text-sm text-muted">No architect review has been requested.</p>
-        }
-      </div>
-      <p class="mt-6 text-sm text-muted">
-        A new request requires an authoritative current policy version, a ready report and explicit
-        consent. The backend exposes no policy-discovery operation, so this client will not guess or
-        hard-code a version.
+      </fieldset>
+      <p class="mt-3 rounded-lg border border-accent/40 p-3 text-sm text-muted">
+        <strong class="text-accent">Consent boundary:</strong> only the selected plan revision and
+        its drawing package are shared, and only after you confirm consent. Comments are not a
+        professional approval.
       </p>
     </section>
+    <div class="grid min-w-0 gap-4">
+      <section class="rounded-xl border border-border bg-surface p-4">
+        <h2 class="font-semibold text-text">Request revision review</h2>
+        @if (packages() === null) {
+          <p class="mt-3 text-sm text-muted">Revision reviews are not available right now.</p>
+        } @else if (!selectedPackage()) {
+          <p class="mt-3 text-sm text-muted">
+            Generate a drawing package for a plan revision in Design Studio first.
+            <a [routerLink]="['/app/projects', id(), 'generation']" class="text-accent underline"
+              >Open layouts</a
+            >
+          </p>
+        } @else {
+          <form class="mt-3 grid gap-3 text-sm" (submit)="submit($event)">
+            <label class="grid gap-1 text-muted"
+              >Plan revision
+              <select
+                class="w-full rounded-lg border border-border bg-bg-deep p-2 text-text"
+                (change)="packageId.set($any($event.target).value)"
+              >
+                @for (p of packages(); track p.id) {
+                  <option [value]="p.id" [selected]="p.id === selectedPackage()?.id">
+                    Revision {{ p.revision }} · plan {{ p.planId?.slice(0, 8) }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="grid gap-1 text-muted"
+              >Review notes (optional)
+              <textarea
+                class="min-h-16 w-full rounded-lg border border-border bg-bg-deep p-2 text-text"
+                maxlength="2000"
+                [value]="note()"
+                (input)="note.set($any($event.target).value)"
+              ></textarea>
+            </label>
+            <label class="flex items-start gap-2 rounded-lg border border-border p-3 text-muted">
+              <input
+                type="checkbox"
+                [checked]="consent()"
+                (change)="consent.set($any($event.target).checked)"
+              />
+              <span
+                >I explicitly consent to share this revision and its drawing package with the
+                selected architect (policy {{ policyVersion }}).</span
+              >
+            </label>
+            @if (sendError()) {
+              <p class="text-danger" role="alert">{{ sendError() }}</p>
+            }
+            <button
+              type="submit"
+              class="justify-self-end rounded-pill bg-accent px-4 py-2 font-semibold text-on-accent disabled:opacity-50"
+              [disabled]="!canSubmit()"
+            >
+              Submit review request
+            </button>
+          </form>
+        }
+      </section>
+      <section class="rounded-xl border border-border bg-surface p-4">
+        <h2 class="font-semibold text-text">Review history</h2>
+        <div class="mt-3 grid gap-2">
+          @for (review of reviews() ?? []; track review.id) {
+            <article class="rounded-lg border border-border bg-bg-deep/60 p-3">
+              <div class="flex flex-wrap justify-between gap-2">
+                <p class="font-medium text-text">Revision {{ review.revision }} review</p>
+                <span class="rounded-pill border border-border px-2 py-0.5 text-xs text-muted">{{
+                  label(review.state)
+                }}</span>
+              </div>
+              @for (entry of review.entries; track entry.id) {
+                <p class="mt-1 text-sm break-words text-muted">
+                  {{ label(entry.role) }}: {{ entry.text }}
+                </p>
+              }
+            </article>
+          } @empty {
+            <p class="text-sm text-muted">
+              {{
+                reviews() === null
+                  ? 'Revision history is unavailable.'
+                  : 'No revision has been shared yet.'
+              }}
+            </p>
+          }
+        </div>
+        <h3 class="mt-5 text-sm font-semibold text-text">Report sharing requests</h3>
+        <div class="mt-2 grid gap-2">
+          @for (request of requests(); track request.requestId) {
+            <article class="rounded-lg border border-border bg-bg-deep/60 p-3">
+              <p class="font-medium text-text">{{ request.status }}</p>
+              <p class="mt-1 text-sm text-muted">
+                Policy {{ request.policyVersion }} · explicit consent recorded
+                {{ request.consentedAtUtc | date: 'medium' }}
+              </p>
+              <p class="mt-1 text-sm text-muted">{{ request.delivery }}</p>
+            </article>
+          } @empty {
+            <p class="text-sm text-muted">No architect review has been requested.</p>
+          }
+        </div>
+        <p class="mt-3 text-xs text-muted">
+          A new report-sharing request needs an authoritative current policy version. The backend
+          exposes no policy-discovery operation, so this client will not guess or hard-code a
+          version; use the revision review above.
+        </p>
+      </section>
+    </div>
   </div>
 }

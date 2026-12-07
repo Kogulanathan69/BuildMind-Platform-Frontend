@@ -105,6 +105,28 @@ const CONTEXTS: readonly (AssistantContext & { match: RegExp })[] = [
     ],
   },
   {
+    key: 'completion',
+    match: /^\/app\/projects\/[^/]+\/completion/,
+    screen: 'Project summary',
+    guide:
+      'This page brings your project together: the confirmed floor plan, key project facts and the status of each deliverable. Open a deliverable to finish or review it. The package is preliminary planning output, not certified construction drawings or council approval.',
+    suggestions: [
+      'What does a BuildMind preliminary report include?',
+      'How do architect review requests work?',
+    ],
+  },
+  {
+    key: 'gallery',
+    match: /^\/app\/projects\/[^/]+\/gallery/,
+    screen: 'Project gallery',
+    guide:
+      'Browse your project drawings and the illustrative references, using the filters to switch between them. Reference images are design mood studies, not generated from your floor plan. Drawings are preliminary and are not approved building drawings.',
+    suggestions: [
+      'How do I download a PDF report?',
+      'What does a BuildMind preliminary report include?',
+    ],
+  },
+  {
     key: 'project',
     match: /^\/app\/projects\/[^/]+$/,
     screen: 'Project planning studio',
@@ -156,4 +178,26 @@ export function assistantContextFor(url: string): AssistantContext {
     guide: found.guide,
     suggestions: found.suggestions,
   };
+}
+
+/** Planning-area labels exactly as the approved corpus names them. */
+const CORPUS_AREAS: readonly { readonly match: RegExp; readonly label: string }[] = [
+  { match: /colombo/i, label: 'Colombo Municipal Council planning area' },
+  { match: /maharagama/i, label: 'Maharagama Urban Council planning area' },
+];
+
+/**
+ * The planning area for regulation questions, taken from the saved land location of the project the
+ * customer has open. A place the corpus covers maps to its exact label; any other place is passed as
+ * typed so the server answers that the approved documents do not cover it. Nothing is guessed.
+ */
+export function projectPlanningArea(localityName: string | null | undefined): string | null {
+  const name = (localityName ?? '').trim();
+  if (!name) return null;
+  return CORPUS_AREAS.find((a) => a.match.test(name))?.label ?? name.slice(0, 200);
+}
+
+/** The project id in a customer project URL, or null on any other screen. */
+export function projectIdOf(url: string): string | null {
+  return /^\/app\/projects\/([0-9a-f-]{36})(?:[/?#]|$)/i.exec(url)?.[1] ?? null;
 }

@@ -10,54 +10,6 @@ import {
   SEARCH_MIN_CHARS,
 } from './gis-provider';
 
-/**
- * Google Maps: prepared, deliberately inert. Google Maps is ON HOLD, so this provider is never selectable, loads
- * no script, asks for no credential and bills nothing. It exists so the seam is real — when the hold is lifted,
- * only the bodies below and the runtime-config enum change.
- */
-export class GoogleMapsGisProvider implements GisProvider {
-  readonly id = 'google';
-  readonly label = 'Google Maps (on hold)';
-  /** Declared empty on purpose: capability detection must report what the build can do today, not one day. */
-  readonly capabilities: ReadonlySet<GisCapability> = new Set<GisCapability>();
-
-  availability(): GisAvailability {
-    return 'ON_HOLD';
-  }
-
-  styles(): MapStyles {
-    return { satellite: null, streets: '' };
-  }
-
-  renderToken(): string | null {
-    return null;
-  }
-
-  private refuse(): never {
-    throw new GisError(
-      'ON_HOLD',
-      'Google Maps is on hold for BuildMind and is not activated.',
-      this.id,
-    );
-  }
-
-  async suggest(): Promise<PlaceSuggestion[]> {
-    this.refuse();
-  }
-  async retrieve(): Promise<PlaceResult | null> {
-    this.refuse();
-  }
-  async geocode(): Promise<PlaceResult | null> {
-    this.refuse();
-  }
-  async reverseGeocode(): Promise<PlaceResult | null> {
-    this.refuse();
-  }
-  endSession(): void {
-    // Nothing is open.
-  }
-}
-
 export interface TestPlace extends PlaceSuggestion {
   readonly point: LngLat;
 }

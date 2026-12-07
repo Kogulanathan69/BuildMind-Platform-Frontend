@@ -12,7 +12,9 @@ import {
   PlaceSuggestion,
 } from './gis-provider';
 import { MapboxGisProvider } from './mapbox-provider';
-import { GoogleMapsGisProvider, NoGisProvider, TestGisProvider } from './other-providers';
+import { NoGisProvider, TestGisProvider } from './other-providers';
+import { GOOGLE_MAPS_LOADER } from './google-loader';
+import { GoogleMapsGisProvider } from './google-provider';
 import { GIS_FETCH } from './gis-fetch.token';
 
 /** What the application may rely on right now. Asked, never assumed. */
@@ -42,6 +44,7 @@ export class GisService {
   private readonly env = inject(BUILD_ENV);
   private readonly config = inject(RuntimeConfigService);
   private readonly doFetch = inject(GIS_FETCH);
+  private readonly loadGoogle = inject(GOOGLE_MAPS_LOADER);
   private readonly degraded = signal<string | null>(null);
 
   readonly provider = computed<GisProvider>(() => this.select());
@@ -71,7 +74,9 @@ export class GisService {
       case 'test':
         return new TestGisProvider();
       case 'google':
-        return new GoogleMapsGisProvider();
+        return map.googleApiKey
+          ? new GoogleMapsGisProvider(map.googleApiKey, map.googleMapId ?? '', this.loadGoogle)
+          : new NoGisProvider();
       default:
         return this.env.useMocks ? new TestGisProvider() : new NoGisProvider();
     }

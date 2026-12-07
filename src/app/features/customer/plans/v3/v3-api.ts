@@ -127,6 +127,8 @@ export type ArtifactFile = z.infer<typeof artifactSchema>;
 
 export const artifactJobSchema = z.object({
   id: z.string(),
+  projectId: z.optional(z.string()),
+  planId: z.optional(z.string()),
   revision: z.number(),
   geometryHash: z.string(),
   kinds: z.array(z.string()),
@@ -153,6 +155,24 @@ export const requirementsSaveSchema = z.object({
   createdAtUtc: z.string(),
 });
 export type RequirementsSave = z.infer<typeof requirementsSaveSchema>;
+
+/** A persisted bm-requirements/3.0 revision; its latest value drives V3 generation. */
+export const requirementsRevisionSchema = z.object({
+  revision: z.number(),
+  payloadSha256: z.string(),
+  valid: z.boolean(),
+  conflicts: z.array(
+    z.object({
+      code: z.string(),
+      severity: z.string(),
+      message: z.string(),
+      refs: z.array(z.string()),
+    }),
+  ),
+  createdAtUtc: z.string(),
+  requirements: z.looseObject({ schemaVersion: z.string() }),
+});
+export type RequirementsRevision = z.infer<typeof requirementsRevisionSchema>;
 
 /** captain-regulation-validation/3: one row per rule check, bound to the revision's integrity hash. */
 export const evidenceSchema = z.looseObject({
@@ -223,11 +243,16 @@ export const envelopeViewSchema = z.object({
     status: z.string(),
     landAreaM2: z.nullish(z.number()),
     buildableAreaM2: z.nullish(z.number()),
+    envelopeAreaM2: z.nullish(z.number()),
     maxFootprintM2: z.nullish(z.number()),
     maxGrossFloorAreaM2: z.nullish(z.number()),
     maxFloors: z.nullish(z.number()),
     syntheticEvidence: z.nullish(z.boolean()),
-    diagnostics: z.optional(z.array(z.string())),
+    diagnostics: z.optional(
+      z.array(
+        z.union([z.string(), z.looseObject({ code: z.string(), message: z.optional(z.string()) })]),
+      ),
+    ),
     evidence: z.optional(z.array(z.looseObject({ category: z.string(), status: z.string() }))),
     layers: envelopeLayersSchema,
   }),
@@ -303,6 +328,9 @@ export const REVIEW_STATES = [
   'NO_FURTHER_COMMENTS',
   'WITHDRAWN',
 ] as const;
+/** The sharing policy text version a customer acknowledges for an exact-revision architect review. */
+export const V3_REVIEW_POLICY = 'architect-share-v3-2026-12';
+
 export const reviewSchema = z.looseObject({
   id: z.string(),
   projectId: z.string(),
@@ -472,6 +500,14 @@ export class V3Api {
     });
   }
 
+  drawingPackages(projectId: string): Observable<ArtifactJob[]> {
+    return this.api.get(
+      `api/v1/v3/projects/${enc(projectId)}/drawing-packages`,
+      z.array(artifactJobSchema),
+      { contractId: CUSTOMER_CONTRACTS.v3DrawingPackages.id },
+    );
+  }
+
   cancel(jobId: string): Observable<ArtifactJob> {
     return this.api.post(`api/v1/v3/artifact-jobs/${enc(jobId)}/cancel`, {}, artifactJobSchema, {
       contractId: CUSTOMER_CONTRACTS.v3ArtifactCancel.id,
@@ -605,6 +641,14 @@ export class V3Api {
       { expectedRevision, requirements, rooms, floorCount },
       requirementsSaveSchema,
       { contractId: CUSTOMER_CONTRACTS.v3RequirementsSave.id },
+    );
+  }
+
+  listRequirements(projectId: string): Observable<RequirementsRevision[]> {
+    return this.api.get(
+      `api/v1/v3/projects/${enc(projectId)}/requirements`,
+      z.array(requirementsRevisionSchema),
+      { contractId: CUSTOMER_CONTRACTS.v3RequirementsList.id },
     );
   }
 }

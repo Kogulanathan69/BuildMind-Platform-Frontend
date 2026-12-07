@@ -346,3 +346,43 @@ export function recommendedAction(
   };
   return ACTIONS[byStep[step.key]] ?? null;
 }
+
+/** The six studio stages shown in the project sidebar, derived from the same milestones. */
+export interface StudioStage {
+  readonly number: string;
+  readonly label: string;
+  readonly segment: string;
+  readonly done: boolean;
+  readonly current: boolean;
+}
+
+const STUDIO_STAGES: readonly { label: string; segment: string; milestone: string | null }[] = [
+  { label: 'Overview', segment: '', milestone: null },
+  { label: 'Land', segment: 'land', milestone: 'LAND_CONFIRMED' },
+  { label: 'Needs', segment: 'requirements', milestone: 'REQUIREMENTS_COMPLETED' },
+  { label: 'Layouts', segment: 'generation', milestone: 'PLAN_GENERATED' },
+  { label: 'Studio', segment: 'generation', milestone: 'PLAN_CONFIRMED' },
+  { label: 'Reports', segment: 'reports', milestone: 'REPORT_READY' },
+];
+
+export function studioStages(lifecycle: ProjectLifecycle | null): {
+  readonly stages: readonly StudioStage[];
+  /** The first unfinished stage, or the last one when all are done. */
+  readonly stage: number;
+} {
+  const satisfied = new Set(
+    (lifecycle?.milestones ?? []).filter((m) => m.satisfied).map((m) => m.code),
+  );
+  const done = STUDIO_STAGES.map((s) => s.milestone === null || satisfied.has(s.milestone));
+  const open = done.indexOf(false);
+  return {
+    stages: STUDIO_STAGES.map((s, i) => ({
+      number: `0${i + 1}`,
+      label: s.label,
+      segment: s.segment,
+      done: done[i]!,
+      current: i === open,
+    })),
+    stage: open < 0 ? STUDIO_STAGES.length : open + 1,
+  };
+}

@@ -60,8 +60,8 @@ describe('CustomerLayout', () => {
   it('shows the main nav and a neutral account label when no user is known', async () => {
     const { el } = await render(CustomerLayout);
     const navText = el.querySelector('nav[aria-label="Main"]')?.textContent ?? '';
-    expect(navText).toContain('Overview');
-    expect(navText).toContain('My projects');
+    expect(navText).toContain('Dashboard');
+    expect(navText).toContain('My Projects');
     expect(navText).not.toContain('Saved Ideas');
     expect(el.querySelector('bm-account-menu')?.textContent).toContain('Account');
   });
@@ -85,9 +85,8 @@ describe('AdminLayout', () => {
     const links = el.querySelectorAll('aside nav a');
     const expected = ADMIN_NAV.reduce((n, g) => n + g.items.length, 0);
     expect(links).toHaveLength(expected);
-    // Dashboard, 3 people lists, tasks, 5 monitoring kinds and the audit log. More entries are
-    // added as their pages are built.
-    expect(expected).toBe(16);
+    // Dashboard, 4 people/roles lists, tasks/proposals, 6 monitoring/AI views, V3 rules, system health, and audit log.
+    expect(expected).toBe(20);
     expect(el.textContent).toContain('Admin');
     expect(el.textContent).toContain('Auditor');
   });

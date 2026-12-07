@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { AppError } from '../../../core/api/app-error';
 import { RuntimeConfigService } from '../../../core/config/runtime-config.service';
 import { Button } from '../../../shared/ui/button/button';
@@ -27,10 +29,12 @@ import {
   isInSriLanka,
   locationErrorMessage,
   locationProblems,
+  reapplyEdgeRoles,
   roundCoordinate,
   savedPoint,
   userSelectedLocation,
 } from './land-location';
+import { GoogleLandMap } from './google-land-map';
 import { LandMap, MapView } from './land-map';
 import {
   GisError,
@@ -61,7 +65,7 @@ export const GEOLOCATION = new InjectionToken<Geolocation | null>('GEOLOCATION',
  */
 @Component({
   selector: 'bm-land-location-section',
-  imports: [FormsModule, Button, FormAlert, LandMap, Icon],
+  imports: [FormsModule, Button, FormAlert, LandMap, GoogleLandMap, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './land-location-section.html',
   styleUrl: './land-location-section.css',
@@ -72,6 +76,8 @@ export class LandLocationSection {
   readonly land = input<LandGeometry | null>(null);
   /** A location chosen earlier in this visit but not yet saved (no land revision yet). */
   readonly staged = input<StagedLocation | null>(null);
+  /** A place suggested from the survey's address. It only moves the pin; nothing is saved until the customer confirms. */
+  readonly suggestion = input<StagedLocation | null>(null);
   readonly saved = output<LandGeometry>();
   /**
    * Without a land revision the backend has nowhere to store a location on its own (PUT land needs a
@@ -80,6 +86,7 @@ export class LandLocationSection {
   readonly stage = output<StagedLocation>();
   readonly reload = output<void>();
   protected readonly mapView = signal<MapView>('satellite');
+  protected readonly suggested = signal(false);
 
   private readonly api = inject(CustomerApi);
   private readonly config = inject(RuntimeConfigService);
@@ -94,6 +101,8 @@ export class LandLocationSection {
   protected readonly mapToken = computed(() =>
     this.gis.supports('mapRendering') ? this.gis.provider().renderToken() : null,
   );
+  protected readonly googleMode = computed(() => this.gis.provider().id === 'google');
+  protected readonly googleMapId = computed(() => this.config.config().map.googleMapId ?? '');
   protected readonly current = computed(() => this.land()?.location ?? null);
 
   protected readonly pin = signal<LngLat | null>(null);
@@ -130,9 +139,14 @@ export class LandLocationSection {
     effect(() => {
       const land = this.land();
       const staged = this.staged();
+      const suggestion = this.suggestion();
       untracked(() => {
-        const point = land ? savedPoint(land) : (staged?.point ?? null);
-        this.locality.set(land?.location?.localityName ?? staged?.localityName ?? '');
+        const hint = !land?.location && !staged ? suggestion : null;
+        const point = land ? savedPoint(land) : (staged?.point ?? hint?.point ?? null);
+        this.locality.set(
+          land?.location?.localityName ?? staged?.localityName ?? hint?.localityName ?? '',
+        );
+        this.suggested.set(!!hint && !(land ? savedPoint(land) : staged?.point));
         this.showPin(point);
         this.lookAt.set(point);
         this.confirmed.set(false);
@@ -195,7 +209,10 @@ export class LandLocationSection {
       this.suggestions.set([]);
       return;
     }
-    this.timer = setTimeout(() => void this.runSuggest(q), SEARCH_DEBOUNCE_MS);
+    this.timer = setTimeout(
+      () => void this.runSuggest(q),
+      this.gis.provider().searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
+    );
   }
 
   private async runSuggest(q: string): Promise<void> {
@@ -227,7 +244,9 @@ export class LandLocationSection {
         return;
       }
       this.lookAt.set(place.point);
-      if (!this.locality().trim()) this.locality.set(place.name.slice(0, LOCALITY_MAX));
+      // Google's terms do not allow its place names to be stored, so the customer types the area.
+      if (!this.googleMode() && !this.locality().trim())
+        this.locality.set(place.name.slice(0, LOCALITY_MAX));
       this.searchMessage.set(`Map moved to ${place.name}. Now place the pin on your land.`);
     } catch (error) {
       this.searchMessage.set(this.gisMessage(error));
@@ -280,12 +299,29 @@ export class LandLocationSection {
     this.saveError.set(null);
     this.conflict.set(false);
     this.savedNote.set(null);
+    const projectId = this.projectId();
     this.api
-      .replaceLand(this.projectId(), land.exterior, land.landRevisionId, {
-        ...carryOver(land),
-        location: userSelectedLocation(this.locality(), point),
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .getLandEdges(projectId)
+      .pipe(
+        catchError(() => of([])),
+        switchMap((before) =>
+          this.api
+            .replaceLand(projectId, land.exterior, land.landRevisionId, {
+              ...carryOver(land),
+              // Only the pin changes here, so the boundary keeps how its scale was established.
+              ...(land.measurementBasis ? { measurementBasis: land.measurementBasis } : {}),
+              location: userSelectedLocation(this.locality(), point),
+            })
+            .pipe(
+              switchMap((saved) =>
+                reapplyEdgeRoles(this.api, projectId, before, saved.landRevisionId).pipe(
+                  map(() => saved),
+                ),
+              ),
+            ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (value) => {
           this.saving.set(false);

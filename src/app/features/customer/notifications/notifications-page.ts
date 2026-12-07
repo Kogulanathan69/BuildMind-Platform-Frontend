@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AppError } from '../../../core/api/app-error';
@@ -7,10 +15,11 @@ import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { CustomerApi, CustomerNotification } from '../customer-api';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 @Component({
   selector: 'bm-notifications-page',
-  imports: [RouterLink, Button, FormAlert, Skeleton, ErrorState],
+  imports: [AiAgentButton, DatePipe, RouterLink, Button, FormAlert, Skeleton, ErrorState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notifications-page.html',
   styleUrl: './notifications-page.css',
@@ -23,9 +32,14 @@ export class NotificationsPage {
   protected readonly error = signal<AppError | null>(null);
   protected readonly markingAll = signal(false);
   protected readonly emailEnabled = signal(false);
+  protected readonly preferenceLoaded = signal(false);
   protected readonly savingPreference = signal(false);
   protected readonly preferenceError = signal<string | null>(null);
   protected readonly isUnread = (item: CustomerNotification): boolean => !item.readAtUtc;
+  protected readonly unreadOnly = signal(false);
+  protected readonly visibleItems = computed(() =>
+    this.unreadOnly() ? this.items().filter(this.isUnread) : this.items(),
+  );
 
   constructor() {
     queueMicrotask(() => this.load());
@@ -51,7 +65,10 @@ export class NotificationsPage {
       .getNotificationPreferences()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (value) => this.emailEnabled.set(value.emailEnabled),
+        next: (value) => {
+          this.emailEnabled.set(value.emailEnabled);
+          this.preferenceLoaded.set(true);
+        },
         error: (error: AppError) => this.preferenceError.set(error.message),
       });
   }
@@ -92,7 +109,8 @@ export class NotificationsPage {
   }
 
   protected setEmailPreference(event: Event): void {
-    const enabled = (event.target as HTMLInputElement).checked;
+    const control = event.target as HTMLInputElement;
+    const enabled = control.checked;
     this.savingPreference.set(true);
     this.preferenceError.set(null);
     this.api
@@ -104,6 +122,7 @@ export class NotificationsPage {
           this.savingPreference.set(false);
         },
         error: (error: AppError) => {
+          control.checked = this.emailEnabled();
           this.preferenceError.set(error.message);
           this.savingPreference.set(false);
         },

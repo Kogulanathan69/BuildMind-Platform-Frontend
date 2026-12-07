@@ -1,4 +1,12 @@
-import { pan, sanitizeSheet, setLayerVisible, sheetLayers, zoomAt } from './svg-sheet';
+import {
+  pan,
+  primarySheetIndex,
+  sanitizeSheet,
+  sheetTitle,
+  setLayerVisible,
+  sheetLayers,
+  zoomAt,
+} from './svg-sheet';
 
 const SHEET = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" onload="alert(1)">
 <script>alert(2)</script><foreignObject><div>x</div></foreignObject>
@@ -44,5 +52,25 @@ describe('svg sheet helpers', () => {
     expect(zoomAt(full, full, 1000, 0, 0).w).toBeCloseTo(21);
     expect(zoomAt(full, full, 0.1, 0, 0).w).toBeCloseTo(420);
     expect(pan(z, 10, -5)).toEqual({ ...z, x: z.x + 10, y: z.y - 5 });
+  });
+});
+
+describe('sheetTitle', () => {
+  it('reads the sheet number and name written by the drawing engine', () => {
+    const sheet = sanitizeSheet(
+      '<svg xmlns="http://www.w3.org/2000/svg"><title>A-001 Ground floor plan</title></svg>',
+    )!;
+    expect(sheetTitle(sheet)).toBe('A-001 Ground floor plan');
+    expect(sheetTitle(sanitizeSheet('<svg xmlns="http://www.w3.org/2000/svg"/>')!)).toBeNull();
+  });
+});
+
+describe('primarySheetIndex', () => {
+  it('opens on the floor plan sheet, or the first sheet when there is none', () => {
+    expect(primarySheetIndex(['A-000 Cover', 'A-001 Site plan', 'A-002 Ground floor plan'])).toBe(
+      2,
+    );
+    expect(primarySheetIndex(['A-000 Cover', 'A-003 Elevations'])).toBe(0);
+    expect(primarySheetIndex([])).toBe(0);
   });
 });

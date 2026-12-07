@@ -13,6 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AppError } from '../../../core/api/app-error';
+import { areaBreakdown, formatArea } from '../../../shared/plan/architectural-drawing';
+import { boundsHeight, boundsWidth, roomBounds } from '../../../shared/plan/plan-geometry';
 import { Button } from '../../../shared/ui/button/button';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
@@ -26,6 +28,7 @@ import {
   ProjectPlan,
 } from '../customer-api';
 import { V3Studio } from './v3/v3-studio';
+import { StudioHeroHeader } from '../studio/studio-hero-header';
 import { PlanExports } from './plan-exports';
 import { Building3d } from './building-3d';
 import { PlanCanvas, PlanSelection } from './plan-canvas';
@@ -42,6 +45,7 @@ type EditStep = 'idle' | 'previewing' | 'review';
   imports: [
     PlanExports,
     V3Studio,
+    StudioHeroHeader,
     Building3d,
     FormsModule,
     RouterLink,
@@ -88,7 +92,39 @@ export class PlanPage {
   protected readonly editWarningsAcknowledged = signal(false);
   protected instruction = '';
 
-  protected readonly floor = computed(() => this.plan()?.geometry.floors[0]);
+  /** Which floor of a multi-storey plan is shown and edited (ground floor first). */
+  protected readonly level = signal(0);
+  protected readonly floors = computed(() => this.plan()?.geometry.floors ?? []);
+  protected readonly floor = computed(
+    () => this.floors().find((f) => f.level === this.level()) ?? this.floors()[0],
+  );
+  protected floorName(level: number): string {
+    return level === 0 ? 'Ground floor' : level === 1 ? 'First floor' : `Floor ${level + 1}`;
+  }
+  protected setLevel(level: number): void {
+    if (this.step() !== 'idle') return;
+    this.level.set(level);
+    this.selection.set(null);
+  }
+  protected previewFloor(geometry: ProjectPlan['geometry']) {
+    return geometry.floors.find((f) => f.level === this.level()) ?? geometry.floors[0];
+  }
+  protected readonly formatArea = formatArea;
+  protected readonly floorSummary = computed(() => {
+    const f = this.floor();
+    return f ? areaBreakdown(f) : null;
+  });
+  protected readonly selectedRoomStats = computed(() => {
+    const s = this.selection();
+    const f = this.floor();
+    if (!s || s.kind !== 'room' || !f) return null;
+    const room = f.rooms.find((r) => r.id === s.id);
+    if (!room) return null;
+    const b = roomBounds(room);
+    const w = boundsWidth(b);
+    const h = boundsHeight(b);
+    return { name: room.name, widthM: w, depthM: h, areaM2: w * h };
+  });
   protected readonly selectedLabel = computed(() => {
     const s = this.selection();
     const floor = this.floor();
@@ -144,7 +180,7 @@ export class PlanPage {
 
   private dropStaleSelection(plan: ProjectPlan): void {
     const s = this.selection();
-    const f = plan.geometry.floors[0];
+    const f = plan.geometry.floors.find((x) => x.level === this.level()) ?? plan.geometry.floors[0];
     if (!s || !f) return;
     const list = s.kind === 'room' ? f.rooms : s.kind === 'wall' ? f.walls : f.openings;
     if (!list.some((x) => x.id === s.id)) this.selection.set(null);
@@ -158,9 +194,10 @@ export class PlanPage {
    * Step 1: ask the planner to preview the change as a candidate. The plan on screen is not touched.
    * The request is checked against the edit contract before it is sent.
    */
-  protected submit(plan: ProjectPlan, intent: PlanIntent): void {
-    const floor = plan.geometry.floors[0];
-    if (!floor || this.step() !== 'idle') return;
+  protected submit(plan: ProjectPlan, intent: PlanIntent, retried = false): void {
+    const floor =
+      plan.geometry.floors.find((x) => x.level === this.level()) ?? plan.geometry.floors[0];
+    if (!floor || (!retried && this.step() !== 'idle')) return;
     this.step.set('previewing');
     this.failure.set(null);
     this.editWarningsAcknowledged.set(false);
@@ -180,6 +217,18 @@ export class PlanPage {
           );
         },
         error: (error: AppError) => {
+          // On connected architectural plans, moving/resizing a room with `reject` returns 422
+          // INVALID_DEPENDENCY_RESPONSE when a shared wall touches a neighbour. Retry once with
+          // server-validated `adjustAdjacent` so shared walls move cleanly without weakening checks.
+          if (
+            !retried &&
+            error.code === 'INVALID_DEPENDENCY_RESPONSE' &&
+            (intent.type === 'moveRoom' || intent.type === 'resizeRoom') &&
+            intent.neighborPolicy === 'reject'
+          ) {
+            this.submit(plan, { ...intent, neighborPolicy: 'adjustAdjacent' }, true);
+            return;
+          }
           this.step.set('idle');
           this.failure.set(editFailure(error));
           this.status.set('The change could not be previewed.');

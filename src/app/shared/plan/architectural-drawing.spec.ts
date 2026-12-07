@@ -179,3 +179,30 @@ describe('architectural drawing model', () => {
     expect(scaleBarLength(22)).toBe(5);
   });
 });
+
+describe('labels of non-rectangular rooms', () => {
+  it('stay inside the room instead of landing on a neighbour', () => {
+    // An L: a 1.2 m strip along the bottom and a 1.2 m strip up the right side.
+    const polygon = [
+      [0, 0],
+      [6, 0],
+      [6, 5],
+      [4.8, 5],
+      [4.8, 1.2],
+      [0, 1.2],
+      [0, 0],
+    ].map(([x, y]) => ({ x: x!, y: y! }));
+    const floor: PlanFloor = {
+      id: 'f',
+      level: 0,
+      rooms: [{ id: 'hall', name: 'Hallway', type: 'HALLWAY', polygon, wallIds: [] }],
+      walls: [],
+      openings: [],
+    };
+
+    const [label] = roomLabels(floor);
+
+    // Centre of the largest rectangle that fits inside the L: the bottom strip.
+    expect(label!.at).toEqual({ x: 3, y: 0.6 });
+  });
+});

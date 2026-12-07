@@ -127,6 +127,22 @@
           }
         </ul>
       }
+      <label for="bm-assistant-area" class="sr-only">Planning area (optional)</label>
+      <input
+        id="bm-assistant-area"
+        type="text"
+        name="area"
+        class="mb-2 w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text placeholder:text-muted focus:border-accent"
+        [attr.maxlength]="maxArea"
+        [placeholder]="
+          store.projectArea()
+            ? 'Using your project area: ' + store.projectArea() + ' (type to change)'
+            : 'Planning area (optional), for example Colombo Municipal Council planning area'
+        "
+        [ngModel]="store.jurisdiction()"
+        (ngModelChange)="store.jurisdiction.set($event)"
+        [disabled]="store.availability() === 'unavailable'"
+      />
       <form class="flex items-end gap-2" (submit)="$event.preventDefault(); send()">
         <label for="bm-assistant-input" class="sr-only">Ask BuildMind AI</label>
         <textarea
@@ -155,21 +171,9 @@
         </button>
       </form>
       <p class="mt-2 text-[0.7rem] leading-snug text-muted">
-        Only your question is sent. Answers are preliminary, never an approval. The assistant cannot
-        change your project.
+        Only your question and the planning area you type are sent. Answers are preliminary, never
+        an approval. The assistant cannot change your project.
       </p>
     </div>
   </section>
 }
-
-<button
-  #launcher
-  type="button"
-  class="bm-assistant-launcher fixed z-40 flex items-center gap-2 rounded-pill bg-accent text-on-accent shadow-card"
-  [class.is-open]="store.open()"
-  [attr.aria-expanded]="store.open()"
-  (click)="toggle()"
->
-  <bm-icon [name]="store.open() ? 'x' : 'sparkles'" [size]="22" />
-  <span class="max-sm:sr-only">{{ store.open() ? 'Close BuildMind AI' : 'Ask BuildMind AI' }}</span>
-</button>

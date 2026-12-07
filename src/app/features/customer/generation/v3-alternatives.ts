@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  model,
   output,
   signal,
   untracked,
@@ -13,12 +14,62 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
+import { PlanFloor } from '../../../shared/plan/plan-geometry';
 import { Button } from '../../../shared/ui/button/button';
+import { Icon } from '../../../shared/ui/icon/icon';
+import { PlanCanvas } from '../plans/plan-canvas';
 import { V3Alternative, V3Api, V3Comparison } from '../plans/v3/v3-api';
 
 interface Point {
   readonly x: number;
   readonly y: number;
+}
+
+/**
+ * Adapts a V3 engine floor (`geometryV3.floors[n]`) into a `PlanFloor` for `<bm-plan-canvas>`
+ * so generated alternative cards render real exterior/interior walls, doors, windows, furniture
+ * symbols, dimensions and room labels — never bare polygons or decorative approximations.
+ */
+export function v3FloorToPlanFloor(raw: Record<string, unknown> | undefined): PlanFloor | null {
+  if (!raw) return null;
+  const rawWalls = (raw['walls'] as Record<string, unknown>[] | undefined) ?? [];
+  const rawSpaces = (raw['spaces'] as Record<string, unknown>[] | undefined) ?? [];
+  if (rawWalls.length === 0 || rawSpaces.length === 0) return null;
+  const walls = rawWalls
+    .filter((w) => w['start'] && w['end'])
+    .map((w) => ({
+      id: String(w['id'] ?? ''),
+      start: w['start'] as Point,
+      end: w['end'] as Point,
+      thickness: Number(w['thicknessM'] ?? w['thickness'] ?? 0.2),
+    }));
+  const rooms = rawSpaces
+    .filter((s) => Array.isArray(s['polygon']) && (s['polygon'] as Point[]).length >= 3)
+    .map((s) => ({
+      id: String(s['id'] ?? ''),
+      name: String(s['name'] ?? ''),
+      type: String(s['type'] ?? 'room').toLowerCase(),
+      polygon: s['polygon'] as Point[],
+      wallIds: ((s['wallIds'] as string[] | undefined) ?? []).map(String),
+    }));
+  if (walls.length === 0 || rooms.length === 0) return null;
+  const rawOpenings = (raw['openings'] as Record<string, unknown>[] | undefined) ?? [];
+  const openings = rawOpenings
+    .filter((o) => o['wallId'])
+    .map((o) => ({
+      id: String(o['id'] ?? ''),
+      wallId: String(o['wallId'] ?? ''),
+      type: String(o['kind'] ?? o['type'] ?? 'door').toLowerCase(),
+      offset: Number(o['offsetM'] ?? o['offset'] ?? 0),
+      width: Number(o['widthM'] ?? o['width'] ?? 0.9),
+    }));
+  return {
+    id: String(raw['id'] ?? `v3-floor-${raw['level'] ?? 0}`),
+    level: Number(raw['level'] ?? 0),
+    rooms,
+    walls,
+    openings,
+  };
 }
 
 interface Preview {
@@ -36,7 +87,7 @@ interface Preview {
  */
 @Component({
   selector: 'bm-v3-alternatives',
-  imports: [Button],
+  imports: [Button, Icon, PlanCanvas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './v3-alternatives.html',
   styleUrl: './v3-alternatives.css',
@@ -52,9 +103,47 @@ export class V3Alternatives {
 
   protected readonly alternatives = signal<readonly V3Alternative[]>([]);
   protected readonly comparison = signal<V3Comparison | null>(null);
+  readonly comparing = model(false);
   protected readonly loading = signal(true);
   protected readonly failure = signal<string | null>(null);
   protected readonly level = signal<Readonly<Record<string, number>>>({});
+  protected readonly sizeFilter = signal<'all' | 'compact' | 'balanced' | 'spacious'>('all');
+  protected readonly previewing = signal<V3Alternative | null>(null);
+
+  /** Data-derived ranking: highest qualityScore when 2+ alternatives exist (never hardcoded). */
+  protected readonly recommendedId = computed<string | null>(() => {
+    const list = this.alternatives();
+    if (list.length < 2) return null;
+    const best = list.reduce((a, b) => (b.qualityScore > a.qualityScore ? b : a));
+    return best.qualityScore > 0 ? best.alternativeId : null;
+  });
+
+  /** Data-derived area tier classification when 3+ distinct alternatives are present. */
+  protected readonly tierOf = computed<ReadonlyMap<string, 'compact' | 'balanced' | 'spacious'>>(
+    () => {
+      const list = [...this.alternatives()].sort((a, b) => a.grossFloorAreaM2 - b.grossFloorAreaM2);
+      const map = new Map<string, 'compact' | 'balanced' | 'spacious'>();
+      if (list.length >= 3) {
+        map.set(list[0]!.alternativeId, 'compact');
+        map.set(list[list.length - 1]!.alternativeId, 'spacious');
+        for (let i = 1; i < list.length - 1; i++) map.set(list[i]!.alternativeId, 'balanced');
+      }
+      return map;
+    },
+  );
+
+  protected readonly filteredAlternatives = computed(() => {
+    const f = this.sizeFilter();
+    const list = this.alternatives();
+    if (f === 'all' || list.length < 3) return list;
+    const tiers = this.tierOf();
+    return list.filter((a) => tiers.get(a.alternativeId) === f);
+  });
+
+  protected readonly alternativesById = computed(
+    () =>
+      new Map(this.alternatives().map((alternative) => [alternative.alternativeId, alternative])),
+  );
 
   protected readonly anyEvaluated = computed(() =>
     this.alternatives().some((a) => a.evidenceStatus !== 'NOT_EVALUATED'),
@@ -70,6 +159,7 @@ export class V3Alternatives {
   }
 
   private load(): void {
+    this.comparing.set(false);
     this.loading.set(true);
     this.failure.set(null);
     forkJoin({
@@ -108,6 +198,10 @@ export class V3Alternatives {
 
   protected levels(alt: V3Alternative): readonly number[] {
     return this.floors(alt).map((_, index) => index);
+  }
+
+  protected cadFloor(alt: V3Alternative): PlanFloor | null {
+    return v3FloorToPlanFloor(this.floors(alt)[this.shownLevel(alt)]);
   }
 
   /** A small true-shape preview of one floor, drawn from the alternative's own geometry. */

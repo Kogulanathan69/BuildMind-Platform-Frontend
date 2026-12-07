@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
-import { RequirementsSave, V3Api } from '../plans/v3/v3-api';
+import { Button } from '../../../shared/ui/button/button';
+import { RequirementsRevision, RequirementsSave, V3Api } from '../plans/v3/v3-api';
 
 export type Priority = 'MANDATORY' | 'PREFERRED';
 export interface AdvancedForm {
@@ -75,7 +84,7 @@ export function toRequirementsV3(form: AdvancedForm, storeys: number): Record<st
 @Component({
   selector: 'bm-advanced-requirements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, Button],
   templateUrl: './advanced-requirements.html',
 })
 export class AdvancedRequirements {
@@ -88,12 +97,83 @@ export class AdvancedRequirements {
   protected readonly result = signal<RequirementsSave | null>(null);
   protected readonly error = signal('');
   protected readonly saving = signal(false);
+  protected readonly loading = signal(true);
+  private loadSequence = 0;
+  private readonly loaded = signal(false);
+
+  constructor() {
+    effect(() => {
+      this.projectId();
+      untracked(() => void this.load());
+    });
+  }
+
+  private async load(): Promise<void> {
+    const sequence = ++this.loadSequence;
+    const projectId = this.projectId();
+    this.loaded.set(false);
+    this.form.set({ ...DEFAULT_FORM });
+    this.revision.set(0);
+    this.result.set(null);
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      const revisions = await firstValueFrom(this.api.listRequirements(projectId));
+      if (sequence !== this.loadSequence) return;
+      const latest = revisions.reduce<RequirementsRevision | undefined>(
+        (current, item) => (!current || item.revision > current.revision ? item : current),
+        undefined,
+      );
+      if (latest) this.hydrate(latest);
+      this.loaded.set(true);
+    } catch (e) {
+      if (sequence !== this.loadSequence) return;
+      this.error.set(
+        e instanceof AppError ? e.message : 'Saved advanced preferences could not be loaded.',
+      );
+    } finally {
+      if (sequence === this.loadSequence) this.loading.set(false);
+    }
+  }
+
+  private hydrate(latest: RequirementsRevision): void {
+    const requirements = latest.requirements as Record<string, unknown>;
+    if (requirements['schemaVersion'] !== 'bm-requirements/3.0') return;
+    const accessibility = requirements['accessibility'] as Record<string, unknown> | undefined;
+    this.form.set({
+      ...DEFAULT_FORM,
+      style: asChoice(requirements['style'], DEFAULT_FORM.style),
+      stylePriority: asPriority(requirements['stylePriority']),
+      privacy: asChoice(requirements['privacy'], DEFAULT_FORM.privacy),
+      naturalLight: asChoice(requirements['naturalLight'], DEFAULT_FORM.naturalLight),
+      budget: asChoice(requirements['budget'], DEFAULT_FORM.budget),
+      targetBuildingAreaM2: asNumber(requirements['targetBuildingAreaM2']),
+      targetAreaPriority: asPriority(requirements['targetAreaPriority']),
+      ensuiteBedrooms: asNumber(requirements['ensuiteBedrooms']) ?? 0,
+      ensuitePriority: asPriority(requirements['ensuitePriority']),
+      groundFloorBedroom: accessibility?.['groundFloorBedroom'] === true,
+      stepFreeEntrance: accessibility?.['stepFreeEntrance'] === true,
+      minDoorWidthM: asNumber(accessibility?.['minDoorWidthM']),
+      accessibilityPriority: asPriority(accessibility?.['priority']),
+      parkingSpaces: asNumber(requirements['parkingSpaces']),
+      parkingPriority: asPriority(requirements['parkingPriority']),
+    });
+    this.revision.set(latest.revision);
+    this.result.set({
+      revision: latest.revision,
+      payloadSha256: latest.payloadSha256,
+      valid: latest.valid,
+      conflicts: latest.conflicts,
+      createdAtUtc: latest.createdAtUtc,
+    });
+  }
 
   protected set<K extends keyof AdvancedForm>(key: K, value: AdvancedForm[K]): void {
     this.form.update((f) => ({ ...f, [key]: value }));
   }
 
   protected async save(): Promise<void> {
+    if (!this.loaded() || this.loading() || this.saving()) return;
     this.saving.set(true);
     this.error.set('');
     const rooms = this.rooms().flatMap((r) =>
@@ -122,4 +202,14 @@ export class AdvancedRequirements {
       this.saving.set(false);
     }
   }
+}
+
+function asChoice<T extends string>(value: unknown, fallback: T): T {
+  return typeof value === 'string' ? (value as T) : fallback;
+}
+function asPriority(value: unknown): Priority {
+  return value === 'MANDATORY' ? 'MANDATORY' : 'PREFERRED';
+}
+function asNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }

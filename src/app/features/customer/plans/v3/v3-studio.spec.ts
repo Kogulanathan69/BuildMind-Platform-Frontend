@@ -1,8 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AppError } from '../../../../core/api/app-error';
+import { CustomerApi } from '../../customer-api';
 import { RevisionV3, V3Api } from './v3-api';
 import { V3Studio, compareRevisions } from './v3-studio';
+
+const directory = {
+  provide: CustomerApi,
+  useValue: {
+    listArchitects: () =>
+      of([
+        {
+          recipientId: '11111111-2222-3333-4444-555555555555',
+          displayName: 'Asha Perera',
+          verificationStatus: 'Verified',
+        },
+      ]),
+  },
+};
 
 function revision(n: number, kitchen: number): RevisionV3 {
   return {
@@ -57,7 +72,7 @@ describe('V3Studio', () => {
     const api = {
       revisions: () => throwError(() => new AppError({ kind: 'config', message: 'not available' })),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }, directory] });
     const fixture = TestBed.createComponent(V3Studio);
     fixture.componentRef.setInput('projectId', 'p');
     fixture.componentRef.setInput('planId', 'pl');
@@ -80,7 +95,7 @@ describe('V3Studio', () => {
           changes: [],
         }),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }, directory] });
     const fixture = TestBed.createComponent(V3Studio);
     fixture.componentRef.setInput('projectId', 'p');
     fixture.componentRef.setInput('planId', 'pl');
@@ -103,7 +118,7 @@ describe('V3Studio', () => {
   });
 
   function studioWith(api: Record<string, unknown>) {
-    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [{ provide: V3Api, useValue: api }, directory] });
     const fixture = TestBed.createComponent(V3Studio);
     fixture.componentRef.setInput('projectId', 'p');
     fixture.componentRef.setInput('planId', 'pl');
@@ -194,6 +209,11 @@ describe('V3Studio', () => {
     });
     await fixture.componentInstance.ngOnInit();
     const s = fixture.componentInstance as unknown as Hooks;
+    s.selectTab('review');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const choices = fixture.nativeElement.querySelector('select[name="architect"]');
+    expect(choices.textContent).toContain('Asha Perera');
     s.architectId.set('11111111-2222-3333-4444-555555555555');
     s.consent.set(true);
     s.job.set({ id: 'j1', revision: 2, state: 'SUCCEEDED' });
@@ -205,9 +225,13 @@ describe('V3Studio', () => {
     expect(s.canSubmitReview()).toBe(true);
     await s.submitReview();
     expect(submitted).toEqual([
-      expect.objectContaining({ revision: 1, artifactJobId: 'j1', explicitConsent: true }),
+      expect.objectContaining({
+        revision: 1,
+        artifactJobId: 'j1',
+        architectId: '11111111-2222-3333-4444-555555555555',
+        explicitConsent: true,
+      }),
     ]);
-    s.selectTab('review');
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('not a professional approval');
   });

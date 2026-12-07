@@ -19,9 +19,9 @@ import { BrandLogo } from '../parts/brand-logo';
 import {
   CUSTOMER_ACCOUNT_NAV,
   CUSTOMER_NAV,
-  CUSTOMER_PREFERENCES_NAV,
   CUSTOMER_PRIMARY_ACTION,
   CUSTOMER_PROJECT_NAV,
+  CUSTOMER_PROJECT_TOOLS_NAV,
 } from '../parts/nav.model';
 import { SkipLink } from '../parts/skip-link';
 
@@ -30,11 +30,25 @@ export interface StudioProjectContext {
   readonly id: string;
   readonly name: string | null;
   readonly location: string | null;
+  /** Currently active plan ID for this project (when opened/selected), used by Step 05 Design Studio. */
+  readonly activePlanId?: string | null;
+  /** Real completion flags derived from ProjectLifecycle (never hardcoded). */
+  readonly completed?: Readonly<
+    Partial<
+      Record<'overview' | 'land' | 'requirements' | 'generation' | 'studio' | 'reports', boolean>
+    >
+  >;
 }
 
 /** `/app/projects/:id/...` → `:id`; anything else → null. */
 export function projectIdFromUrl(url: string): string | null {
   const match = /^\/app\/projects\/([^/?#]+)/.exec(url);
+  return match?.[1] ?? null;
+}
+
+/** `/app/projects/:id/plans/:planId` → `:planId`; anything else → null. */
+export function planIdFromUrl(url: string): string | null {
+  const match = /^\/app\/projects\/[^/?#]+\/plans\/([^/?#]+)/.exec(url);
   return match?.[1] ?? null;
 }
 
@@ -71,11 +85,18 @@ export class CustomerLayout {
 
   private readonly router = inject(Router);
   protected readonly nav = CUSTOMER_NAV;
-  protected readonly preferences = CUSTOMER_PREFERENCES_NAV;
   protected readonly projectNav = CUSTOMER_PROJECT_NAV;
+  protected readonly projectToolsNav = CUSTOMER_PROJECT_TOOLS_NAV;
   protected readonly primary = CUSTOMER_PRIMARY_ACTION;
   protected readonly accountNav = CUSTOMER_ACCOUNT_NAV;
   protected readonly menuOpen = signal(false);
+
+  protected isStepDone(
+    key?: 'overview' | 'land' | 'requirements' | 'generation' | 'studio' | 'reports',
+  ): boolean {
+    if (!key) return false;
+    return !!this.projectName()?.completed?.[key];
+  }
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -93,6 +114,10 @@ export class CustomerLayout {
 
   protected projectLink(segment: string): string[] {
     const id = this.projectId() ?? '';
+    if (segment === 'manual-plan') {
+      const planId = this.projectName()?.activePlanId;
+      if (planId) return ['/app/projects', id, 'plans', planId];
+    }
     return segment ? ['/app/projects', id, segment] : ['/app/projects', id];
   }
 

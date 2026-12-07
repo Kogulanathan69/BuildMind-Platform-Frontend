@@ -22,10 +22,12 @@ import { BmInput } from '../../../shared/ui/form-field/input.directive';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { CustomerApi, ProjectSummary } from '../customer-api';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 @Component({
   selector: 'bm-edit-project-page',
   imports: [
+    AiAgentButton,
     ReactiveFormsModule,
     RouterLink,
     Button,

@@ -775,6 +775,24 @@ body:has(bm-home-page) footer {
   font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
 }
 
+:where([data-portal]) .bm-display {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[data-portal] .bm-display-lg {
+  font-size: 1.5rem;
+}
+
+[data-portal] .bm-display-md {
+  font-size: 1.125rem;
+}
+
+[data-portal] .bm-display .bm-display-accent {
+  font-style: normal;
+  color: inherit;
+}
+
 .bm-display .bm-display-accent {
   font-style: italic;
   color: var(--color-accent);

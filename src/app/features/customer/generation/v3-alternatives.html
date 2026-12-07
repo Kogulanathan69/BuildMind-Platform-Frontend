@@ -1,53 +1,128 @@
-<section class="alts" aria-labelledby="alts-heading">
-  <div>
-    <h2 id="alts-heading" class="text-xl text-text">Architectural alternatives</h2>
-    <p class="alts__note">
-      Produced by the V3 engine for this land and these requirements. Each one is a distinct
-      architectural strategy, not a restyling of the same plan. Only feasible alternatives are
-      listed.
-    </p>
+<section class="rounded-xl border border-border/80 bg-surface p-4" aria-labelledby="alts-heading">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 id="alts-heading" class="flex items-center gap-2 text-base font-semibold text-text">
+        <bm-icon name="layers" [size]="17" class="text-accent" />
+        {{
+          comparing()
+            ? 'Compare ' + alternatives().length + ' alternatives'
+            : 'Generated Layout Alternatives (' + alternatives().length + ')'
+        }}
+      </h2>
+      <p class="mt-0.5 text-xs text-muted">
+        Architectural alternatives produced for your confirmed land, setbacks and home requirements.
+      </p>
+    </div>
+
+    @if ((comparison()?.alternatives?.length ?? 0) > 1) {
+      <button
+        bmButton
+        type="button"
+        size="sm"
+        variant="secondary"
+        [attr.aria-expanded]="comparing()"
+        (click)="comparing.set(!comparing())"
+      >
+        {{ comparing() ? 'Back to alternatives' : 'Compare alternatives' }}
+      </button>
+    }
+    @if (!comparing() && alternatives().length >= 3) {
+      <div
+        class="inline-flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="Filter by size"
+      >
+        @for (
+          opt of [
+            { id: 'all', label: 'All (' + alternatives().length + ')' },
+            { id: 'compact', label: 'Compact' },
+            { id: 'balanced', label: 'Balanced' },
+            { id: 'spacious', label: 'Spacious' },
+          ];
+          track opt.id
+        ) {
+          <button
+            type="button"
+            class="rounded-pill border px-3 py-1 text-xs font-semibold transition"
+            [class.border-accent]="sizeFilter() === opt.id"
+            [class.bg-accent]="sizeFilter() === opt.id"
+            [class.text-on-accent]="sizeFilter() === opt.id"
+            [class.border-border]="sizeFilter() !== opt.id"
+            [class.bg-bg-deep]="sizeFilter() !== opt.id"
+            [class.text-muted]="sizeFilter() !== opt.id"
+            (click)="sizeFilter.set($any(opt.id))"
+          >
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+    }
   </div>
 
   @if (loading()) {
-    <p role="status" class="alts__note">Loading the generated alternatives…</p>
+    <p role="status" class="mt-4 text-xs text-muted">Loading the generated alternatives…</p>
   }
   @if (failure(); as message) {
-    <p role="alert" class="alts__warn">{{ message }}</p>
+    <p role="alert" class="alts__warn mt-4">{{ message }}</p>
   }
 
-  <div class="alts__cards">
-    @for (alt of alternatives(); track alt.alternativeId) {
-      <article class="alts__card">
-        <h3 class="text-lg text-text">
-          {{ alt.footprint.replaceAll('_', ' ') }} · {{ alt.floors }}
-          {{ alt.floors === 1 ? 'storey' : 'storeys' }}
-        </h3>
-        <p class="alts__note">{{ alt.strategy }}</p>
+  @if (!comparing()) {
+    <div class="alts__cards mt-4">
+      @for (alt of filteredAlternatives(); track alt.alternativeId; let i = $index) {
+        <article class="alts__card" [class.border-accent]="recommendedId() === alt.alternativeId">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-text">
+                Alternative {{ i + 1 }} · {{ alt.footprint.replaceAll('_', ' ') }}
+              </h3>
+              <p class="text-[0.7rem] text-muted">
+                {{ alt.floors }} {{ alt.floors === 1 ? 'storey' : 'storeys' }} · {{ alt.strategy }}
+              </p>
+            </div>
+            @if (recommendedId() === alt.alternativeId) {
+              <span
+                class="inline-flex items-center gap-1 rounded-pill bg-accent px-2.5 py-0.5 text-[0.68rem] font-bold text-on-accent"
+              >
+                ★ Recommended
+              </span>
+            }
+          </div>
 
-        @if (preview(alt); as p) {
-          <svg
-            class="alts__preview"
-            [attr.viewBox]="p.viewBox"
-            role="img"
-            [attr.aria-label]="
-              levelName(shownLevel(alt)) + ' of the ' + alt.footprint + ' alternative'
-            "
-          >
-            <g transform="scale(1 -1)" [attr.transform-origin]="'center'">
-              @for (space of p.spaces; track $index) {
-                <polygon
-                  class="alts__space"
-                  [class.alts__space--room]="space.room"
-                  [attr.points]="space.points"
-                />
-              }
-            </g>
-          </svg>
+          <div class="alts__canvas-wrap">
+            @if (cadFloor(alt); as cad) {
+              <bm-plan-canvas
+                [floor]="cad"
+                [compact]="true"
+                [label]="levelName(shownLevel(alt)) + ' of the ' + alt.footprint + ' alternative'"
+              />
+            } @else if (preview(alt); as p) {
+              <svg
+                class="alts__preview"
+                [attr.viewBox]="p.viewBox"
+                role="img"
+                [attr.aria-label]="
+                  levelName(shownLevel(alt)) + ' of the ' + alt.footprint + ' alternative'
+                "
+              >
+                <g transform="scale(1 -1)" [attr.transform-origin]="'center'">
+                  @for (space of p.spaces; track $index) {
+                    <polygon
+                      class="alts__space"
+                      [class.alts__space--room]="space.room"
+                      [attr.points]="space.points"
+                    />
+                  }
+                </g>
+              </svg>
+            }
+          </div>
+
           @if (levels(alt).length > 1) {
             <div class="alts__levels" role="group" aria-label="Floor">
               @for (level of levels(alt); track level) {
                 <button
                   type="button"
+                  class="rounded-md border border-border bg-bg-deep px-2 py-0.5 text-[0.7rem] text-muted"
                   [attr.aria-pressed]="shownLevel(alt) === level"
                   (click)="showLevel(alt, level)"
                 >
@@ -56,85 +131,207 @@
               }
             </div>
           }
-        }
 
-        <dl class="alts__facts">
-          <div>Gross floor area: {{ alt.grossFloorAreaM2.toFixed(1) }} m²</div>
-          <div>Net usable: {{ alt.netUsableM2.toFixed(1) }} m²</div>
-          <div>Rooms: {{ alt.roomCount }} · parking bays: {{ alt.parkingBays }}</div>
-          <div>Circulation: {{ (alt.circulationShare * 100).toFixed(1) }}% of floor area</div>
-          <div>Architectural quality score: {{ alt.qualityScore.toFixed(2) }}</div>
-          <div>{{ statusText(alt) }}</div>
-          <div>
-            Regulation evidence:
-            {{ alt.evidenceStatus.replaceAll('_', ' ') }}
+          <div class="rounded-lg border border-border/60 bg-bg-deep/50 p-2.5 text-xs">
+            <dl class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+              <div>
+                <dt class="text-[0.68rem] text-muted">Gross area</dt>
+                <dd class="font-semibold text-text tabular-nums">
+                  {{ alt.grossFloorAreaM2.toFixed(1) }} m²
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[0.68rem] text-muted">Net usable</dt>
+                <dd class="font-semibold text-text tabular-nums">
+                  {{ alt.netUsableM2.toFixed(1) }} m²
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[0.68rem] text-muted">Rooms</dt>
+                <dd class="font-semibold text-text">{{ alt.roomCount }}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.68rem] text-muted">Circulation</dt>
+                <dd class="font-semibold text-text tabular-nums">
+                  {{ (alt.circulationShare * 100).toFixed(1) }}%
+                </dd>
+              </div>
+            </dl>
+            <div
+              class="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-border/50 pt-1.5 text-[0.7rem] text-muted"
+            >
+              <span>Architectural quality score: {{ alt.qualityScore.toFixed(2) }}</span>
+              <span>Regulation evidence: {{ alt.evidenceStatus.replaceAll('_', ' ') }}</span>
+            </div>
           </div>
-        </dl>
 
-        @for (warning of alt.warnings; track warning) {
-          <p class="alts__warn">{{ warning.replaceAll('_', ' ') }}</p>
+          @for (warning of alt.warnings; track warning) {
+            <p class="alts__warn">{{ warning.replaceAll('_', ' ') }}</p>
+          }
+
+          <div class="mt-auto grid grid-cols-2 gap-2 pt-1">
+            <button
+              bmButton
+              variant="secondary"
+              size="sm"
+              type="button"
+              (click)="previewing.set(alt)"
+            >
+              <bm-icon name="eye" [size]="14" />Preview
+            </button>
+            <button
+              bmButton
+              size="sm"
+              type="button"
+              [disabled]="!!selecting()"
+              (click)="choose.emit(alt)"
+            >
+              {{ selecting() === alt.alternativeId ? 'Opening…' : 'Open in Studio' }}
+            </button>
+          </div>
+        </article>
+      } @empty {
+        @if (!loading() && !failure()) {
+          <p class="alts__note col-span-full">
+            No alternative was feasible for this land and these requirements. Nothing is shown
+            rather than a design that does not fit.
+          </p>
         }
-
-        <button bmButton type="button" [disabled]="!!selecting()" (click)="choose.emit(alt)">
-          {{ selecting() === alt.alternativeId ? 'Opening…' : 'Select and open in the studio' }}
-        </button>
-      </article>
-    } @empty {
-      @if (!loading() && !failure()) {
-        <p class="alts__note">
-          No alternative was feasible for this land and these requirements. Nothing is shown rather
-          than a design that does not fit.
-        </p>
       }
-    }
-  </div>
-
-  @if (comparison(); as table) {
-    @if (table.alternatives.length > 1) {
-      <div>
-        <h3 class="text-lg text-text">Side by side</h3>
-        <div class="alts__scroll">
-          <table class="alts__table">
-            <caption class="alts__note">
-              {{
-                table.note
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Measure</th>
-                @for (a of table.alternatives; track a.alternativeId) {
-                  <th scope="col">{{ a.footprint.replaceAll('_', ' ') }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of table.rows; track row.label) {
-                <tr>
-                  <th scope="row">{{ row.label }} ({{ row.unit }})</th>
-                  @for (a of table.alternatives; track a.alternativeId) {
-                    <td [class.alts__best]="isBest(row, a.alternativeId)">
-                      {{ cell(row, a.alternativeId) }}
-                    </td>
-                  }
-                </tr>
+    </div>
+  } @else if (comparison(); as table) {
+    <section
+      class="mt-4 rounded-lg border border-border/70 bg-bg-deep/50 px-3.5 py-2.5 text-xs"
+      aria-label="Alternative metrics and plan previews"
+    >
+      <div
+        class="alts__scroll mt-3"
+        tabindex="0"
+        role="region"
+        aria-label="Side-by-side layout metrics"
+      >
+        <table class="alts__table">
+          <caption class="alts__note mb-2 text-left">
+            {{
+              table.note
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              @for (a of table.alternatives; track a.alternativeId) {
+                <th scope="col">{{ a.footprint.replaceAll('_', ' ') }}</th>
               }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">2D plan preview</th>
+              @for (a of table.alternatives; track a.alternativeId) {
+                <td class="min-w-44">
+                  @if (alternativesById().get(a.alternativeId); as alt) {
+                    @if (cadFloor(alt); as floor) {
+                      <bm-plan-canvas
+                        [floor]="floor"
+                        [compact]="true"
+                        class="[--bm-plan-preview-height:8rem]"
+                        [label]="'Plan preview for ' + alt.footprint"
+                      />
+                    }
+                  }
+                </td>
+              }
+            </tr>
+            @for (row of table.rows; track row.label) {
               <tr>
-                <th scope="row">Requirements</th>
+                <th scope="row">{{ row.label }} ({{ row.unit }})</th>
                 @for (a of table.alternatives; track a.alternativeId) {
-                  <td>{{ a.requirementsStatus.replaceAll('_', ' ') }}</td>
+                  <td [class.alts__best]="isBest(row, a.alternativeId)">
+                    {{ cell(row, a.alternativeId) }}
+                  </td>
                 }
               </tr>
-              <tr>
-                <th scope="row">Regulation evidence</th>
-                @for (a of table.alternatives; track a.alternativeId) {
-                  <td>{{ a.evidenceStatus.replaceAll('_', ' ') }}</td>
-                }
-              </tr>
-            </tbody>
-          </table>
-        </div>
+            }
+            <tr>
+              <th scope="row">Select for editing</th>
+              @for (a of table.alternatives; track a.alternativeId) {
+                <td>
+                  @if (alternativesById().get(a.alternativeId); as alt) {
+                    <button
+                      bmButton
+                      type="button"
+                      size="sm"
+                      [disabled]="!!selecting()"
+                      (click)="choose.emit(alt)"
+                    >
+                      {{ selecting() === alt.alternativeId ? 'Opening…' : 'Open in Studio' }}
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          </tbody>
+        </table>
       </div>
-    }
+    </section>
   }
 </section>
+
+@if (previewing(); as active) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-bg-deep/85 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Floor plan preview: ' + active.footprint"
+  >
+    <div
+      class="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5"
+      >
+        <div>
+          <h3 class="text-base font-semibold text-text">
+            {{ active.footprint.replaceAll('_', ' ') }} ·
+            {{ active.grossFloorAreaM2.toFixed(1) }} m² gross · {{ active.roomCount }} rooms
+          </h3>
+          <p class="text-xs text-muted">
+            Net usable {{ active.netUsableM2.toFixed(1) }} m² · Circulation
+            {{ (active.circulationShare * 100).toFixed(1) }}% · Quality
+            {{ active.qualityScore.toFixed(2) }}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            bmButton
+            size="sm"
+            type="button"
+            [disabled]="!!selecting()"
+            (click)="previewing.set(null); choose.emit(active)"
+          >
+            Open in Studio
+          </button>
+          <button
+            bmButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="previewing.set(null)"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        @if (cadFloor(active); as cad) {
+          <bm-plan-canvas
+            [floor]="cad"
+            [compact]="false"
+            [schedule]="true"
+            [label]="levelName(shownLevel(active)) + ' of the ' + active.footprint + ' alternative'"
+          />
+        }
+      </div>
+    </div>
+  </div>
+}

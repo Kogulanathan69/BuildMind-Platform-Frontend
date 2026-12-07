@@ -90,6 +90,8 @@ export interface GisProvider {
   readonly label: string;
   /** Exactly what this provider can do in this build. Never aspirational. */
   readonly capabilities: ReadonlySet<GisCapability>;
+  /** How long to wait after typing before searching, when the default is too eager. */
+  readonly searchDebounceMs?: number;
   /** Whether the provider can be used right now, and why not when it cannot. */
   availability(): GisAvailability;
   /** Style ids for the map renderer; null satellite means imagery is genuinely unavailable. */

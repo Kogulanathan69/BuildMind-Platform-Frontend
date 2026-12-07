@@ -1,30 +1,32 @@
 <bm-skip-link />
-<div class="bm-studio-theme flex min-h-dvh flex-col bg-bg text-text">
-  <header class="sticky top-0 z-30 border-b border-border bg-bg-deep/95 backdrop-blur">
-    <div class="flex h-18 items-center gap-3 px-4 sm:px-6 lg:px-8">
+<div data-portal="customer" class="bm-studio-theme flex min-h-dvh flex-col bg-bg text-text">
+  <header class="sticky top-0 z-30 border-b border-border/80 bg-bg-deep">
+    <div class="flex h-14 items-center gap-3 px-4 sm:px-6">
       <button
         type="button"
-        class="-ml-2 flex size-11 items-center justify-center rounded-md text-text lg:hidden"
+        class="-ml-2 flex size-10 items-center justify-center rounded-md text-text lg:hidden"
         [attr.aria-expanded]="menuOpen()"
         (click)="menuOpen.set(true)"
       >
-        <bm-icon name="menu" [size]="24" label="Open navigation" />
+        <bm-icon name="menu" [size]="22" label="Open navigation" />
       </button>
-      <bm-brand-logo link="/app/dashboard" [showTagline]="true" />
-      <span class="mx-3 hidden h-8 w-px bg-border xl:block" aria-hidden="true"></span>
-      <p class="hidden text-xs font-medium tracking-[0.3em] text-muted uppercase xl:block">
-        AI architectural planning studio
-      </p>
+      <bm-brand-logo link="/app/dashboard" badge="Studio" />
 
-      <div class="ml-auto flex items-center gap-1 sm:gap-2">
-        <a bmButton size="sm" [routerLink]="primary.link" class="mr-2 max-sm:hidden">
-          <bm-icon [name]="primary.icon" [size]="18" />{{ primary.label }}
+      <div class="ml-auto flex items-center gap-1.5 sm:gap-3">
+        <ng-content select="[studio-header-action]" />
+        <a
+          bmButton
+          size="sm"
+          [routerLink]="primary.link"
+          class="mr-1 rounded-pill! px-4! max-sm:hidden"
+        >
+          <bm-icon [name]="primary.icon" [size]="16" />{{ primary.label }}
         </a>
         <a
           routerLink="/app/notifications"
-          class="relative flex size-11 items-center justify-center rounded-pill text-muted hover:text-text"
+          class="relative flex size-10 items-center justify-center rounded-pill text-muted transition hover:bg-surface hover:text-text lg:hidden"
         >
-          <bm-icon name="bell" [size]="22" [label]="notificationLabel()" />
+          <bm-icon name="bell" [size]="20" [label]="notificationLabel()" />
           @if ((notificationCount() ?? 0) > 0) {
             <span
               class="absolute top-1.5 right-1.5 flex min-w-4.5 items-center justify-center rounded-pill bg-accent px-1 text-[0.65rem] font-bold text-on-accent"
@@ -41,31 +43,18 @@
 
   <div class="flex flex-1">
     <aside
-      class="bm-sidebar sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-68 shrink-0 flex-col overflow-y-auto border-r border-border bg-bg-deep lg:flex"
+      class="bm-sidebar sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-61 shrink-0 flex-col overflow-y-auto border-r border-border/80 bg-bg-deep lg:flex"
       aria-label="Studio"
     >
       <ng-container [ngTemplateOutlet]="menus" [ngTemplateOutletContext]="{ close: false }" />
-      <div class="bm-sidebar-art relative mt-auto h-40 shrink-0 overflow-hidden" aria-hidden="true">
-        <img
-          src="assets/studio/villa-portrait.webp"
-          alt=""
-          loading="lazy"
-          width="720"
-          height="960"
-          class="absolute inset-0 size-full object-cover object-top opacity-35"
-        />
-        <div
-          class="absolute inset-0 bg-linear-to-b from-bg-deep via-bg-deep/40 to-transparent"
-        ></div>
-      </div>
     </aside>
 
     <main
       id="main-content"
       tabindex="-1"
-      class="min-w-0 flex-1 px-4 pt-6 pb-28 focus:outline-none sm:px-8 sm:pt-8 xl:px-12 xl:pt-10"
+      class="min-w-0 flex-1 px-4 pt-5 pb-28 focus:outline-none sm:px-6 xl:px-7"
     >
-      <div class="mx-auto w-full max-w-[88rem]">
+      <div class="mx-auto w-full max-w-[90rem]">
         <router-outlet />
       </div>
     </main>
@@ -81,47 +70,74 @@
 </div>
 
 <ng-template #menus let-close="close">
-  <div class="flex flex-col gap-6 px-4 py-5">
+  <div class="flex flex-col gap-4 px-3 py-4">
     @if (projectId()) {
       <div>
-        <p class="px-3 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase">
-          My project
+        <p class="px-2.5 text-[0.65rem] font-semibold tracking-[0.16em] text-subtle uppercase">
+          Active project
         </p>
         <a
           [routerLink]="projectLink('')"
-          class="mt-3 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 text-text no-underline hover:border-accent"
+          class="mt-2 block rounded-xl border border-border bg-surface px-3 py-2.5 text-text no-underline transition hover:border-accent"
           (click)="close && menuOpen.set(false)"
         >
-          <img
-            src="assets/studio/villa-card.webp"
-            alt=""
-            width="48"
-            height="48"
-            class="size-12 shrink-0 rounded-md object-cover"
-          />
-          <span class="min-w-0">
-            <span class="block truncate text-sm font-semibold">{{
-              projectName()?.name ?? 'This project'
-            }}</span>
-            @if (projectName()?.location; as loc) {
-              <span class="block truncate text-xs text-muted">{{ loc }}</span>
-            }
-          </span>
+          <span class="block truncate text-sm font-semibold text-text">{{
+            projectName()?.name ?? 'This project'
+          }}</span>
+          <span class="block truncate text-[0.7rem] text-muted">{{
+            projectName()?.location || 'Home design project'
+          }}</span>
         </a>
+
         <nav aria-label="Project" class="mt-3">
           <ul class="flex flex-col gap-0.5">
             @for (item of projectNav; track item.label) {
               <li>
                 <a
                   [routerLink]="projectLink(item.link)"
-                  routerLinkActive="bg-accent/15 text-accent! font-semibold"
+                  routerLinkActive="border-accent/50! bg-accent/10! text-accent! font-semibold"
                   [routerLinkActiveOptions]="{ exact: !!item.exact }"
                   ariaCurrentWhenActive="page"
-                  class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+                  class="flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[0.82rem] text-muted no-underline transition hover:bg-surface hover:text-text"
                   (click)="close && menuOpen.set(false)"
                 >
-                  <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
+                  @if (isStepDone(item.completionKey)) {
+                    <span
+                      class="flex size-4.5 shrink-0 items-center justify-center rounded-pill bg-accent text-on-accent"
+                      aria-hidden="true"
+                    >
+                      <bm-icon name="check" [size]="11" />
+                    </span>
+                  } @else {
+                    <span
+                      class="flex size-4.5 shrink-0 items-center justify-center rounded-pill border border-border text-[0.55rem] font-semibold text-muted"
+                      aria-hidden="true"
+                    >
+                      {{ item.step }}
+                    </span>
+                  }
+                  <span class="truncate">{{ item.label }}</span>
                 </a>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        <nav aria-label="Project tools" class="mt-3">
+          <p class="px-2.5 text-[0.65rem] font-semibold tracking-[0.16em] text-subtle uppercase">
+            Project tools
+          </p>
+          <ul class="mt-1 flex flex-col">
+            @for (tool of projectToolsNav; track tool.link) {
+              <li>
+                <a
+                  [routerLink]="projectLink(tool.link)"
+                  routerLinkActive="border-accent/50! bg-accent/10! text-accent! font-semibold"
+                  ariaCurrentWhenActive="page"
+                  class="block rounded-lg border border-transparent px-2.5 py-1.5 text-[0.82rem] text-muted no-underline hover:bg-surface hover:text-text"
+                  (click)="close && menuOpen.set(false)"
+                  >{{ tool.label }}</a
+                >
               </li>
             }
           </ul>
@@ -130,47 +146,32 @@
     }
 
     <nav aria-label="Main">
-      <p class="px-3 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase">
+      <p class="px-2.5 text-[0.65rem] font-semibold tracking-[0.16em] text-subtle uppercase">
         Workspace
       </p>
-      <ul class="mt-3 flex flex-col gap-0.5">
+      <ul class="mt-1 flex flex-col gap-0.5">
         @for (item of nav; track item.link) {
           <li>
             <a
               [routerLink]="item.link"
-              routerLinkActive="bg-accent/15 text-accent! font-semibold"
+              routerLinkActive="border-accent/50! bg-accent/10! text-accent! font-semibold"
               [routerLinkActiveOptions]="{ exact: !!projectId() || !!item.exact }"
               ariaCurrentWhenActive="page"
-              class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-surface hover:text-text"
+              class="flex items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-1.5 text-[0.82rem] text-muted no-underline transition hover:bg-surface hover:text-text"
               (click)="close && menuOpen.set(false)"
             >
-              <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
+              <span>{{ item.label }}</span>
+              @if (item.link === '/app/notifications' && (notificationCount() ?? 0) > 0) {
+                <span
+                  class="rounded-pill bg-accent px-1.5 text-[0.65rem] font-bold text-on-accent"
+                  [attr.aria-label]="notificationCount() + ' unread'"
+                  >{{ notificationCount() }}</span
+                >
+              }
             </a>
           </li>
         }
       </ul>
-      @if (!projectId()) {
-        <p
-          class="mt-7 border-t border-border px-3 pt-6 text-[0.7rem] font-semibold tracking-[0.25em] text-muted uppercase"
-        >
-          Preferences
-        </p>
-        <ul class="mt-3 flex flex-col gap-0.5">
-          @for (item of preferences; track item.link) {
-            <li>
-              <a
-                [routerLink]="item.link"
-                routerLinkActive="bg-accent/15 text-accent! font-semibold"
-                ariaCurrentWhenActive="page"
-                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-surface hover:text-text"
-                (click)="close && menuOpen.set(false)"
-              >
-                <bm-icon [name]="item.icon" [size]="19" />{{ item.label }}
-              </a>
-            </li>
-          }
-        </ul>
-      }
     </nav>
   </div>
 </ng-template>

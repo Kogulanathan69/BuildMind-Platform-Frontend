@@ -1,3 +1,4 @@
+import { MeasurePipe } from '../../../shared/format/area.pipe';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -15,10 +16,15 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
 import { Icon } from '../../../shared/ui/icon/icon';
-import { IconName } from '../../../shared/ui/icon/icon-paths';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
-import { CustomerApi, ProjectLifecycle, ProjectSummary } from '../customer-api';
+import {
+  CustomerApi,
+  ProjectLifecycle,
+  ProjectSummary,
+  LandGeometry,
+  RequirementsSnapshot,
+} from '../customer-api';
 import {
   LandFacts,
   friendlyCode,
@@ -27,66 +33,31 @@ import {
   nextActionFor,
   projectTypeLabel,
   recommendedAction,
+  studioStages,
 } from '../studio/journey';
-import { JourneyStepper } from '../studio/journey-stepper';
 import { ProjectActions } from './project-actions';
+import { plotPreview } from './plot-preview';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 interface Tool {
   readonly label: string;
   readonly description: string;
   readonly segment: string;
-  readonly icon: IconName;
 }
 
-/** Every planning page of a project, in journey order. */
+/** The four shortcuts under the progress panel; every other tool is in the sidebar. */
 const TOOLS: readonly Tool[] = [
+  { label: 'Land & Location', description: 'Map pin and boundary roles', segment: 'land' },
   {
-    label: 'Survey plan',
-    description: 'Upload your survey plan and check its measurements',
-    segment: 'survey',
-    icon: 'upload',
-  },
-  {
-    label: 'Land workspace',
-    description: 'Locate your land and define its boundary',
-    segment: 'land',
-    icon: 'map-pin',
-  },
-  {
-    label: 'Home requirements',
-    description: 'Choose your rooms, spaces and preferences',
+    label: 'Home Requirements',
+    description: 'Spaces, storeys and preferences',
     segment: 'requirements',
-    icon: 'check-circle',
   },
+  { label: 'AI Layouts', description: 'Generate and compare options', segment: 'generation' },
   {
-    label: 'AI layouts',
-    description: 'Generate and compare floor plan options',
-    segment: 'generation',
-    icon: 'sparkles',
-  },
-  {
-    label: 'Draw your own',
-    description: 'Sketch a layout yourself on the land',
-    segment: 'manual-plan',
-    icon: 'edit',
-  },
-  {
-    label: 'Reports',
-    description: 'Planning reports for your confirmed design',
+    label: 'Reports & Drawings',
+    description: 'Planning report and drawing exports',
     segment: 'reports',
-    icon: 'file-text',
-  },
-  {
-    label: 'Regulation evidence',
-    description: 'Sources behind each planning check',
-    segment: 'regulations',
-    icon: 'shield',
-  },
-  {
-    label: 'Architect review',
-    description: 'Ask a registered architect for guidance',
-    segment: 'review',
-    icon: 'users',
   },
 ];
 
@@ -94,6 +65,8 @@ const TOOLS: readonly Tool[] = [
 @Component({
   selector: 'bm-project-detail-page',
   imports: [
+    MeasurePipe,
+    AiAgentButton,
     DatePipe,
     RouterLink,
     Button,
@@ -101,7 +74,6 @@ const TOOLS: readonly Tool[] = [
     ErrorState,
     Skeleton,
     ProjectActions,
-    JourneyStepper,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-detail-page.html',
@@ -128,19 +100,14 @@ export class ProjectDetailPage {
     const l = this.lifecycle();
     return l ? recommendedAction(l, this.landFacts()) : null;
   });
-  protected readonly position = computed(() => {
-    const steps = this.steps();
-    const i = steps.findIndex((s) => s.current);
-    return i < 0 ? null : { index: i + 1, total: steps.length };
-  });
-  /** "BuildMind Residence" → lead "BuildMind", accent "Residence". */
-  protected readonly title = computed(() => {
-    const name = this.project()?.name.trim() ?? '';
-    const cut = name.lastIndexOf(' ');
-    return cut > 0
-      ? { lead: name.slice(0, cut), accent: name.slice(cut + 1) }
-      : { lead: '', accent: name };
-  });
+  protected readonly studio = computed(() => studioStages(this.lifecycle()));
+  protected readonly land = signal<LandGeometry | null>(null);
+  protected readonly requirements = signal<RequirementsSnapshot | null>(null);
+  protected readonly latestPlan = signal<{ id: string; version: number } | null>(null);
+  protected readonly groundFloorRoomCount = computed(
+    () => this.requirements()?.groundFloorRooms.reduce((sum, room) => sum + room.count, 0) ?? 0,
+  );
+  protected readonly plot = computed(() => plotPreview(this.land()));
 
   constructor() {
     // Load again when the route switches to another project on the same page.
@@ -150,36 +117,82 @@ export class ProjectDetailPage {
     });
   }
   protected load(): void {
+    const id = this.id();
     this.loading.set(true);
     this.error.set(null);
+    this.lifecycle.set(null);
+    this.land.set(null);
+    this.landFacts.set(null);
+    this.requirements.set(null);
+    this.latestPlan.set(null);
     this.api
-      .getProject(this.id())
+      .getProject(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (project) => {
+          if (this.id() !== id) return;
           this.project.set(project);
           this.loading.set(false);
         },
         error: (error: AppError) => {
+          if (this.id() !== id) return;
           this.error.set(error);
           this.loading.set(false);
         },
       });
     this.api
-      .getProjectLifecycle(this.id())
+      .getProjectLifecycle(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (lifecycle) => this.lifecycle.set(lifecycle),
+        next: (lifecycle) => {
+          if (this.id() === id) this.lifecycle.set(lifecycle);
+        },
+        error: () => {
+          if (this.id() === id) this.lifecycle.set(null);
+        },
+      });
+    this.api
+      .getRequirements(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (requirements) => {
+          if (this.id() === id) this.requirements.set(requirements);
+        },
+        error: () => {
+          if (this.id() === id) this.requirements.set(null);
+        },
+      });
+    this.api
+      .listProjectPlans(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ plans }) => {
+          if (this.id() !== id) return;
+          const latest = plans
+            .filter(
+              (plan) =>
+                plan.headRevisionId && plan.headVersionNumber !== null && plan.headCreatedAtUtc,
+            )
+            .sort((a, b) => (b.headCreatedAtUtc ?? '').localeCompare(a.headCreatedAtUtc ?? ''))[0];
+          if (latest?.headVersionNumber != null)
+            this.latestPlan.set({ id: latest.planId, version: latest.headVersionNumber });
+        },
+        error: () => {
+          if (this.id() === id) this.latestPlan.set(null);
+        },
       });
     if (typeof this.api.getLand === 'function') {
       this.api
-        .getLand(this.id())
+        .getLand(id)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: (land) =>
-            this.landFacts.set({ hasBoundary: !!land, hasLocation: !!land?.location }),
+          next: (land) => {
+            if (this.id() !== id) return;
+            this.land.set(land);
+            this.landFacts.set({ hasBoundary: !!land, hasLocation: !!land?.location });
+          },
           error: (e: AppError) => {
-            if (e.kind === 'not-found')
+            if (this.id() === id && e.kind === 'not-found')
               this.landFacts.set({ hasBoundary: false, hasLocation: false });
           },
         });

@@ -86,7 +86,7 @@ describe('V3Alternatives', () => {
     expect(text).toContain('COURTYARD');
     expect(text).toContain('Architectural quality score: 0.70');
     expect(text).toContain('Regulation evidence: REVIEW REQUIRED');
-    expect(text).toContain('Architectural quality is a design score');
+    expect(text).toContain('Compare alternatives');
   });
 
   it('shows what was generated and nothing more when only one alternative was feasible', () => {
@@ -106,10 +106,19 @@ describe('V3Alternatives', () => {
   it('marks the better figure in a row without calling any design approved', () => {
     const fixture = render([alt('a'), alt('b')]);
     const element = fixture.nativeElement as HTMLElement;
+    const toggle = element.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+    toggle.click();
+    fixture.detectChanges();
+    expect(element.textContent).toContain('Architectural quality is a design score');
+    expect(element.querySelector('.alts__card')).toBeNull();
     const best = element.querySelectorAll('.alts__best');
     expect(best.length).toBe(1);
     expect(best[0]?.textContent?.trim()).toBe('120');
     expect(element.textContent).not.toContain('approved');
+    toggle.click();
+    fixture.detectChanges();
+    expect(element.querySelector('table')).toBeNull();
+    expect(element.querySelectorAll('.alts__card')).toHaveLength(2);
   });
 
   it('reports a failure instead of showing an empty comparison', () => {

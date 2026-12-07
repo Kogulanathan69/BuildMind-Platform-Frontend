@@ -1,15 +1,39 @@
-<header class="flex flex-wrap items-end justify-between gap-5">
+<header
+  class="bm-workspace-banner flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4"
+>
   <div>
-    <p class="bm-eyebrow">Your workspace</p>
-    <h1 class="bm-display bm-display-xl mt-3">
-      My <span class="bm-display-accent">projects</span>
-    </h1>
-    <p class="mt-3 text-lg text-muted">Every home has a story. Continue yours.</p>
+    <p class="text-[0.7rem] font-semibold tracking-[0.16em] text-accent uppercase">Workspace</p>
+    <h1 class="mt-0.5 text-2xl font-bold text-text">My Projects</h1>
+    <p class="mt-1 text-xs text-muted sm:text-sm">
+      Search, filter and resume your residential planning projects.
+    </p>
   </div>
-  <a bmButton routerLink="/app/start"><bm-icon name="plus" [size]="18" />New project</a>
+  <div class="flex flex-wrap items-center gap-3">
+    <bm-ai-agent />
+    <div
+      class="flex gap-1 overflow-x-auto rounded-lg border border-border bg-surface p-1"
+      role="tablist"
+      aria-label="Show"
+    >
+      @for (tab of tabs; track tab.key) {
+        <button
+          type="button"
+          role="tab"
+          class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold"
+          [class.bg-accent]="filter() === tab.key"
+          [class.text-on-accent]="filter() === tab.key"
+          [class.text-muted]="filter() !== tab.key"
+          [attr.aria-selected]="filter() === tab.key"
+          (click)="filter.set(tab.key)"
+        >
+          {{ tab.label }} ({{ counts()[tab.key] }})
+        </button>
+      }
+    </div>
+  </div>
 </header>
 
-<section class="mt-8" aria-live="polite">
+<section class="mt-4" aria-live="polite">
   @if (loading() && items().length === 0) {
     <div class="grid gap-6 md:grid-cols-2" aria-label="Loading projects">
       @for (item of [1, 2]; track item) {
@@ -19,45 +43,15 @@
   } @else if (error(); as failure) {
     <bm-error-state [error]="failure" (retry)="load()" />
   } @else {
-    <div class="relative">
-      <label for="project-search" class="sr-only">Search projects</label>
-      <bm-icon
-        name="search"
-        [size]="20"
-        class="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-muted"
-      />
-      <input
-        id="project-search"
-        type="search"
-        class="h-13 w-full rounded-pill border border-border bg-surface pr-5 pl-13 text-text outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30"
-        placeholder="Search your projects by name, location or status"
-        [ngModel]="query()"
-        (ngModelChange)="query.set($event)"
-      />
-    </div>
-
-    <div
-      class="mt-6 flex gap-2 overflow-x-auto border-b border-border"
-      role="tablist"
-      aria-label="Show"
-    >
-      @for (tab of tabs; track tab.key) {
-        <button
-          type="button"
-          role="tab"
-          class="-mb-px shrink-0 border-b-2 px-4 pt-2 pb-3 text-sm"
-          [class.border-accent]="filter() === tab.key"
-          [class.text-accent]="filter() === tab.key"
-          [class.font-semibold]="filter() === tab.key"
-          [class.border-transparent]="filter() !== tab.key"
-          [class.text-muted]="filter() !== tab.key"
-          [attr.aria-selected]="filter() === tab.key"
-          (click)="filter.set(tab.key)"
-        >
-          {{ tab.label }} <span class="text-muted">({{ counts()[tab.key] }})</span>
-        </button>
-      }
-    </div>
+    <label for="project-search" class="sr-only">Search projects</label>
+    <input
+      id="project-search"
+      type="search"
+      class="h-11 w-full rounded-lg border border-border bg-surface px-4 text-sm text-text outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30"
+      placeholder="Search projects by name, location or status"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
 
     @if (items().length > 0 && filteredProjects().length === 0) {
       <p class="mt-6 text-sm text-muted">
@@ -69,41 +63,43 @@
       </p>
     }
 
-    <ul class="mt-6 grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+    <ul class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       @for (item of filteredProjects(); track item.project.id) {
-        <li class="bm-studio-card bm-studio-card-hover flex flex-col overflow-hidden">
-          <div class="relative">
-            <img
-              src="assets/studio/villa-card.webp"
-              alt=""
-              loading="lazy"
-              width="960"
-              height="600"
-              class="aspect-[16/9] w-full object-cover"
-              [class.grayscale]="item.project.status === 'Archived'"
-            />
-            <span
-              class="absolute bottom-3 left-3 rounded-md bg-bg-deep/80 px-2 py-0.5 text-[0.7rem] text-muted"
-              >Illustrative photo</span
-            >
-          </div>
-          <div class="flex flex-1 flex-col justify-between p-6">
-            <div class="flex items-start justify-between gap-3">
+        <li class="bm-studio-card bm-studio-card-hover flex flex-col">
+          <bm-preview-tile [item]="item" height="6.5rem" class="mx-3 mt-3 h-36" />
+          <div class="flex flex-1 flex-col justify-between p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="rounded-pill border border-accent/50 bg-accent/10 px-2.5 py-0.5 text-[0.65rem] font-semibold text-accent"
+              >
+                {{
+                  item.project.status === 'Archived'
+                    ? 'Archived'
+                    : item.lifecycle
+                      ? codeLabel(item.lifecycle.stage)
+                      : typeLabel(item.project.projectType)
+                }}
+              </span>
+              @if (item.lifecycle) {
+                <span class="text-[0.7rem] text-muted"
+                  >Stage {{ stagesOf(item.lifecycle).stage }} / 6</span
+                >
+              }
+            </div>
+            <div class="mt-2 flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-                  {{ typeLabel(item.project.projectType) }} · {{ statusLabel(item.project.status) }}
+                <h2 class="truncate text-base font-semibold text-text">{{ item.project.name }}</h2>
+                <p class="truncate text-xs text-muted">
+                  @if (item.project.locationReference) {
+                    {{ item.project.locationReference }} ·
+                  }
+                  {{ typeLabel(item.project.projectType) }}
                 </p>
-                <h2 class="bm-display bm-display-md mt-2 truncate">{{ item.project.name }}</h2>
-                @if (item.project.locationReference) {
-                  <p class="mt-2 flex items-center gap-1.5 text-muted">
-                    <bm-icon name="map-pin" [size]="17" />{{ item.project.locationReference }}
-                  </p>
-                }
               </div>
               <div class="relative shrink-0">
                 <button
                   type="button"
-                  class="flex size-10 items-center justify-center rounded-pill text-muted hover:bg-surface-raised hover:text-text"
+                  class="flex size-9 items-center justify-center rounded-pill text-muted hover:bg-surface-raised hover:text-text"
                   [attr.aria-expanded]="menuFor() === item.project.id"
                   [attr.aria-controls]="'project-menu-' + item.project.id"
                   (click)="toggleMenu(item.project.id)"
@@ -143,20 +139,30 @@
                 }
               </div>
             </div>
-            <div
-              class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5"
-            >
-              <p class="flex items-center gap-2 text-sm text-muted">
-                @if (item.next; as next) {
-                  <bm-icon name="compass" [size]="18" />Next step:
-                  <span class="font-semibold text-accent">{{ next.cta }}</span>
-                } @else if (item.project.status === 'Archived') {
-                  <bm-icon name="bookmark" [size]="18" />Archived
-                }
+            <div class="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+              <p class="min-w-0 text-xs text-muted">
+                {{
+                  item.next ? item.next.cta : item.project.status === 'Archived' ? 'Archived' : ''
+                }}
               </p>
-              <a bmButton size="sm" [routerLink]="['/app/projects', item.project.id]">
-                {{ item.project.status === 'Archived' ? 'Open project' : 'Continue planning' }}
-                <bm-icon name="arrow-right" [size]="16" />
+              <a
+                bmButton
+                size="sm"
+                class="shrink-0"
+                [routerLink]="
+                  item.project.status !== 'Archived' &&
+                  item.next?.segment &&
+                  item.next!.segment !== 'review'
+                    ? ['/app/projects', item.project.id, item.next!.segment]
+                    : ['/app/projects', item.project.id]
+                "
+                [attr.aria-label]="
+                  (item.project.status === 'Archived' ? 'Open ' : 'Continue planning ') +
+                  item.project.name
+                "
+              >
+                {{ item.project.status === 'Archived' ? 'Open' : 'Continue' }}
+                <bm-icon name="arrow-right" [size]="14" />
               </a>
             </div>
           </div>
@@ -164,24 +170,24 @@
       }
       @if (filter() !== 'archived') {
         <li
-          class="flex min-h-80 flex-col items-center justify-center rounded-[1.25rem] border border-dashed border-accent/60 p-8 text-center"
+          class="flex min-h-52 flex-col items-center justify-center rounded-xl border border-dashed border-border-strong p-4 text-center"
         >
           <span
-            class="flex size-16 items-center justify-center rounded-pill bg-accent text-on-accent"
+            class="flex size-9 items-center justify-center rounded-pill bg-accent text-on-accent"
             aria-hidden="true"
-            ><bm-icon name="plus" [size]="28"
+            ><bm-icon name="plus" [size]="18"
           /></span>
-          <h2 class="bm-display bm-display-md mt-5">
-            {{ items().length ? 'A new beginning' : 'Create your first project' }}
+          <h2 class="mt-3 text-base font-semibold text-text">
+            {{ items().length ? 'Start another project' : 'Create your first project' }}
           </h2>
           <p class="mt-2 text-muted">
             {{
               items().length
-                ? 'Start planning another beautiful home.'
+                ? 'Create a residential planning project.'
                 : 'Add your land and household basics, then follow the guided steps.'
             }}
           </p>
-          <a bmButton variant="secondary" class="mt-6" routerLink="/app/start"
+          <a bmButton variant="secondary" size="sm" class="mt-3" routerLink="/app/start"
             >Create project <bm-icon name="arrow-right" [size]="16"
           /></a>
         </li>

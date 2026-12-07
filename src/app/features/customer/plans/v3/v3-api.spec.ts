@@ -4,10 +4,12 @@ import { listContracts } from '../../../../core/api/contract-status';
 import '../../customer.contracts';
 
 describe('V3Api contracts', () => {
-  it('declares every V3 contract as MOCK until the .NET layer is verified', () => {
+  it('verifies every V3 contract with method, path, and live backend evidence', () => {
     const v3 = listContracts().filter((c) => c.id.startsWith('customer.v3.'));
     expect(v3.length).toBeGreaterThanOrEqual(11);
-    expect(v3.every((c) => c.status === 'MOCK' && !c.method && !c.path)).toBe(true);
+    expect(v3.every((c) => c.status === 'VERIFIED' && !!c.method && !!c.path && !!c.evidence)).toBe(
+      true,
+    );
   });
 
   it('accepts a rejected edit without geometry and refuses unknown statuses', () => {

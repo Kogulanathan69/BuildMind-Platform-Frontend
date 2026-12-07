@@ -55,6 +55,8 @@ export class EnvelopeViewer {
   readonly view = input.required<EnvelopeView>();
   readonly footprint = input<FootprintOverlay | null>(null);
   readonly northBearingDeg = input<number>(0);
+  /** Compact dashboard card mode: hides the tall vertical facts/legend blocks for Card A. */
+  readonly compact = input<boolean>(false);
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly frame = viewChild<ElementRef<SVGSVGElement>>('frame');
@@ -68,6 +70,14 @@ export class EnvelopeViewer {
   protected readonly layers = computed(() => this.view().envelope.layers);
   protected readonly envelope = computed(() => this.view().envelope);
   protected readonly synthetic = computed(() => this.envelope().syntheticEvidence === true);
+  protected readonly buildableAreaM2 = computed(
+    () => this.envelope().buildableAreaM2 ?? this.envelope().envelopeAreaM2 ?? null,
+  );
+
+  protected diagnosticText(d: string | { code: string; message?: string }): string {
+    if (typeof d === 'string') return d.replaceAll('_', ' ');
+    return d.message ? `${d.code.replaceAll('_', ' ')}: ${d.message}` : d.code.replaceAll('_', ' ');
+  }
 
   /** Parcel bounds plus a margin: the viewBox never depends on the zoom, which is a transform. */
   protected readonly box = computed<Box>(() => {

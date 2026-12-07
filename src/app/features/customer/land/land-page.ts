@@ -13,6 +13,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { EnvelopeViewer } from '../envelope/envelope-viewer';
+import { EnvelopeView, V3Api } from '../plans/v3/v3-api';
+import { catchError, concatMap, forkJoin, from, last, of } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
@@ -23,19 +26,129 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import {
   CustomerApi,
   LandEdge,
+  LandEdgeRole,
   LandGeometry,
   LandReplaceExtras,
   LandTransformPreview,
+  SurveySummary,
   locationInputOf,
 } from '../customer-api';
+import { StudioHeroHeader } from '../studio/studio-hero-header';
+
+/** Supported customer boundary edge role options (matching backend EdgeRole enum). */
+export const LAND_EDGE_ROLES: readonly { value: LandEdgeRole; label: string; short: string }[] = [
+  { value: 'UNASSIGNED', label: 'Unassigned', short: 'Unassigned' },
+  { value: 'ROAD_FRONTAGE', label: 'Road frontage (Front)', short: 'Front (Road)' },
+  { value: 'SIDE', label: 'Side boundary', short: 'Side' },
+  { value: 'REAR', label: 'Rear boundary', short: 'Rear' },
+];
+
+/** Converts a grid bearing in degrees (0° = North, 90° = East) to a readable compass orientation. */
+export function edgeDirection(bearingDeg: number): string {
+  const norm = ((bearingDeg % 360) + 360) % 360;
+  const dirs = [
+    'North',
+    'North-East',
+    'East',
+    'South-East',
+    'South',
+    'South-West',
+    'West',
+    'North-West',
+  ];
+  return dirs[Math.round(norm / 45) % 8]!;
+}
+
+/** Signed shoelace area (> 0 for CCW polygon in X-right, Y-up local metric coordinates). */
+export function signedRingArea(points: readonly { x: number; y: number }[]): number {
+  let sum = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]!;
+    const q = points[(i + 1) % points.length]!;
+    sum += p.x * q.y - q.x * p.y;
+  }
+  return sum / 2;
+}
+
+/**
+ * Outward-facing side of the land represented by an edge (distinguished from travel bearing).
+ * For a CCW rectangle (0,0)->(30,0)->(30,20)->(0,20), Edge 1 faces South ("South side"),
+ * Edge 2 faces East ("East side"), Edge 3 faces North ("North side"), Edge 4 faces West ("West side").
+ */
+export function edgeSideOfPlot(
+  edge: Pick<LandEdge, 'start' | 'end' | 'gridBearingDeg'>,
+  exterior: readonly { x: number; y: number }[],
+): string {
+  const dx = (edge.end[0] ?? 0) - (edge.start[0] ?? 0);
+  const dy = (edge.end[1] ?? 0) - (edge.start[1] ?? 0);
+  if (Math.hypot(dx, dy) < 1e-6) return `${edgeDirection(edge.gridBearingDeg)} side`;
+  const ccw = signedRingArea(exterior) >= 0;
+  const nx = ccw ? dy : -dy;
+  const ny = ccw ? -dx : dx;
+  const deg = ((Math.atan2(nx, ny) * 180) / Math.PI + 360) % 360;
+  return `${edgeDirection(deg)} side`;
+}
+
+/** Stable rounded geometry correspondence key for matching edges across immutable land revisions. */
+export function edgeGeometryKey(edge: Pick<LandEdge, 'start' | 'end'>): string {
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return `${r(edge.start[0] ?? 0)},${r(edge.start[1] ?? 0)}->${r(edge.end[0] ?? 0)},${r(edge.end[1] ?? 0)}`;
+}
+
+/** Human-readable label for a backend boundary edge role. */
+export function edgeRoleLabel(role: string): string {
+  return LAND_EDGE_ROLES.find((r) => r.value === role)?.label ?? role;
+}
 import { LngLat, carryOver, userSelectedLocation } from './land-location';
 import { LandLocationSection, StagedLocation } from './land-location-section';
 import { LandMap } from './land-map';
+import { ProjectPinDrafts } from './project-pin-drafts';
+import { surveyChoices } from './survey-source';
+import {
+  ConfirmedArea,
+  SurveyFact,
+  SurveyState,
+  confirmedArea,
+  surveyFacts,
+  surveyState,
+} from '../survey/survey-facts';
+
+/** What the reviewed survey offers the land step. The survey's own location is never applied to the pin. */
+export interface SurveyPrefill {
+  readonly surveyId: string;
+  readonly state: SurveyState;
+  readonly facts: readonly SurveyFact[];
+  readonly area: ConfirmedArea | null;
+}
+
+const PREFILL_KEYS = [
+  'lot_number',
+  'survey_plan_number',
+  'survey_date',
+  'area_m2',
+  'area_ft2',
+  'area_perches',
+  'area_lachchams',
+  'area_kulies',
+  'assessment_number',
+  'street',
+  'village',
+  'district',
+];
+
+/** An area for reading: at most two decimals, so floating-point noise from a calculation never reaches the screen. */
+export const formatArea = (value: number | null | undefined): string =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? String(Math.round(value * 100) / 100)
+    : String(value);
+
+export const areaUnitLabel = (unit: string): string =>
+  unit.toUpperCase() === 'M2' ? 'm²' : unit.toUpperCase() === 'FT2' ? 'ft²' : unit;
 
 /** The three land tasks, in order. */
 export type LandTask = 'locate' | 'boundary' | 'review';
 /** Ways to give BuildMind the boundary. */
-export type BoundaryMethod = 'survey' | 'dimensions' | 'map' | 'advanced';
+export type BoundaryMethod = 'boundary' | 'survey' | 'dimensions' | 'map' | 'advanced';
 
 /** Shoelace area of a ring in square metres (for display of server-projected corners only). */
 export function ringArea(points: readonly { x: number; y: number }[]): number {
@@ -78,6 +191,8 @@ export function rectangle(width: number, length: number): { x: number; y: number
     Skeleton,
     LandLocationSection,
     LandMap,
+    StudioHeroHeader,
+    EnvelopeViewer,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './land-page.html',
@@ -85,14 +200,51 @@ export function rectangle(width: number, length: number): { x: number; y: number
 })
 export class LandPage {
   readonly id = input.required<string>();
+  /** The survey the customer came from (`?survey=`), whose reviewed values prefill this step. */
+  readonly survey = input<string | undefined>();
+  /** A place the survey's address suggested (`?suggestLat=&suggestLng=&suggestName=`). Only moves the pin; the customer confirms it. */
+  readonly suggestLat = input<string | undefined>();
+  readonly suggestLng = input<string | undefined>();
+  readonly suggestName = input<string | undefined>();
+  protected readonly suggestion = computed(() => {
+    const lat = Number(this.suggestLat());
+    const lng = Number(this.suggestLng());
+    return this.suggestLat() && this.suggestLng() && Number.isFinite(lat) && Number.isFinite(lng)
+      ? { point: { lat, lng }, localityName: (this.suggestName() ?? '').slice(0, 200) }
+      : null;
+  });
+  private readonly drafts = inject(ProjectPinDrafts);
+  private readonly v3 = inject(V3Api);
+  /** Land feasibility: the buildable envelope the server derives from the confirmed land, or why it cannot yet. */
+  protected readonly envelope = signal<EnvelopeView | null>(null);
+  protected readonly envelopeMessage = signal<string | null>(null);
+  private envelopeFor: string | null = null;
+  protected readonly areaUnitLabel = areaUnitLabel;
+  protected readonly formatArea = formatArea;
+  protected readonly pinNotice = signal<string | null>(null);
+  private pinVersion = 0;
+  protected readonly prefill = signal<SurveyPrefill | null>(null);
+  protected readonly prefillError = signal<string | null>(null);
+  protected readonly attachSurvey = signal(true);
+  protected readonly prefillRows = computed(() => {
+    const facts = this.prefill()?.facts ?? [];
+    return PREFILL_KEYS.flatMap((key) => facts.filter((f) => f.key === key && !f.rejected));
+  });
   private readonly api = inject(CustomerApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly config = inject(RuntimeConfigService);
   protected readonly land = signal<LandGeometry | null>(null);
   protected readonly task = signal<LandTask>('locate');
   protected readonly method = signal<BoundaryMethod | null>(null);
-  /** Pin confirmed before any boundary exists; saved with the first boundary. */
+  /** Every survey of the project, for the "Create boundary from survey" option. */
+  protected readonly surveyList = signal<readonly SurveySummary[]>([]);
+  protected readonly resumable = signal<ReadonlySet<string>>(new Set());
+  protected readonly choices = computed(() =>
+    surveyChoices(this.surveyList(), this.land()?.surveyId ?? null),
+  );
+  /** Pin confirmed before any boundary exists; stored with the project and again with the first boundary. */
   protected readonly staged = signal<StagedLocation | null>(null);
+  protected readonly currentPin = computed(() => this.staged());
   /** LAND_CONFIRMED from the lifecycle, or a confirm done on this page. */
   protected readonly confirmed = signal(false);
   protected readonly rectWidth = signal('');
@@ -105,6 +257,8 @@ export class LandPage {
     const map = this.config.config().map;
     return map.provider === 'mapbox' && map.publicToken.length > 0 ? map.publicToken : null;
   });
+  /** Google's terms do not allow boundaries to be traced from its maps. */
+  protected readonly googleMode = computed(() => this.config.config().map.provider === 'google');
   /** Where the drawing map opens: the customer's pin, if any. */
   protected readonly drawCentre = computed<LngLat | null>(() => {
     const loc = this.land()?.location;
@@ -139,6 +293,25 @@ export class LandPage {
     const land = this.land();
     return land ? ringPerimeter(land.exterior) : 0;
   });
+  protected readonly edgeRoles = LAND_EDGE_ROLES;
+  protected readonly edgeDirection = edgeDirection;
+  protected readonly edgeRoleLabel = edgeRoleLabel;
+  protected readonly edgeSide = (edge: LandEdge) =>
+    edgeSideOfPlot(edge, this.land()?.exterior ?? []);
+  protected readonly selectedEdgeId = signal<string | null>(null);
+  protected readonly savingEdgeId = signal<string | null>(null);
+  protected readonly savingAllEdges = signal(false);
+  protected readonly edgeSavedNotice = signal<string | null>(null);
+  protected readonly edgeError = signal<string | null>(null);
+  protected readonly unresolvedEdgeCount = computed(
+    () => this.edges().filter((e) => !e.role || e.role === 'UNASSIGNED').length,
+  );
+  protected readonly hasRoadFrontage = computed(() =>
+    this.edges().some((e) => e.role === 'ROAD_FRONTAGE'),
+  );
+  protected readonly edgeRolesReady = computed(
+    () => this.edges().length > 0 && this.unresolvedEdgeCount() === 0 && this.hasRoadFrontage(),
+  );
   /** The saved boundary for display: Y up (SVG is Y down), sizes scaled to the plot. */
   protected readonly reviewDrawing = computed(() => {
     const pts = this.land()?.exterior ?? [];
@@ -151,13 +324,53 @@ export class LandPage {
       maxY = Math.max(...ys);
     const size = Math.max(maxX - minX, maxY - minY, 1);
     const unit = size / 60;
-    const pad = size * 0.15;
+    const pad = size * 0.22;
+    const ccw = signedRingArea(pts) >= 0;
+    const edgeSegments = this.edges().map((e, index) => {
+      const x1 = e.start[0] ?? 0;
+      const y1 = -(e.start[1] ?? 0);
+      const x2 = e.end[0] ?? 0;
+      const y2 = -(e.end[1] ?? 0);
+      const dx = (e.end[0] ?? 0) - (e.start[0] ?? 0);
+      const dy = (e.end[1] ?? 0) - (e.start[1] ?? 0);
+      const len = Math.max(Math.hypot(dx, dy), 1e-6);
+      // Outward unit normal in SVG coordinates (where svgY = -worldY).
+      const outX = (ccw ? dy : -dy) / len;
+      const outY = -(ccw ? -dx : dx) / len;
+      const roadOffset = unit * 4.2;
+      return {
+        edgeId: e.edgeId,
+        index,
+        label: `E${index + 1}`,
+        x1,
+        y1,
+        x2,
+        y2,
+        midX: (x1 + x2) / 2,
+        midY: (y1 + y2) / 2,
+        roadX1: x1 + outX * roadOffset,
+        roadY1: y1 + outY * roadOffset,
+        roadX2: x2 + outX * roadOffset,
+        roadY2: y2 + outY * roadOffset,
+        roadLabelX: (x1 + x2) / 2 + outX * (roadOffset + unit * 2.2),
+        roadLabelY: (y1 + y2) / 2 + outY * (roadOffset + unit * 2.2),
+        lengthM: e.lengthM,
+        role: e.role,
+      };
+    });
+    // Deduplicate closing vertex when the backend returns a closed ring (e.g. P5 === P1).
+    const uniquePts =
+      pts.length > 3 &&
+      Math.hypot(pts[pts.length - 1]!.x - pts[0]!.x, pts[pts.length - 1]!.y - pts[0]!.y) < 1e-6
+        ? pts.slice(0, -1)
+        : pts;
     return {
       viewBox: `${minX - pad} ${-maxY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`,
-      points: pts.map((p) => `${p.x},${-p.y}`).join(' '),
-      corners: pts.map((p) => ({ x: p.x, y: -p.y })),
+      points: uniquePts.map((p) => `${p.x},${-p.y}`).join(' '),
+      corners: uniquePts.map((p) => ({ x: p.x, y: -p.y })),
+      edgeSegments,
       unit,
-      axis: { x: minX - pad * 0.7, y: -minY + pad * 0.7 },
+      axis: { x: minX - pad * 0.72, y: -minY + pad * 0.72 },
     };
   });
   protected readonly draftPolygon = computed(() => {
@@ -224,21 +437,96 @@ export class LandPage {
     const point = this.selectedPointValue();
     return point ? `X ${point.x}, Y ${point.y}` : '';
   });
+  /** Reads (never computes) the envelope once the land and its edge roles are confirmed. */
+  private loadEnvelope(projectId: string): void {
+    this.envelopeMessage.set(null);
+    this.v3
+      .envelope(projectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (view) => this.envelope.set(view),
+        error: (error: AppError) => {
+          this.envelope.set(null);
+          this.envelopeMessage.set(
+            error.code === 'PROJECT_CONTEXT_NOT_READY' || error.kind === 'not-found'
+              ? 'The buildable area could not be worked out for this land yet. Check that every edge has a role, then try again. Setbacks are not claimed as legally verified unless the evidence status says so.'
+              : error.message,
+          );
+        },
+      });
+  }
+
   constructor() {
+    effect(() => {
+      // While confirming, the new revision has no roles yet: wait until they are carried over.
+      const ready = this.confirmed() && this.edgeRolesReady() && !this.confirming();
+      const id = this.id();
+      // Re-read when the confirmed revision or its edges change: confirming writes a new revision and its roles are
+      // carried over a moment later, so the first read can be too early.
+      const key = `${id}|${this.land()?.landRevisionId}|${this.edges()
+        .map((e) => e.edgeId + e.role)
+        .join(',')}`;
+      untracked(() => {
+        if (!ready) {
+          this.envelope.set(null);
+          this.envelopeFor = null;
+        } else if (this.envelopeFor !== key) {
+          this.envelopeFor = key;
+          this.loadEnvelope(id);
+        }
+      });
+    });
     // Load again when the route switches to another project on the same page.
     effect(() => {
-      this.id();
+      const id = this.id();
       untracked(() => {
         // Nothing chosen for one project carries over to another.
-        this.staged.set(null);
+        this.staged.set(this.drafts.get(id));
+        this.pinVersion = 0;
+        this.pinNotice.set(null);
         this.method.set(null);
         this.drawPoints.set([]);
         this.drawPreview.set(null);
         this.confirmed.set(false);
         this.load();
+        this.loadSurveyChoices(id);
       });
     });
+    effect(() => {
+      const id = this.id();
+      const survey = this.survey();
+      untracked(() => this.loadPrefill(id, survey));
+    });
   }
+  private loadSurveyChoices(id: string): void {
+    this.surveyList.set([]);
+    this.resumable.set(new Set());
+    if (typeof this.api.listSurveys !== 'function') return;
+    this.api
+      .listSurveys(id)
+      .pipe(
+        catchError(() => of([] as readonly SurveySummary[])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((items) => {
+        if (this.id() !== id) return;
+        this.surveyList.set(items);
+        if (typeof this.api.getSurveyBoundaryDraft !== 'function') return;
+        for (const choice of surveyChoices(items, null).surveys.slice(0, 5)) {
+          this.api
+            .getSurveyBoundaryDraft(id, choice.surveyId)
+            .pipe(
+              catchError(() => of(null)),
+              takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe((view) => {
+              if (this.id() !== id || !view?.draft) return;
+              this.resumable.update((set) => new Set([...set, choice.surveyId]));
+            });
+        }
+      });
+  }
+
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -249,10 +537,8 @@ export class LandPage {
       .subscribe({
         next: (land) => {
           if (!land) {
-            this.missing.set(true);
             this.land.set(null);
-            this.loading.set(false);
-            this.task.set(this.staged() ? 'boundary' : 'locate');
+            this.loadSavedPin();
             return;
           }
           this.land.set(land);
@@ -265,12 +551,86 @@ export class LandPage {
             .subscribe({ next: (edges) => this.edges.set(edges) });
         },
         error: (error: AppError) => {
-          if (error.kind === 'not-found') {
-            this.missing.set(true);
-            this.task.set('locate');
-          } else this.error.set(error);
-          this.loading.set(false);
+          if (error.kind === 'not-found') this.loadSavedPin();
+          else {
+            this.error.set(error);
+            this.loading.set(false);
+          }
         },
+      });
+  }
+
+  /** A project without a boundary may still have the customer's saved pin. */
+  private loadSavedPin(): void {
+    const id = this.id();
+    const show = () => {
+      this.missing.set(true);
+      this.loading.set(false);
+      this.task.set(this.staged() ? 'boundary' : 'locate');
+    };
+    if (typeof this.api.getProjectLocation !== 'function') return show();
+    this.api
+      .getProjectLocation(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ pin }) => {
+          if (this.id() !== id) return;
+          if (pin) {
+            this.pinVersion = pin.version;
+            // A newer pin the server has not stored yet wins over the stored one.
+            if (!this.drafts.get(id))
+              this.staged.set({
+                localityName: pin.localityName,
+                point: { lat: pin.latitude, lng: pin.longitude },
+              });
+          }
+          show();
+        },
+        error: () => {
+          if (this.id() === id) show();
+        },
+      });
+  }
+
+  private loadPrefill(id: string, surveyId: string | undefined): void {
+    this.prefill.set(null);
+    this.prefillError.set(null);
+    this.attachSurvey.set(true);
+    if (!surveyId) return;
+    forkJoin({
+      survey: this.api.getSurveyExtraction(id, surveyId),
+      history: this.api
+        .listSurveyFieldReviews(id, surveyId)
+        .pipe(catchError(() => of({ reviews: [] }))),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ survey, history }) => {
+          if (this.id() !== id || this.survey() !== surveyId) return;
+          const extraction = survey.extraction;
+          const latest =
+            [...history.reviews]
+              .sort((a, b) => b.version - a.version)
+              .find((r) => r.extractionId === extraction?.extractionId) ?? null;
+          const facts = surveyFacts(
+            extraction?.evidence.fields ?? [],
+            extraction?.evidence.not_detected ?? [],
+            latest,
+          );
+          this.prefill.set({
+            surveyId,
+            state: surveyState(
+              survey.processingStatus,
+              extraction
+                ? { outcome: extraction.outcome, coverage: extraction.evidence.coverage }
+                : null,
+              !!latest?.fields.some((f) => f.action !== 'REJECT'),
+            ),
+            facts,
+            area: confirmedArea(facts),
+          });
+        },
+        error: (e: AppError) => this.prefillError.set(e.message),
       });
   }
 
@@ -295,7 +655,33 @@ export class LandPage {
       : staged
         ? userSelectedLocation(staged.localityName, staged.point)
         : undefined;
-    return { ...(land ? carryOver(land) : {}), ...(location ? { location } : {}) };
+    return {
+      ...(land ? carryOver(land) : {}),
+      ...this.surveyExtras(),
+      ...(location ? { location } : {}),
+    };
+  }
+
+  /** The survey link, and its reported area only when the customer has confirmed it. */
+  private surveyExtras(): LandReplaceExtras {
+    const prefill = this.prefill();
+    if (!prefill || !this.attachSurvey()) return {};
+    const area = prefill.area;
+    return {
+      surveyId: prefill.surveyId,
+      ...(area
+        ? {
+            reportedArea: {
+              originalValue: area.originalValue,
+              unit: area.unit,
+              sourceFileId: prefill.surveyId,
+              sourcePageNumber: area.page,
+              sourceReferenceText: area.text?.slice(0, 500) ?? null,
+              reviewStatus: 'ManuallyReviewed',
+            },
+          }
+        : {}),
+    };
   }
 
   protected area(preview: LandTransformPreview): string {
@@ -303,8 +689,36 @@ export class LandPage {
   }
 
   protected stageLocation(location: StagedLocation): void {
+    const id = this.id();
     this.staged.set(location);
+    this.drafts.keep(id, location);
     this.task.set('boundary');
+    this.pinNotice.set(null);
+    if (typeof this.api.saveProjectLocation !== 'function') return;
+    this.api
+      .saveProjectLocation(id, {
+        expectedVersion: this.pinVersion,
+        latitude: location.point.lat,
+        longitude: location.point.lng,
+        localityName: location.localityName,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ pin }) => {
+          if (this.id() !== id) return;
+          this.pinVersion = pin?.version ?? this.pinVersion;
+          this.drafts.forget(id);
+          this.pinNotice.set('Location saved to your project. It stays even without a boundary.');
+        },
+        error: (e: AppError) => {
+          if (this.id() !== id) return;
+          this.pinNotice.set(
+            e.kind === 'conflict'
+              ? 'The saved location changed elsewhere. Reload the page, then place the pin again.'
+              : 'Your location is kept for this visit only. It is saved with your boundary.',
+          );
+        },
+      });
   }
 
   protected chooseMethod(method: BoundaryMethod): void {
@@ -398,6 +812,8 @@ export class LandPage {
     this.validationMessage.set(null);
     this.confirmed.set(false);
     this.staged.set(null);
+    this.drafts.forget(this.id());
+    this.pinNotice.set(null);
     this.drawPoints.set([]);
     this.drawPreview.set(null);
     this.task.set('review');
@@ -462,7 +878,7 @@ export class LandPage {
           this.valid.set(result.valid);
           this.validationMessage.set(
             result.valid
-              ? `Boundary valid · ${result.areaM2} m² · ${result.edgeCount} edges`
+              ? `Boundary valid · ${formatArea(result.areaM2)} m² · ${result.edgeCount} edges`
               : `Boundary invalid: ${result.code}`,
           );
           this.validating.set(false);
@@ -503,7 +919,7 @@ export class LandPage {
           this.valid.set(result.valid);
           this.validationMessage.set(
             result.valid
-              ? `Boundary valid · ${result.areaM2 ?? land.areaM2} m² · ${result.edgeCount ?? land.edgeCount} edges`
+              ? `Boundary valid · ${formatArea(result.areaM2 ?? land.areaM2)} m² · ${result.edgeCount ?? land.edgeCount} edges`
               : `Boundary invalid: ${result.code}`,
           );
           this.validating.set(false);
@@ -518,21 +934,145 @@ export class LandPage {
     if (!this.valid()) return;
     this.confirming.set(true);
     this.confirmError.set(null);
+    // Preserve any roles the customer explicitly chose before confirming by geometry correspondence
+    // (fallback to index only when coordinates were reprojected), never inventing roles.
+    const priorByGeom = new Map<string, LandEdgeRole>();
+    const priorByIndex = this.edges().map((e) => e.role as LandEdgeRole);
+    for (const e of this.edges()) {
+      if (e.role && e.role !== 'UNASSIGNED') {
+        priorByGeom.set(edgeGeometryKey(e), e.role as LandEdgeRole);
+      }
+    }
+    const hadAssignedRoles = priorByGeom.size > 0;
     this.api
       .confirmLand(this.id(), land)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (value) => {
           this.land.set(value);
-          this.confirming.set(false);
           this.confirmed.set(true);
-          this.loadEdges();
+          if (!hadAssignedRoles) {
+            this.confirming.set(false);
+            this.loadEdges();
+            return;
+          }
+          this.api
+            .getLandEdges(this.id())
+            .pipe(
+              concatMap((newEdges) => {
+                const updates = newEdges
+                  .map((edge, idx) => ({
+                    edge,
+                    role: priorByGeom.get(edgeGeometryKey(edge)) ?? priorByIndex[idx],
+                  }))
+                  .filter(
+                    (u): u is { edge: LandEdge; role: LandEdgeRole } =>
+                      !!u.role && u.role !== 'UNASSIGNED' && u.edge.role !== u.role,
+                  );
+                if (!updates.length) return of(newEdges);
+                return from(updates).pipe(
+                  concatMap((u) =>
+                    this.api.setLandEdgeRole(
+                      this.id(),
+                      u.edge.edgeId,
+                      value.landRevisionId,
+                      u.role,
+                    ),
+                  ),
+                  last(),
+                );
+              }),
+              takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe({
+              next: (finalEdges) => {
+                this.edges.set(finalEdges);
+                this.edgeSavedNotice.set(
+                  `Boundary configuration confirmed and saved on revision ${value.revisionNumber}.`,
+                );
+                this.confirming.set(false);
+              },
+              error: (e: AppError) => {
+                this.edgeError.set(e.message);
+                this.confirming.set(false);
+                this.loadEdges();
+              },
+            });
         },
         error: (e: AppError) => {
           this.confirmError.set(e.message);
           this.confirming.set(false);
         },
       });
+  }
+  protected setEdgeRole(edge: LandEdge, role: LandEdgeRole): void {
+    const land = this.land();
+    if (!land || edge.role === role) return;
+    this.savingEdgeId.set(edge.edgeId);
+    this.edgeError.set(null);
+    this.edgeSavedNotice.set(null);
+    this.selectedEdgeId.set(edge.edgeId);
+    this.api
+      .setLandEdgeRole(this.id(), edge.edgeId, land.landRevisionId, role)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updatedEdges) => {
+          this.edges.set(updatedEdges);
+          this.savingEdgeId.set(null);
+          this.edgeSavedNotice.set(`Saved on revision ${land.revisionNumber}.`);
+        },
+        error: (e: AppError) => {
+          this.edgeError.set(e.message);
+          this.savingEdgeId.set(null);
+        },
+      });
+  }
+  /** Explicit Save Boundary Configuration action: verifies persistence of all current edge roles. */
+  protected saveBoundaryConfiguration(): void {
+    const land = this.land();
+    const current = this.edges();
+    if (!land || !current.length || this.savingAllEdges()) return;
+    this.savingAllEdges.set(true);
+    this.edgeError.set(null);
+    this.edgeSavedNotice.set(null);
+    const assigned = current.filter((e) => e.role && e.role !== 'UNASSIGNED');
+    if (!assigned.length) {
+      this.savingAllEdges.set(false);
+      this.edgeError.set('Assign a Road frontage and Side/Rear role to each boundary edge first.');
+      return;
+    }
+    from(assigned)
+      .pipe(
+        concatMap((e) =>
+          this.api.setLandEdgeRole(
+            this.id(),
+            e.edgeId,
+            land.landRevisionId,
+            e.role as LandEdgeRole,
+          ),
+        ),
+        last(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (updatedEdges) => {
+          this.edges.set(updatedEdges);
+          this.savingAllEdges.set(false);
+          this.edgeSavedNotice.set(
+            `Boundary configuration verified and saved on revision ${land.revisionNumber}.`,
+          );
+        },
+        error: (e: AppError) => {
+          this.edgeError.set(e.message);
+          this.savingAllEdges.set(false);
+        },
+      });
+  }
+  protected edgeStroke(role: string, selected: boolean): string {
+    if (selected) return 'var(--color-focus)';
+    if (role === 'ROAD_FRONTAGE') return 'var(--color-accent)';
+    if (role === 'SIDE' || role === 'REAR') return 'var(--color-success)';
+    return 'var(--color-warning)';
   }
   /** A saved location is a new land revision: show it and ask for validation and confirmation again. */
   protected locationSaved(value: LandGeometry): void {

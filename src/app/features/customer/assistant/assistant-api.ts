@@ -31,6 +31,8 @@ export type AssistantCitation = z.infer<typeof citationSchema>;
 
 /** Longest question the endpoint accepts (develop `MaxQueryLength`). */
 export const ASSISTANT_MAX_QUESTION = 500;
+/** Longest planning-area label the endpoint accepts. */
+export const ASSISTANT_MAX_JURISDICTION = 200;
 
 /**
  * The BuildMind assistant endpoint (product help and regulation evidence). Only the question text is
@@ -40,8 +42,9 @@ export const ASSISTANT_MAX_QUESTION = 500;
 export class AssistantApi {
   private readonly api = inject(ApiClient);
 
-  ask(question: string): Observable<AssistantResponse> {
-    return this.api.post('api/v1/regulations/assistant', { question }, assistantResponseSchema, {
+  ask(question: string, jurisdiction?: string): Observable<AssistantResponse> {
+    const body = jurisdiction ? { question, jurisdiction } : { question };
+    return this.api.post('api/v1/regulations/assistant', body, assistantResponseSchema, {
       contractId: CUSTOMER_CONTRACTS.assistantAsk.id,
     });
   }

@@ -1,6 +1,3 @@
-<a routerLink="/app/projects" class="inline-flex items-center gap-1.5 text-sm font-medium"
-  ><bm-icon name="chevron-left" [size]="16" />My projects</a
->
 @if (loading()) {
   <div class="mt-6 flex flex-col gap-6">
     <bm-skeleton height="9rem" />
@@ -10,42 +7,33 @@
 } @else if (error(); as failure) {
   <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (project(); as item) {
-  <header class="relative mt-3 overflow-hidden rounded-[1.25rem] py-6 sm:py-8">
-    <img
-      src="assets/studio/villa-wide.webp"
-      alt=""
-      width="1600"
-      height="567"
-      class="absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover md:block"
-    />
-    <div
-      class="absolute inset-0 hidden bg-linear-to-r from-bg from-40% via-bg/70 to-bg/10 md:block"
-      aria-hidden="true"
-    ></div>
+  <header class="bm-workspace-banner border-b border-border pb-4">
     <div class="relative flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
-        <p class="bm-eyebrow">Project planning studio</p>
-        <h1 class="bm-display bm-display-xl mt-3">
-          {{ title().lead }} <span class="bm-display-accent">{{ title().accent }}</span>
+        <p class="bm-eyebrow">Project workspace</p>
+        <h1 class="mt-1 text-2xl font-semibold break-words text-text">
+          {{ item.name }}
         </h1>
-        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-text">
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted sm:text-sm">
           @if (item.locationReference) {
-            <span class="flex items-center gap-1.5"
-              ><bm-icon name="map-pin" [size]="17" />{{ item.locationReference }}</span
-            >
-            <span aria-hidden="true">·</span>
+            <span>{{ item.locationReference }} ·</span>
           }
           <span>{{ typeLabel(item.projectType) }}</span>
           <span aria-hidden="true">·</span>
-          <span class="text-accent">{{
-            lifecycle() ? codeLabel(lifecycle()!.stage) : statusLabel(item.status)
-          }}</span>
+          <span>
+            @if (lifecycle(); as flow) {
+              Stage {{ studio().stage }} of 6 ({{ codeLabel(flow.stage) }})
+            } @else {
+              {{ statusLabel(item.status) }}
+            }
+          </span>
         </p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-3">
         <a bmButton variant="secondary" size="sm" [routerLink]="['/app/projects', item.id, 'edit']"
           ><bm-icon name="edit" [size]="16" />Edit project details</a
         >
+        <bm-ai-agent />
         <a bmButton variant="ghost" size="sm" [routerLink]="[]" fragment="manage"
           ><bm-icon name="settings" [size]="16" />Manage</a
         >
@@ -53,101 +41,138 @@
     </div>
   </header>
 
-  <section class="bm-studio-card mt-4 p-6 sm:p-8" aria-labelledby="journey-title">
-    <div class="flex flex-wrap items-baseline justify-between gap-3">
-      <h2 id="journey-title" class="bm-display bm-display-md">Your home planning journey</h2>
-      @if (position(); as pos) {
-        <p class="font-semibold text-accent">Step {{ pos.index }} of {{ pos.total }}</p>
-      } @else if (lifecycle()) {
-        <p class="font-semibold text-success">All steps complete</p>
+  <section class="bm-studio-card mt-4 p-3" aria-labelledby="journey-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-3 px-1">
+      <h2 id="journey-title" class="text-sm font-semibold text-text">Planning progress</h2>
+      @if (lifecycle()) {
+        <p class="text-xs font-semibold text-accent">Stage {{ studio().stage }} of 6</p>
       }
     </div>
-    <div class="mt-7"><bm-journey-stepper [steps]="steps()" [projectId]="item.id" /></div>
-    <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted" aria-label="Step key">
-      <li class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-pill bg-success"></span>Completed
-      </li>
-      <li class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-pill bg-accent"></span>Current
-      </li>
-      <li class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-pill border border-accent"></span>Available now
-      </li>
-      <li class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-pill border border-border-strong"></span>Waits for an earlier
-        step
-      </li>
-      <li class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-pill border border-dashed border-border-strong"></span
-        >Optional
-      </li>
-    </ul>
+    <ol class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+      @for (stage of studio().stages; track stage.number) {
+        <li>
+          <a
+            [routerLink]="['/app/projects', item.id, stage.segment]"
+            class="flex items-center justify-between gap-2 rounded-lg border bg-bg-deep px-2.5 py-2 text-xs text-text no-underline hover:border-accent"
+            [class.border-accent]="stage.current"
+            [class.bg-accent/10]="stage.current"
+            [class.border-border]="!stage.current"
+            [attr.aria-current]="stage.current ? 'step' : null"
+          >
+            @if (stage.done) {
+              <span
+                class="flex size-4.5 items-center justify-center rounded-pill bg-accent text-on-accent"
+              >
+                <bm-icon name="check" [size]="11" label="Completed" />
+              </span>
+            } @else {
+              <span
+                class="flex size-4.5 items-center justify-center rounded-pill border border-border-strong text-[0.55rem] text-muted"
+                aria-hidden="true"
+                >{{ stage.number }}</span
+              >
+            }
+            <span class="truncate">{{ stage.number }} {{ stage.label }}</span>
+          </a>
+        </li>
+      }
+    </ol>
     @if (!lifecycle()) {
-      <p class="mt-5 text-sm text-muted">
+      <p class="mt-3 px-1 text-xs text-muted">
         Progress appears once the project's lifecycle has loaded.
       </p>
     }
   </section>
 
-  @if (next(); as action) {
-    <section
-      class="bm-studio-card mt-6 grid gap-6 overflow-hidden p-4 sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center"
-      aria-labelledby="next-title"
-    >
-      <div
-        class="relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-xl border border-border bg-bg-deep"
-        aria-hidden="true"
+  <div class="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    @if (next(); as action) {
+      <section
+        class="bm-studio-card grid gap-4 overflow-hidden p-4 lg:items-center"
+        [class.lg:grid-cols-2]="!!plot()"
+        aria-labelledby="next-title"
       >
-        <svg viewBox="0 0 400 175" class="size-full" fill="none">
-          <defs>
-            <pattern id="bm-plot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-              <path d="M20 0H0V20" stroke="currentColor" stroke-width="0.5" class="text-border" />
-            </pattern>
-          </defs>
-          <rect width="400" height="175" fill="url(#bm-plot-grid)" />
-          <path
-            d="M112 48 L268 30 L300 128 L132 146 Z"
-            class="text-accent"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-dasharray="8 6"
-            fill="currentColor"
-            fill-opacity="0.08"
-          />
-          <circle cx="206" cy="88" r="7" class="text-accent" fill="currentColor" />
-        </svg>
-      </div>
-      <div class="px-2 pb-3 lg:px-4 lg:pb-0">
-        <p class="bm-eyebrow">Recommended next step</p>
-        <h2 id="next-title" class="bm-display bm-display-lg mt-3">{{ action.title }}</h2>
-        <p class="mt-3 max-w-md text-text">{{ action.description }}</p>
-        <a bmButton class="mt-6" [routerLink]="['/app/projects', item.id, action.segment]"
-          >{{ action.cta }} <bm-icon name="arrow-right" [size]="18"
-        /></a>
-      </div>
-    </section>
-  }
+        @if (plot(); as parcel) {
+          <figure
+            class="flex min-h-32 flex-col items-center justify-center rounded-lg border border-border bg-paper p-3 text-ink"
+          >
+            <svg
+              class="block h-28 w-full"
+              role="img"
+              aria-label="Saved project parcel"
+              [attr.viewBox]="parcel.viewBox"
+            >
+              <polygon
+                [attr.points]="parcel.points"
+                fill="currentColor"
+                fill-opacity="0.12"
+                stroke="currentColor"
+                stroke-width="1.5"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <figcaption class="mt-1 text-sm">
+              {{ parcel.areaM2 | measure }} m² saved land area
+            </figcaption>
+          </figure>
+        }
+        <div class="px-2 pb-3 lg:px-4 lg:pb-0">
+          <p class="bm-eyebrow">Recommended next step</p>
+          <h2 id="next-title" class="mt-1 text-lg font-semibold text-text">{{ action.title }}</h2>
+          <p class="mt-3 max-w-md text-text">{{ action.description }}</p>
+          <a bmButton class="mt-6" [routerLink]="['/app/projects', item.id, action.segment]"
+            >{{ action.cta }} <bm-icon name="arrow-right" [size]="18"
+          /></a>
+        </div>
+      </section>
+    }
 
-  <section class="mt-12" aria-labelledby="tools-title">
-    <p class="bm-eyebrow">Your planning tools</p>
-    <h2 id="tools-title" class="bm-display bm-display-md mt-2">Planning workspace</h2>
-    <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section class="bm-studio-card p-4" aria-labelledby="project-metrics-title">
+      <h2 id="project-metrics-title" class="font-semibold text-text">Live project metrics</h2>
+      <dl class="mt-3 grid gap-2 text-sm">
+        <div class="flex flex-wrap justify-between gap-2 rounded-lg border border-border p-3">
+          <dt class="text-muted">Saved land area</dt>
+          <dd class="font-semibold text-text">
+            {{ land() ? (land()!.areaM2 | measure) + ' m²' : 'Unavailable' }}
+          </dd>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 rounded-lg border border-border p-3">
+          <dt class="text-muted">Saved programme</dt>
+          <dd class="font-semibold text-text">
+            @if (requirements(); as programme) {
+              {{ programme.floorCount }} {{ programme.floorCount === 1 ? 'floor' : 'floors' }} ·
+              {{ groundFloorRoomCount() }} ground-floor rooms
+            } @else {
+              Unavailable
+            }
+          </dd>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 rounded-lg border border-border p-3">
+          <dt class="text-muted">Latest plan revision</dt>
+          <dd class="font-semibold text-text">
+            @if (latestPlan(); as plan) {
+              <a [routerLink]="['/app/projects', item.id, 'plans', plan.id]"
+                >Revision {{ plan.version }}</a
+              >
+            } @else {
+              Unavailable
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="mt-4" aria-labelledby="tools-title">
+    <h2 id="tools-title" class="sr-only">Planning workspace</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       @for (tool of tools; track tool.segment) {
         <li>
           <a
             [routerLink]="['/app/projects', item.id, tool.segment]"
-            class="bm-studio-card bm-studio-card-hover flex h-full flex-col p-5 text-text no-underline"
+            class="bm-studio-card bm-studio-card-hover flex h-full flex-col px-4 py-3 text-text no-underline"
           >
-            <span class="text-accent"><bm-icon [name]="tool.icon" [size]="28" /></span>
-            <span class="mt-4 text-lg font-semibold">{{ tool.label }}</span>
-            <span class="mt-1 flex items-end justify-between gap-3 text-sm text-muted">
-              {{ tool.description }}
-              <span
-                class="flex size-7 shrink-0 items-center justify-center rounded-pill border border-border-strong text-text"
-                aria-hidden="true"
-                ><bm-icon name="arrow-right" [size]="14"
-              /></span>
-            </span>
+            <span class="text-sm font-semibold">{{ tool.label }}</span>
+            <span class="mt-1 text-xs text-muted">{{ tool.description }} →</span>
           </a>
         </li>
       }
@@ -155,10 +180,19 @@
   </section>
 
   @if (lifecycle(); as flow) {
-    <section class="bm-studio-card mt-12 p-6 sm:p-8" aria-labelledby="lifecycle-title">
-      <p class="bm-eyebrow">Current stage · {{ codeLabel(flow.stage) }}</p>
-      <h2 id="lifecycle-title" class="bm-display bm-display-md mt-2">Project lifecycle</h2>
-      <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <details class="bm-studio-card mt-4 p-4">
+      <summary class="cursor-pointer list-none">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="bm-eyebrow">Current stage · {{ codeLabel(flow.stage) }}</p>
+            <h2 id="lifecycle-title" class="bm-display bm-display-md mt-1">
+              Project lifecycle details
+            </h2>
+          </div>
+          <span class="text-sm font-medium text-accent">Expand milestones</span>
+        </div>
+      </summary>
+      <div class="mt-6 grid gap-8 border-t border-border pt-6 lg:grid-cols-2">
         <ol class="divide-y divide-border border-y border-border">
           @for (milestone of flow.milestones; track milestone.code) {
             <li class="flex items-center justify-between gap-4 py-3 text-sm">
@@ -206,11 +240,11 @@
           }
         </div>
       </div>
-    </section>
+    </details>
   }
 
-  <details id="manage" class="bm-studio-card mt-6 p-6 sm:p-8" [open]="manageOpen()">
-    <summary class="cursor-pointer text-lg font-semibold text-text">
+  <details id="manage" class="bm-studio-card mt-3 p-4" [open]="manageOpen()">
+    <summary class="cursor-pointer text-sm font-semibold text-text">
       Manage project
       <span class="ml-2 text-sm font-normal text-muted">archive, restore, transfer, details</span>
     </summary>

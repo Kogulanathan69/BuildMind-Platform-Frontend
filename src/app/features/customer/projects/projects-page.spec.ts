@@ -58,9 +58,23 @@ async function render() {
 describe('ProjectsPage', () => {
   it('shows every project as a card with its next step and a create card', async () => {
     const { el, names } = await render();
-    expect(names()).toEqual(['Hill house', 'Beach house', 'A new beginning']);
+    expect(names()).toEqual(['Hill house', 'Beach house', 'Start another project']);
     expect(el.textContent).toContain('Open requirements workspace');
-    expect(el.textContent).toContain('Illustrative photo');
+    expect(el.textContent).toContain('Create a residential planning project.');
+  });
+
+  it('resumes an active project at its saved next step and opens an archived one at its overview', async () => {
+    const { el } = await render();
+    const href = (name: string) =>
+      (el.querySelector(`a[aria-label$="${name}"]`) as HTMLAnchorElement | null)?.getAttribute(
+        'href',
+      );
+    expect(href('Hill house')).toBe('/app/projects/a/requirements');
+    expect(
+      Array.from(el.querySelectorAll('a'))
+        .find((a) => a.textContent?.trim() === 'Open')
+        ?.getAttribute('href'),
+    ).toBe('/app/projects/b');
   });
 
   it('filters by tab and search', async () => {
@@ -68,17 +82,17 @@ describe('ProjectsPage', () => {
     tab('Archived').click();
     f.detectChanges();
     expect(names()).toEqual(['Beach house']);
-    tab('In progress').click();
+    tab('In Progress').click();
     f.detectChanges();
-    expect(names()).toEqual(['Hill house', 'A new beginning']);
-    tab('All projects').click();
+    expect(names()).toEqual(['Hill house', 'Start another project']);
+    tab('All').click();
     const search = el.querySelector('#project-search') as HTMLInputElement;
     search.value = 'galle';
     search.dispatchEvent(new Event('input'));
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
-    expect(names()).toEqual(['Beach house', 'A new beginning']);
+    expect(names()).toEqual(['Beach house', 'Start another project']);
   });
 
   it('keeps archive and transfer in a secondary menu, labelled for the project state', async () => {

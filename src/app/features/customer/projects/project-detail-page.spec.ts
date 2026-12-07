@@ -34,7 +34,12 @@ describe('ProjectDetailPage', () => {
         provideRouter([]),
         {
           provide: CustomerApi,
-          useValue: { getProject: () => of(project), getProjectLifecycle: () => of(lifecycle) },
+          useValue: {
+            getProject: () => of(project),
+            getProjectLifecycle: () => of(lifecycle),
+            getRequirements: () => of(null),
+            listProjectPlans: () => of({ plans: [] }),
+          },
         },
       ],
     });

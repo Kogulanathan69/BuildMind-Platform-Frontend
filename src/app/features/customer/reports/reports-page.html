@@ -1,61 +1,432 @@
-<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-<header class="mt-5 border-b border-border pb-6">
-  <h1 class="bm-display bm-display-lg">Project reports</h1>
-  <p class="mt-2 max-w-3xl text-muted">
-    Download server-generated preliminary planning reports. These are not certified architectural
-    documents.
-  </p>
-</header>
+<bm-studio-hero-header
+  eyebrow="Step 06 / 06"
+  lead="Reports &"
+  accent="Drawings"
+  subtitle="Architectural drawings, preliminary planning reports and export package for your selected design."
+  [backLink]="['/app/projects', id()]"
+  backLabel="Project"
+>
+  @if (project(); as proj) {
+    <div
+      class="flex items-center gap-3 rounded-xl border border-border/80 bg-bg-deep/85 px-3.5 py-2 text-xs backdrop-blur"
+    >
+      <div>
+        <p class="font-semibold text-text">{{ proj.name }}</p>
+        <p class="text-[0.7rem] text-muted">
+          @if (requirements(); as req) {
+            {{ roomTotal() }} Rooms · {{ req.floorCount }} Floor{{
+              req.floorCount === 1 ? '' : 's'
+            }}
+          } @else {
+            Preliminary planning package
+          }
+        </p>
+      </div>
+    </div>
+  }
+</bm-studio-hero-header>
+
 @if (loading()) {
-  <div class="mt-8"><bm-skeleton height="18rem" /></div>
+  <div class="mt-6"><bm-skeleton height="20rem" /></div>
 } @else if (error(); as failure) {
-  <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
-} @else if (reports().length === 0) {
-  <p class="mt-8 border-y border-border py-6 text-muted">
-    No reports have been requested for this project.
-  </p>
+  <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else {
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <nav
+      role="tablist"
+      aria-label="Reports and drawings sections"
+      class="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-border/80 bg-surface p-1.5"
+    >
+      @for (t of tabs; track t.id) {
+        <button
+          type="button"
+          role="tab"
+          class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition"
+          [attr.aria-selected]="activeTab() === t.id"
+          [class.bg-accent]="activeTab() === t.id"
+          [class.text-on-accent]="activeTab() === t.id"
+          [class.text-muted]="activeTab() !== t.id"
+          [class.hover:text-text]="activeTab() !== t.id"
+          (click)="activeTab.set(t.id)"
+        >
+          <bm-icon [name]="t.icon" [size]="14" />{{ t.label }}
+        </button>
+      }
+    </nav>
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        bmButton
+        variant="secondary"
+        size="sm"
+        [routerLink]="['/app/projects', id(), 'completion']"
+      >
+        <bm-icon name="check-circle" [size]="14" />Project Summary
+      </a>
+      <a bmButton variant="ghost" size="sm" [routerLink]="['/app/projects', id(), 'gallery']">
+        <bm-icon name="grid" [size]="14" />Gallery
+      </a>
+    </div>
+  </div>
+
   @if (needsPlan()) {
-    <div class="mt-6">
+    <div class="mt-4">
       <bm-form-alert
         tone="warning"
         heading="A plan with report credits is needed"
         message="Your current plan has no report credits left, so this report cannot be downloaded yet. Nothing was charged."
       />
-      <a class="mt-3 inline-block" bmButton size="sm" routerLink="/app/plans"
-        >See plans and credits</a
-      >
+      <a class="mt-3 inline-block" bmButton size="sm" routerLink="/app/plans">
+        See plans and credits
+      </a>
     </div>
   }
   @if (downloadError(); as message) {
     <bm-form-alert
-      class="mt-6"
+      class="mt-4"
       tone="error"
       heading="The report could not be downloaded"
       [message]="message"
     />
   }
-  <div class="mt-8 divide-y divide-border border-y border-border">
-    @for (report of reports(); track report.reportId) {
-      <article class="flex flex-wrap items-center justify-between gap-4 py-4">
-        <div>
-          <p class="font-medium text-text">Planning report</p>
-          <p class="mt-1 text-sm text-muted">
-            {{ report.status }} · requested {{ report.requestedAtUtc | date: 'medium' }}
+
+  <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]">
+    <section class="rounded-xl border border-border/80 bg-surface p-5">
+      @switch (activeTab()) {
+        @case ('drawings') {
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="flex items-center gap-2 text-base font-semibold text-text">
+                <bm-icon name="layers" [size]="17" class="text-accent" />
+                Architectural Drawings
+              </h2>
+              <p class="mt-0.5 text-xs text-muted">
+                Server-generated CAD sheets bound to their saved plan revision (Floor Plan,
+                Elevations, Sections, Roof Plan &amp; Site Plan).
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a
+                bmButton
+                size="sm"
+                variant="secondary"
+                [routerLink]="['/app/projects', id(), 'gallery']"
+              >
+                Preview generated sheets
+              </a>
+              <a bmButton size="sm" [routerLink]="studioLink()">
+                {{
+                  previewPlanId() || readyReports().length
+                    ? 'Open plan studio'
+                    : 'Open layout generation'
+                }}
+              </a>
+            </div>
+          </div>
+
+          @if (previews().length > 0) {
+            <p class="mt-3 text-xs text-muted">
+              Generated drawing sheets · Revision {{ previewRevision() }}
+            </p>
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+              @for (sheet of previews(); track sheet.id) {
+                <figure class="overflow-hidden rounded-lg border border-border bg-bg-deep/60">
+                  <img
+                    [src]="sheet.url"
+                    [alt]="sheet.name"
+                    class="h-36 w-full bg-paper object-contain p-2"
+                  />
+                  <figcaption class="p-3 text-xs break-all text-text">{{ sheet.name }}</figcaption>
+                </figure>
+              }
+            </div>
+          } @else {
+            @if (previewState() === 'loading') {
+              <p role="status" class="mt-3 text-sm text-muted">
+                Checking for saved drawing previews…
+              </p>
+            } @else if (previewState() === 'unavailable') {
+              <p class="mt-3 text-sm text-muted">Saved drawing previews are unavailable.</p>
+            }
+            <div class="mt-4 grid gap-3.5 sm:grid-cols-2">
+              @for (
+                sheet of [
+                  {
+                    title: 'Floor Plan',
+                    detail: 'Dimensioned layout, walls, doors, windows & furniture',
+                  },
+                  {
+                    title: 'Elevations (4)',
+                    detail: 'Front · Rear · Left · Right orthographic views',
+                  },
+                  { title: 'Sections (2)', detail: 'Section A–A · Section B–B vertical cuts' },
+                  { title: 'Roof & Site Plan', detail: 'Roof geometry & plot setback envelope' },
+                ];
+                track sheet.title
+              ) {
+                <article
+                  class="flex flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-bg-deep/70"
+                >
+                  <div
+                    class="flex h-36 flex-col items-center justify-center border-b border-border/60 bg-paper px-4 text-center text-ink"
+                  >
+                    <bm-icon name="file-text" [size]="28" class="text-ink/60" />
+                    <p class="mt-2 text-xs font-semibold text-ink">{{ sheet.title }}</p>
+                    <p class="mt-0.5 text-[0.7rem] text-ink/70">{{ sheet.detail }}</p>
+                  </div>
+                  <div class="flex items-center justify-between px-3.5 py-2.5 text-xs">
+                    <span class="font-semibold text-text">{{ sheet.title }}</span>
+                    <a class="text-accent no-underline hover:underline" [routerLink]="studioLink()">
+                      Generate / View →
+                    </a>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        }
+
+        @case ('report') {
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text">
+            <bm-icon name="file-text" [size]="17" class="text-accent" />
+            Planning Report
+          </h2>
+          <p class="mt-1 text-xs text-muted">
+            Download server-generated preliminary planning reports. These are not certified
+            architectural documents.
           </p>
+          @if (reports().length === 0) {
+            <p class="mt-4 rounded-lg border border-border/70 bg-bg-deep/60 p-4 text-xs text-muted">
+              No reports have been requested for this project. A report is created from a confirmed
+              design.
+              <a class="text-accent underline" [routerLink]="studioLink()">
+                {{ previewPlanId() ? 'Open Design Studio' : 'Open layout generation' }}
+              </a>
+              to confirm the design and create it.
+            </p>
+          } @else {
+            <div class="mt-4 divide-y divide-border/70 border-y border-border/70">
+              @for (report of reports(); track report.reportId) {
+                <article class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                  <div>
+                    <p class="text-sm font-medium text-text">Planning report</p>
+                    <p class="mt-0.5 text-xs text-muted">
+                      {{ report.status }} · requested {{ report.requestedAtUtc | date: 'medium' }}
+                    </p>
+                  </div>
+                  <button
+                    bmButton
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    [disabled]="report.status !== 'Ready'"
+                    [loading]="downloading() === report.reportId"
+                    (click)="download(report)"
+                  >
+                    <bm-icon name="download" [size]="14" />Download PDF
+                  </button>
+                </article>
+              }
+            </div>
+          }
+        }
+
+        @case ('files') {
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text">
+            <bm-icon name="download" [size]="17" class="text-accent" />
+            Files &amp; Exports
+          </h2>
+          <p class="mt-1 text-xs text-muted">
+            All authorized downloadable deliverables for this project. Preliminary planning outputs,
+            not certified architectural documents.
+          </p>
+          @if (reports().length === 0) {
+            <p class="mt-4 rounded-lg border border-border/70 bg-bg-deep/60 p-4 text-xs text-muted">
+              No downloadable report files exist yet. Generate a plan and request a report to export
+              PDF, DXF and SVG artifacts.
+            </p>
+          } @else {
+            <ul class="mt-4 space-y-2.5 text-xs">
+              @for (report of reports(); track report.reportId) {
+                <li
+                  class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg-deep/60 px-3.5 py-2.5"
+                >
+                  <div>
+                    <p class="font-semibold text-text">
+                      buildmind-report-{{ report.reportId.slice(0, 8) }}.pdf
+                    </p>
+                    <p class="text-muted">
+                      {{ report.status }} · requested {{ report.requestedAtUtc | date: 'medium' }}
+                    </p>
+                  </div>
+                  <button
+                    bmButton
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    [disabled]="report.status !== 'Ready'"
+                    [loading]="downloading() === report.reportId"
+                    (click)="download(report)"
+                  >
+                    Download PDF
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+
+        @case ('history') {
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text">
+            <bm-icon name="clock" [size]="17" class="text-accent" />
+            Revision History
+          </h2>
+          <p class="mt-1 text-xs text-muted">
+            Every exported report and drawing sheet is cryptographically bound to an immutable plan
+            revision.
+          </p>
+          @if (reports().length === 0) {
+            <p class="mt-4 rounded-lg border border-border/70 bg-bg-deep/60 p-4 text-xs text-muted">
+              No report revisions recorded yet.
+            </p>
+          } @else {
+            <ol class="mt-4 divide-y divide-border/70 border-y border-border/70 text-xs">
+              @for (report of reports(); track report.reportId; let i = $index) {
+                <li class="flex items-center justify-between gap-3 py-3">
+                  <div>
+                    <p class="font-semibold text-text">Report #{{ i + 1 }} · {{ report.status }}</p>
+                    <p class="text-muted">Requested {{ report.requestedAtUtc | date: 'medium' }}</p>
+                  </div>
+                  <span class="rounded-pill bg-bg-deep px-2.5 py-0.5 text-[0.7rem] text-muted">
+                    {{ report.status }}
+                  </span>
+                </li>
+              }
+            </ol>
+          }
+        }
+      }
+
+      <!-- Always keep server reports accessible below Drawings tab so downloads are 1 click away -->
+      @if (activeTab() === 'drawings') {
+        <div class="mt-5 border-t border-border/70 pt-4">
+          <h3 class="text-sm font-semibold text-text">Server Planning Reports</h3>
+          <p class="mt-0.5 text-xs text-muted">
+            Preliminary server-generated PDF reports. These are not certified architectural
+            documents.
+          </p>
+          @if (reports().length === 0) {
+            <p class="mt-3 text-xs text-muted">No reports have been requested for this project.</p>
+          } @else {
+            <div class="mt-3 divide-y divide-border/70 border-y border-border/70">
+              @for (report of reports(); track report.reportId) {
+                <article class="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p class="text-sm font-medium text-text">Planning report</p>
+                    <p class="mt-0.5 text-xs text-muted">
+                      {{ report.status }} · requested {{ report.requestedAtUtc | date: 'medium' }}
+                    </p>
+                  </div>
+                  <button
+                    bmButton
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    [disabled]="report.status !== 'Ready'"
+                    [loading]="downloading() === report.reportId"
+                    (click)="download(report)"
+                  >
+                    <bm-icon name="download" [size]="14" />Download PDF
+                  </button>
+                </article>
+              }
+            </div>
+          }
         </div>
+      }
+    </section>
+
+    <aside class="space-y-4">
+      <section class="rounded-xl border border-border/80 bg-surface p-5">
         <button
           bmButton
-          variant="secondary"
-          size="sm"
           type="button"
-          [disabled]="report.status !== 'Ready'"
-          [loading]="downloading() === report.reportId"
-          (click)="download(report)"
+          [block]="true"
+          [disabled]="readyReports().length === 0"
+          [loading]="packagingZip()"
+          (click)="downloadCompletePackage()"
         >
-          Download PDF
+          <bm-icon name="download" [size]="16" />
+          Download Planning Reports (ZIP)
         </button>
-      </article>
-    }
+        <p class="mt-2 text-center text-[0.7rem] text-muted">
+          @if (readyReports().length > 0) {
+            Includes {{ readyReports().length }} available planning PDF report(s).
+          } @else {
+            Generate and confirm a report first to unlock ZIP packaging.
+          }
+        </p>
+
+        <ul class="mt-4 divide-y divide-border/60 border-t border-border/60 text-xs">
+          <li class="flex items-center justify-between py-2.5">
+            <span class="flex items-center gap-2 text-text">
+              <bm-icon name="file-text" [size]="14" class="text-accent" />Planning Report (PDF)
+            </span>
+            <span
+              class="font-semibold"
+              [class.text-success]="readyReports().length > 0"
+              [class.text-muted]="readyReports().length === 0"
+            >
+              {{ readyReports().length > 0 ? 'Ready' : 'Not generated' }}
+            </span>
+          </li>
+          @for (f of formats(); track f.kind) {
+            <li class="flex items-center justify-between py-2.5">
+              <span class="flex items-center gap-2 text-text">
+                <bm-icon name="layers" [size]="14" class="text-accent" />Drawings · {{ f.label }}
+              </span>
+              <span
+                class="font-semibold"
+                [class.text-success]="f.count > 0"
+                [class.text-muted]="f.count === 0"
+                >{{ f.count > 0 ? 'In package' : 'Not generated' }}</span
+              >
+            </li>
+          }
+        </ul>
+        <h3 class="mt-4 text-xs font-semibold text-text">Individual format exports</h3>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          @for (f of formats(); track f.kind) {
+            <button
+              bmButton
+              type="button"
+              size="sm"
+              variant="secondary"
+              [disabled]="f.count === 0 || exporting() !== null"
+              [loading]="exporting() === f.kind"
+              (click)="exportFormat(f.kind)"
+            >
+              {{ f.label }}
+            </button>
+          }
+        </div>
+        <p class="mt-3 text-xs text-muted">
+          Exports come from the generated drawing package of the saved revision. Missing or expired
+          formats can be generated again in Plan Studio.
+        </p>
+      </section>
+
+      <div
+        class="flex items-start gap-2.5 rounded-xl border border-success/40 bg-success/10 px-4 py-3 text-xs"
+      >
+        <bm-icon name="check-circle" [size]="16" class="mt-0.5 shrink-0 text-success" />
+        <div>
+          <p class="font-semibold text-text">Preliminary planning package</p>
+          <p class="mt-0.5 text-muted">
+            Concept design for planning reference only — not certified architectural documents or
+            statutory approval.
+          </p>
+        </div>
+      </div>
+    </aside>
   </div>
 }

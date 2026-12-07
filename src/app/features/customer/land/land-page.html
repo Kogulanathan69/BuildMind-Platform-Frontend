@@ -1,72 +1,137 @@
-<a
-  [routerLink]="['/app/projects', id()]"
-  class="inline-flex items-center gap-1.5 text-sm font-medium"
-  ><bm-icon name="chevron-left" [size]="16" />Project overview</a
+<bm-studio-hero-header
+  eyebrow="Step 02 / 06"
+  [lead]="task() === 'locate' ? 'Land &' : 'Land Boundary &'"
+  [accent]="task() === 'locate' ? 'Location' : 'Measurements'"
+  [subtitle]="
+    task() === 'locate'
+      ? 'Place your property pin before defining the plot.'
+      : 'Define plot corners, verify edge lengths and assign road frontage and boundary roles.'
+  "
+  [backLink]="['/app/projects', id()]"
+  backLabel="Project"
 >
-<header class="mt-4">
-  <p class="bm-eyebrow">Steps 2–4 of 9 · Your land</p>
-  <h1 class="bm-display bm-display-xl mt-3">
-    Define your <span class="bm-display-accent">land.</span>
-  </h1>
-  <p class="mt-3 max-w-3xl text-muted">
-    Locate your property, give BuildMind its boundary, then review and confirm it. Measurements are
-    planning evidence, not a cadastral survey.
-  </p>
-</header>
-
-<nav class="mt-7" aria-label="Land tasks">
-  <ol class="grid gap-3 sm:grid-cols-3">
-    @for (t of tasks(); track t.key; let i = $index) {
-      <li>
-        <button
-          type="button"
-          class="flex w-full items-center gap-3 rounded-xl border p-4 text-left"
-          [class.border-accent]="task() === t.key"
-          [class.bm-task-active]="task() === t.key"
-          [class.border-border]="task() !== t.key"
-          [attr.aria-current]="task() === t.key ? 'step' : null"
-          [disabled]="t.key === 'review' && !land()"
-          (click)="task.set(t.key)"
-        >
-          <span
-            class="flex size-9 shrink-0 items-center justify-center rounded-pill border-2 text-sm font-semibold"
-            [class.border-success]="t.done"
-            [class.bg-success]="t.done"
-            [class.text-on-accent]="t.done"
-            [class.border-accent]="!t.done && task() === t.key"
-            [class.text-accent]="!t.done && task() === t.key"
-            [class.border-border]="!t.done && task() !== t.key"
-            [class.text-muted]="!t.done && task() !== t.key"
+  <nav aria-label="Land tasks">
+    <ol
+      class="inline-flex w-full flex-wrap items-center gap-1.5 rounded-xl border border-border/80 bg-surface p-1.5 sm:w-auto"
+    >
+      @for (t of tasks(); track t.key; let i = $index) {
+        <li class="flex-1 sm:flex-initial">
+          <button
+            type="button"
+            class="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition sm:w-auto"
+            [class.bg-accent]="task() === t.key"
+            [class.text-on-accent]="task() === t.key"
+            [class.font-semibold]="task() === t.key"
+            [class.text-muted]="task() !== t.key"
+            [class.hover:text-text]="task() !== t.key"
+            [class.opacity-45]="t.key === 'review' && !land()"
+            [attr.aria-current]="task() === t.key ? 'step' : null"
+            [disabled]="t.key === 'review' && !land()"
+            (click)="task.set(t.key)"
           >
             @if (t.done) {
-              <bm-icon name="check" [size]="16" />
+              <bm-icon name="check" [size]="14" />
             } @else {
-              {{ i + 1 }}
+              <span class="text-[0.7rem] opacity-75">0{{ i + 1 }}</span>
             }
-          </span>
-          <span>
-            <span class="block text-xs text-muted">Task {{ i + 1 }}</span>
-            <span class="block font-semibold text-text">{{ t.label }}</span>
+            <span>{{ t.label }}</span>
             <span class="sr-only">{{ t.done ? ', done' : '' }}</span>
-          </span>
-        </button>
-      </li>
-    }
-  </ol>
-</nav>
+          </button>
+        </li>
+      }
+    </ol>
+  </nav>
+</bm-studio-hero-header>
 
 @if (loading()) {
   <div class="mt-8"><bm-skeleton height="30rem" /></div>
 } @else if (error(); as failure) {
   <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else {
-  <div class="bm-studio-card mt-6 p-5 sm:p-8">
+  <div class="bm-studio-card mt-4 p-4 sm:p-5">
+    @if (pinNotice(); as note) {
+      <p class="mb-4 flex items-center gap-2 text-sm text-muted" role="status">
+        <bm-icon name="map-pin" [size]="16" />{{ note }}
+      </p>
+    }
+    @if (prefillError(); as message) {
+      <bm-form-alert
+        class="mb-4 block"
+        tone="error"
+        heading="Survey values could not be loaded"
+        [message]="message"
+      />
+    }
+    @if (task() !== 'review' && prefill(); as source) {
+      <section
+        class="mb-6 rounded-xl border border-border/80 bg-bg-deep/60 p-4"
+        aria-labelledby="prefill-title"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="prefill-title" class="text-base font-semibold text-text">From your survey</h2>
+          <span class="text-xs text-accent">{{ source.state }}</span>
+        </div>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <a class="underline" [routerLink]="['/app/projects', id(), 'survey', source.surveyId]"
+            >Review survey information</a
+          >
+          <a
+            class="underline"
+            [routerLink]="['/app/projects', id(), 'survey', source.surveyId, 'boundary']"
+            >{{
+              resumable().has(source.surveyId)
+                ? 'Resume boundary draft'
+                : 'Create boundary from survey'
+            }}</a
+          >
+        </p>
+        @if (prefillRows().length) {
+          <dl class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            @for (fact of prefillRows(); track $index) {
+              <div class="min-w-0 rounded-lg border border-border/60 bg-surface px-3 py-2">
+                <dt class="text-xs text-muted">{{ fact.label }}</dt>
+                <dd class="mt-0.5 text-sm font-semibold break-words text-text">
+                  {{ fact.value ?? 'Not found' }}
+                </dd>
+                <dd class="text-xs text-muted">
+                  {{ fact.provenance }} · {{ fact.confirmed ? 'Confirmed by you' : fact.review }}
+                </dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <p class="mt-2 text-sm text-muted">No values were read from this survey.</p>
+        }
+        @if (source.area; as area) {
+          <label class="mt-3 flex items-start gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              class="mt-1"
+              [checked]="attachSurvey()"
+              (change)="attachSurvey.set(!attachSurvey())"
+            />
+            <span
+              >Record the {{ area.originalValue }} {{ areaUnitLabel(area.unit) }} you confirmed as
+              the area reported on the survey. It does not shape the boundary.</span
+            >
+          </label>
+        } @else {
+          <p class="mt-3 text-sm text-warning">
+            The reported area is not confirmed, so it will not be recorded.
+            <a class="underline" [routerLink]="['/app/projects', id(), 'survey', source.surveyId]"
+              >Review the survey</a
+            >
+          </p>
+        }
+      </section>
+    }
     @switch (task()) {
       @case ('locate') {
         <bm-land-location-section
           [projectId]="id()"
           [land]="land()"
           [staged]="staged()"
+          [suggestion]="suggestion()"
           (stage)="stageLocation($event)"
           (saved)="locationSaved($event)"
           (reload)="load()"
@@ -102,7 +167,21 @@
               boundary and add the location later.
             </p>
           }
-          <ul class="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4" aria-label="Boundary methods">
+          <ul class="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-5" aria-label="Boundary methods">
+            <li>
+              <button
+                type="button"
+                class="bm-method-card"
+                [attr.aria-pressed]="method() === 'boundary'"
+                (click)="chooseMethod('boundary')"
+              >
+                <bm-icon name="map-pin" [size]="26" class="text-accent" />
+                <span class="mt-3 block font-semibold text-text">Create boundary from survey</span>
+                <span class="mt-1 block text-sm text-muted"
+                  >Use your uploaded survey document to define and review your land boundary.</span
+                >
+              </button>
+            </li>
             <li>
               <button
                 type="button"
@@ -144,7 +223,9 @@
                 <span class="mt-1 block text-sm text-muted">{{
                   mapToken()
                     ? 'Approximate, from satellite imagery'
-                    : 'Needs the map to be configured'
+                    : googleMode()
+                      ? 'Not available with Google Maps'
+                      : 'Needs the map to be configured'
                 }}</span>
               </button>
             </li>
@@ -163,6 +244,78 @@
           </ul>
 
           @switch (method()) {
+            @case ('boundary') {
+              <div class="mt-8 rounded-xl border border-border p-6" id="boundary-from-survey">
+                <h3 class="text-lg font-semibold text-text">Create boundary from survey</h3>
+                @switch (choices().kind) {
+                  @case ('NONE') {
+                    <p class="mt-2 max-w-2xl text-sm text-muted">
+                      No survey has finished processing for this project yet. Upload your survey
+                      first; BuildMind reads it and then lets you draw and review your boundary on
+                      it.
+                    </p>
+                    <a bmButton class="mt-5" [routerLink]="['/app/projects', id(), 'survey']"
+                      ><bm-icon name="upload" [size]="18" />Open survey upload</a
+                    >
+                  }
+                  @default {
+                    <p class="mt-2 max-w-2xl text-sm text-muted">
+                      @if (choices().kind === 'SEVERAL') {
+                        This project has more than one survey document. Choose the one that shows
+                        your land; none is picked for you.
+                      } @else {
+                        You draw the corners on your own survey page. Nothing becomes your boundary
+                        until you review and confirm it.
+                      }
+                    </p>
+                    <ul class="mt-4 grid gap-2" aria-label="Surveys of this project">
+                      @for (item of choices().surveys; track item.surveyId) {
+                        <li
+                          class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-surface px-3 py-2"
+                        >
+                          <span class="min-w-0 text-sm text-text">
+                            <span class="font-semibold break-words">{{ item.fileName }}</span>
+                            <span class="block text-xs text-muted"
+                              >Uploaded {{ item.uploadedAtUtc.slice(0, 10)
+                              }}{{
+                                choices().suggested === item.surveyId
+                                  ? ' · your current boundary came from this survey'
+                                  : ''
+                              }}</span
+                            >
+                          </span>
+                          <span class="flex flex-wrap gap-2">
+                            <a
+                              bmButton
+                              size="sm"
+                              [routerLink]="[
+                                '/app/projects',
+                                id(),
+                                'survey',
+                                item.surveyId,
+                                'boundary',
+                              ]"
+                              >{{
+                                resumable().has(item.surveyId)
+                                  ? 'Resume boundary draft'
+                                  : 'Create boundary from survey'
+                              }}</a
+                            >
+                            <a
+                              bmButton
+                              size="sm"
+                              variant="ghost"
+                              [routerLink]="['/app/projects', id(), 'survey', item.surveyId]"
+                              >Review survey information</a
+                            >
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              </div>
+            }
             @case ('survey') {
               <div class="mt-8 rounded-xl border border-border p-6">
                 <h3 class="text-lg font-semibold text-text">Upload your survey plan</h3>
@@ -456,22 +609,40 @@
         @if (land(); as geometry) {
           <section aria-labelledby="review-title">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="review-title" class="bm-display bm-display-md">
-                Review and confirm your land
+              <h2 id="review-title" class="text-base font-semibold text-text">
+                Interactive Land Canvas &amp; Boundary Roles
               </h2>
-              <div class="flex gap-2">
-                <button type="button" class="text-sm" (click)="zoomOut()">Zoom out</button
-                ><button type="button" class="text-sm" (click)="zoomIn()">Zoom in</button>
+              <div
+                class="inline-flex items-center gap-1 rounded-pill border border-border bg-bg-deep px-2 py-1 text-xs"
+              >
+                <button
+                  type="button"
+                  class="rounded-pill px-2 py-0.5 text-muted hover:bg-surface hover:text-text"
+                  (click)="zoomOut()"
+                >
+                  Zoom out
+                </button>
+                <span class="px-1.5 font-medium text-text tabular-nums">{{ zoom() }}%</span>
+                <button
+                  type="button"
+                  class="rounded-pill px-2 py-0.5 text-muted hover:bg-surface hover:text-text"
+                  (click)="zoomIn()"
+                >
+                  Zoom in
+                </button>
               </div>
             </div>
-            <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(23rem,1fr)]">
               <div class="min-w-0">
-                <div class="mt-5 overflow-auto rounded-xl border border-border bg-paper p-5">
+                <div
+                  class="overflow-auto rounded-xl border-2 border-accent/35 bg-paper p-4 shadow-inner"
+                >
                   @if (reviewDrawing(); as d) {
                     <svg
                       class="mx-auto block min-h-[16rem] min-w-[16rem] sm:min-h-[22rem]"
                       [attr.viewBox]="d.viewBox"
                       [style.width.%]="zoom()"
+                      [style.max-height.rem]="(26 * zoom()) / 100"
                       role="img"
                       aria-label="Authoritative land boundary. Y up, X right."
                     >
@@ -479,8 +650,61 @@
                         [attr.points]="d.points"
                         fill="color-mix(in srgb, var(--color-accent) 16%, transparent)"
                         stroke="var(--color-ink)"
-                        [attr.stroke-width]="d.unit * 0.35"
+                        [attr.stroke-width]="d.unit * 0.2"
                       />
+                      @for (seg of d.edgeSegments; track seg.edgeId) {
+                        @if (seg.role === 'ROAD_FRONTAGE') {
+                          <line
+                            [attr.x1]="seg.roadX1"
+                            [attr.y1]="seg.roadY1"
+                            [attr.x2]="seg.roadX2"
+                            [attr.y2]="seg.roadY2"
+                            stroke="var(--color-accent)"
+                            [attr.stroke-width]="d.unit * 2.4"
+                            stroke-opacity="0.28"
+                            stroke-linecap="butt"
+                          />
+                          <text
+                            [attr.x]="seg.roadLabelX"
+                            [attr.y]="seg.roadLabelY"
+                            text-anchor="middle"
+                            [attr.font-size]="d.unit * 2"
+                            font-weight="700"
+                            fill="var(--color-ink)"
+                            class="select-none"
+                          >
+                            ROAD
+                          </text>
+                        }
+                        <line
+                          [attr.x1]="seg.x1"
+                          [attr.y1]="seg.y1"
+                          [attr.x2]="seg.x2"
+                          [attr.y2]="seg.y2"
+                          [attr.stroke]="edgeStroke(seg.role, selectedEdgeId() === seg.edgeId)"
+                          [attr.stroke-width]="
+                            selectedEdgeId() === seg.edgeId ? d.unit * 1.1 : d.unit * 0.65
+                          "
+                          [attr.stroke-dasharray]="
+                            seg.role === 'UNASSIGNED' ? d.unit * 1.4 + ' ' + d.unit * 0.9 : null
+                          "
+                          stroke-linecap="round"
+                          class="cursor-pointer"
+                          (click)="selectedEdgeId.set(seg.edgeId)"
+                        />
+                        <text
+                          [attr.x]="seg.midX"
+                          [attr.y]="seg.midY - d.unit * 0.8"
+                          text-anchor="middle"
+                          [attr.font-size]="d.unit * 2.2"
+                          font-weight="600"
+                          fill="var(--color-ink)"
+                          class="cursor-pointer select-none"
+                          (click)="selectedEdgeId.set(seg.edgeId)"
+                        >
+                          {{ seg.label }} · {{ seg.lengthM.toFixed(1) }}m
+                        </text>
+                      }
                       @for (c of d.corners; track $index) {
                         <circle
                           [attr.cx]="c.x"
@@ -539,34 +763,67 @@
                   {{ geometry.coordinateSystem.yDirection }}
                 </p>
               </div>
-              <aside class="mt-5">
-                <dl class="grid grid-cols-2 gap-4 text-sm">
-                  <div class="rounded-lg border border-border p-3">
-                    <dt class="text-muted">Area</dt>
-                    <dd class="bm-display mt-1 text-2xl tabular-nums">{{ geometry.areaM2 }} m²</dd>
-                  </div>
-                  <div class="rounded-lg border border-border p-3">
-                    <dt class="text-muted">Perimeter</dt>
-                    <dd class="bm-display mt-1 text-2xl tabular-nums">
-                      {{ perimeter().toFixed(2) }} m
-                    </dd>
-                  </div>
-                  <div class="rounded-lg border border-border p-3">
-                    <dt class="text-muted">Corners</dt>
-                    <dd class="mt-1 text-text">{{ geometry.edgeCount }}</dd>
-                  </div>
-                  <div class="rounded-lg border border-border p-3">
-                    <dt class="text-muted">Revision</dt>
-                    <dd class="mt-1 text-text">{{ geometry.revisionNumber }}</dd>
-                  </div>
-                  <div class="col-span-2 rounded-lg border border-border p-3">
-                    <dt class="text-muted">Location</dt>
-                    <dd class="mt-1 text-text">
+              <aside class="flex flex-col gap-3.5">
+                <div class="rounded-xl border border-border/80 bg-bg-deep/60 p-3.5">
+                  <h3 class="text-xs font-semibold tracking-[0.14em] text-muted uppercase">
+                    Land Summary
+                  </h3>
+                  <dl class="mt-2.5 grid grid-cols-4 gap-2 text-center">
+                    <div class="rounded-lg border border-border/60 bg-surface px-2 py-2">
+                      <dt class="text-[0.65rem] text-muted">Area</dt>
+                      <dd class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                        {{ formatArea(geometry.areaM2) }} m²
+                      </dd>
+                    </div>
+                    <div class="rounded-lg border border-border/60 bg-surface px-2 py-2">
+                      <dt class="text-[0.65rem] text-muted">Perimeter</dt>
+                      <dd class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                        {{ perimeter().toFixed(2) }} m
+                      </dd>
+                    </div>
+                    <div class="rounded-lg border border-border/60 bg-surface px-2 py-2">
+                      <dt class="text-[0.65rem] text-muted">Corners</dt>
+                      <dd class="mt-0.5 text-sm font-semibold text-text">
+                        {{ geometry.edgeCount }}
+                      </dd>
+                    </div>
+                    <div class="rounded-lg border border-border/60 bg-surface px-2 py-2">
+                      <dt class="text-[0.65rem] text-muted">Revision</dt>
+                      <dd class="mt-0.5 text-sm font-semibold text-text">
+                        {{ geometry.revisionNumber }}
+                      </dd>
+                    </div>
+                  </dl>
+                  @if (geometry.measurementEstimated) {
+                    <p class="mt-2 text-[0.7rem] text-warning" data-testid="land-estimated-note">
+                      Preliminary planning estimate: the scale of this boundary was estimated, not
+                      verified by measurement.
+                    </p>
+                  }
+                  @if (geometry.reportedArea; as reported) {
+                    <dl class="mt-2.5 grid gap-2 text-xs sm:grid-cols-2">
+                      <div class="rounded-lg border border-border/60 bg-surface px-2 py-2">
+                        <dt class="text-muted">Reported on the survey</dt>
+                        <dd class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                          {{ reported.originalValue }} {{ areaUnitLabel(reported.unit) }}
+                        </dd>
+                      </div>
+                      <div class="rounded-lg border border-border/60 bg-surface px-2 py-2">
+                        <dt class="text-muted">Calculated from this boundary</dt>
+                        <dd class="mt-0.5 text-sm font-semibold text-text tabular-nums">
+                          {{ formatArea(geometry.areaM2) }} m²
+                        </dd>
+                      </div>
+                    </dl>
+                  }
+                  <div
+                    class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted"
+                  >
+                    <span>
                       @if (geometry.location; as loc) {
-                        {{ loc.localityName }} · {{ loc.latitude }}, {{ loc.longitude }}
-                        <span class="block text-xs text-muted">Placed by you · not verified</span>
+                        {{ loc.localityName }} ({{ loc.latitude }}, {{ loc.longitude }})
                       } @else {
-                        Not set ·
+                        Location not set ·
                         <button
                           type="button"
                           class="text-accent underline"
@@ -575,107 +832,205 @@
                           add location
                         </button>
                       }
-                    </dd>
-                  </div>
-                  <div class="col-span-2 rounded-lg border border-border p-3">
-                    <dt class="text-muted">Evidence</dt>
-                    <dd class="mt-1 text-text">
-                      {{ geometry.surveyId ? 'Linked survey plan' : 'No survey linked' }} ·
-                      {{ geometry.provenance }}
-                    </dd>
+                    </span>
+                    <span class="text-[0.7rem]">
+                      {{ geometry.surveyId ? 'Survey linked' : geometry.provenance }}
+                    </span>
                   </div>
                   @if (selectedPointValue()) {
-                    <div class="col-span-2 rounded-lg border border-border p-3">
-                      <dt class="text-muted">{{ selectedPointLabel() }}</dt>
-                      <dd class="mt-1 text-text tabular-nums">{{ selectedPointCoordinates() }}</dd>
-                    </div>
+                    <p class="mt-1.5 text-xs text-accent tabular-nums">
+                      {{ selectedPointLabel() }}: {{ selectedPointCoordinates() }}
+                    </p>
                   }
-                </dl>
-                <details class="mt-5">
-                  <summary class="cursor-pointer font-medium text-text">
-                    Boundary edges ({{ edges().length }})
-                  </summary>
-                  <ol class="mt-3 divide-y divide-border">
-                    @for (edge of edges(); track edge.edgeId) {
-                      <li class="py-2.5 text-sm">
-                        <div class="flex justify-between gap-3">
-                          <span class="text-text">{{ edge.edgeId }}</span><span
-                            class="text-text tabular-nums"
-                            >{{ edge.lengthM }} m</span
+                </div>
+
+                <section
+                  class="rounded-xl border border-border/80 bg-bg-deep/60 p-3.5"
+                  aria-labelledby="edge-roles-heading"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="edge-roles-heading" class="text-sm font-semibold text-text">
+                      Boundary Roles ({{ edges().length }})
+                    </h3>
+                    @if (edgeRolesReady()) {
+                      <span
+                        class="inline-flex items-center gap-1 rounded-pill bg-success/15 px-2.5 py-0.5 text-xs font-medium text-success"
+                      >
+                        <bm-icon name="check" [size]="12" />All edges assigned
+                      </span>
+                    } @else if (edges().length > 0) {
+                      <span
+                        class="inline-flex items-center gap-1 rounded-pill bg-warning/15 px-2.5 py-0.5 text-xs font-medium text-warning"
+                      >
+                        @if (unresolvedEdgeCount() > 0) {
+                          {{ unresolvedEdgeCount() }} of {{ edges().length }} need roles
+                        } @else if (!hasRoadFrontage()) {
+                          Select road frontage
+                        }
+                      </span>
+                    }
+                  </div>
+                  @if (edgeError(); as err) {
+                    <bm-form-alert class="mt-2.5" tone="error" [message]="err" />
+                  }
+                  <ol class="mt-3 space-y-2">
+                    @for (edge of edges(); track edge.edgeId; let i = $index) {
+                      <li
+                        class="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors"
+                        [class.border-accent]="selectedEdgeId() === edge.edgeId"
+                        [class.bg-surface-raised]="selectedEdgeId() === edge.edgeId"
+                        [class.border-border]="selectedEdgeId() !== edge.edgeId"
+                        [class.bg-surface]="selectedEdgeId() !== edge.edgeId"
+                      >
+                        <button
+                          type="button"
+                          class="min-w-0 flex-1 text-left"
+                          (click)="selectedEdgeId.set(edge.edgeId)"
+                        >
+                          <span class="font-semibold text-text"
+                            >E{{ i + 1 }} – {{ edgeSide(edge) }}</span
                           >
-                        </div>
-                        <p class="mt-0.5 text-muted">
-                          {{ edge.gridBearingDeg }}° · {{ edge.role }}
-                        </p>
+                          <span class="ml-1.5 text-muted tabular-nums"
+                            >({{ edge.lengthM.toFixed(1) }} m)</span
+                          >
+                        </button>
+                        <label class="sr-only" [for]="'edge-role-' + i">
+                          Role for Edge {{ i + 1 }}
+                        </label>
+                        <select
+                          [id]="'edge-role-' + i"
+                          [name]="'edgeRole-' + i"
+                          class="h-8 w-40 shrink-0 rounded-md border border-border-strong bg-bg-deep px-2 text-xs text-text"
+                          [disabled]="savingEdgeId() === edge.edgeId"
+                          [ngModel]="edge.role"
+                          (ngModelChange)="setEdgeRole(edge, $event)"
+                          (focus)="selectedEdgeId.set(edge.edgeId)"
+                        >
+                          @for (opt of edgeRoles; track opt.value) {
+                            <option [value]="opt.value">
+                              {{ opt.value === 'ROAD_FRONTAGE' ? 'Road frontage' : opt.label }}
+                            </option>
+                          }
+                        </select>
                       </li>
                     }
                   </ol>
-                </details>
+                </section>
+
                 @if (validationMessage()) {
                   <bm-form-alert
-                    class="mt-5"
                     [tone]="valid() ? 'success' : 'error'"
                     [message]="validationMessage()!"
                   />
                 }
                 @if (confirmError(); as message) {
-                  <bm-form-alert
-                    class="mt-5"
-                    tone="error"
-                    heading="Land not confirmed"
-                    [message]="message"
-                  />
+                  <bm-form-alert tone="error" heading="Land not confirmed" [message]="message" />
                 }
-                @if (confirmed()) {
-                  <div class="mt-5 rounded-xl border border-success/60 bg-success/10 p-4">
-                    <p class="flex items-center gap-2 font-semibold text-text">
-                      <bm-icon name="check-circle" [size]="18" class="text-success" />Land confirmed
-                    </p>
-                    <p class="mt-1 text-sm text-muted">
-                      Changing the boundary or location later needs a new confirmation.
-                    </p>
-                    <a
-                      bmButton
-                      class="mt-4"
-                      [block]="true"
-                      [routerLink]="['/app/projects', id(), 'requirements']"
-                      >Continue to home requirements <bm-icon name="arrow-right" [size]="18"
-                    /></a>
-                  </div>
-                } @else {
-                  <div class="mt-5 flex flex-col gap-3">
-                    <button
-                      bmButton
-                      type="button"
-                      variant="secondary"
-                      [loading]="validating()"
-                      (click)="validate(geometry)"
-                    >
-                      Validate boundary
-                    </button>
-                    <button
-                      bmButton
-                      type="button"
-                      [disabled]="!valid()"
-                      [loading]="confirming()"
-                      (click)="confirm(geometry)"
-                    >
-                      Confirm land
-                    </button>
-                    <p class="text-xs text-muted">
-                      Validate first; BuildMind's server checks the polygon before you confirm.
-                    </p>
-                  </div>
-                }
-                <button type="button" class="mt-5 text-sm" (click)="task.set('boundary')">
-                  Change the boundary
-                </button>
+
+                <div
+                  class="rounded-xl border px-3.5 py-3"
+                  [class.border-success/50]="confirmed() && edgeRolesReady()"
+                  [class.bg-success/10]="confirmed() && edgeRolesReady()"
+                  [class.border-warning/50]="!confirmed() || !edgeRolesReady()"
+                  [class.bg-warning/10]="!confirmed() || !edgeRolesReady()"
+                >
+                  <p class="flex items-center gap-2 text-xs font-semibold text-text sm:text-sm">
+                    <bm-icon
+                      [name]="confirmed() && edgeRolesReady() ? 'check-circle' : 'alert-triangle'"
+                      [size]="16"
+                      [class]="confirmed() && edgeRolesReady() ? 'text-success' : 'text-warning'"
+                    />
+                    @if (confirmed() && edgeRolesReady()) {
+                      Boundary configuration is complete.
+                    } @else if (confirmed()) {
+                      Land confirmed — assign boundary roles above.
+                    } @else {
+                      Validate and confirm your boundary to continue.
+                    }
+                  </p>
+                  @if (edgeSavedNotice(); as note) {
+                    <p class="mt-1 text-xs font-medium text-success" role="status">{{ note }}</p>
+                  }
+                </div>
               </aside>
             </div>
-            <p class="mt-6 text-sm text-muted">
-              Setbacks and buildable area are not shown because the current land contract supplies
-              no authoritative statutory constraints.
-            </p>
+
+            @if (confirmed() && edgeRolesReady()) {
+              <section
+                class="mt-5 rounded-xl border border-border/80 bg-surface p-4"
+                aria-labelledby="land-feasibility-heading"
+              >
+                <h3 id="land-feasibility-heading" class="text-sm font-semibold text-text">
+                  Land feasibility
+                </h3>
+                <p class="mt-1 text-xs text-muted">
+                  Buildable area, setbacks and limits for your confirmed land. Where approved
+                  regulation data is not available the evidence status says so, and nothing is
+                  claimed as compliant.
+                </p>
+                @if (envelope(); as view) {
+                  <div class="mt-3"><bm-envelope-viewer [view]="view" [compact]="true" /></div>
+                } @else if (envelopeMessage(); as message) {
+                  <p class="mt-3 text-xs text-warning" role="status">{{ message }}</p>
+                } @else {
+                  <p class="mt-3 text-xs text-muted" role="status">Checking your land…</p>
+                }
+              </section>
+            }
+            <div
+              class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-bg-deep/80 px-4 py-3"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  bmButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  [loading]="savingAllEdges()"
+                  [disabled]="savingEdgeId() !== null"
+                  (click)="saveBoundaryConfiguration()"
+                >
+                  Save boundary configuration
+                </button>
+                <button
+                  bmButton
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  (click)="task.set('boundary')"
+                >
+                  Change the boundary
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                @if (confirmed()) {
+                  <a bmButton size="sm" [routerLink]="['/app/projects', id(), 'requirements']">
+                    Continue to home requirements <bm-icon name="arrow-right" [size]="16" />
+                  </a>
+                } @else {
+                  <button
+                    bmButton
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    [loading]="validating()"
+                    (click)="validate(geometry)"
+                  >
+                    Validate boundary
+                  </button>
+                  <button
+                    bmButton
+                    type="button"
+                    size="sm"
+                    [disabled]="!valid()"
+                    [loading]="confirming()"
+                    (click)="confirm(geometry)"
+                  >
+                    Confirm land <bm-icon name="arrow-right" [size]="16" />
+                  </button>
+                }
+              </div>
+            </div>
           </section>
         }
       }

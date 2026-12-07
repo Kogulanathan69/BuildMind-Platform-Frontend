@@ -1,4 +1,45 @@
-import { LandGeometry, LandLocationInput, LandReplaceExtras } from '../customer-api';
+import { Observable, concat, defer, last, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import {
+  CustomerApi,
+  LandEdge,
+  LandGeometry,
+  LandLocationInput,
+  LandReplaceExtras,
+} from '../customer-api';
+
+/**
+ * Saving a location writes a new land revision with the same shape. The road, side and rear roles the customer already
+ * gave are put back on the matching edges (same corners), so they are not asked for again. An edge that does not match
+ * exactly is left unassigned.
+ */
+export function reapplyEdgeRoles(
+  api: Pick<CustomerApi, 'getLandEdges' | 'setLandEdgeRole'>,
+  projectId: string,
+  before: readonly LandEdge[],
+  landRevisionId: string,
+): Observable<unknown> {
+  const given = before.filter((e) => e.role !== 'UNASSIGNED');
+  if (!given.length) return of(null);
+  const near = (p: readonly number[], q: readonly number[]) =>
+    Math.hypot((p[0] ?? NaN) - (q[0] ?? NaN), (p[1] ?? NaN) - (q[1] ?? NaN)) < 1e-3;
+  return api.getLandEdges(projectId).pipe(
+    switchMap((after) => {
+      const calls = given.flatMap((old) => {
+        const edge = after.find((e) => near(e.start, old.start) && near(e.end, old.end));
+        return edge
+          ? [
+              defer(() =>
+                api.setLandEdgeRole(projectId, edge.edgeId, landRevisionId, old.role as never),
+              ),
+            ]
+          : [];
+      });
+      return calls.length ? concat(...calls).pipe(last()) : of(null);
+    }),
+    catchError(() => of(null)),
+  );
+}
 
 /** A point the customer placed. Longitude first, like GeoJSON and Mapbox. */
 export interface LngLat {

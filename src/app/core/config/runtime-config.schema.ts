@@ -19,13 +19,14 @@ export const runtimeConfigSchema = z.object({
   }),
   map: z._default(
     z.object({
-      /**
-       * Map provider (WP01). 'google' is accepted so a configuration mistake is reported honestly rather than
-       * silently ignored; the provider itself stays ON HOLD and refuses every call.
-       */
+      /** Map provider (WP01). Exactly one is active, so content of two vendors is never mixed. */
       provider: z._default(z.enum(['none', 'mapbox', 'test', 'google']), 'none'),
-      /** Public, URL-restricted map token only. Never a secret key. */
+      /** Public, URL-restricted Mapbox token only. Never a secret key. */
       publicToken: z._default(z.string(), ''),
+      /** Google Maps browser key, restricted by site and API. Belongs in config.local.json only. */
+      googleApiKey: z.optional(z.string()),
+      /** Google Map ID, needed for the draggable pin. */
+      googleMapId: z.optional(z.string()),
     }),
     { provider: 'none', publicToken: '' },
   ),

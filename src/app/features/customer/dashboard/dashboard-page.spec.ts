@@ -52,14 +52,22 @@ describe('DashboardPage', () => {
     const stats = el
       .querySelector('[aria-label="Project summary"]')!
       .textContent!.replace(/\s+/g, ' ');
-    expect(stats.replace(/ /g, '')).toContain('05Projects');
-    expect(stats.replace(/ /g, '')).toContain('04Inprogress');
-    expect(stats.replace(/ /g, '')).toContain('01Archived');
+    expect(stats.replace(/ /g, '')).toContain('Totalprojects05');
+    expect(stats.replace(/ /g, '')).toContain('Activeinprogress04');
+    expect(stats.replace(/ /g, '')).toContain('Archived01');
     expect(getProjectLifecycle.mock.calls.map((c) => c[0])).toEqual(['c', 'd', 'a']);
     const names = Array.from(el.querySelectorAll('h3')).map((h) => h.textContent?.trim());
     expect(names).toEqual(['Home c', 'Home d', 'Home a']);
     expect(el.textContent).toContain('Open land workspace');
     expect(el.textContent).not.toMatch(/Designs|Reports \d/);
+  });
+
+  it('resumes each project at its saved next step', async () => {
+    const { el } = await render(() => of([project('a', 'Active', '2026-11-05T00:00:00Z')]));
+    const link = Array.from(el.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Continue planning'),
+    );
+    expect(link?.getAttribute('href')).toBe('/app/projects/a/land');
   });
 
   it('welcomes a new customer with a create action', async () => {

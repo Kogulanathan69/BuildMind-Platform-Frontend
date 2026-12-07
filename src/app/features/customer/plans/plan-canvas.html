@@ -33,7 +33,7 @@
 <div class="bm-plan-sheet overflow-auto border border-border p-2">
   <svg
     #svg
-    class="block min-h-[22rem] touch-none select-none"
+    class="block max-h-[var(--bm-plan-preview-height,none)] min-h-[var(--bm-plan-preview-height,22rem)] touch-none select-none"
     [class.cursor-crosshair]="editable() && drag()"
     [style.width.%]="zoom()"
     [attr.viewBox]="viewBox()"
@@ -45,6 +45,20 @@
     (keydown.escape)="cancelDrag()"
   >
     <g transform="scale(1,-1)">
+      @if (landBoundary(); as land) {
+        @if (land.length >= 3) {
+          <polygon
+            data-layer="land-boundary"
+            [attr.points]="points(land)"
+            fill="color-mix(in srgb, var(--color-accent) 7%, transparent)"
+            stroke="var(--color-ink)"
+            stroke-opacity="0.55"
+            stroke-width="0.08"
+            stroke-dasharray="0.45 0.25"
+            class="pointer-events-none"
+          />
+        }
+      }
       @for (room of floor()?.rooms ?? []; track room.id) {
         <polygon
           [attr.points]="points(room.polygon)"

@@ -1,4 +1,4 @@
-import { APIRequestContext, expect, test } from '@playwright/test';
+import { APIRequestContext, APIResponse, expect, test } from '@playwright/test';
 
 const liveApi = process.env['BUILDMIND_LIVE_API'];
 const mailpitApi = process.env['BUILDMIND_MAILPIT_API'] ?? 'http://127.0.0.1:8028';
@@ -9,7 +9,7 @@ async function readMailpitOtp(request: APIRequestContext, email: string): Promis
     const listRes = await request.get(`${mailpitApi}/api/v1/messages`);
     if (listRes.ok()) {
       const list = (await listRes.json()) as {
-        messages?: Array<{ ID: string; To?: Array<{ Address?: string }> }>;
+        messages?: { ID: string; To?: { Address?: string }[] }[];
       };
       for (const msg of list.messages ?? []) {
         if ((msg.To ?? []).some((t) => t.Address?.toLowerCase() === email.toLowerCase())) {
@@ -27,19 +27,45 @@ async function readMailpitOtp(request: APIRequestContext, email: string): Promis
   throw new Error(`No 6-digit OTP email found in Mailpit for ${email}`);
 }
 
+/**
+ * Auth endpoints share a strict per-IP limit (10/min). A burst from one run can hit it; the server answers 429 with a retry hint and the
+ * correct behaviour is to wait that window out. The limit itself is never changed or bypassed.
+ */
+async function postAuth(
+  request: APIRequestContext,
+  url: string,
+  options: { data: unknown },
+): Promise<APIResponse> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await request.post(url, options);
+    if (response.status() !== 429 || attempt >= 2) return response;
+    const retryAfter = Number(response.headers()['retry-after']);
+    await new Promise((resolve) =>
+      setTimeout(
+        resolve,
+        (Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60) * 1000 + 1000,
+      ),
+    );
+  }
+}
+
 async function registerAndVerifyIfEnabled(
   request: APIRequestContext,
   email: string,
   password: string,
 ): Promise<void> {
-  const reg = await request.post(`${liveApi}/api/v1/auth/register`, { data: { email, password } });
+  const reg = await postAuth(request, `${liveApi}/api/v1/auth/register`, {
+    data: { email, password },
+  });
   expect(reg.status()).toBe(201);
-  const otp = await request.post(`${liveApi}/api/v1/auth/send-otp`, { data: { email, password } });
+  const otp = await postAuth(request, `${liveApi}/api/v1/auth/send-otp`, {
+    data: { email, password },
+  });
   if (otp.status() === 404) return;
   expect([200, 202]).toContain(otp.status());
   const { challengeId } = (await otp.json()) as { challengeId: string };
   const code = await readMailpitOtp(request, email);
-  const ver = await request.post(`${liveApi}/api/v1/auth/verify-otp`, {
+  const ver = await postAuth(request, `${liveApi}/api/v1/auth/verify-otp`, {
     data: { email, password, challengeId, code },
   });
   expect(ver.status()).toBe(200);
@@ -48,7 +74,7 @@ async function registerAndVerifyIfEnabled(
 test.describe('live customer application', () => {
   test.skip(!liveApi, 'Set BUILDMIND_LIVE_API to run against the authorized disposable backend.');
 
-  test('registers with 8-64 password, confirms email OTP via Mailpit, and signs in via UI', async ({
+  test('registers with 8-15 password, confirms email OTP via Mailpit, and signs in via UI', async ({
     page,
     request,
   }) => {
@@ -57,7 +83,7 @@ test.describe('live customer application', () => {
     const password = `Bm!${suffix.slice(0, 8)}9a`;
 
     await page.goto('/auth/register');
-    await expect(page.getByText('8 to 64 characters.')).toBeVisible();
+    await expect(page.getByText('8 to 15 characters.')).toBeVisible();
     await page.getByLabel('Email').fill(email);
     await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
     await page.getByRole('textbox', { name: 'Confirm password', exact: true }).fill(password);
@@ -96,13 +122,13 @@ test.describe('live customer application', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/app\/dashboard$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome home.' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome home' })).toBeVisible();
     await expect(page.getByText('Your first home starts here')).toBeVisible();
     await page.screenshot({ path: `${evidence}/customer-dashboard-live.png`, fullPage: true });
 
     await page.getByRole('link', { name: 'Start a project' }).first().click();
     await page.getByLabel('Project name').fill(`Browser verification ${suffix.slice(0, 8)}`);
-    await page.getByRole('button', { name: 'Begin my journey' }).click();
+    await page.getByRole('button', { name: 'Create project and continue' }).click();
 
     // A new home project opens on its land workspace, at the "locate your property" task.
     await expect(page).toHaveURL(/\/app\/projects\/[0-9a-f-]+\/land$/);
@@ -132,7 +158,7 @@ test.describe('live customer application', () => {
     await page.getByRole('link', { name: 'Start a project' }).first().click();
     const projectName = `Lifecycle verification ${suffix.slice(0, 8)}`;
     await page.getByLabel('Project name').fill(projectName);
-    await page.getByRole('button', { name: 'Begin my journey' }).click();
+    await page.getByRole('button', { name: 'Create project and continue' }).click();
     await expect(page).toHaveURL(/\/land$/);
     await page.getByRole('link', { name: 'Project overview' }).first().click();
     await expect(page.getByRole('heading', { name: 'Project lifecycle' })).toBeVisible();
@@ -145,7 +171,7 @@ test.describe('live customer application', () => {
     await page.getByLabel('Project name').fill(`${projectName} edited`);
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('edited');
-    await page.getByRole('link', { name: 'My projects', exact: true }).first().click();
+    await page.getByRole('link', { name: 'My Projects', exact: true }).first().click();
     await page.getByLabel('Search projects').fill('does-not-exist');
     await expect(page.getByText(/No projects match/)).toBeVisible();
     await page.getByLabel('Search projects').fill('Lifecycle verification');
@@ -154,7 +180,8 @@ test.describe('live customer application', () => {
 
     await page.getByRole('button', { name: /Account menu/ }).click();
     await page.getByRole('link', { name: 'Profile' }).click();
-    await expect(page.getByRole('heading', { name: 'Active sessions' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Active Sessions' }).click();
+    await expect(page.getByRole('heading', { name: 'Active sessions', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Recent security activity' })).toBeVisible();
     await page.screenshot({ path: `${evidence}/customer-security-live.png`, fullPage: true });
     const revoke = page.getByRole('button', { name: 'Revoke' }).last();
@@ -168,7 +195,11 @@ test.describe('live customer application', () => {
 
     const projectLink = page.getByRole('link', { name: 'Projects' });
     await projectLink.click();
-    await page.getByRole('link', { name: new RegExp(projectName) }).click();
+    await page
+      .getByRole('listitem')
+      .filter({ hasText: projectName })
+      .getByRole('link', { name: 'Continue planning' })
+      .click();
     await page.getByRole('link', { name: /Survey plan/ }).click();
     await expect(page.getByRole('heading', { name: 'Survey plan' })).toBeVisible();
 

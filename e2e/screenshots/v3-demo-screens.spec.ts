@@ -12,6 +12,7 @@ const PLAN =
 
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/auth/sign-in');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   test.skip((await page.getByText('Demo data').count()) === 0, 'Needs the mock build.');
   await page.getByLabel('Email').fill(email);
   await page.locator('bm-password-input input').fill(PASSWORD);
@@ -38,6 +39,7 @@ test('customer V3 studio screens (demo build)', async ({ page }) => {
   await goTo(page, '/app/projects/00000000-0000-4000-8000-000000000001/requirements');
   await shot(page, '02-requirements');
   await goTo(page, PLAN);
+  await page.getByText('Architectural Drawings, Regulatory Evidence & Architect Review').click();
   const studio = page.locator('bm-v3-studio');
   await studio.scrollIntoViewIfNeeded();
   await expect(studio.getByRole('tab', { name: 'Drawings' })).toBeVisible();
@@ -65,7 +67,7 @@ test('customer V3 studio screens (demo build)', async ({ page }) => {
     await studio.screenshot({ path: `${DIR}/${file}.png` });
   }
   await studio.getByRole('tab', { name: 'Architect review' }).click();
-  await studio.getByLabel('Architect account id').fill('11111111-2222-4333-8444-555555555555');
+  await studio.getByRole('combobox', { name: 'Architect' }).selectOption({ index: 1 });
   await studio.getByLabel(/I consent/).check();
   await studio.getByRole('button', { name: 'Share for review' }).click();
   await expect(studio.getByText('SUBMITTED')).toBeVisible();
@@ -96,6 +98,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     // without re-running the app bootstrap at every width.
     await signIn(page, 'customer@demo.test');
     await goTo(page, PLAN);
+    await page.getByText('Architectural Drawings, Regulatory Evidence & Architect Review').click();
     const studio = page.locator('bm-v3-studio');
     await expect(studio).toBeAttached({ timeout: 20_000 });
     await expect(studio.getByRole('tab', { name: 'Drawings' })).toBeVisible({ timeout: 20_000 });

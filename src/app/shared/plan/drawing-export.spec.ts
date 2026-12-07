@@ -1,5 +1,11 @@
 import sample from './fixtures/architectural-engine-sample.json';
-import { doorSymbols, openingSchedules, wallPieces, windowSymbols } from './architectural-drawing';
+import {
+  doorSymbols,
+  openingSchedules,
+  roomLabels,
+  wallPieces,
+  windowSymbols,
+} from './architectural-drawing';
 import { DXF_LAYERS, drawingSheets, fitScale, floorSvg, plansDxf } from './drawing-export';
 import { pdfText } from './pdf-writer';
 import { PlanFloor } from './plan-geometry';
@@ -114,6 +120,38 @@ describe('drawing exports', () => {
     expect(wallPolys.length).toBe(wallPieces(single[0]!).length);
     expect(dxf.trimEnd().endsWith('EOF')).toBe(true);
     expect([...dxf].every((c) => c === '\n' || (c >= ' ' && c <= '~'))).toBe(true); // pure ASCII
+  });
+
+  it('writes every line of a room label as its own stacked TEXT entity', () => {
+    const dxf = plansDxf(single);
+    const texts = dxf
+      .split('\n0\nTEXT\n')
+      .slice(1)
+      .map((chunk) => {
+        const rows = chunk.split('\n');
+        const at = (code: string): string => rows[rows.indexOf(code) + 1] ?? '';
+        return { layer: at('8'), x: Number(at('10')), y: Number(at('20')), value: at('1') };
+      })
+      .filter((t) => t.layer === DXF_LAYERS.label);
+    const ascii = (v: string): string =>
+      v.replace(/[^\x20-\x7e]/g, (c) => (c === '²' ? '2' : c === '×' ? 'x' : '?'));
+    const labelled = roomLabels(single[0]!).filter((l) => l.lines.length > 1);
+    expect(labelled.length).toBeGreaterThan(0);
+    for (const label of labelled) {
+      const mine = label.lines.map((line) => texts.filter((t) => t.value === ascii(line)));
+      // every line has its own entity, none merged into another
+      for (const found of mine) expect(found.length).toBeGreaterThan(0);
+      const first = mine.map((found) => found[0]!);
+      const sameColumn = first.every((t) => Math.abs(t.x - first[0]!.x) < 1e-9);
+      const stackedDown = first.every((t, i) => i === 0 || t.y < first[i - 1]!.y);
+      if (mine.every((found) => found.length === 1)) {
+        expect(sameColumn).toBe(true);
+        expect(stackedDown).toBe(true);
+      }
+    }
+    // no entity carries a whole multi-line label joined by spaces
+    const joined = labelled.map((l) => ascii(l.lines.join('  ')));
+    expect(texts.some((t) => joined.includes(t.value))).toBe(false);
   });
 
   it('places upper floors side by side in one DXF', () => {

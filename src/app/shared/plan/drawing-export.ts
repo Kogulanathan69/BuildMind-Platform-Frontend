@@ -275,7 +275,19 @@ export function plansDxf(floors: readonly PlanFloor[]): string {
     // Door and window type marks (building-wide, matching the type schedules).
     for (const lbl of openingMarkLabels(floor, marks))
       text(DXF_LAYERS.mark, t(lbl.at), 0.2, lbl.text);
-    for (const l of roomLabels(floor)) text(DXF_LAYERS.label, t(l.at), 0.25, l.lines.join('  '));
+    // One TEXT per label line, stacked about the label centre exactly as the SVG sheet does (never one merged string).
+    for (const l of roomLabels(floor)) {
+      const at = t(l.at);
+      const step = 0.25 * 1.25;
+      l.lines.forEach((line, i) =>
+        text(
+          DXF_LAYERS.label,
+          { x: at.x, y: at.y + ((l.lines.length - 1) / 2 - i) * step },
+          0.25,
+          line,
+        ),
+      );
+    }
     text(
       DXF_LAYERS.label,
       t({ x: b.minX, y: b.minY - 3.2 }),

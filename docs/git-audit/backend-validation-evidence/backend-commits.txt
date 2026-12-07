@@ -1,0 +1,21 @@
+300dbda	Kogulanathan <kogul0702@gmail.com>	feat(survey): survey intelligence service (fields, OCR image preparation, drawing reconstruction, location check, page image)
+a900bcc	Kogulanathan <kogul0702@gmail.com>	fix(generation): stamp the V3 algorithm version on every alternative
+f38da7e	Kogulanathan <kogul0702@gmail.com>	fix(planner): close sub-0.3 m residual steps between bands
+33a522f	Kogulanathan <kogul0702@gmail.com>	chore(deploy): portable deployment scripts and compose configuration
+c2a6b5b	Kogulanathan <kogul0702@gmail.com>	feat(regulation): carry v0 draft, effective-date and unresolved-condition fields from the extraction service
+fe42a83	Kogulanathan <kogul0702@gmail.com>	feat(survey): survey intelligence (location pin, field reviews, boundary drafts, page images, location check)
+3893e04	Kogulanathan <kogul0702@gmail.com>	feat(requirements): capacity what-if, feasibility preview and the generation capacity guard
+716da1c	Kogulanathan <kogul0702@gmail.com>	feat(land): record the land measurement basis and mark estimated scales
+166b7bd	Kogulanathan <kogul0702@gmail.com>	fix(account): sign-up code verification counts as a verified address
+26aeaa1	Kogulanathan <kogul0702@gmail.com>	fix(generation): strip the v3 block before parsing the V2 generation body
+2b0e9cf	Kogulanathan <kogul0702@gmail.com>	fix(plan-editor): distinct 422 response for a rejected edit candidate
+578b222	Kogulanathan <kogul0702@gmail.com>	feat(v3): list a project's completed drawing packages
+7c452de	Kogulanathan <kogul0702@gmail.com>	feat(architect): resolve directory recipient ids to eligible architect accounts
+62328ea	Kogulanathan <kogul0702@gmail.com>	fix(notice): preliminary concept-layout notice and disclaimer wording
+e096763	Kogulanathan <kogul0702@gmail.com>	fix(envelope): use geometry-matched roles in the V3 envelope request and capacity resolver (Infrastructure)
+02e7bba	Kogulanathan <kogul0702@gmail.com>	fix(envelope): match reviewed edge roles to ring edges by geometry; ring-ordered capacity setbacks (Application)
+b6b4fa8	Kogulanathan <kogul0702@gmail.com>	feat(persistence): V3 and survey-intelligence tables, land measurement basis, date columns, indexes; migrations 20261203..20261207 with model snapshot
+077b293	Kogulanathan <kogul0702@gmail.com>	fix(infrastructure): qualify V3RunOutcome so BuildMind.Infrastructure compiles on HEAD
+935bd72	Kogulanathan <kogul0702@gmail.com>	fix(geometry): measure opening offsets from wall.start
+5d9c137	Kogulanathan <kogul0702@gmail.com>	fix(drawings): section glazing, collision-aware dimensions, grid-north label
+ 102 files changed, 24399 insertions(+), 340 deletions(-)

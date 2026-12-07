@@ -1,0 +1,95 @@
+path,status,added,deleted,hunks,mixed,group:selection,feature
+TestResults/python/m2-m6-real-pyproj-provisional.json,modified,1,1,1,,X1:all,Owner decision: test-result artifact
+deploy/portable/compose.yml,modified,11,13,9,,N14:all,Portable deployment
+python-services/app/architecture/planner.py,modified,8,0,1,,P1:all,Planner sliver fix
+python-services/app/internal/generation_v3.py,modified,2,0,1,,P2:all,Alternative algorithm version
+python-services/app/internal/survey_extract.py,modified,21,30,8,,P3:all,Survey intelligence (Python)
+python-services/app/internal/survey_location.py,new,31,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/internal/survey_page.py,new,80,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/main.py,modified,17,0,2,,P3:all,Survey intelligence (Python)
+python-services/app/survey/contracts.py,modified,34,0,2,,P3:all,Survey intelligence (Python)
+python-services/app/survey/drawing.py,new,752,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/extraction_pipeline.py,modified,68,44,14,,P3:all,Survey intelligence (Python)
+python-services/app/survey/geocoder.py,new,101,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/intelligence.py,new,632,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/layout.py,new,179,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/location_check.py,new,152,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/metadata_extractor.py,modified,3,7,3,,P3:all,Survey intelligence (Python)
+python-services/app/survey/ocr.py,modified,201,22,13,,P3:all,Survey intelligence (Python)
+python-services/app/survey/ocr_image.py,new,163,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/page_text.py,modified,5,0,1,,P3:all,Survey intelligence (Python)
+python-services/app/survey/places.py,new,92,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/tables.py,new,196,0,0,,P3:all,Survey intelligence (Python)
+python-services/app/survey/units.py,new,78,0,0,,P3:all,Survey intelligence (Python)
+python-services/requirements.txt,modified,3,0,1,,P3:all,Survey intelligence (Python)
+python-services/tests/survey_fixtures.py,new,153,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_drawing.py,new,190,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_drawing_reconstruction.py,new,91,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_geocoder.py,new,130,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_intelligence.py,new,315,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_location_check.py,new,101,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_page_image.py,new,50,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests/test_survey_robustness.py,new,108,0,0,,P3:all,Survey intelligence (Python)
+python-services/tests_local/test_survey_ocr_scans.py,new,94,0,0,,P3:all,Survey intelligence (Python)
+src/BuildMind.API/Composition/CaptainLocalIntegration.cs,modified,5,0,1,,N12:all,Survey intelligence (.NET)
+src/BuildMind.API/Endpoints/PlanEditor/PlanEditorEndpointModule.cs,modified,23,1,2,,N6:all,Plan-editor rejection
+src/BuildMind.API/Endpoints/Planning/PlanningEndpointModule.cs,modified,9,5,5,MIXED,"N3:hunks 1,2; N10:hunks 3,4,5",Notice wording; Land measurement basis
+src/BuildMind.API/Endpoints/Planning/SurveyIntelligenceEndpointModule.cs,new,181,0,0,,N12:all,Survey intelligence (.NET)
+src/BuildMind.API/Endpoints/Planning/V3RouteCompletionEndpointModule.cs,modified,55,0,3,,N11:all,Capacity / feasibility preview
+src/BuildMind.API/Endpoints/V3/PlanV3EndpointModule.cs,modified,19,0,2,,N5:all,Drawing-package listing
+src/BuildMind.Application/Features/Generation/Contracts/GenerationV3Contracts.cs,modified,76,3,3,,N1:all,B1 envelope roles (Application)
+src/BuildMind.Application/Features/Planning/GenerationService.Capacity.cs,new,348,0,0,,N11:all,Capacity / feasibility preview
+src/BuildMind.Application/Features/Planning/PlanningModels.cs,modified,22,1,1,,N10:all,Land measurement basis
+src/BuildMind.Application/Features/Planning/PlanningServices.cs,modified,74,7,12,MIXED,"N10:hunks 1,3,4; N11:hunks 6,7,8,9,10,11,12; N12:hunks 2,5",Land measurement basis; Capacity / feasibility preview; Survey intelligence (.NET)
+src/BuildMind.Application/Features/Planning/SurveyBoundaryDraftServices.cs,new,137,0,0,,N12:all,Survey intelligence (.NET)
+src/BuildMind.Application/Features/Planning/SurveyIntelligenceServices.cs,new,340,0,0,,N12:all,Survey intelligence (.NET)
+src/BuildMind.Application/Features/V3/V3ArchitectReview.cs,modified,4,0,2,,N4:all,Architect directory
+src/BuildMind.Application/Features/V3/V3Ports.cs,modified,1,0,1,,N5:all,Drawing-package listing
+src/BuildMind.Infrastructure/CaptainIntegration/AccountSecurityStore.cs,modified,4,1,1,,N9:all,Account verification
+src/BuildMind.Infrastructure/CaptainIntegration/ArchitectPortal.cs,modified,7,0,1,,N4:all,Architect directory
+src/BuildMind.Infrastructure/CaptainIntegration/CaptainIntegrationInfrastructure.cs,modified,5,0,2,,N12:all,Survey intelligence (.NET)
+src/BuildMind.Infrastructure/CaptainIntegration/DeliverableAdapters.cs,modified,3,6,2,,N3:all,Notice wording
+src/BuildMind.Infrastructure/CaptainIntegration/ProjectLifecycleReader.cs,modified,3,1,1,,N12:all,Survey intelligence (.NET)
+src/BuildMind.Infrastructure/CaptainIntegration/PublishedRegulatoryConstraintResolver.cs,modified,6,19,1,,N2:all,B1 envelope roles (Infrastructure)
+src/BuildMind.Infrastructure/CaptainIntegration/SurveyExtractionWorker.cs,modified,1,1,1,,N12:all,Survey intelligence (.NET)
+src/BuildMind.Infrastructure/CaptainIntegration/SurveyIntelligenceStores.cs,new,119,0,0,,N12:all,Survey intelligence (.NET)
+src/BuildMind.Infrastructure/CaptainIntegration/V3/PlanV3Infrastructure.cs,modified,20,20,7,MIXED,"N2:hunks 4,5,6,7; N4:hunks 2,3; N5:hunks 1",B1 envelope roles (Infrastructure); Architect directory; Drawing-package listing
+src/BuildMind.Infrastructure/CaptainIntegration/V3/V3GenerationContextProvider.cs,modified,3,20,1,,N2:all,B1 envelope roles (Infrastructure)
+src/BuildMind.Infrastructure/Integration/PlanningComputeClient.cs,modified,106,3,5,MIXED,"N0:hunks 2; N7:hunks 1,3,4; N12:hunks 5",HEAD compile repair; V2 body v3 strip; Survey intelligence (.NET)
+src/BuildMind.Infrastructure/Integration/RagServiceClient.Extraction.cs,modified,11,1,5,,N13:all,Regulation extraction schema
+src/BuildMind.Infrastructure/Persistence/Configurations/Land/LandRevisionRecordConfiguration.cs,modified,4,0,1,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Configurations/PlanV3/PlanV3Configurations.cs,modified,8,0,8,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Configurations/RegulationV3/RegulationRuleVersionConfigurations.cs,modified,8,3,3,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Configurations/Survey/SurveyRecordConfiguration.cs,modified,79,0,1,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules.Designer.cs,new,4887,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules.cs,new,541,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261206021221_AddSurveyIntelligenceLocationAndFieldReviews.Designer.cs,new,5039,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261206021221_AddSurveyIntelligenceLocationAndFieldReviews.cs,new,122,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261206053633_AddSurveyBoundaryDrafts.Designer.cs,new,5123,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261206053633_AddSurveyBoundaryDrafts.cs,new,81,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/20261207090000_AddLandMeasurementBasis.cs,new,33,0,0,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Migrations/BuildMindDbContextModelSnapshot.cs,modified,1252,70,36,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Records/LandRevisionRecord.cs,modified,3,0,1,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Records/Survey/SurveyRecord.cs,modified,43,0,1,,N8:all,Persistence + migrations
+src/BuildMind.Infrastructure/Persistence/Repositories/Planning/PlanningStores.cs,modified,2,1,2,,N10:all,Land measurement basis
+tests/BuildMind.Application.UnitTests/Generation/EnvelopeEdgeRolesTests.cs,new,205,0,0,,N1:all,B1 envelope roles (Application)
+tests/BuildMind.Application.UnitTests/Generation/RingOrderedSetbacksTests.cs,new,109,0,0,,N1:all,B1 envelope roles (Application)
+tests/BuildMind.Application.UnitTests/Planning/PlanningServiceTests.cs,modified,446,2,6,MIXED,"N11:hunks 1,2,3,4,5; N12:hunks 6",Capacity / feasibility preview; Survey intelligence (.NET)
+tests/BuildMind.Infrastructure.Tests/Api/PlanEditorEndpointContractTests.cs,modified,24,0,1,,N6:all,Plan-editor rejection
+tests/BuildMind.Infrastructure.Tests/Persistence/PersistenceRegistrationTests.cs,modified,9,0,1,,N8:all,Persistence + migrations
+tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs,modified,94,7,8,,N8:all,Persistence + migrations
+tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs,modified,6,6,4,,N8:all,Persistence + migrations
+tests/BuildMind.Persistence.IntegrationTests/Captain/SurveyExtractionLiveTests.cs,modified,68,0,4,,N12:all,Survey intelligence (.NET)
+tests/BuildMind.Persistence.IntegrationTests/EmailOtpLiveTests.cs,modified,31,0,1,,N9:all,Account verification
+tests/BuildMind.V3.OfflineChecks/Program.cs,modified,13,2,5,MIXED,"N4:hunks 1,2,4,5; N5:hunks 3",Architect directory; Drawing-package listing
+tools/portable/bootstrap.sh,modified,3,1,2,,N14:all,Portable deployment
+tools/portable/certificates.sh,modified,1,1,1,,N14:all,Portable deployment
+tools/portable/compose.sh,modified,30,7,6,,N14:all,Portable deployment
+tools/portable/configure.sh,modified,37,7,8,,N14:all,Portable deployment
+tools/portable/database-init.sh,modified,1,1,1,,N14:all,Portable deployment
+tools/portable/migrate.sh,modified,1,1,1,,N14:all,Portable deployment
+tools/portable/permissions.sh,modified,1,1,1,,N14:all,Portable deployment
+tools/portable/start.sh,modified,3,3,2,,N14:all,Portable deployment
+tools/portable/stop.sh,modified,1,1,1,,N14:all,Portable deployment
+tools/portable/trust-bundle.sh,modified,2,2,2,,N14:all,Portable deployment
+tools/portable/verify-api-routes.py,modified,1,1,1,,N14:all,Portable deployment

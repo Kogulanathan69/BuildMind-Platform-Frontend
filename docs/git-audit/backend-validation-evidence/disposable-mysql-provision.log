@@ -1,0 +1,20 @@
+image-local-digest: mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+DIGEST DIFFERS FROM CI PIN
+health: healthy
+container: bmv3-disposable-60ed32bd port: 127.0.0.1:35049 mounts: 0 {"/var/lib/mysql":""} nets={"bridge":{"IPAMConfig":null,"Links":null,"Aliases":null,"DriverOpts":null,"GwPriority":0,"NetworkID":"b521039cbe530fe3ecc2d446c018f1b3428b7751dc6fa5bf24eaf329b7fd5254","E
+partial_revokes=0
+server_version
+8.4.13
+Grants for bm_runtime@%
+GRANT USAGE ON *.* TO `bm_runtime`@`%`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `buildmind_dev`.* TO `bm_runtime`@`%`
+Grants for bm_test@%
+GRANT USAGE ON *.* TO `bm_test`@`%`
+GRANT ALL PRIVILEGES ON `buildmind\\_test\\_%`.* TO `bm_test`@`%`
+Database
+buildmind_dev
+information_schema
+mysql
+performance_schema
+sys
+bm_test grant verified: buildmind_test_* allowed, other names refused.

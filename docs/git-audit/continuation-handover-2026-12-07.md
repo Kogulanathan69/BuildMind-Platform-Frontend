@@ -1,6 +1,6 @@
 # BuildMind V3 — continuation handover (2026-12-07, after the authorized local checkpoint)
 
-Status: LOCAL GIT COMMIT: authorized for approved scopes only (done) · GIT PUSH: NOT AUTHORIZED · GIT MERGE: NOT AUTHORIZED · NEW DEVELOPMENT: FROZEN · PRODUCTION DEPLOYMENT: NOT AUTHORIZED · STEP 8B: ON HOLD · real UDA regulation activation: ON HOLD · Persistence integration tests: NOT RUN.
+Status (updated after the backend dependency-closure analysis): ADDITIONAL GIT COMMITS: NOT AUTHORIZED · the eight checkpoint commits below are preserved · LOCAL GIT COMMIT: authorized for the approved scopes only (done) · GIT PUSH: NOT AUTHORIZED · GIT MERGE: NOT AUTHORIZED · NEW DEVELOPMENT: FROZEN · PRODUCTION DEPLOYMENT: NOT AUTHORIZED · STEP 8B: ON HOLD · real UDA regulation activation: ON HOLD · Persistence integration tests: NOT RUN.
 
 Nothing was pushed, merged, reset, cleaned, stashed, amended or discarded. Only local commits were made, with explicit path lists (never `git add .` or `-A`); before each commit the staged paths were compared to the inventory and matched exactly.
 
@@ -66,3 +66,13 @@ Frontend: portals group 77 files (`LATER`, unvalidated); `public/config.json` (`
 1. Read this file, the readiness report and the B1/B2 audit.
 2. Never `git add .`; stage per commit from the CSV and compare `git diff --cached --name-only` with it.
 3. Validate any new commit in a clean checkout (`git archive HEAD`, overlay, junction `node_modules`, `tsc` app+spec, `ng test --watch=false`, `ng build`; backend: `pytest` / `dotnet build`).
+
+## 8. Update — backend dependency closure (read-only analysis, no new commits)
+
+Documents (untracked, not staged): `backend-commit-proposal-2026-12-07.md` (groups, hunk allocation, dependency graph, evidence, migration plan, DXF review, blockers) and `backend-inventory-94-2026-12-07.csv` (all 94 remaining backend entries). Scratch trees (`~/bn-seq`, `~/bn-diag`, `~/bn-diag2`, `~/bp-seq` in WSL) hold the validation; the original trees were not touched.
+
+Key facts: backend HEAD does not compile Infrastructure (one-hunk repair N0); HEAD has four deterministic failing schema/model tests that the persistence group N8 fixes (so N8 goes second); the tree holds 29 migrations (ordered, no pending model changes) while `BuildMindMigrationTests.cs` asserts 28 and uses tail indexes that miss the fourth migration (five assertions off by one, DB tests NOT RUN); intermittent, changing Infrastructure test failures exist (final state passed 1,856/1,856 three times); Python cumulative 1,689 → 1,820 passed. Proposed order: N0, N8, N1, N2, N3, N4, N5, N6, N7, N9, N10, N11, N12, N13, N14, P1, P2, P3. Remaining owner decisions are listed in section 8 of the proposal. The two DXF files in C6 are generated evidence; the proposal recommends classing them as evidence and optionally untracking them later (history not rewritten).
+
+## 9. Outcome of the final backend checkpoint
+
+All 18 backend groups are committed locally (HEAD `300dbda`, nothing pushed); see `final-completion-report-2026-12-07.md` for hashes, the migration-test corrections, the disposable MySQL results (Persistence 485/485), the EF migration round trip (29 up, 25, 0, 29), the documented intermittent Infrastructure failures (WSL inotify limit) and the live E2E results. Evidence logs are in `backend-validation-evidence/`. The only uncommitted backend change is the excluded `TestResults/python/m2-m6-real-pyproj-provisional.json`. Push remains unauthorized.

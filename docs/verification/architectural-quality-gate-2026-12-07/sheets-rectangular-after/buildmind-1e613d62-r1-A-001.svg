@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif" data-drawingsVersion="bm-drawings/3" data-geometryHash="sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a" data-planId="1e613d62-97b6-5751-923d-b584b6712ebd" data-projectId="21b9917b-779d-43e8-89d7-1be904653b56" data-revision="1" data-schemaVersion="bm-geometry/3.1" data-sheet="A-001" data-units="mm">
+<title>A-001 Site plan</title>
+<metadata>drawingsVersion=bm-drawings/3 geometryHash=sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a planId=1e613d62-97b6-5751-923d-b584b6712ebd projectId=21b9917b-779d-43e8-89d7-1be904653b56 revision=1 schemaVersion=bm-geometry/3.1</metadata>
+<rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<g id="A-SITE-ROAD" data-layer="A-SITE-ROAD">
+<polygon points="31.8,123.288 181.8,123.288 181.8,153.288 31.8,153.288" fill="rgb(224,224,224)" stroke="#000" stroke-width="0.18"/>
+</g>
+<g id="A-AREA-IDEN" data-layer="A-AREA-IDEN">
+<text x="106.8" y="136.601" font-size="2.625" text-anchor="middle" dominant-baseline="central" font-weight="700">ROAD (CONFIRMED FRONTAGE)</text>
+<text x="106.8" y="139.976" font-size="2.5" text-anchor="middle" dominant-baseline="central">width not surveyed</text>
+<text x="106.8" y="115.786" font-size="1.8" text-anchor="middle" dominant-baseline="central">SETBACK 3001</text>
+<text x="179.299" y="73.294" font-size="1.8" text-anchor="middle" dominant-baseline="central">SETBACK 1000</text>
+<text x="106.8" y="28.302" font-size="1.8" text-anchor="middle" dominant-baseline="central">SETBACK 2001</text>
+<text x="34.301" y="73.294" font-size="1.8" text-anchor="middle" dominant-baseline="central">SETBACK 1000</text>
+<text x="81.876" y="115.911" font-size="1.89" text-anchor="middle" dominant-baseline="central" font-weight="700">PATH</text>
+<text x="107.377" y="91.021" font-size="2.625" text-anchor="middle" dominant-baseline="central" font-weight="700">PROPOSED HOUSE</text>
+<text x="107.377" y="94.396" font-size="2.5" text-anchor="middle" dominant-baseline="central">2 storey(s)</text>
+</g>
+<g id="A-SITE-BNDY" data-layer="A-SITE-BNDY">
+<polygon points="31.8,123.288 181.8,123.288 181.8,23.3 31.8,23.3" fill="none" stroke="#000" stroke-width="0.5" stroke-dasharray="6,1.5,1,1.5,1,1.5"/>
+</g>
+<g id="A-ANNO-DIMS" data-layer="A-ANNO-DIMS">
+<text x="106.8" y="127.288" font-size="1.8" text-anchor="middle" dominant-baseline="central">30000 (FRONT)</text>
+<text x="185.8" y="73.294" font-size="1.8" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 185.8 73.294)">19998 (SIDE)</text>
+<text x="106.8" y="19.3" font-size="1.8" text-anchor="middle" dominant-baseline="central">30000 (REAR)</text>
+<text x="27.8" y="73.294" font-size="1.8" text-anchor="middle" dominant-baseline="central" transform="rotate(-270 27.8 73.294)">19998 (SIDE)</text>
+<line x1="106.8" y1="123.288" x2="106.8" y2="108.283" stroke="#000" stroke-width="0.18" stroke-dasharray="1.5,1"/>
+<line x1="181.8" y1="73.294" x2="176.798" y2="73.294" stroke="#000" stroke-width="0.18" stroke-dasharray="1.5,1"/>
+<line x1="106.8" y1="23.3" x2="106.8" y2="33.303" stroke="#000" stroke-width="0.18" stroke-dasharray="1.5,1"/>
+<line x1="31.8" y1="73.294" x2="36.802" y2="73.294" stroke="#000" stroke-width="0.18" stroke-dasharray="1.5,1"/>
+</g>
+<g id="A-SITE-ENVL" data-layer="A-SITE-ENVL">
+<polygon points="36.802,33.303 176.798,33.303 176.798,108.283 36.802,108.283 36.802,33.303" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="3,1.5"/>
+</g>
+<g id="A-SITE-BLDG" data-layer="A-SITE-BLDG">
+<polygon points="78.052,57.634 116.701,57.634 116.701,77.134 136.702,77.134 136.702,108.284 78.052,108.284" fill="rgb(209,209,209)" stroke="#000" stroke-width="0.5"/>
+<polygon points="88.052,96.284 78.052,96.284 78.052,57.634 91.201,57.634 91.201,77.134 119.201,77.134 119.201,108.284 88.052,108.284" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+</g>
+<g id="A-SITE-PARK" data-layer="A-SITE-PARK">
+<polygon points="84.876,123.288 78.876,123.288 78.876,108.534 84.876,108.534" fill="none" stroke="#000" stroke-width="0.25"/>
+</g>
+<g id="A-ANNO-SYMB" data-layer="A-ANNO-SYMB">
+<circle cx="197.6" cy="27.5" r="7" fill="none" stroke="#000" stroke-width="0.25"/>
+<polygon points="197.6,21.5 199.8,33.5 197.6,27.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<polygon points="197.6,21.5 195.4,33.5 197.6,27.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.25"/>
+<text x="197.6" y="18.5" font-size="2.5" text-anchor="middle" dominant-baseline="central" font-weight="700">N</text>
+<text x="197.6" y="37" font-size="1.8" text-anchor="middle" dominant-baseline="central">GRID NORTH 0.0°</text>
+<text x="197.6" y="40" font-size="1.8" text-anchor="middle" dominant-baseline="central">(NOT TRUE NORTH)</text>
+<polygon points="63.724,157.888 88.724,157.888 88.724,156.688 63.724,156.688" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="88.724,157.888 113.724,157.888 113.724,156.688 88.724,156.688" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="113.724,157.888 138.724,157.888 138.724,156.688 113.724,156.688" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="138.724,157.888 163.724,157.888 163.724,156.688 138.724,156.688" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="163.724,157.888 188.724,157.888 188.724,156.688 163.724,156.688" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<text x="63.724" y="159.488" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">0</text>
+<text x="188.724" y="159.488" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">25 m</text>
+</g>
+<g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT">
+<text x="26" y="157.288" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Site plan  ·  1:200</text>
+<line x1="26" y1="159.488" x2="59.724" y2="159.488" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ANNO-TTLB" data-layer="A-ANNO-TTLB">
+<polygon points="20,287 410,287 410,10 20,10" fill="none" stroke="#000" stroke-width="0.7"/>
+<line x1="328" y1="287" x2="328" y2="10" stroke="#000" stroke-width="0.5"/>
+<line x1="328" y1="189.5" x2="410" y2="189.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="191.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT</text>
+<text x="330" y="195.65" font-size="3" text-anchor="start" dominant-baseline="central">Verification rectangular</text>
+<line x1="328" y1="198" x2="410" y2="198" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="200.4" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING</text>
+<text x="330" y="204.15" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">Site plan</text>
+<line x1="328" y1="206.5" x2="410" y2="206.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="208.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING NO.</text>
+<text x="330" y="212.65" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">A-001</text>
+<line x1="328" y1="215" x2="410" y2="215" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="217.4" font-size="1.6" text-anchor="start" dominant-baseline="central">REVISION</text>
+<text x="330" y="221.15" font-size="3" text-anchor="start" dominant-baseline="central">R1</text>
+<line x1="328" y1="223.5" x2="410" y2="223.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="225.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DATE</text>
+<text x="330" y="229.65" font-size="3" text-anchor="start" dominant-baseline="central">2026-12-07</text>
+<line x1="328" y1="232" x2="410" y2="232" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="234.4" font-size="1.6" text-anchor="start" dominant-baseline="central">SCALE</text>
+<text x="330" y="238.15" font-size="3" text-anchor="start" dominant-baseline="central">1:200</text>
+<line x1="328" y1="240.5" x2="410" y2="240.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="242.9" font-size="1.6" text-anchor="start" dominant-baseline="central">SHEET</text>
+<text x="330" y="246.65" font-size="3" text-anchor="start" dominant-baseline="central">A3 420 × 297 mm</text>
+<line x1="328" y1="249" x2="410" y2="249" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="251.4" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT REF.</text>
+<text x="330" y="255.15" font-size="3" text-anchor="start" dominant-baseline="central">21B9917B</text>
+<line x1="328" y1="257.5" x2="410" y2="257.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="259.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PLAN</text>
+<text x="330" y="263.65" font-size="2" text-anchor="start" dominant-baseline="central">1e613d62-97b6-5751</text>
+<line x1="328" y1="266" x2="410" y2="266" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="268.4" font-size="1.6" text-anchor="start" dominant-baseline="central">GEOMETRY REV.</text>
+<text x="330" y="272.15" font-size="2" text-anchor="start" dominant-baseline="central">1 · sha256:6a2ec2d7ca173c4a</text>
+<line x1="328" y1="274.5" x2="410" y2="274.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="276.9" font-size="1.6" text-anchor="start" dominant-baseline="central">STATUS</text>
+<text x="330" y="280.65" font-size="2" text-anchor="start" dominant-baseline="central">PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION</text>
+<text x="330" y="16" font-size="2" text-anchor="start" dominant-baseline="central" font-weight="700">PROFESSIONAL REVIEW (UNSIGNED)</text>
+<text x="330" y="20.4" font-size="2" text-anchor="start" dominant-baseline="central">Architect: ____________________  Date: ________</text>
+<text x="330" y="24.8" font-size="2" text-anchor="start" dominant-baseline="central">Engineer: ____________________  Date: ________</text>
+<text x="330" y="29.2" font-size="2" text-anchor="start" dominant-baseline="central">Local authority approval: NOT GIVEN</text>
+<text x="330" y="35.6" font-size="2" text-anchor="start" dominant-baseline="central">Professional review required. Regulatory checks use the evidence listed; no</text>
+<text x="330" y="38.4" font-size="2" text-anchor="start" dominant-baseline="central">architect, engineer or council approval is given or implied. Regulatory evidence is</text>
+<text x="330" y="41.2" font-size="2" text-anchor="start" dominant-baseline="central">SYNTHETIC test data.</text>
+</g>
+</svg>

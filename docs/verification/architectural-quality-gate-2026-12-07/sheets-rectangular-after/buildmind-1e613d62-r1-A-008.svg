@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif" data-drawingsVersion="bm-drawings/3" data-geometryHash="sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a" data-planId="1e613d62-97b6-5751-923d-b584b6712ebd" data-projectId="21b9917b-779d-43e8-89d7-1be904653b56" data-revision="1" data-schemaVersion="bm-geometry/3.1" data-sheet="A-008" data-units="mm">
+<title>A-008 Roof plan</title>
+<metadata>drawingsVersion=bm-drawings/3 geometryHash=sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a planId=1e613d62-97b6-5751-923d-b584b6712ebd projectId=21b9917b-779d-43e8-89d7-1be904653b56 revision=1 schemaVersion=bm-geometry/3.1</metadata>
+<rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<g id="A-ROOF" data-layer="A-ROOF">
+<polygon points="50.509,93.3 30.509,93.3 30.509,16 56.809,16 56.809,55 112.809,55 112.809,117.3 50.509,117.3" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.5"/>
+<polygon points="52.809,91 32.809,91 32.809,18.3 54.509,18.3 54.509,57.3 110.509,57.3 110.509,115 52.809,115" fill="none" stroke="#000" stroke-width="0.18"/>
+<line x1="71.659" y1="89.345" x2="71.659" y2="104.345" stroke="#000" stroke-width="0.18"/>
+<polygon points="71.659,104.345 70.539,101.465 72.779,101.465" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.35"/>
+<circle cx="55.309" cy="112.5" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<circle cx="113.009" cy="112.5" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<polygon points="107.809,16 107.809,55 56.809,55 56.809,16" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.5"/>
+<polygon points="105.509,18.3 105.509,52.7 59.109,52.7 59.109,18.3" fill="none" stroke="#000" stroke-width="0.18"/>
+<line x1="82.309" y1="41.35" x2="82.309" y2="49" stroke="#000" stroke-width="0.18"/>
+<polygon points="82.309,49 81.189,46.12 83.429,46.12" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.35"/>
+<circle cx="61.609" cy="50.2" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<circle cx="108.009" cy="50.2" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<polygon points="147.809,55 147.809,117.3 112.809,117.3 112.809,55" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.5"/>
+<polygon points="145.509,57.3 145.509,115 115.109,115 115.109,57.3" fill="none" stroke="#000" stroke-width="0.18"/>
+<line x1="130.309" y1="95.495" x2="130.309" y2="110.495" stroke="#000" stroke-width="0.18"/>
+<polygon points="130.309,110.495 129.189,107.615 131.429,107.615" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.35"/>
+<circle cx="117.609" cy="112.5" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<circle cx="148.009" cy="112.5" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<polygon points="30.509,117.3 30.509,93.3 50.509,93.3 50.509,117.3" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.5"/>
+<polygon points="32.809,115 32.809,95.6 48.209,95.6 48.209,115" fill="none" stroke="#000" stroke-width="0.18"/>
+<line x1="40.509" y1="108.9" x2="40.509" y2="111.3" stroke="#000" stroke-width="0.18"/>
+<polygon points="40.509,111.3 39.389,108.42 41.629,108.42" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.35"/>
+<circle cx="35.309" cy="112.5" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+<circle cx="50.709" cy="112.5" r="1.4" fill="none" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-AREA-IDEN" data-layer="A-AREA-IDEN">
+<text x="71.659" y="70.775" font-size="2.625" text-anchor="middle" dominant-baseline="central" font-weight="700">FLAT ROOF (CONCEPT)</text>
+<text x="71.659" y="74.15" font-size="2.5" text-anchor="middle" dominant-baseline="central">TOP OF SLAB +6.450</text>
+<text x="71.659" y="77.525" font-size="2.5" text-anchor="middle" dominant-baseline="central">PARAPET 900</text>
+<text x="83.659" y="96.845" font-size="1.8" text-anchor="middle" dominant-baseline="central">FALL (ASSUMED)</text>
+<text x="55.309" y="109" font-size="1.62" text-anchor="middle" dominant-baseline="central">RWO (assumed position)</text>
+<text x="113.009" y="109" font-size="1.62" text-anchor="middle" dominant-baseline="central">RWO (assumed position)</text>
+<text x="82.309" y="32.125" font-size="2.625" text-anchor="middle" dominant-baseline="central" font-weight="700">FLAT ROOF (CONCEPT)</text>
+<text x="82.309" y="35.5" font-size="2.5" text-anchor="middle" dominant-baseline="central">TOP OF SLAB +3.450</text>
+<text x="82.309" y="38.875" font-size="2.5" text-anchor="middle" dominant-baseline="central">PARAPET 900</text>
+<text x="94.309" y="45.175" font-size="1.8" text-anchor="middle" dominant-baseline="central">FALL (ASSUMED)</text>
+<text x="61.609" y="46.7" font-size="1.62" text-anchor="middle" dominant-baseline="central">RWO (assumed position)</text>
+<text x="130.309" y="82.775" font-size="2.625" text-anchor="middle" dominant-baseline="central" font-weight="700">FLAT ROOF (CONCEPT)</text>
+<text x="130.309" y="86.15" font-size="2.5" text-anchor="middle" dominant-baseline="central">TOP OF SLAB +3.450</text>
+<text x="130.309" y="89.525" font-size="2.5" text-anchor="middle" dominant-baseline="central">PARAPET 900</text>
+<text x="142.309" y="102.995" font-size="1.8" text-anchor="middle" dominant-baseline="central">FALL (ASSUMED)</text>
+<text x="148.009" y="109" font-size="1.62" text-anchor="middle" dominant-baseline="central">RWO (assumed position)</text>
+<text x="35.309" y="109" font-size="1.62" text-anchor="middle" dominant-baseline="central">RWO (assumed position)</text>
+</g>
+<g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT">
+<text x="91.659" y="123.3" font-size="1.8" text-anchor="middle" dominant-baseline="central">Roof access: not provided by this concept (maintenance access to be designed).</text>
+<text x="91.659" y="127.3" font-size="1.8" text-anchor="middle" dominant-baseline="central">Drainage: falls and outlets are assumptions; drainage performance is not engineered.</text>
+<text x="26" y="133.1" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Roof plan  ·  1:100</text>
+<line x1="26" y1="135.3" x2="61.056" y2="135.3" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ANNO-SYMB" data-layer="A-ANNO-SYMB">
+<polygon points="65.056,133.7 75.056,133.7 75.056,132.5 65.056,132.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="75.056,133.7 85.056,133.7 85.056,132.5 75.056,132.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="85.056,133.7 95.056,133.7 95.056,132.5 85.056,132.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="95.056,133.7 105.056,133.7 105.056,132.5 95.056,132.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="105.056,133.7 115.056,133.7 115.056,132.5 105.056,132.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<text x="65.056" y="135.3" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">0</text>
+<text x="115.056" y="135.3" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">5 m</text>
+</g>
+<g id="A-ANNO-TTLB" data-layer="A-ANNO-TTLB">
+<polygon points="20,287 410,287 410,10 20,10" fill="none" stroke="#000" stroke-width="0.7"/>
+<line x1="328" y1="287" x2="328" y2="10" stroke="#000" stroke-width="0.5"/>
+<line x1="328" y1="189.5" x2="410" y2="189.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="191.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT</text>
+<text x="330" y="195.65" font-size="3" text-anchor="start" dominant-baseline="central">Verification rectangular</text>
+<line x1="328" y1="198" x2="410" y2="198" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="200.4" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING</text>
+<text x="330" y="204.15" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">Roof plan</text>
+<line x1="328" y1="206.5" x2="410" y2="206.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="208.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING NO.</text>
+<text x="330" y="212.65" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">A-008</text>
+<line x1="328" y1="215" x2="410" y2="215" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="217.4" font-size="1.6" text-anchor="start" dominant-baseline="central">REVISION</text>
+<text x="330" y="221.15" font-size="3" text-anchor="start" dominant-baseline="central">R1</text>
+<line x1="328" y1="223.5" x2="410" y2="223.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="225.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DATE</text>
+<text x="330" y="229.65" font-size="3" text-anchor="start" dominant-baseline="central">2026-12-07</text>
+<line x1="328" y1="232" x2="410" y2="232" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="234.4" font-size="1.6" text-anchor="start" dominant-baseline="central">SCALE</text>
+<text x="330" y="238.15" font-size="3" text-anchor="start" dominant-baseline="central">1:100</text>
+<line x1="328" y1="240.5" x2="410" y2="240.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="242.9" font-size="1.6" text-anchor="start" dominant-baseline="central">SHEET</text>
+<text x="330" y="246.65" font-size="3" text-anchor="start" dominant-baseline="central">A3 420 × 297 mm</text>
+<line x1="328" y1="249" x2="410" y2="249" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="251.4" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT REF.</text>
+<text x="330" y="255.15" font-size="3" text-anchor="start" dominant-baseline="central">21B9917B</text>
+<line x1="328" y1="257.5" x2="410" y2="257.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="259.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PLAN</text>
+<text x="330" y="263.65" font-size="2" text-anchor="start" dominant-baseline="central">1e613d62-97b6-5751</text>
+<line x1="328" y1="266" x2="410" y2="266" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="268.4" font-size="1.6" text-anchor="start" dominant-baseline="central">GEOMETRY REV.</text>
+<text x="330" y="272.15" font-size="2" text-anchor="start" dominant-baseline="central">1 · sha256:6a2ec2d7ca173c4a</text>
+<line x1="328" y1="274.5" x2="410" y2="274.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="276.9" font-size="1.6" text-anchor="start" dominant-baseline="central">STATUS</text>
+<text x="330" y="280.65" font-size="2" text-anchor="start" dominant-baseline="central">PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION</text>
+<text x="330" y="16" font-size="2" text-anchor="start" dominant-baseline="central" font-weight="700">PROFESSIONAL REVIEW (UNSIGNED)</text>
+<text x="330" y="20.4" font-size="2" text-anchor="start" dominant-baseline="central">Architect: ____________________  Date: ________</text>
+<text x="330" y="24.8" font-size="2" text-anchor="start" dominant-baseline="central">Engineer: ____________________  Date: ________</text>
+<text x="330" y="29.2" font-size="2" text-anchor="start" dominant-baseline="central">Local authority approval: NOT GIVEN</text>
+<text x="330" y="35.6" font-size="2" text-anchor="start" dominant-baseline="central">Professional review required. Regulatory checks use the evidence listed; no</text>
+<text x="330" y="38.4" font-size="2" text-anchor="start" dominant-baseline="central">architect, engineer or council approval is given or implied. Regulatory evidence is</text>
+<text x="330" y="41.2" font-size="2" text-anchor="start" dominant-baseline="central">SYNTHETIC test data.</text>
+</g>
+</svg>

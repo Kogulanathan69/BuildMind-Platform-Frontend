@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif" data-drawingsVersion="bm-drawings/3" data-geometryHash="sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a" data-planId="1e613d62-97b6-5751-923d-b584b6712ebd" data-projectId="21b9917b-779d-43e8-89d7-1be904653b56" data-revision="1" data-schemaVersion="bm-geometry/3.1" data-sheet="A-009" data-units="mm">
+<title>A-009 Schedules</title>
+<metadata>drawingsVersion=bm-drawings/3 geometryHash=sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a planId=1e613d62-97b6-5751-923d-b584b6712ebd projectId=21b9917b-779d-43e8-89d7-1be904653b56 revision=1 schemaVersion=bm-geometry/3.1</metadata>
+<rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<g id="A-ANNO-SCHD" data-layer="A-ANNO-SCHD">
+<text x="27.6" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Floor</text>
+<text x="37.906" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Gross</text>
+<text x="47.988" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Net usable</text>
+<text x="62.276" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Circulation</text>
+<text x="76.568" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Stair</text>
+<text x="85.391" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Walls</text>
+<line x1="26" y1="20.29" x2="92.614" y2="20.29" stroke="#000" stroke-width="0.25"/>
+<text x="27.6" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">Level 0</text>
+<text x="37.906" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">103.22</text>
+<text x="47.988" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">68.92</text>
+<text x="62.276" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">12.00</text>
+<text x="76.568" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">8.30</text>
+<text x="85.391" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">13.99</text>
+<line x1="26" y1="24.47" x2="92.614" y2="24.47" stroke="#000" stroke-width="0.1"/>
+<text x="27.6" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">Level 1</text>
+<text x="37.906" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">56.73</text>
+<text x="47.988" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">30.37</text>
+<text x="62.276" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">8.12</text>
+<text x="76.568" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">8.09</text>
+<text x="85.391" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">10.15</text>
+<line x1="26" y1="28.65" x2="92.614" y2="28.65" stroke="#000" stroke-width="0.1"/>
+<text x="27.6" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">Total</text>
+<text x="37.906" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">159.95</text>
+<text x="47.988" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">99.30</text>
+<text x="62.276" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">20.12</text>
+<text x="76.568" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">16.39</text>
+<text x="85.391" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">24.15</text>
+<line x1="26" y1="32.83" x2="92.614" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<polygon points="26,16.11 92.614,16.11 92.614,32.83 26,32.83" fill="none" stroke="#000" stroke-width="0.25"/>
+<line x1="36.306" y1="16.11" x2="36.306" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<line x1="46.388" y1="16.11" x2="46.388" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<line x1="60.676" y1="16.11" x2="60.676" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<line x1="74.968" y1="16.11" x2="74.968" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<line x1="83.791" y1="16.11" x2="83.791" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Item</text>
+<text x="141.671" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Value</text>
+<line x1="104.614" y1="20.29" x2="159.146" y2="20.29" stroke="#000" stroke-width="0.25"/>
+<text x="106.214" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">Land area</text>
+<text x="141.671" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">599.93 m²</text>
+<line x1="104.614" y1="24.47" x2="159.146" y2="24.47" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">Footprint (coverage basis)</text>
+<text x="141.671" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">103.22 m²</text>
+<line x1="104.614" y1="28.65" x2="159.146" y2="28.65" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">Coverage</text>
+<text x="141.671" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">17.21 %</text>
+<line x1="104.614" y1="32.83" x2="159.146" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">Gross floor area (FAR basis)</text>
+<text x="141.671" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">159.95 m²</text>
+<line x1="104.614" y1="37.01" x2="159.146" y2="37.01" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">Floor area ratio</text>
+<text x="141.671" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">0.267</text>
+<line x1="104.614" y1="41.19" x2="159.146" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">Open courtyard (not floor area)</text>
+<text x="141.671" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">0.00 m²</text>
+<line x1="104.614" y1="45.37" x2="159.146" y2="45.37" stroke="#000" stroke-width="0.1"/>
+<text x="106.214" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">Regulatory area definition</text>
+<text x="141.671" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">NOT REVIEWED</text>
+<line x1="104.614" y1="49.55" x2="159.146" y2="49.55" stroke="#000" stroke-width="0.1"/>
+<polygon points="104.614,16.11 159.146,16.11 159.146,49.55 104.614,49.55" fill="none" stroke="#000" stroke-width="0.25"/>
+<line x1="140.071" y1="16.11" x2="140.071" y2="49.55" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Code</text>
+<text x="181.261" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Space</text>
+<text x="197.43" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Level</text>
+<text x="205.906" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Kind</text>
+<text x="220.198" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Area</text>
+<line x1="171.146" y1="20.29" x2="227.421" y2="20.29" stroke="#000" stroke-width="0.25"/>
+<text x="172.746" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">A</text>
+<text x="181.261" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">Staircase</text>
+<text x="197.43" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">Stair</text>
+<text x="220.198" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">9.36</text>
+<line x1="171.146" y1="24.47" x2="227.421" y2="24.47" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">B</text>
+<text x="181.261" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">Bedroom</text>
+<text x="197.43" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">19.89</text>
+<line x1="171.146" y1="28.65" x2="227.421" y2="28.65" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">C</text>
+<text x="181.261" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">Hallway</text>
+<text x="197.43" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">Circulation</text>
+<text x="220.198" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">13.80</text>
+<line x1="171.146" y1="32.83" x2="227.421" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">D</text>
+<text x="181.261" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">Living room</text>
+<text x="197.43" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">20.16</text>
+<line x1="171.146" y1="37.01" x2="227.421" y2="37.01" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">E</text>
+<text x="181.261" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">Dining room</text>
+<text x="197.43" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">13.44</text>
+<line x1="171.146" y1="41.19" x2="227.421" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">F</text>
+<text x="181.261" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">Kitchen</text>
+<text x="197.43" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="43.28" font-size="2.2" text-anchor="start" dominant-baseline="central">12.00</text>
+<line x1="171.146" y1="45.37" x2="227.421" y2="45.37" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">G</text>
+<text x="181.261" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">Bathroom</text>
+<text x="197.43" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">L0</text>
+<text x="205.906" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="47.46" font-size="2.2" text-anchor="start" dominant-baseline="central">9.60</text>
+<line x1="171.146" y1="49.55" x2="227.421" y2="49.55" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="51.64" font-size="2.2" text-anchor="start" dominant-baseline="central">H</text>
+<text x="181.261" y="51.64" font-size="2.2" text-anchor="start" dominant-baseline="central">Staircase</text>
+<text x="197.43" y="51.64" font-size="2.2" text-anchor="start" dominant-baseline="central">L1</text>
+<text x="205.906" y="51.64" font-size="2.2" text-anchor="start" dominant-baseline="central">Stair</text>
+<text x="220.198" y="51.64" font-size="2.2" text-anchor="start" dominant-baseline="central">9.36</text>
+<line x1="171.146" y1="53.73" x2="227.421" y2="53.73" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="55.82" font-size="2.2" text-anchor="start" dominant-baseline="central">I</text>
+<text x="181.261" y="55.82" font-size="2.2" text-anchor="start" dominant-baseline="central">Hallway</text>
+<text x="197.43" y="55.82" font-size="2.2" text-anchor="start" dominant-baseline="central">L1</text>
+<text x="205.906" y="55.82" font-size="2.2" text-anchor="start" dominant-baseline="central">Circulation</text>
+<text x="220.198" y="55.82" font-size="2.2" text-anchor="start" dominant-baseline="central">9.60</text>
+<line x1="171.146" y1="57.91" x2="227.421" y2="57.91" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="60" font-size="2.2" text-anchor="start" dominant-baseline="central">J</text>
+<text x="181.261" y="60" font-size="2.2" text-anchor="start" dominant-baseline="central">Bathroom</text>
+<text x="197.43" y="60" font-size="2.2" text-anchor="start" dominant-baseline="central">L1</text>
+<text x="205.906" y="60" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="60" font-size="2.2" text-anchor="start" dominant-baseline="central">4.80</text>
+<line x1="171.146" y1="62.09" x2="227.421" y2="62.09" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="64.18" font-size="2.2" text-anchor="start" dominant-baseline="central">K</text>
+<text x="181.261" y="64.18" font-size="2.2" text-anchor="start" dominant-baseline="central">Bedroom 1</text>
+<text x="197.43" y="64.18" font-size="2.2" text-anchor="start" dominant-baseline="central">L1</text>
+<text x="205.906" y="64.18" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="64.18" font-size="2.2" text-anchor="start" dominant-baseline="central">14.40</text>
+<line x1="171.146" y1="66.27" x2="227.421" y2="66.27" stroke="#000" stroke-width="0.1"/>
+<text x="172.746" y="68.36" font-size="2.2" text-anchor="start" dominant-baseline="central">L</text>
+<text x="181.261" y="68.36" font-size="2.2" text-anchor="start" dominant-baseline="central">Bedroom 2</text>
+<text x="197.43" y="68.36" font-size="2.2" text-anchor="start" dominant-baseline="central">L1</text>
+<text x="205.906" y="68.36" font-size="2.2" text-anchor="start" dominant-baseline="central">Room</text>
+<text x="220.198" y="68.36" font-size="2.2" text-anchor="start" dominant-baseline="central">14.40</text>
+<line x1="171.146" y1="70.45" x2="227.421" y2="70.45" stroke="#000" stroke-width="0.1"/>
+<polygon points="171.146,16.11 227.421,16.11 227.421,70.45 171.146,70.45" fill="none" stroke="#000" stroke-width="0.25"/>
+<line x1="179.661" y1="16.11" x2="179.661" y2="70.45" stroke="#000" stroke-width="0.1"/>
+<line x1="195.83" y1="16.11" x2="195.83" y2="70.45" stroke="#000" stroke-width="0.1"/>
+<line x1="204.306" y1="16.11" x2="204.306" y2="70.45" stroke="#000" stroke-width="0.1"/>
+<line x1="218.598" y1="16.11" x2="218.598" y2="70.45" stroke="#000" stroke-width="0.1"/>
+<text x="241.021" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Mark</text>
+<text x="249.534" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Width</text>
+<text x="258.855" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Height</text>
+<text x="269" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Sill</text>
+<text x="275.111" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Wall</text>
+<text x="286.449" y="18.2" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Qty</text>
+<line x1="239.421" y1="20.29" x2="291.683" y2="20.29" stroke="#000" stroke-width="0.25"/>
+<text x="241.021" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">D1</text>
+<text x="249.534" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">1000</text>
+<text x="258.855" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">2100</text>
+<text x="269" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">0</text>
+<text x="275.111" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">Exterior</text>
+<text x="286.449" y="22.38" font-size="2.2" text-anchor="start" dominant-baseline="central">1</text>
+<line x1="239.421" y1="24.47" x2="291.683" y2="24.47" stroke="#000" stroke-width="0.1"/>
+<text x="241.021" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">D2</text>
+<text x="249.534" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">750</text>
+<text x="258.855" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">2100</text>
+<text x="269" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">0</text>
+<text x="275.111" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">Interior</text>
+<text x="286.449" y="26.56" font-size="2.2" text-anchor="start" dominant-baseline="central">2</text>
+<line x1="239.421" y1="28.65" x2="291.683" y2="28.65" stroke="#000" stroke-width="0.1"/>
+<text x="241.021" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">D3</text>
+<text x="249.534" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">900</text>
+<text x="258.855" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">2100</text>
+<text x="269" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">0</text>
+<text x="275.111" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">Interior</text>
+<text x="286.449" y="30.74" font-size="2.2" text-anchor="start" dominant-baseline="central">7</text>
+<line x1="239.421" y1="32.83" x2="291.683" y2="32.83" stroke="#000" stroke-width="0.1"/>
+<text x="241.021" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">D4</text>
+<text x="249.534" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">1000</text>
+<text x="258.855" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">2100</text>
+<text x="269" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">0</text>
+<text x="275.111" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">Interior</text>
+<text x="286.449" y="34.92" font-size="2.2" text-anchor="start" dominant-baseline="central">2</text>
+<line x1="239.421" y1="37.01" x2="291.683" y2="37.01" stroke="#000" stroke-width="0.1"/>
+<text x="241.021" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">D5</text>
+<text x="249.534" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">1200</text>
+<text x="258.855" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">2100</text>
+<text x="269" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">0</text>
+<text x="275.111" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">Interior</text>
+<text x="286.449" y="39.1" font-size="2.2" text-anchor="start" dominant-baseline="central">1</text>
+<line x1="239.421" y1="41.19" x2="291.683" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<polygon points="239.421,16.11 291.683,16.11 291.683,41.19 239.421,41.19" fill="none" stroke="#000" stroke-width="0.25"/>
+<line x1="247.934" y1="16.11" x2="247.934" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<line x1="257.255" y1="16.11" x2="257.255" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<line x1="267.4" y1="16.11" x2="267.4" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<line x1="273.511" y1="16.11" x2="273.511" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<line x1="284.849" y1="16.11" x2="284.849" y2="41.19" stroke="#000" stroke-width="0.1"/>
+<text x="27.6" y="56.14" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Mark</text>
+<text x="36.113" y="56.14" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Width</text>
+<text x="45.433" y="56.14" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Height</text>
+<text x="55.579" y="56.14" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Sill</text>
+<text x="63.812" y="56.14" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Wall</text>
+<text x="75.15" y="56.14" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Qty</text>
+<line x1="26" y1="58.23" x2="80.385" y2="58.23" stroke="#000" stroke-width="0.25"/>
+<text x="27.6" y="60.32" font-size="2.2" text-anchor="start" dominant-baseline="central">W1</text>
+<text x="36.113" y="60.32" font-size="2.2" text-anchor="start" dominant-baseline="central">600</text>
+<text x="45.433" y="60.32" font-size="2.2" text-anchor="start" dominant-baseline="central">600</text>
+<text x="55.579" y="60.32" font-size="2.2" text-anchor="start" dominant-baseline="central">1500</text>
+<text x="63.812" y="60.32" font-size="2.2" text-anchor="start" dominant-baseline="central">Exterior</text>
+<text x="75.15" y="60.32" font-size="2.2" text-anchor="start" dominant-baseline="central">2</text>
+<line x1="26" y1="62.41" x2="80.385" y2="62.41" stroke="#000" stroke-width="0.1"/>
+<text x="27.6" y="64.5" font-size="2.2" text-anchor="start" dominant-baseline="central">W2</text>
+<text x="36.113" y="64.5" font-size="2.2" text-anchor="start" dominant-baseline="central">1200</text>
+<text x="45.433" y="64.5" font-size="2.2" text-anchor="start" dominant-baseline="central">1200</text>
+<text x="55.579" y="64.5" font-size="2.2" text-anchor="start" dominant-baseline="central">900</text>
+<text x="63.812" y="64.5" font-size="2.2" text-anchor="start" dominant-baseline="central">Exterior</text>
+<text x="75.15" y="64.5" font-size="2.2" text-anchor="start" dominant-baseline="central">1</text>
+<line x1="26" y1="66.59" x2="80.385" y2="66.59" stroke="#000" stroke-width="0.1"/>
+<text x="27.6" y="68.68" font-size="2.2" text-anchor="start" dominant-baseline="central">W3</text>
+<text x="36.113" y="68.68" font-size="2.2" text-anchor="start" dominant-baseline="central">1500</text>
+<text x="45.433" y="68.68" font-size="2.2" text-anchor="start" dominant-baseline="central">1200</text>
+<text x="55.579" y="68.68" font-size="2.2" text-anchor="start" dominant-baseline="central">900</text>
+<text x="63.812" y="68.68" font-size="2.2" text-anchor="start" dominant-baseline="central">Exterior</text>
+<text x="75.15" y="68.68" font-size="2.2" text-anchor="start" dominant-baseline="central">4</text>
+<line x1="26" y1="70.77" x2="80.385" y2="70.77" stroke="#000" stroke-width="0.1"/>
+<text x="27.6" y="72.86" font-size="2.2" text-anchor="start" dominant-baseline="central">W4</text>
+<text x="36.113" y="72.86" font-size="2.2" text-anchor="start" dominant-baseline="central">1800</text>
+<text x="45.433" y="72.86" font-size="2.2" text-anchor="start" dominant-baseline="central">1200</text>
+<text x="55.579" y="72.86" font-size="2.2" text-anchor="start" dominant-baseline="central">900</text>
+<text x="63.812" y="72.86" font-size="2.2" text-anchor="start" dominant-baseline="central">Exterior</text>
+<text x="75.15" y="72.86" font-size="2.2" text-anchor="start" dominant-baseline="central">1</text>
+<line x1="26" y1="74.95" x2="80.385" y2="74.95" stroke="#000" stroke-width="0.1"/>
+<polygon points="26,54.05 80.385,54.05 80.385,74.95 26,74.95" fill="none" stroke="#000" stroke-width="0.25"/>
+<line x1="34.513" y1="54.05" x2="34.513" y2="74.95" stroke="#000" stroke-width="0.1"/>
+<line x1="43.833" y1="54.05" x2="43.833" y2="74.95" stroke="#000" stroke-width="0.1"/>
+<line x1="53.979" y1="54.05" x2="53.979" y2="74.95" stroke="#000" stroke-width="0.1"/>
+<line x1="62.212" y1="54.05" x2="62.212" y2="74.95" stroke="#000" stroke-width="0.1"/>
+<line x1="73.55" y1="54.05" x2="73.55" y2="74.95" stroke="#000" stroke-width="0.1"/>
+<text x="93.985" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Stair</text>
+<text x="107.126" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Type</text>
+<text x="119.989" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Levels</text>
+<text x="129.518" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Risers</text>
+<text x="138.911" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Riser</text>
+<text x="147.25" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Going</text>
+<text x="156.663" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Width</text>
+<text x="165.984" y="93.76" font-size="2.2" text-anchor="start" dominant-baseline="central" font-weight="700">Headroom</text>
+<line x1="92.385" y1="95.85" x2="178.625" y2="95.85" stroke="#000" stroke-width="0.25"/>
+<text x="93.985" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">9905bc6e</text>
+<text x="107.126" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">u-shaped</text>
+<text x="119.989" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">0→1</text>
+<text x="129.518" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">18</text>
+<text x="138.911" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">167</text>
+<text x="147.25" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">250</text>
+<text x="156.663" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">1064</text>
+<text x="165.984" y="97.94" font-size="2.2" text-anchor="start" dominant-baseline="central">2850</text>
+<line x1="92.385" y1="100.03" x2="178.625" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<polygon points="92.385,91.67 178.625,91.67 178.625,100.03 92.385,100.03" fill="none" stroke="#000" stroke-width="0.25"/>
+<line x1="105.526" y1="91.67" x2="105.526" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<line x1="118.389" y1="91.67" x2="118.389" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<line x1="127.918" y1="91.67" x2="127.918" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<line x1="137.311" y1="91.67" x2="137.311" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<line x1="145.65" y1="91.67" x2="145.65" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<line x1="155.063" y1="91.67" x2="155.063" y2="100.03" stroke="#000" stroke-width="0.1"/>
+<line x1="164.384" y1="91.67" x2="164.384" y2="100.03" stroke="#000" stroke-width="0.1"/>
+</g>
+<g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT">
+<text x="26" y="36.94" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Area schedule (m²)</text>
+<line x1="26" y1="39.14" x2="62.274" y2="39.14" stroke="#000" stroke-width="0.35"/>
+<text x="104.614" y="53.66" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Coverage and FAR calculation</text>
+<line x1="104.614" y1="55.86" x2="156.056" y2="55.86" stroke="#000" stroke-width="0.35"/>
+<text x="171.146" y="74.56" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Room schedule (centreline areas, m²)</text>
+<line x1="171.146" y1="76.76" x2="227.421" y2="76.76" stroke="#000" stroke-width="0.35"/>
+<text x="239.421" y="45.3" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Door schedule</text>
+<line x1="239.421" y1="47.5" x2="269.848" y2="47.5" stroke="#000" stroke-width="0.35"/>
+<text x="26" y="79.06" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Window schedule</text>
+<line x1="26" y1="81.26" x2="60.744" y2="81.26" stroke="#000" stroke-width="0.35"/>
+<text x="92.385" y="104.14" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Staircase schedule</text>
+<line x1="92.385" y1="106.34" x2="128.371" y2="106.34" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ANNO-TTLB" data-layer="A-ANNO-TTLB">
+<polygon points="20,287 410,287 410,10 20,10" fill="none" stroke="#000" stroke-width="0.7"/>
+<line x1="328" y1="287" x2="328" y2="10" stroke="#000" stroke-width="0.5"/>
+<line x1="328" y1="189.5" x2="410" y2="189.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="191.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT</text>
+<text x="330" y="195.65" font-size="3" text-anchor="start" dominant-baseline="central">Verification rectangular</text>
+<line x1="328" y1="198" x2="410" y2="198" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="200.4" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING</text>
+<text x="330" y="204.15" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">Schedules</text>
+<line x1="328" y1="206.5" x2="410" y2="206.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="208.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING NO.</text>
+<text x="330" y="212.65" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">A-009</text>
+<line x1="328" y1="215" x2="410" y2="215" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="217.4" font-size="1.6" text-anchor="start" dominant-baseline="central">REVISION</text>
+<text x="330" y="221.15" font-size="3" text-anchor="start" dominant-baseline="central">R1</text>
+<line x1="328" y1="223.5" x2="410" y2="223.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="225.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DATE</text>
+<text x="330" y="229.65" font-size="3" text-anchor="start" dominant-baseline="central">2026-12-07</text>
+<line x1="328" y1="232" x2="410" y2="232" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="234.4" font-size="1.6" text-anchor="start" dominant-baseline="central">SCALE</text>
+<text x="330" y="238.15" font-size="3" text-anchor="start" dominant-baseline="central">NTS</text>
+<line x1="328" y1="240.5" x2="410" y2="240.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="242.9" font-size="1.6" text-anchor="start" dominant-baseline="central">SHEET</text>
+<text x="330" y="246.65" font-size="3" text-anchor="start" dominant-baseline="central">A3 420 × 297 mm</text>
+<line x1="328" y1="249" x2="410" y2="249" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="251.4" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT REF.</text>
+<text x="330" y="255.15" font-size="3" text-anchor="start" dominant-baseline="central">21B9917B</text>
+<line x1="328" y1="257.5" x2="410" y2="257.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="259.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PLAN</text>
+<text x="330" y="263.65" font-size="2" text-anchor="start" dominant-baseline="central">1e613d62-97b6-5751</text>
+<line x1="328" y1="266" x2="410" y2="266" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="268.4" font-size="1.6" text-anchor="start" dominant-baseline="central">GEOMETRY REV.</text>
+<text x="330" y="272.15" font-size="2" text-anchor="start" dominant-baseline="central">1 · sha256:6a2ec2d7ca173c4a</text>
+<line x1="328" y1="274.5" x2="410" y2="274.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="276.9" font-size="1.6" text-anchor="start" dominant-baseline="central">STATUS</text>
+<text x="330" y="280.65" font-size="2" text-anchor="start" dominant-baseline="central">PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION</text>
+<text x="330" y="16" font-size="2" text-anchor="start" dominant-baseline="central" font-weight="700">PROFESSIONAL REVIEW (UNSIGNED)</text>
+<text x="330" y="20.4" font-size="2" text-anchor="start" dominant-baseline="central">Architect: ____________________  Date: ________</text>
+<text x="330" y="24.8" font-size="2" text-anchor="start" dominant-baseline="central">Engineer: ____________________  Date: ________</text>
+<text x="330" y="29.2" font-size="2" text-anchor="start" dominant-baseline="central">Local authority approval: NOT GIVEN</text>
+<text x="330" y="35.6" font-size="2" text-anchor="start" dominant-baseline="central">Professional review required. Regulatory checks use the evidence listed; no</text>
+<text x="330" y="38.4" font-size="2" text-anchor="start" dominant-baseline="central">architect, engineer or council approval is given or implied. Regulatory evidence is</text>
+<text x="330" y="41.2" font-size="2" text-anchor="start" dominant-baseline="central">SYNTHETIC test data.</text>
+</g>
+</svg>

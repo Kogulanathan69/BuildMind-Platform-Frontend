@@ -4,13 +4,31 @@
   </h2>
   <p class="mt-1 text-sm text-muted">
     Built from this saved plan with concept heights. Preliminary concept only, not a structural
-    design.
+    design. Drag to orbit, scroll to zoom, right-drag to pan. Colours and lighting are illustrative.
   </p>
   @if (!open()) {
     <button type="button" class="bm-plan-layer mt-3" (click)="show()">Open 3D model</button>
   } @else {
     <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="3D model controls">
+      @for (
+        v of [
+          ['exterior', 'Exterior'],
+          ['cutaway', 'Cutaway'],
+          ['top', 'Top'],
+        ];
+        track v[0]
+      ) {
+        <button
+          type="button"
+          class="bm-plan-layer"
+          [attr.aria-pressed]="mode() === v[0]"
+          (click)="setView($any(v[0]))"
+        >
+          {{ v[1] }}
+        </button>
+      }
       <button type="button" class="bm-plan-layer" (click)="reset()">Reset view</button>
+      <button type="button" class="bm-plan-layer" (click)="fullscreen()">Fullscreen</button>
       @for (level of levels(); track level) {
         <button
           type="button"

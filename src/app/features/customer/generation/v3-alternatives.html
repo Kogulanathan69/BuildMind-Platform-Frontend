@@ -76,7 +76,8 @@
                 Alternative {{ i + 1 }} · {{ alt.footprint.replaceAll('_', ' ') }}
               </h3>
               <p class="text-[0.7rem] text-muted">
-                {{ alt.floors }} {{ alt.floors === 1 ? 'storey' : 'storeys' }} · {{ alt.strategy }}
+                {{ alt.floors }} {{ alt.floors === 1 ? 'storey' : 'storeys' }} ·
+                {{ layoutName(alt) }}
               </p>
             </div>
             @if (recommendedId() === alt.alternativeId) {

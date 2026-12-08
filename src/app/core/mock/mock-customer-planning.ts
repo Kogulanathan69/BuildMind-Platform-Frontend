@@ -386,6 +386,8 @@ function withLocalExterior(body: unknown): unknown {
   return { ...b, exterior: projectDemo(b.georeference) ?? [] };
 }
 
+const DEMO_ROLES = ['ROAD_FRONTAGE', 'SIDE', 'REAR', 'SIDE'];
+
 function edgesOf(exterior: { x: number; y: number }[]) {
   return exterior.map((p, i) => {
     const q = exterior[(i + 1) % exterior.length]!;
@@ -444,7 +446,11 @@ const handler: MockHandler = ({ path, method, body }) => {
   if (rest === 'land' && method === 'GET') return ok(LAND);
   if (rest === 'land' && method === 'PUT') return replaceLand(withLocalExterior(body));
   if (rest === 'land/edges' && method === 'GET')
-    return ok({ landRevisionId: LAND.landRevisionId, edges: edgesOf(LAND.exterior) });
+    // The demo parcel is confirmed, so it carries the boundary roles that confirmation leads to.
+    return ok({
+      landRevisionId: LAND.landRevisionId,
+      edges: edgesOf(LAND.exterior).map((edge, i) => ({ ...edge, role: DEMO_ROLES[i] ?? 'SIDE' })),
+    });
   if (rest === 'land/validate' && method === 'POST') return validateLand(body);
   if (rest === 'land/confirm' && method === 'POST') return replaceLand(body);
   if (rest === 'land/transform-preview' && method === 'POST') {

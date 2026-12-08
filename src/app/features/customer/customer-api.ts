@@ -192,6 +192,29 @@ const drawingDimensionSchema = z.object({
   length_pt: z.optional(z.number()),
   warnings: z.optional(z.array(z.string())),
 });
+/**
+ * A boundary feature the survey reader found on the drawing (road, lane, gate, wall, fence, neighbour, street line).
+ * Everything is a candidate with its page position and the evidence it came from; nothing is confirmed.
+ */
+const drawingFeatureSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  text: z.string(),
+  page_number: z.number(),
+  method: z.string(),
+  region: z.array(z.number()),
+  rotation_deg: z.nullish(z.number()),
+  confidence: z.string(),
+  classification: z.string(),
+  evidence: z.string(),
+  outline_edge: z.nullish(z.number()),
+  edge_distance_pt: z.nullish(z.number()),
+  along: z.nullish(z.number()),
+  width: z.nullish(z.object({ value: z.number(), unit: z.string(), text: z.string() })),
+  line: z.nullish(z.array(z.number())),
+  warnings: z.optional(z.array(z.string())),
+});
+export type DrawingFeature = z.infer<typeof drawingFeatureSchema>;
 const surveyDrawingSchema = z.object({
   analysed: z.boolean(),
   page_number: z.number(),
@@ -222,6 +245,8 @@ const surveyDrawingSchema = z.object({
     warning: z.nullish(z.string()),
   }),
   notes: z.optional(z.array(z.string())),
+  /** Absent on extractions made before boundary features were read. */
+  features: z.optional(z.array(drawingFeatureSchema)),
 });
 /** A customer's work-in-progress boundary on a survey. `content` is the editor's own document-space draft. */
 const boundaryDraftViewSchema = z.object({
@@ -828,6 +853,63 @@ const architectRequestsSchema = z.object({
     }),
   ),
 });
+const assistantTurnSchema = z.object({
+  kind: z.enum(['reply', 'proposal', 'fallback']),
+  mode: z.optional(z.string()),
+  model: z.optional(z.string()),
+  intent: z.optional(z.string()),
+  reply: z.optional(z.string()),
+  reason: z.optional(z.string()),
+  options: z.optional(z.array(z.object({ label: z.string(), send: z.string() }))),
+  roomName: z.optional(z.nullable(z.string())),
+  proposalSource: z.optional(z.string()),
+  candidate: z.optional(z.looseObject({ geometryJson: z.string() })),
+});
+const voiceStatusSchema = z.object({
+  transcription: z.object({
+    available: z.boolean(),
+    model: z.nullish(z.string()),
+    reason: z.nullish(z.string()),
+    maxSeconds: z.number(),
+    maxBytes: z.number(),
+  }),
+  speech: z.object({
+    available: z.boolean(),
+    model: z.nullish(z.string()),
+    reason: z.nullish(z.string()),
+    voices: z.array(z.string()),
+    defaultVoice: z.string(),
+    maxChars: z.number(),
+  }),
+  disclosure: z.string(),
+});
+const transcriptSchema = z.object({ text: z.string(), model: z.optional(z.string()) });
+/** Voice without an open project is account-level; with one, the server also checks ownership. */
+const assistantRoot = (projectId: string) =>
+  projectId ? `api/v1/projects/${encodeURIComponent(projectId)}/assistant` : 'api/v1/assistant';
+const pageAnswerSchema = z.object({
+  kind: z.enum(['reply', 'fallback']),
+  reply: z.optional(z.string()),
+  options: z.optional(z.array(z.object({ label: z.string(), send: z.string() }))),
+  model: z.optional(z.nullable(z.string())),
+  reason: z.optional(z.nullable(z.string())),
+  planVersion: z.optional(z.nullable(z.number())),
+});
+export type PageAnswer = z.infer<typeof pageAnswerSchema>;
+export interface PageQuestion {
+  readonly message: string;
+  readonly page: string;
+  readonly projectId?: string;
+  readonly planId?: string;
+  readonly language?: 'en' | 'ta' | 'tanglish';
+  readonly history: readonly { readonly role: 'user' | 'assistant'; readonly text: string }[];
+}
+const assistantStatusSchema = z.object({
+  available: z.boolean(),
+  mode: z.string(),
+  model: z.optional(z.nullable(z.string())),
+  reason: z.optional(z.nullable(z.string())),
+});
 const aiEditProposalSchema = z.object({
   candidate: z.object({
     candidateId: z.string(),
@@ -981,6 +1063,23 @@ export type ProjectReport = z.infer<typeof reportsSchema>['reports'][number];
 export type ArchitectDirectoryEntry = z.infer<typeof architectsSchema>['architects'][number];
 export type ArchitectRequest = z.infer<typeof architectRequestsSchema>['requests'][number];
 export type AiEditProposal = z.infer<typeof aiEditProposalSchema>;
+/** One turn of the conversational assistant: a reply, a validated proposal, or a notice that the rule-based fallback applies. */
+export type AssistantTurn = z.infer<typeof assistantTurnSchema>;
+export type VoiceStatusView = z.infer<typeof voiceStatusSchema>;
+/** Whether the language model is really reachable, as checked by the server (never the key). */
+export type AssistantStatus = z.infer<typeof assistantStatusSchema>;
+export interface AssistantTurnRequest {
+  readonly expectedBaseRevisionId: string;
+  readonly message: string;
+  readonly selectedRoomId?: string | null;
+  /** The open (unapplied) proposal, so questions about its effect are answered from the server's own measurements. */
+  readonly candidateId?: string | null;
+  /** The reply language the customer chose; omitted to follow their message. */
+  readonly language?: 'en' | 'ta' | 'tanglish';
+  /** Presentation and viva questions: answers only, never a proposal. */
+  readonly readOnly?: boolean;
+  readonly history: readonly { readonly role: 'user' | 'assistant'; readonly text: string }[];
+}
 
 export interface CreateProjectInput {
   readonly name: string;
@@ -1821,6 +1920,62 @@ export class CustomerApi {
         { contractId: CUSTOMER_CONTRACTS.architectRequestsList.id },
       )
       .pipe(map((x) => x.requests));
+  }
+  voiceStatus(): Observable<VoiceStatusView> {
+    return this.api.get('api/v1/assistant/voice/status', voiceStatusSchema, {
+      contractId: CUSTOMER_CONTRACTS.voiceStatus.id,
+      skipGlobalLoading: true,
+    });
+  }
+  transcribe(projectId: string, audio: Blob, language: string) {
+    const body = new FormData();
+    body.append('audio', audio, 'recording');
+    body.append('language', language);
+    return this.api.post(`${assistantRoot(projectId)}/transcribe`, body, transcriptSchema, {
+      contractId: projectId
+        ? CUSTOMER_CONTRACTS.voiceTranscribe.id
+        : CUSTOMER_CONTRACTS.accountTranscribe.id,
+      timeoutMs: 60_000,
+      skipGlobalLoading: true,
+    });
+  }
+  speech(projectId: string, text: string, voice: string, language: string): Observable<Blob> {
+    return this.api.postForBlob(
+      `${assistantRoot(projectId)}/speech`,
+      { text, voice, language },
+      {
+        contractId: projectId
+          ? CUSTOMER_CONTRACTS.voiceSpeech.id
+          : CUSTOMER_CONTRACTS.accountSpeech.id,
+        timeoutMs: 60_000,
+        skipGlobalLoading: true,
+      },
+    );
+  }
+  /** A read-only question from any page; the server loads the project facts it may use. */
+  askAssistant(question: PageQuestion): Observable<PageAnswer> {
+    return this.api.post('api/v1/assistant/ask', question, pageAnswerSchema, {
+      contractId: CUSTOMER_CONTRACTS.pageAsk.id,
+      timeoutMs: 60_000,
+      skipGlobalLoading: true,
+    });
+  }
+  assistantStatus(): Observable<AssistantStatus> {
+    return this.api.get('api/v1/assistant/status', assistantStatusSchema, {
+      contractId: CUSTOMER_CONTRACTS.assistantStatus.id,
+    });
+  }
+  assistantTurn(
+    projectId: string,
+    planId: string,
+    request: AssistantTurnRequest,
+  ): Observable<AssistantTurn> {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/plans/${encodeURIComponent(planId)}/assistant/turn`,
+      request,
+      assistantTurnSchema,
+      { contractId: CUSTOMER_CONTRACTS.assistantTurn.id, timeoutMs: 60_000 },
+    );
   }
   proposeAiEdit(
     projectId: string,

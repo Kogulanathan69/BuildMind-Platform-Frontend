@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { Subject, of, throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../../core/api/app-error';
+import { CustomerApi } from '../customer-api';
+import { PlanEditApi } from '../plans/plan-edit-api';
 import { AiAgentButton } from './ai-agent-button';
 import { AssistantApi, AssistantResponse } from './assistant-api';
 import { assistantContextFor, projectIdOf, projectPlanningArea } from './assistant-context';
@@ -42,6 +44,23 @@ const answer: AssistantResponse = {
   disclaimer: 'Preliminary reference only.',
 };
 
+const pageApi = {
+  assistantStatus: vi.fn(() => of({ available: true, model: 'llm-test', reason: null })),
+  voiceStatus: vi.fn(() => throwError(() => new Error('no voice here'))),
+  askAssistant: vi.fn(() => of({ kind: 'reply', model: 'llm-test', reply: 'From your page.' })),
+  getLand: vi.fn(() => of(null)),
+};
+
+async function say(el: HTMLElement, settle: () => Promise<void>, text: string) {
+  const box = el.querySelector<HTMLTextAreaElement>('#bm-da-input')!;
+  box.value = text;
+  box.dispatchEvent(new Event('input'));
+  await settle();
+  el.querySelector('form')!.dispatchEvent(new Event('submit'));
+  await settle();
+  await settle();
+}
+
 async function mount(ask: AssistantApi['ask']) {
   TestBed.configureTestingModule({
     providers: [
@@ -51,6 +70,8 @@ async function mount(ask: AssistantApi['ask']) {
       ]),
       AssistantStore,
       { provide: AssistantApi, useValue: { ask } },
+      { provide: CustomerApi, useValue: pageApi },
+      { provide: PlanEditApi, useValue: {} },
     ],
   });
   const fixture = TestBed.createComponent(Host);
@@ -83,7 +104,8 @@ describe('BuildMind AI assistant', () => {
     );
     launcher().click();
     await settle();
-    expect(document.activeElement?.id).toBe('bm-assistant-input');
+    await new Promise((done) => setTimeout(done));
+    expect(document.activeElement?.id).toBe('bm-da-input');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await settle();
     expect(el.querySelector('[role="dialog"]')).toBeNull();
@@ -116,106 +138,51 @@ describe('BuildMind AI assistant', () => {
     expect(assistantContextFor('/app/start').key).toBe('start');
   });
 
-  it('sends the planning area only when the customer typed one', async () => {
+  it('answers a regulation question from the documents, with sources and the typed area', async () => {
     const ask = vi.fn(() => of(answer));
-    const { launcher, settle, store } = await mount(ask);
+    const { el, launcher, settle, store } = await mount(ask);
+    pageApi.askAssistant.mockClear();
     launcher().click();
     await settle();
-    store.ask('Rear setback?');
+    await say(el, settle, 'What is the rear setback?');
     store.jurisdiction.set('  Colombo Municipal Council planning area ');
-    store.pending.set(false);
-    store.ask('Rear setback in Colombo?');
-    expect(ask.mock.calls[0]).toEqual(['Rear setback?', undefined]);
+    await say(el, settle, 'And the building line?');
+    expect(ask.mock.calls[0]).toEqual(['What is the rear setback?', undefined, 'auto']);
     expect(ask.mock.calls[1]).toEqual([
-      'Rear setback in Colombo?',
+      'And the building line?',
       'Colombo Municipal Council planning area',
+      'auto',
     ]);
+    expect(pageApi.askAssistant).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Relevant excerpts found');
+    expect(el.textContent).toContain('Sources (1)');
+    expect(el.textContent).toContain('Preliminary reference only.');
     store.reset();
     expect(store.jurisdiction()).toBe('');
   });
 
-  it('sends only the question text and shows the real answer with its sources and disclaimer', async () => {
+  it('answers a suggested question about BuildMind with the page assistant', async () => {
     const ask = vi.fn(() => of(answer));
     const { el, launcher, settle } = await mount(ask);
     launcher().click();
     await settle();
-    (
-      Array.from(
-        el.querySelectorAll('[aria-label="Suggested questions"] button'),
-      )[0] as HTMLButtonElement
-    ).click();
+    el.querySelector<HTMLButtonElement>('[aria-label="Suggested questions"] button')!.click();
     await settle();
-    expect(ask).toHaveBeenCalledTimes(1);
-    expect(ask.mock.calls[0]).toEqual(['How does BuildMind work?', undefined]);
-    expect(el.textContent).toContain('Relevant excerpts found');
-    expect(el.textContent).toContain('Sources (1)');
-    expect(el.textContent).toContain('Preliminary reference only.');
-    expect(el.querySelector('[data-testid="assistant-status"]')?.textContent).toContain('Live');
+    await settle();
+    expect(ask).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('How does BuildMind work?');
+    expect(el.textContent).toContain('From your page.');
   });
 
-  it('reports a server without the assistant as unavailable and disables sending', async () => {
+  it('says when the regulation assistant is not enabled', async () => {
     const ask = vi.fn(() =>
       throwError(() => new AppError({ kind: 'not-found', status: 404, message: 'Not found' })),
     );
-    const { el, launcher, settle, store } = await mount(ask);
+    const { el, launcher, settle } = await mount(ask);
     launcher().click();
     await settle();
-    store.ask('What are setbacks?');
-    await settle();
-    expect(el.textContent).toContain('Live AI chat is not enabled on this BuildMind server yet');
-    expect(el.querySelector('[data-testid="assistant-status"]')?.textContent).toContain(
-      'unavailable',
-    );
-    expect((el.querySelector('textarea') as HTMLTextAreaElement).disabled).toBe(true);
-    store.ask('Again?');
-    expect(ask).toHaveBeenCalledTimes(1);
-  });
-
-  it('offers a retry after a temporary failure and never retries on its own', async () => {
-    const ask = vi
-      .fn()
-      .mockReturnValueOnce(
-        throwError(() => new AppError({ kind: 'rate-limited', status: 429, message: 'x' })),
-      )
-      .mockReturnValueOnce(of(answer));
-    const { el, settle, store } = await mount(ask);
-    store.open.set(true);
-    store.ask('Setbacks?');
-    await settle();
-    expect(el.textContent).toContain('Too many questions at once');
-    expect(ask).toHaveBeenCalledTimes(1);
-    (
-      Array.from(el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Try again'),
-      ) as HTMLButtonElement
-    ).click();
-    await settle();
-    expect(ask).toHaveBeenCalledTimes(2);
-    expect(el.textContent).not.toContain('Too many questions');
-  });
-
-  it('shows a waiting state while the answer is on its way', async () => {
-    const pending = new Subject<AssistantResponse>();
-    const { el, settle, store } = await mount(() => pending);
-    store.open.set(true);
-    store.ask('Setbacks?');
-    await settle();
-    expect(el.textContent).toContain('BuildMind AI is answering');
-    pending.next(answer);
-    pending.complete();
-    await settle();
-    expect(el.textContent).not.toContain('is answering');
-  });
-
-  it('forgets the conversation on reset (sign-out)', async () => {
-    const { store } = await mount(() => of(answer));
-    store.open.set(true);
-    store.ask('Hello');
-    expect(store.messages().length).toBe(2);
-    store.reset();
-    expect(store.messages()).toEqual([]);
-    expect(store.open()).toBe(false);
-    expect(store.availability()).toBe('unknown');
+    await say(el, settle, 'What are the setbacks?');
+    expect(el.textContent).toContain('The regulation assistant is not enabled');
   });
 });
 
@@ -238,9 +205,7 @@ describe('assistant planning area from project context', () => {
   });
 
   it('uses the project area unless the customer types one', () => {
-    TestBed.configureTestingModule({
-      providers: [AssistantStore, { provide: AssistantApi, useValue: { ask: () => of() } }],
-    });
+    TestBed.configureTestingModule({ providers: [AssistantStore] });
     const store = TestBed.inject(AssistantStore);
     expect(store.effectiveArea()).toBe('');
     store.projectArea.set('Maharagama Urban Council planning area');

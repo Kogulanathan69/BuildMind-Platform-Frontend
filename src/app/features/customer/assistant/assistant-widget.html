@@ -1,179 +1,73 @@
-@if (store.open()) {
+@if (mounted()) {
   <section
-    class="bm-assistant-panel fixed z-50 flex flex-col overflow-hidden border border-border bg-bg-deep text-text shadow-card"
+    class="bm-assistant-panel fixed z-50 flex flex-col overflow-hidden text-text"
+    [class.bm-expanded]="size() === 'expanded'"
+    [class.bm-fullscreen]="size() === 'fullscreen'"
+    [class.bm-minimised]="!store.open()"
     role="dialog"
     aria-modal="false"
     aria-labelledby="bm-assistant-title"
   >
-    <header class="flex items-center gap-3 border-b border-border px-4 py-3">
-      <span class="flex size-9 items-center justify-center rounded-pill bg-accent text-on-accent">
-        <bm-icon name="sparkles" [size]="18" />
+    <header class="flex items-center gap-3 px-4 pt-4 pb-2">
+      <span class="flex size-11 shrink-0 items-center justify-center text-accent">
+        <bm-icon name="cube" [size]="40" />
       </span>
       <div class="min-w-0 flex-1">
-        <h2 id="bm-assistant-title" class="bm-display text-lg leading-tight">BuildMind AI</h2>
-        <p class="text-xs text-muted">Your home planning assistant</p>
-        <p class="text-xs">
-          <span
-            [class.text-success]="store.availability() === 'available'"
-            [class.text-warning]="store.availability() === 'unavailable'"
-            data-testid="assistant-status"
-            >{{ statusLabel() }}</span
-          >
-        </p>
+        <h2 id="bm-assistant-title" class="bm-display text-2xl leading-tight font-bold">
+          BuildMind AI
+        </h2>
+        <p class="text-xs text-muted">Your architectural planning assistant</p>
       </div>
       <button
         type="button"
-        class="flex size-9 items-center justify-center rounded-pill text-muted hover:bg-surface hover:text-text"
-        [disabled]="store.messages().length === 0"
-        (click)="store.clear()"
+        class="bm-head-button bm-wide-only"
+        [attr.aria-pressed]="size() === 'expanded'"
+        (click)="toggleSize('expanded')"
       >
-        <bm-icon name="plus" [size]="18" label="New conversation" />
+        <bm-icon name="expand" [size]="18" label="Expand assistant" />
       </button>
       <button
         type="button"
-        class="flex size-9 items-center justify-center rounded-pill text-muted hover:bg-surface hover:text-text"
-        (click)="close()"
+        class="bm-head-button bm-wide-only"
+        [attr.aria-pressed]="size() === 'fullscreen'"
+        (click)="toggleSize('fullscreen')"
       >
+        <bm-icon name="fullscreen" [size]="18" label="Full screen" />
+      </button>
+      <button type="button" class="bm-head-button" (click)="close()">
         <bm-icon name="minus" [size]="18" label="Minimise assistant" />
       </button>
     </header>
 
-    <div #log class="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
-      <div class="rounded-xl border border-border bg-surface p-3.5 text-sm">
-        <p class="text-xs font-semibold tracking-[0.2em] text-accent uppercase">
-          Guide · {{ context().screen }}
-        </p>
-        <p class="mt-1.5 leading-relaxed text-text">{{ context().guide }}</p>
-        <p class="mt-2 text-xs text-muted">
-          Written by BuildMind for this screen. Not an AI answer.
-        </p>
-      </div>
-
-      @for (m of store.messages(); track m.id) {
-        @switch (m.role) {
-          @case ('user') {
-            <div
-              class="ml-10 rounded-2xl rounded-br-md bg-accent px-3.5 py-2.5 text-sm text-on-accent"
-            >
-              <span class="sr-only">You: </span>{{ m.text }}
-            </div>
-          }
-          @case ('assistant') {
-            <div
-              class="mr-6 rounded-2xl rounded-bl-md border border-border bg-surface px-3.5 py-3 text-sm"
-            >
-              <p class="text-xs font-semibold text-accent">BuildMind AI</p>
-              <p class="mt-1 leading-relaxed whitespace-pre-line text-text">{{ m.text }}</p>
-              @if (m.citations?.length) {
-                <details class="mt-2">
-                  <summary class="cursor-pointer text-xs text-muted">
-                    Sources ({{ m.citations!.length }})
-                  </summary>
-                  <ul class="mt-1.5 space-y-1.5 text-xs text-muted">
-                    @for (c of m.citations; track c.passageId) {
-                      <li>
-                        <span class="text-text">{{ c.sourceTitle }}</span>, p.{{ c.page }} ·
-                        {{ c.evidenceStatus }}
-                      </li>
-                    }
-                  </ul>
-                </details>
-              }
-              @if (m.disclaimer) {
-                <p class="mt-2 text-xs text-muted">{{ m.disclaimer }}</p>
-              }
-            </div>
-          }
-          @case ('error') {
-            <div
-              class="mr-6 rounded-xl border border-warning/50 bg-warning/10 px-3.5 py-2.5 text-sm"
-              role="status"
-            >
-              {{ m.text }}
-              @if (m.retry) {
-                <button
-                  type="button"
-                  class="mt-1 block text-accent underline"
-                  (click)="store.retry(m)"
-                >
-                  Try again
-                </button>
-              }
-            </div>
-          }
-        }
-      }
-      @if (store.pending()) {
-        <p class="flex items-center gap-2 text-sm text-muted" role="status">
-          <span class="bm-typing" aria-hidden="true"><i></i><i></i><i></i></span>BuildMind AI is
-          answering…
-        </p>
-      }
-    </div>
-
-    <div class="border-t border-border px-4 pt-3 pb-4">
-      @if (store.messages().length === 0 && store.availability() !== 'unavailable') {
-        <ul class="mb-3 flex flex-wrap gap-2" aria-label="Suggested questions">
-          @for (q of context().suggestions; track q) {
-            <li>
-              <button
-                type="button"
-                class="rounded-pill border border-border px-3 py-1.5 text-left text-xs text-text hover:border-accent"
-                (click)="send(q)"
-              >
-                {{ q }}
-              </button>
-            </li>
-          }
-        </ul>
-      }
-      <label for="bm-assistant-area" class="sr-only">Planning area (optional)</label>
-      <input
-        id="bm-assistant-area"
-        type="text"
-        name="area"
-        class="mb-2 w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text placeholder:text-muted focus:border-accent"
-        [attr.maxlength]="maxArea"
-        [placeholder]="
-          store.projectArea()
-            ? 'Using your project area: ' + store.projectArea() + ' (type to change)'
-            : 'Planning area (optional), for example Colombo Municipal Council planning area'
-        "
-        [ngModel]="store.jurisdiction()"
-        (ngModelChange)="store.jurisdiction.set($event)"
-        [disabled]="store.availability() === 'unavailable'"
-      />
-      <form class="flex items-end gap-2" (submit)="$event.preventDefault(); send()">
-        <label for="bm-assistant-input" class="sr-only">Ask BuildMind AI</label>
-        <textarea
-          #input
-          id="bm-assistant-input"
-          rows="1"
-          class="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text placeholder:text-muted focus:border-accent"
-          [attr.maxlength]="maxLength"
-          [placeholder]="
-            store.availability() === 'unavailable'
-              ? 'Live AI chat is unavailable on this server'
-              : 'Ask about BuildMind or building regulations'
-          "
-          [disabled]="store.availability() === 'unavailable'"
-          [ngModel]="draft()"
-          (ngModelChange)="draft.set($event)"
-          name="question"
-          (keydown)="onKeydown($event)"
-        ></textarea>
+    <div class="bm-tabs" role="tablist" aria-label="Assistant mode">
+      @for (t of tabs; track t.id) {
         <button
-          type="submit"
-          class="flex size-11 shrink-0 items-center justify-center rounded-pill bg-accent text-on-accent disabled:opacity-50"
-          [disabled]="!canSend()"
+          type="button"
+          role="tab"
+          [attr.aria-selected]="store.tab() === t.id"
+          (click)="store.tab.set(t.id)"
         >
-          <bm-icon name="send" [size]="18" label="Send" />
+          <bm-icon [name]="t.icon" [size]="18" />{{ t.label }}
         </button>
-      </form>
-      <p class="mt-2 text-[0.7rem] leading-snug text-muted">
-        Only your question and the planning area you type are sent. Answers are preliminary, never
-        an approval. The assistant cannot change your project.
-      </p>
+      }
     </div>
+
+    @for (key of [contextKey()]; track key) {
+      <bm-design-assistant
+        [projectId]="projectId()"
+        [plan]="plan()"
+        [editable]="planHost() !== null"
+        [page]="context().key"
+        [guide]="context()"
+        [selection]="planHost()?.selection() ?? null"
+        [view]="store.tab()"
+        [visible]="store.open()"
+        [area]="store.effectiveArea()"
+        (vivaClosed)="store.tab.set('chat')"
+        (candidateChange)="planHost()?.candidate($event)"
+        (levelRequested)="planHost()?.level($event)"
+        (planChanged)="planHost()?.applied()"
+      />
+    }
   </section>
 }

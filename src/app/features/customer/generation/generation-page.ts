@@ -42,6 +42,9 @@ export function friendlyGenerationError(
   reasonCode: string | null | undefined,
   fallback?: string,
 ): string {
+  if (reasonCode?.startsWith('REGULATION_CHECK_FAILED_')) {
+    return 'The layouts that could be drawn did not meet a setback rule for this land, so none are shown. Try fewer rooms, or review the road and side roles of your boundary, then generate again.';
+  }
   switch (reasonCode) {
     case 'EDGE_ROLE_UNRESOLVED':
       return 'One or more land boundary edges do not have a role assigned (Road frontage, Side, or Rear). Open Land and location to assign every edge, then return here to generate layouts.';
@@ -55,6 +58,14 @@ export function friendlyGenerationError(
       return 'Your saved requirements do not fit the buildable area of your land, so layouts cannot be generated yet. Open Home Requirements, choose one of the suggested selections or reduce rooms, and save again. Your draft is kept.';
     case 'REQUIREMENTS_DEPENDENCY_UNMET':
       return 'A staircase or balcony needs more floors than your requirements have. Open Home Requirements and add a floor or remove it, then save again. Your draft is kept.';
+    case 'BUILDABLE_AREA_INSUFFICIENT':
+      return 'The rooms you asked for do not fit inside the buildable area left after the setbacks. Open Home Requirements and reduce the number of rooms (or add a floor), then generate again. Your draft is kept.';
+    case 'UPPER_FLOOR_LAYOUT_UNSATISFIABLE':
+      return 'The upper floor cannot hold the rooms placed on it. Open Home Requirements and move or remove some rooms, then generate again. Your draft is kept.';
+    case 'FOOTPRINT_EXCEEDS_CAPACITY':
+      return 'The home would cover more of the land than the plot-coverage limit allows. Open Home Requirements and reduce the ground-floor rooms or add a floor, then generate again.';
+    case 'GFA_EXCEEDS_CAPACITY':
+      return 'The total floor area of the home would be above the floor-area limit for this land. Open Home Requirements and reduce the rooms or floors, then generate again.';
     case 'GENERATION_UNSUCCESSFUL':
       return 'BuildMind could not generate valid layouts for the current land and requirements. Check that every boundary edge has a role and that your room program fits the buildable area.';
     default:
@@ -361,9 +372,12 @@ export class GenerationPage {
           );
         },
         error: (error: AppError) => {
-          const code = error.code;
+          // The HTTP problem code is generic (GENERATION_UNSUCCESSFUL); the reason code says what actually happened.
+          const code = error.reasonCode ?? error.code;
           this.actionError.set(friendlyGenerationError(code, error.message));
-          this.actionDiagnostic.set([code, error.message].filter(Boolean).join(' · ') || null);
+          this.actionDiagnostic.set(
+            [error.code, error.reasonCode, error.message].filter(Boolean).join(' · ') || null,
+          );
           this.generating.set(false);
         },
       });

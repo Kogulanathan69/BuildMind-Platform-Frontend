@@ -89,6 +89,19 @@ describe('V3Alternatives', () => {
     expect(text).toContain('Compare alternatives');
   });
 
+  it('names the layout arrangement in plain words', () => {
+    const fixture = render([
+      alt('a', { strategy: 'compact' }),
+      alt('b', { strategy: 'spacious' }),
+      alt('c', { strategy: 'l-shaped-wings' }),
+    ]);
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Compact layout');
+    expect(text).toContain('Spacious layout');
+    expect(text).toContain('L shaped wings layout');
+    expect(text).not.toContain('l-shaped-wings');
+  });
+
   it('shows what was generated and nothing more when only one alternative was feasible', () => {
     const fixture = render([alt('only')]);
     const element = fixture.nativeElement as HTMLElement;

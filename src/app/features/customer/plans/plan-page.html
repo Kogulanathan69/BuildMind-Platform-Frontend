@@ -224,7 +224,9 @@
     </section>
 
     <!-- Calm Homeowner Right Inspector -->
-    <aside class="flex h-fit flex-col gap-3">
+    <aside
+      class="flex h-fit flex-col gap-3 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:pr-1"
+    >
       <!-- Selected Room Summary -->
       <section class="rounded-xl border border-border/80 bg-surface p-4">
         <div class="flex items-center justify-between gap-2">
@@ -291,68 +293,95 @@
         }
       </section>
 
+      <!-- Conversational refinement: previews only, applied or rejected by the customer -->
+      <section
+        class="rounded-xl border border-accent/50 bg-surface p-4"
+        aria-labelledby="bm-open-assistant-title"
+      >
+        <h3 id="bm-open-assistant-title" class="text-sm font-semibold text-text">BuildMind AI</h3>
+        <p class="mt-1 text-xs text-muted">
+          Chat or talk about this plan, check regulations, or ask for a room change. You see a
+          preview before anything is saved.
+        </p>
+        <button
+          bmButton
+          size="sm"
+          type="button"
+          class="mt-2.5"
+          data-testid="open-assistant"
+          (click)="openAssistant($event)"
+        >
+          Open BuildMind AI
+        </button>
+      </section>
+
       <!-- Active Candidate Review OR Collapsible Edit Room Accordion -->
       @if (candidate(); as preview) {
-        <section
-          class="rounded-xl border border-accent/70 bg-surface p-4"
-          aria-labelledby="preview-heading"
-        >
-          <h3 id="preview-heading" class="text-sm font-semibold text-accent">Review this change</h3>
-          <p class="mt-1 text-xs text-text">{{ summary() }}</p>
-          <p class="mt-1.5 text-xs text-muted">
-            Checked:
-            {{ preview.validation.geometryValid ? 'geometry valid' : 'geometry invalid' }},
-            {{
-              preview.validation.requirementsMatch
-                ? 'requirements match'
-                : 'requirements do not match'
-            }}
-          </p>
-          @if (preview.validation.hasBlockingIssues) {
-            <p class="mt-2 text-xs text-danger">
-              The planner found blocking problems, so this change cannot be applied.
+        @if (candidateSource() === 'manual') {
+          <section
+            class="rounded-xl border border-accent/70 bg-surface p-4"
+            aria-labelledby="preview-heading"
+          >
+            <h3 id="preview-heading" class="text-sm font-semibold text-accent">
+              Review this change
+            </h3>
+            <p class="mt-1 text-xs text-text">{{ summary() }}</p>
+            <p class="mt-1.5 text-xs text-muted">
+              Checked:
+              {{ preview.validation.geometryValid ? 'geometry valid' : 'geometry invalid' }},
+              {{
+                preview.validation.requirementsMatch
+                  ? 'requirements match'
+                  : 'requirements do not match'
+              }}
             </p>
-          }
-          @if (hasEditWarnings(preview.validation)) {
-            <label class="mt-2.5 flex items-start gap-2 text-xs text-muted">
-              <input
-                class="mt-0.5"
-                type="checkbox"
-                aria-label="Acknowledge edit warnings"
-                [ngModel]="editWarningsAcknowledged()"
-                (ngModelChange)="editWarningsAcknowledged.set($event)"
-              />
-              <span>
-                I understand this edit uses unverified regulatory evidence and remains preliminary.
-              </span>
-            </label>
-          }
-          <div class="mt-3 flex flex-wrap gap-2">
-            <button
-              bmButton
-              size="sm"
-              type="button"
-              [disabled]="
-                preview.validation.hasBlockingIssues ||
-                (hasEditWarnings(preview.validation) && !editWarningsAcknowledged())
-              "
-              [loading]="applying()"
-              (click)="apply(item, preview)"
-            >
-              Apply this change
-            </button>
-            <button
-              bmButton
-              size="sm"
-              type="button"
-              variant="secondary"
-              [loading]="rejecting()"
-              (click)="reject(item, preview)"
-            >
-              Reject
-            </button>
-          </div>
-        </section>
+            @if (preview.validation.hasBlockingIssues) {
+              <p class="mt-2 text-xs text-danger">
+                The planner found blocking problems, so this change cannot be applied.
+              </p>
+            }
+            @if (hasEditWarnings(preview.validation)) {
+              <label class="mt-2.5 flex items-start gap-2 text-xs text-muted">
+                <input
+                  class="mt-0.5"
+                  type="checkbox"
+                  aria-label="Acknowledge edit warnings"
+                  [ngModel]="editWarningsAcknowledged()"
+                  (ngModelChange)="editWarningsAcknowledged.set($event)"
+                />
+                <span>
+                  I understand this edit uses unverified regulatory evidence and remains
+                  preliminary.
+                </span>
+              </label>
+            }
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button
+                bmButton
+                size="sm"
+                type="button"
+                [disabled]="
+                  preview.validation.hasBlockingIssues ||
+                  (hasEditWarnings(preview.validation) && !editWarningsAcknowledged())
+                "
+                [loading]="applying()"
+                (click)="apply(item, preview)"
+              >
+                Apply this change
+              </button>
+              <button
+                bmButton
+                size="sm"
+                type="button"
+                variant="secondary"
+                [loading]="rejecting()"
+                (click)="reject(item, preview)"
+              >
+                Reject
+              </button>
+            </div>
+          </section>
+        }
       } @else {
         <!-- Collapsible Homeowner Editing Tools (collapsed by default) -->
         <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
@@ -380,97 +409,6 @@
           </div>
         </details>
       }
-
-      <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
-        <summary
-          class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text"
-        >
-          <span class="flex items-center gap-2">
-            <bm-icon name="sparkles" [size]="15" class="text-accent" />AI Refinement
-          </span>
-          <span class="text-xs font-normal text-muted">Instruction ▾</span>
-        </summary>
-        <div class="mt-3 border-t border-border/60 pt-3">
-          <p class="text-xs text-muted">
-            Describe one supported room-resize change. The server validates a proposal first and
-            never applies automatically.
-          </p>
-          <textarea
-            class="mt-2.5 min-h-20 w-full rounded-md border border-border bg-bg-deep p-2.5 text-xs text-text"
-            maxlength="1000"
-            aria-label="Plan refinement instruction"
-            [(ngModel)]="instruction"
-          ></textarea>
-          <button
-            class="mt-2.5"
-            bmButton
-            size="sm"
-            type="button"
-            variant="secondary"
-            [disabled]="!instruction.trim()"
-            [loading]="proposing()"
-            (click)="propose(item)"
-          >
-            Propose refinement
-          </button>
-          @if (aiProposal(); as proposal) {
-            <div class="mt-3 border-l-2 border-accent pl-3 text-xs">
-              <p class="font-medium text-text">
-                {{ proposal.proposedCommand.commandType }} · target
-                {{ proposal.proposedCommand.targetId }}
-              </p>
-              <p class="mt-1 text-muted">
-                Source: {{ proposal.proposalSource }}. {{ proposal.notice }}
-              </p>
-              @if (proposal.candidate.validation.hasBlockingIssues) {
-                <p class="mt-1.5 text-danger">
-                  Blocking validation issues prevent applying this proposal.
-                </p>
-              }
-              @if (hasEditWarnings(proposal.candidate.validation)) {
-                <label class="mt-2 flex items-start gap-2 text-muted">
-                  <input
-                    class="mt-0.5"
-                    type="checkbox"
-                    aria-label="Acknowledge proposal warnings"
-                    [ngModel]="editWarningsAcknowledged()"
-                    (ngModelChange)="editWarningsAcknowledged.set($event)"
-                  />
-                  <span>
-                    I understand this proposal uses unverified regulatory evidence and remains
-                    preliminary.
-                  </span>
-                </label>
-              }
-              <div class="mt-2.5 flex gap-2">
-                <button
-                  bmButton
-                  size="sm"
-                  type="button"
-                  [disabled]="
-                    proposal.candidate.validation.hasBlockingIssues ||
-                    (hasEditWarnings(proposal.candidate.validation) && !editWarningsAcknowledged())
-                  "
-                  [loading]="applying()"
-                  (click)="applyAi(item, proposal)"
-                >
-                  Apply proposal
-                </button>
-                <button
-                  bmButton
-                  size="sm"
-                  variant="secondary"
-                  type="button"
-                  [loading]="rejecting()"
-                  (click)="rejectAi(item, proposal)"
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          }
-        </div>
-      </details>
 
       <details class="rounded-xl border border-border/80 bg-surface px-4 py-3">
         <summary

@@ -446,6 +446,12 @@ export const CUSTOMER_CONTRACTS = {
     method: 'POST',
     path: '/api/v1/projects/{projectId}/plans/{planId}/candidates',
   }),
+  planEditValidate: declareContract({
+    id: 'customer.plans.edits.validate',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/projects/{projectId}/plans/{planId}/edits/validate',
+  }),
   editCandidateApply: declareContract({
     id: 'customer.plans.candidates.apply',
     ...verified,
@@ -511,6 +517,54 @@ export const CUSTOMER_CONTRACTS = {
     ...verified,
     method: 'POST',
     path: '/api/v1/projects/{projectId}/plans/{planId}/ai-edit/proposals',
+  }),
+  assistantTurn: declareContract({
+    id: 'customer.plans.assistantTurn',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/projects/{projectId}/plans/{planId}/assistant/turn',
+  }),
+  voiceStatus: declareContract({
+    id: 'customer.assistant.voiceStatus',
+    ...verified,
+    method: 'GET',
+    path: '/api/v1/assistant/voice/status',
+  }),
+  voiceTranscribe: declareContract({
+    id: 'customer.assistant.transcribe',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/projects/{projectId}/assistant/transcribe',
+  }),
+  accountTranscribe: declareContract({
+    id: 'customer.assistant.account-transcribe',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/assistant/transcribe',
+  }),
+  accountSpeech: declareContract({
+    id: 'customer.assistant.account-speech',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/assistant/speech',
+  }),
+  pageAsk: declareContract({
+    id: 'customer.assistant.page-ask',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/assistant/ask',
+  }),
+  voiceSpeech: declareContract({
+    id: 'customer.assistant.speech',
+    ...verified,
+    method: 'POST',
+    path: '/api/v1/projects/{projectId}/assistant/speech',
+  }),
+  assistantStatus: declareContract({
+    id: 'customer.assistant.status',
+    ...verified,
+    method: 'GET',
+    path: '/api/v1/assistant/status',
   }),
   // V3: verified against live isolated V3 backend (bm-v3-int, :5382) Swagger and Phase B/D evidence (2026-12-03).
   v3Revisions: declareContract({

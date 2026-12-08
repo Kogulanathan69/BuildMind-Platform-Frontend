@@ -192,6 +192,11 @@ export class V3Alternatives {
     this.level.update((m) => ({ ...m, [alt.alternativeId]: level }));
   }
 
+  protected layoutName(alt: V3Alternative): string {
+    const words = alt.strategy.replaceAll('-', ' ');
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)} layout`;
+  }
+
   protected levelName(level: number): string {
     return level === 0 ? 'Ground floor' : level === 1 ? 'First floor' : `Floor ${level + 1}`;
   }

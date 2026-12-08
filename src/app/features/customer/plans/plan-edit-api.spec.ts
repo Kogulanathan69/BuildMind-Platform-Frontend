@@ -41,6 +41,21 @@ describe('PlanEditApi', () => {
     expect(error.detail).toContain('schemaVersion');
     expect(post).not.toHaveBeenCalled();
   });
+
+  it('checks an edit without creating a candidate, and reports whether it was accepted', async () => {
+    const api = make();
+    post.mockReturnValueOnce(of({ editStatus: 'accepted', editDiagnostics: [] }));
+    const ok = await firstValueFrom(api.checkEdit(SAMPLE.projectId, request()));
+    const [url, , , options] = post.mock.calls[0]!;
+    expect(url).toBe(`api/v1/projects/${SAMPLE.projectId}/plans/${SAMPLE.planId}/edits/validate`);
+    expect(options.contractId).toBe('customer.plans.edits.validate');
+    expect(ok.accepted).toBe(true);
+    post.mockReturnValueOnce(
+      of({ editStatus: 'rejected', editDiagnostics: [{ code: 'ROOMS_OVERLAP' }] }),
+    );
+    const no = await firstValueFrom(api.checkEdit(SAMPLE.projectId, request()));
+    expect(no.accepted).toBe(false);
+  });
 });
 
 describe('editFailure wording', () => {

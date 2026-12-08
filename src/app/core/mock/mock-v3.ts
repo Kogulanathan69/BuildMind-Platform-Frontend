@@ -243,7 +243,9 @@ function demoComparison() {
 
 let revisions: DemoRevision[] = [];
 let jobs: Record<string, Record<string, unknown>> = {};
+const requirementHistory = new Map<string, Record<string, unknown>[]>();
 const reset = () => {
+  requirementHistory.clear();
   revisions = [
     {
       revision: 1,
@@ -460,12 +462,27 @@ const handler: MockHandler = ({ path, method, body }) => {
   m = path.match(/^v3\/projects\/[^/]+\/plans\/[^/]+\/refinements\/([^/]+)\/(confirm|decline)$/);
   if (m && method === 'POST')
     return m[2] === 'decline' ? ok(true) : problem(409, 'PROPOSAL_RESULT_CHANGED', DEMO_LABEL);
-  m = path.match(/^v3\/projects\/[^/]+\/plans\/[^/]+\/artifact-jobs$/);
+  m = path.match(/^v3\/projects\/([^/]+)\/drawing-packages$/);
+  if (m && method === 'GET') {
+    return ok(
+      Object.values(jobs)
+        .reverse()
+        .filter(
+          (job) =>
+            job['projectId'] === m?.[1] &&
+            job['state'] === 'SUCCEEDED' &&
+            (job['kinds'] as string[]).includes('SVG'),
+        ),
+    );
+  }
+  m = path.match(/^v3\/projects\/([^/]+)\/plans\/([^/]+)\/artifact-jobs$/);
   if (m && method === 'POST') {
     const b = body as { revision: number; kinds: string[]; idempotencyKey: string };
-    const id = 'demo-job-' + b.idempotencyKey;
+    const id = `demo-job-${m[1]}-${m[2]}-${b.idempotencyKey}`;
     jobs[id] ??= {
       id,
+      projectId: m[1],
+      planId: m[2],
       revision: b.revision,
       geometryHash: hash(b.revision),
       kinds: b.kinds,
@@ -527,6 +544,19 @@ const handler: MockHandler = ({ path, method, body }) => {
     const rev = revisions.find((r) => r.revision === Number(m?.[1]));
     return rev ? ok(demoEvidence(rev.integrityHash)) : problem(404, 'REVISION_NOT_FOUND');
   }
+  if (path === 'architects' && method === 'GET')
+    return ok({
+      architects: [
+        {
+          recipientId: '60000000-0000-4000-8000-000000000001',
+          displayName: 'Demo Architect',
+          verificationStatus: 'VERIFIED',
+        },
+      ],
+      notice: DEMO_LABEL,
+    });
+  if (/^projects\/[^/]+\/architect-requests$/.test(path) && method === 'GET')
+    return ok({ requests: [] });
   m = path.match(/^v3\/projects\/[^/]+\/plans\/([^/]+)\/reviews$/);
   if (m && method === 'POST') {
     const b = body as {
@@ -677,8 +707,15 @@ const handler: MockHandler = ({ path, method, body }) => {
     return ok({ id: rule.id, publication: rule.publication });
   }
   m = path.match(/^v3\/projects\/[^/]+\/requirements$/);
+  if (m && method === 'GET') return ok(requirementHistory.get(path) ?? []);
   if (m && method === 'PUT') {
-    const r = body as { requirements?: { style?: string }; floorCount?: number };
+    const r = body as {
+      requirements?: { style?: string };
+      floorCount?: number;
+      expectedRevision?: number;
+    };
+    const revisions = requirementHistory.get(path) ?? [];
+    if (r.expectedRevision !== revisions.length) return problem(409, 'STALE_REVISION');
     const conflicts =
       r.requirements?.style === 'COURTYARD' && (r.floorCount ?? 1) > 1
         ? [
@@ -690,13 +727,15 @@ const handler: MockHandler = ({ path, method, body }) => {
             },
           ]
         : [];
-    return ok({
-      revision: 1,
+    const revision = {
+      revision: revisions.length + 1,
       payloadSha256: hash(7),
       valid: true,
       conflicts,
       createdAtUtc: '2026-12-03T00:00:00Z',
-    });
+    };
+    requirementHistory.set(path, [...revisions, { ...revision, requirements: r.requirements }]);
+    return ok(revision);
   }
   return null;
 };

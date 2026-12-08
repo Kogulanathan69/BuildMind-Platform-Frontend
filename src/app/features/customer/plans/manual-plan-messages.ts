@@ -3,6 +3,8 @@ import { AppError } from '../../../core/api/app-error';
 export interface ManualPlanFailure {
   readonly heading: string;
   readonly message: string;
+  /** Exact server error code/detail for expandable diagnostics. */
+  readonly detail?: string;
   /** The inputs moved on: offer Reload, never retry by itself. */
   readonly reload: boolean;
 }
@@ -53,13 +55,15 @@ const KNOWN: Readonly<Record<string, ManualPlanFailure>> = {
 };
 
 export function manualPlanFailure(error: AppError): ManualPlanFailure {
+  const detail = error.message && error.message !== error.code ? error.message : undefined;
   const known = error.code ? KNOWN[error.code] : undefined;
-  if (known) return known;
+  if (known) return { ...known, detail };
   if (error.kind === 'conflict')
     return {
       heading: 'This changed since you opened it',
       message: 'Reload to start from the latest land and requirements.',
+      detail,
       reload: true,
     };
-  return { heading: 'The plan was not saved', message: error.message, reload: false };
+  return { heading: 'The plan was not saved', message: error.message, detail, reload: false };
 }

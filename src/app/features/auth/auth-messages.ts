@@ -40,7 +40,17 @@ export function authAlert(
     case 'rate-limited':
       return { heading: 'Too many attempts', message: error.message, tone: 'error', reference };
     case 'validation':
-      return { heading: 'Please check the form', message: error.message, tone: 'error', reference };
+      // The registration endpoint answers every rejection (invalid input OR an address that is already registered)
+      // with one generic 400 so that it never reveals whether an account exists. Say so, instead of "Bad Request".
+      return context === 'register' && Object.keys(error.fieldErrors).length === 0
+        ? {
+            heading: 'We could not create the account',
+            message:
+              'Check that the email address is valid and the password has 8 to 15 characters. If you may already have an account with this email, sign in or reset your password instead.',
+            tone: 'error',
+            reference,
+          }
+        : { heading: 'Please check the form', message: error.message, tone: 'error', reference };
     case 'conflict':
       return context === 'register'
         ? {

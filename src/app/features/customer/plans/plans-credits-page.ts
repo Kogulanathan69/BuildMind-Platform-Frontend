@@ -9,6 +9,7 @@ import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { CustomerApi, Entitlement, SubscriptionPlan } from '../customer-api';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 export const FREE_PLAN = 'FREE';
 export const PAYMENT_REFERENCE_MIN = 8;
@@ -49,7 +50,16 @@ export const referenceProblem = (value: string): string | null => {
  */
 @Component({
   selector: 'bm-plans-credits-page',
-  imports: [DatePipe, DecimalPipe, FormsModule, Button, FormAlert, ErrorState, Skeleton],
+  imports: [
+    AiAgentButton,
+    DatePipe,
+    DecimalPipe,
+    FormsModule,
+    Button,
+    FormAlert,
+    ErrorState,
+    Skeleton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './plans-credits-page.html',
   styleUrl: './plans-credits-page.css',

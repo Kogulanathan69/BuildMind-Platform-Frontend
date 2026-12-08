@@ -134,6 +134,9 @@ const ROTATION_ALLOWED = new Set([
   'auth/logout',
 ]);
 
+/** Passwords chosen on the demo registration form, so the email-code step can verify them. */
+export const REGISTERED_PASSWORDS = new Map<string, string>();
+
 export const authHandler: MockHandler = ({ path, method, body, token }) => {
   if (method === 'POST' && path === 'auth/login') {
     const b = (body ?? {}) as Record<string, unknown>;
@@ -157,10 +160,12 @@ export const authHandler: MockHandler = ({ path, method, body, token }) => {
     return noContent();
   }
   if (method === 'POST' && path === 'auth/register') {
+    const b = (body ?? {}) as Record<string, unknown>;
+    REGISTERED_PASSWORDS.set(text(b['email']).trim().toLowerCase(), text(b['password']));
     return ok(
       {
         id: `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`,
-        email: text(((body ?? {}) as Record<string, unknown>)['email']),
+        email: text(b['email']),
         isActive: true,
         createdAtUtc: new Date().toISOString(),
       },
@@ -198,7 +203,7 @@ export const authHandler: MockHandler = ({ path, method, body, token }) => {
     const next = text(b['newPassword']);
     if (user.password !== text(b['currentPassword']))
       return problem(422, 'CURRENT_PASSWORD_INCORRECT');
-    if (next.length < 8 || next.length > 64 || next !== text(b['confirmPassword']))
+    if (next.length < 8 || next.length > 15 || next !== text(b['confirmPassword']))
       return problem(400, 'VALIDATION_FAILED');
     user.password = next;
     user.mustChangePassword = false;
@@ -213,5 +218,6 @@ registerMockHandlers(authHandler);
 registerMockReset(() => {
   MOCK_USERS.splice(0, MOCK_USERS.length, ...seedUsers());
   sessions.clear();
+  REGISTERED_PASSWORDS.clear();
   counter = 0;
 });

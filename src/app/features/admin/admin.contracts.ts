@@ -158,3 +158,34 @@ export const REGULATION_CONTRACTS = {
     '/api/v1/admin/regulations/rule-candidates/{candidateId}/publish-proposal',
   ),
 } as const;
+
+/**
+ * V3 rule versions (bm-rule/3.0). The backend endpoints exist (RuleReviewV3EndpointModule) but the .NET layer is not
+ * compiled or verified yet: MOCK until the WSL run records evidence. Synthetic rules only (STEP 8B / G06 on hold).
+ */
+export const RULE_V3_CONTRACTS = {
+  list: declareContract({
+    id: 'admin.v3.rules.list',
+    owner: 'C',
+    status: 'MOCK',
+    notes: 'GET /admin/v3/rules',
+  }),
+  register: declareContract({
+    id: 'admin.v3.rules.register',
+    owner: 'C',
+    status: 'MOCK',
+    notes: 'POST /admin/v3/rules (structural check, stored UNPUBLISHED)',
+  }),
+  publish: declareContract({
+    id: 'admin.v3.rules.publish',
+    owner: 'C',
+    status: 'MOCK',
+    notes: 'POST /admin/v3/rules/{id}/publish (second administrator)',
+  }),
+  unpublish: declareContract({
+    id: 'admin.v3.rules.unpublish',
+    owner: 'C',
+    status: 'MOCK',
+    notes: 'POST /admin/v3/rules/{id}/unpublish',
+  }),
+} as const;

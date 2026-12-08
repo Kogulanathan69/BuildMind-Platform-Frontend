@@ -618,11 +618,12 @@ body:has(bm-home-page) footer {
 }
 
 /*
- * Sign-in, register, verify and password screens use the public home page palette
- * (Survey Nocturne + champagne gold). Remapping the semantic roles here means every shared
- * control inside the auth layout (buttons, inputs, alerts, links) follows automatically.
+ * Sign-in, register, verify and password screens, and the signed-in customer studio, use the
+ * public home page palette (Survey Nocturne + champagne gold). Remapping the semantic roles here
+ * means every shared control inside those layouts (buttons, inputs, alerts, links) follows.
  */
-.bm-auth-theme {
+.bm-auth-theme,
+.bm-studio-theme {
   --color-bg: var(--color-mk-cinema);
   --color-bg-deep: var(--color-mk-cinema);
   --color-surface: var(--color-mk-charcoal);
@@ -731,4 +732,119 @@ body:has(bm-home-page) footer {
 
 .bm-auth-input-icon input {
   padding-left: 3rem;
+}
+
+/* Signed-in customer studio: cards sit one step above the page, hover lifts one more step. */
+.bm-studio-theme {
+  --color-surface: var(--color-mk-charcoal-surface);
+  --color-surface-raised: color-mix(
+    in srgb,
+    var(--color-mk-charcoal-surface) 86%,
+    var(--color-mk-chalk)
+  );
+  --color-bg-deep: var(--color-mk-charcoal);
+  --color-success: var(--color-mk-sage);
+  --color-danger: var(--color-mk-clay);
+}
+
+.bm-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.bm-display {
+  font-family: var(--font-mk-display);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.bm-display-xl {
+  font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.9rem);
+}
+
+.bm-display-lg {
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.75rem);
+}
+
+.bm-display-md {
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+}
+
+:where([data-portal]) .bm-display {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[data-portal] .bm-display-lg {
+  font-size: 1.5rem;
+}
+
+[data-portal] .bm-display-md {
+  font-size: 1.125rem;
+}
+
+[data-portal] .bm-display .bm-display-accent {
+  font-style: normal;
+  color: inherit;
+}
+
+.bm-display .bm-display-accent {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+.bm-studio-card {
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background-color: var(--color-surface);
+}
+
+.bm-studio-card-hover {
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.bm-studio-card-hover:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  background-color: var(--color-surface-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-studio-card-hover {
+    transition: none;
+  }
+}
+
+/* A link styled as a button reads as a button: no underline. */
+.bm-studio-theme a[bmButton],
+.bm-auth-theme a[bmButton] {
+  text-decoration: none;
+}
+
+/* Narrow studio header: the wordmark alone, so the bell and account menu keep their room. */
+@media (width < 40rem) {
+  .bm-studio-theme .bm-brand-tagline {
+    display: none;
+  }
+}
+
+/* Toggle chip used by architectural drawings (layers, floors). */
+.bm-plan-layer {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--color-muted);
+}
+
+.bm-plan-layer[aria-pressed='true'] {
+  border-color: var(--color-accent-strong);
+  color: var(--color-text);
 }

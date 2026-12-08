@@ -1,21 +1,54 @@
-/* Requirements page shell. Responsive layout and shared theme remain in the HTML utility classes. */
-:host {
-  display: block;
-  min-width: 0;
+.bm-req-heading {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 0.875rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-:host fieldset,
-:host section {
-  min-width: 0;
+.bm-counter-btn {
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 0.625rem;
+  color: var(--color-accent);
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
-:host input,
-:host select,
-:host textarea {
-  max-width: 100%;
+.bm-counter-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
-:host :where(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+.bm-counter-btn:disabled {
+  border-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.bm-counter-input {
+  width: 3.25rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-mk-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  text-align: center;
+  appearance: textfield;
+}
+
+.bm-counter-input::-webkit-inner-spin-button,
+.bm-counter-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.bm-space-card:has(input:checked) {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
 }

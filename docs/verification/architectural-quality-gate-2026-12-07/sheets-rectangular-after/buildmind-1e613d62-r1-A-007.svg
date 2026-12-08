@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif" data-drawingsVersion="bm-drawings/3" data-geometryHash="sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a" data-planId="1e613d62-97b6-5751-923d-b584b6712ebd" data-projectId="21b9917b-779d-43e8-89d7-1be904653b56" data-revision="1" data-schemaVersion="bm-geometry/3.1" data-sheet="A-007" data-units="mm">
+<title>A-007 Sections and staircase details</title>
+<metadata>drawingsVersion=bm-drawings/3 geometryHash=sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a planId=1e613d62-97b6-5751-923d-b584b6712ebd projectId=21b9917b-779d-43e8-89d7-1be904653b56 revision=1 schemaVersion=bm-geometry/3.1</metadata>
+<rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<g id="A-SECT" data-layer="A-SECT">
+<polyline points="46,79.3 46,75.967 51,75.967 51,75.967 51,72.633 56,72.633 56,72.633 56,69.3 61,69.3 61,69.3 61,65.967 66,65.967 66,65.967 66,62.633 71,62.633 71,62.633 71,59.3 76,59.3 76,59.3 76,55.967 81,55.967 81,55.967 81,52.633 86,52.633 86,52.633 86,49.3" fill="none" stroke="#000" stroke-width="0.5"/>
+<line x1="46" y1="82.3" x2="86" y2="55.633" stroke="#000" stroke-width="0.25"/>
+<polygon points="86,52.3 112.275,52.3 112.275,49.3 86,49.3" fill="rgb(140,140,140)" stroke="#000" stroke-width="0.5"/>
+<polygon points="26,82.3 198.55,82.3 198.55,79.3 26,79.3" fill="rgb(140,140,140)" stroke="#000" stroke-width="0.35"/>
+<polygon points="26,22.3 198.55,22.3 198.55,19.3 26,19.3" fill="rgb(140,140,140)" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-STRS" data-layer="A-STRS">
+<polyline points="112.275,49.3 112.275,45.967 117.275,45.967 117.275,45.967 117.275,42.633 122.275,42.633 122.275,42.633 122.275,39.3 127.275,39.3 127.275,39.3 127.275,35.967 132.275,35.967 132.275,35.967 132.275,32.633 137.275,32.633 137.275,32.633 137.275,29.3 142.275,29.3 142.275,29.3 142.275,25.967 147.275,25.967 147.275,25.967 147.275,22.633 152.275,22.633 152.275,22.633 152.275,19.3" fill="none" stroke="#000" stroke-width="0.18"/>
+<line x1="112.275" y1="52.3" x2="152.275" y2="25.633" stroke="#000" stroke-width="0.25"/>
+</g>
+<g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT">
+<text x="26" y="77.8" font-size="1.8" text-anchor="start" dominant-baseline="alphabetic">+0.450 LOWER FFL</text>
+<text x="26" y="17.8" font-size="1.8" text-anchor="start" dominant-baseline="alphabetic">+3.450 UPPER FFL</text>
+<text x="112.275" y="85.3" font-size="1.8" text-anchor="middle" dominant-baseline="central">18 risers @ 167 mm · going 250 mm · width 1064 mm · headroom 2850 mm</text>
+<text x="112.275" y="89.3" font-size="1.8" text-anchor="middle" dominant-baseline="central">Design defaults, not legal minimums — statutory stair dimensions require professional review.</text>
+<text x="26" y="95.1" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Staircase section (u-shaped)  ·  1:50</text>
+<line x1="26" y1="97.3" x2="85.125" y2="97.3" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ANNO-DIMS" data-layer="A-ANNO-DIMS">
+<line x1="203.55" y1="79.3" x2="203.55" y2="19.3" stroke="#000" stroke-width="0.18"/>
+<line x1="201.55" y1="79.3" x2="205.05" y2="79.3" stroke="#000" stroke-width="0.18"/>
+<line x1="202.35" y1="80.5" x2="204.75" y2="78.1" stroke="#000" stroke-width="0.35"/>
+<line x1="201.55" y1="19.3" x2="205.05" y2="19.3" stroke="#000" stroke-width="0.18"/>
+<line x1="202.35" y1="20.5" x2="204.75" y2="18.1" stroke="#000" stroke-width="0.35"/>
+<text x="205.75" y="49.3" font-size="1.8" text-anchor="middle" dominant-baseline="alphabetic" transform="rotate(-90 205.75 49.3)">3000</text>
+</g>
+<g id="A-ANNO-SYMB" data-layer="A-ANNO-SYMB">
+<polygon points="89.125,95.7 109.125,95.7 109.125,94.5 89.125,94.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="109.125,95.7 129.125,95.7 129.125,94.5 109.125,94.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="129.125,95.7 149.125,95.7 149.125,94.5 129.125,94.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="149.125,95.7 169.125,95.7 169.125,94.5 149.125,94.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="169.125,95.7 189.125,95.7 189.125,94.5 169.125,94.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<text x="89.125" y="97.3" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">0</text>
+<text x="189.125" y="97.3" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">5 m</text>
+</g>
+<g id="A-ANNO-TTLB" data-layer="A-ANNO-TTLB">
+<polygon points="20,287 410,287 410,10 20,10" fill="none" stroke="#000" stroke-width="0.7"/>
+<line x1="328" y1="287" x2="328" y2="10" stroke="#000" stroke-width="0.5"/>
+<line x1="328" y1="189.5" x2="410" y2="189.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="191.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT</text>
+<text x="330" y="195.65" font-size="3" text-anchor="start" dominant-baseline="central">Verification rectangular</text>
+<line x1="328" y1="198" x2="410" y2="198" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="200.4" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING</text>
+<text x="330" y="204.15" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">Sections and staircase details</text>
+<line x1="328" y1="206.5" x2="410" y2="206.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="208.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING NO.</text>
+<text x="330" y="212.65" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">A-007</text>
+<line x1="328" y1="215" x2="410" y2="215" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="217.4" font-size="1.6" text-anchor="start" dominant-baseline="central">REVISION</text>
+<text x="330" y="221.15" font-size="3" text-anchor="start" dominant-baseline="central">R1</text>
+<line x1="328" y1="223.5" x2="410" y2="223.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="225.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DATE</text>
+<text x="330" y="229.65" font-size="3" text-anchor="start" dominant-baseline="central">2026-12-07</text>
+<line x1="328" y1="232" x2="410" y2="232" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="234.4" font-size="1.6" text-anchor="start" dominant-baseline="central">SCALE</text>
+<text x="330" y="238.15" font-size="3" text-anchor="start" dominant-baseline="central">1:50</text>
+<line x1="328" y1="240.5" x2="410" y2="240.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="242.9" font-size="1.6" text-anchor="start" dominant-baseline="central">SHEET</text>
+<text x="330" y="246.65" font-size="3" text-anchor="start" dominant-baseline="central">A3 420 × 297 mm</text>
+<line x1="328" y1="249" x2="410" y2="249" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="251.4" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT REF.</text>
+<text x="330" y="255.15" font-size="3" text-anchor="start" dominant-baseline="central">21B9917B</text>
+<line x1="328" y1="257.5" x2="410" y2="257.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="259.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PLAN</text>
+<text x="330" y="263.65" font-size="2" text-anchor="start" dominant-baseline="central">1e613d62-97b6-5751</text>
+<line x1="328" y1="266" x2="410" y2="266" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="268.4" font-size="1.6" text-anchor="start" dominant-baseline="central">GEOMETRY REV.</text>
+<text x="330" y="272.15" font-size="2" text-anchor="start" dominant-baseline="central">1 · sha256:6a2ec2d7ca173c4a</text>
+<line x1="328" y1="274.5" x2="410" y2="274.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="276.9" font-size="1.6" text-anchor="start" dominant-baseline="central">STATUS</text>
+<text x="330" y="280.65" font-size="2" text-anchor="start" dominant-baseline="central">PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION</text>
+<text x="330" y="16" font-size="2" text-anchor="start" dominant-baseline="central" font-weight="700">PROFESSIONAL REVIEW (UNSIGNED)</text>
+<text x="330" y="20.4" font-size="2" text-anchor="start" dominant-baseline="central">Architect: ____________________  Date: ________</text>
+<text x="330" y="24.8" font-size="2" text-anchor="start" dominant-baseline="central">Engineer: ____________________  Date: ________</text>
+<text x="330" y="29.2" font-size="2" text-anchor="start" dominant-baseline="central">Local authority approval: NOT GIVEN</text>
+<text x="330" y="35.6" font-size="2" text-anchor="start" dominant-baseline="central">Professional review required. Regulatory checks use the evidence listed; no</text>
+<text x="330" y="38.4" font-size="2" text-anchor="start" dominant-baseline="central">architect, engineer or council approval is given or implied. Regulatory evidence is</text>
+<text x="330" y="41.2" font-size="2" text-anchor="start" dominant-baseline="central">SYNTHETIC test data.</text>
+</g>
+</svg>

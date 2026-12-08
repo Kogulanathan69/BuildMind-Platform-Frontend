@@ -4,6 +4,11 @@ export interface NavItem {
   readonly label: string;
   readonly link: string;
   readonly icon: IconName;
+  /** Optional step badge ("01".."06") for the customer project journey. */
+  readonly step?: string;
+  /** Optional completion key checked against real project lifecycle state. */
+  readonly completionKey?:
+    'overview' | 'land' | 'requirements' | 'generation' | 'studio' | 'reports';
   /** Match the URL exactly (for index routes such as /admin). */
   readonly exact?: boolean;
   /** Staff navigation: the module a staff member must hold to see this entry. */
@@ -16,17 +21,71 @@ export interface NavGroup {
 }
 
 /**
- * Customer navigation. Routes are the approved proposals from the plan; they resolve once
- * module A registers them (step 8 onward). "Saved Ideas" from the mockups is left out until the
- * Team Captain decides its content source.
+ * Customer studio workspace navigation. Only genuinely supported destinations are listed.
  */
 export const CUSTOMER_NAV: readonly NavItem[] = [
-  { label: 'Dashboard', link: '/app/dashboard', icon: 'home' },
-  { label: 'My Projects', link: '/app/projects', icon: 'layers' },
+  { label: 'Dashboard', link: '/app/dashboard', icon: 'grid', exact: true },
+  { label: 'My Projects', link: '/app/projects', icon: 'folder' },
+  { label: 'Plans & Credits', link: '/app/plans', icon: 'layers' },
+  { label: 'Settings', link: '/app/profile', icon: 'settings' },
+  { label: 'Notifications', link: '/app/notifications', icon: 'bell' },
+];
+
+/**
+ * Primary 6-step project journey matching the BuildMind V3 architectural studio references.
+ * `link` is relative to `/app/projects/:id`.
+ */
+export const CUSTOMER_PROJECT_NAV: readonly NavItem[] = [
+  {
+    label: 'Project Overview',
+    link: '',
+    icon: 'home',
+    step: '01',
+    completionKey: 'overview',
+    exact: true,
+  },
+  { label: 'Land & Location', link: 'land', icon: 'map-pin', step: '02', completionKey: 'land' },
+  {
+    label: 'Home Requirements',
+    link: 'requirements',
+    icon: 'check-circle',
+    step: '03',
+    completionKey: 'requirements',
+  },
+  {
+    label: 'AI Layouts',
+    link: 'generation',
+    icon: 'sparkles',
+    step: '04',
+    completionKey: 'generation',
+  },
+  {
+    label: 'Design Studio',
+    link: 'manual-plan',
+    icon: 'edit',
+    step: '05',
+    completionKey: 'studio',
+  },
+  {
+    label: 'Reports & Drawings',
+    link: 'reports',
+    icon: 'file-text',
+    step: '06',
+    completionKey: 'reports',
+  },
+];
+
+/** Contextual project tools preserved alongside the 6-step journey (no routes removed). */
+export const CUSTOMER_PROJECT_TOOLS_NAV: readonly NavItem[] = [
+  { label: 'Survey plan', link: 'survey', icon: 'upload' },
+  { label: 'Project Summary', link: 'completion', icon: 'check-circle' },
+  { label: 'Project Gallery', link: 'gallery', icon: 'grid' },
+  { label: 'Regulation evidence', link: 'regulations', icon: 'shield' },
+  { label: 'Architect review', link: 'review', icon: 'users' },
 ];
 
 export const CUSTOMER_PRIMARY_ACTION: NavItem = {
-  label: 'New Project',
+  label: 'New project',
   link: '/app/start',
   icon: 'plus',
 };
@@ -35,6 +94,7 @@ export const CUSTOMER_ACCOUNT_NAV: readonly NavItem[] = [
   { label: 'Profile', link: '/app/profile', icon: 'user' },
   { label: 'Plans and credits', link: '/app/plans', icon: 'layers' },
   { label: 'Notifications', link: '/app/notifications', icon: 'bell' },
+  { label: 'Help and support', link: '/contact', icon: 'help-circle' },
 ];
 
 /** Admin navigation. Entries are added as their pages are built (all admin pages are built). */
@@ -44,21 +104,18 @@ export const ADMIN_NAV: readonly NavGroup[] = [
     label: 'People',
     items: [
       { label: 'Accounts', link: '/admin/accounts', icon: 'users' },
-      { label: 'Customers', link: '/admin/customers', icon: 'user' },
       { label: 'Staff', link: '/admin/staff', icon: 'shield' },
+      { label: 'Roles & permissions', link: '/admin/roles', icon: 'lock' },
+      { label: 'Customers', link: '/admin/customers', icon: 'user' },
     ],
   },
   {
-    label: 'Work',
+    label: 'Operations',
     items: [
       { label: 'Proposals', link: '/admin/proposals', icon: 'file-text' },
       { label: 'Tasks', link: '/admin/tasks', icon: 'check-circle' },
-    ],
-  },
-  {
-    label: 'Monitoring',
-    items: [
       { label: 'Projects', link: '/admin/monitoring/projects', icon: 'folder' },
+      { label: 'AI & RAG monitoring', link: '/admin/ai-monitoring', icon: 'activity' },
       { label: 'Survey uploads', link: '/admin/monitoring/surveys', icon: 'file' },
       { label: 'Generation jobs', link: '/admin/monitoring/generation-jobs', icon: 'sparkles' },
       { label: 'Reports', link: '/admin/monitoring/reports', icon: 'download' },
@@ -70,13 +127,15 @@ export const ADMIN_NAV: readonly NavGroup[] = [
     ],
   },
   {
-    label: 'System',
+    label: 'Governance',
     items: [
+      { label: 'Regulations review', link: '/admin/regulations', icon: 'shield' },
+      { label: 'System health', link: '/admin/system-health', icon: 'activity' },
+      { label: 'Audit log', link: '/admin/audit', icon: 'server' },
+      { label: 'Rule versions (V3)', link: '/admin/regulations/rules-v3', icon: 'layers' },
+      { label: 'Policies', link: '/admin/policies', icon: 'settings' },
       { label: 'Requirement catalogue', link: '/admin/catalogue', icon: 'ruler' },
       { label: 'Architects', link: '/admin/architects', icon: 'compass' },
-      { label: 'Regulations review', link: '/admin/regulations', icon: 'shield' },
-      { label: 'Policies', link: '/admin/policies', icon: 'settings' },
-      { label: 'Audit log', link: '/admin/audit', icon: 'server' },
     ],
   },
 ];

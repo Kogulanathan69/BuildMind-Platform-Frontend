@@ -1,0 +1,106 @@
+<p class="text-sm"><a routerLink="/admin/regulations">← Regulations review</a></p>
+<header class="mt-4 border-b border-border pb-6">
+  <h1 class="text-3xl leading-tight font-semibold text-text">Rule versions (V3)</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Stored bm-rule/3.0 versions used by the V3 engine. Registering checks the structure only; it
+    does not verify that a rule is legally current. Publishing requires a second administrator. Only
+    synthetic test rules can be activated while STEP 8B / G06 is on hold.
+  </p>
+</header>
+
+@if (error()) {
+  <p class="mt-4 text-sm text-danger" role="alert">{{ error() }}</p>
+}
+@if (notice()) {
+  <p class="mt-4 text-sm text-text" role="status">{{ notice() }}</p>
+}
+
+<section class="mt-8" aria-labelledby="rules-heading">
+  <h2 id="rules-heading" class="text-xl font-semibold text-text">Stored versions</h2>
+  <label class="mt-3 grid max-w-xl gap-1 text-sm text-text"
+    >Publication note (optional)
+    <input
+      name="note"
+      maxlength="500"
+      class="mt-1.5 min-h-11 w-full rounded-md border bg-surface-raised px-3.5 text-text"
+      [ngModel]="note()"
+      (ngModelChange)="note.set($event)"
+    />
+  </label>
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead>
+        <tr class="border-b border-border text-muted">
+          <th scope="col" class="py-2">Rule</th>
+          <th scope="col" class="py-2 pr-4">Category</th>
+          <th scope="col" class="py-2 pr-4">Kind</th>
+          <th scope="col" class="py-2 pr-4">Declared review</th>
+          <th scope="col" class="py-2 pr-4">Publication</th>
+          <th scope="col" class="py-2 pr-4">History</th>
+          <th scope="col" class="py-2 pr-4"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rules(); track r.id) {
+          <tr class="border-b border-border align-top">
+            <td class="py-3 pr-4">
+              {{ r.ruleId }} v{{ r.version }}
+              <span class="block text-muted">sha256 {{ r.payloadSha256.slice(0, 12) }}…</span>
+            </td>
+            <td class="py-3 pr-4">{{ r.category }}</td>
+            <td class="py-3 pr-4">
+              {{ r.synthetic ? 'SYNTHETIC (test only)' : 'Real — on hold' }}
+            </td>
+            <td class="py-3 pr-4">
+              {{ r.declaredReviewerId }} · {{ r.declaredReviewedOn }}
+              <span class="block text-muted">as declared in the payload</span>
+            </td>
+            <td class="py-3 pr-4">{{ r.publication }}</td>
+            <td class="py-3 pr-4">
+              @for (e of r.events; track $index) {
+                <span class="block text-muted">{{ e.action }} · {{ e.atUtc }}</span>
+              } @empty {
+                <span class="text-muted">—</span>
+              }
+            </td>
+            <td class="py-3 pr-4">
+              @if (r.publication === 'UNPUBLISHED') {
+                <button
+                  bmButton
+                  size="sm"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="setPublication(r, true)"
+                >
+                  Publish
+                </button>
+              } @else {
+                <button
+                  bmButton
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="setPublication(r, false)"
+                >
+                  Unpublish
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="py-6 text-muted">No rule versions are stored.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mt-10" aria-labelledby="register-heading">
+  <h2 id="register-heading" class="text-xl font-semibold text-text">Register a version</h2>
+  <div class="mt-4">
+    <bm-rule-form [existing]="rules()" [busy]="busy()" (submitted)="register($event)" />
+  </div>
+</section>

@@ -1,96 +1,250 @@
-<a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-<header class="mt-5 border-b border-border pb-6">
-  <p class="text-sm font-medium tracking-wider text-accent uppercase">Household brief</p>
-  <h1 class="mt-2 text-3xl text-text">Home requirements</h1>
-  <p class="mt-2 max-w-3xl text-muted">
-    Create or revise the room programme using the project’s authoritative catalogue. BuildMind
-    validates every value again on the server.
-  </p>
-</header>
+<bm-studio-hero-header
+  eyebrow="Step 03 / 06 · Guided architectural brief"
+  lead="Home"
+  accent="Requirements"
+  subtitle="Define storeys, rooms and preferences. Every count follows your project catalogue limits."
+  [backLink]="['/app/projects', id(), 'land']"
+  backLabel="Land"
+>
+  <div
+    class="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1"
+    role="tablist"
+    aria-label="Requirement groups"
+  >
+    @for (item of tabs; track item.key) {
+      <button
+        type="button"
+        role="tab"
+        class="rounded-md px-3 py-1.5 text-xs font-semibold"
+        [class.bg-accent]="tab() === item.key"
+        [class.text-on-accent]="tab() === item.key"
+        [class.text-muted]="tab() !== item.key"
+        [attr.aria-selected]="tab() === item.key"
+        (click)="tab.set(item.key)"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </div>
+</bm-studio-hero-header>
+
 @if (loading()) {
-  <div class="mt-8"><bm-skeleton height="24rem" /></div>
+  <div class="mt-6"><bm-skeleton height="24rem" /></div>
 } @else if (error(); as failure) {
-  <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
+  <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
 } @else if (catalogue(); as policy) {
-  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-    <section>
+  <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <section class="min-w-0 space-y-4">
       @if (!snapshot()) {
         <bm-form-alert
           tone="info"
           heading="Create the first requirements revision"
-          message="These starting values come from the current server catalogue. Review them before saving."
+          message="Adjust the counts below and save to continue to AI layout generation."
         />
       }
       @if (catalogueChanged()) {
         <bm-form-alert
-          class="mt-5"
           tone="error"
-          heading="Catalogue changed"
-          message="This revision uses an older catalogue. Review and adopt the current catalogue before creating a compatible revision."
-        /><button class="mt-4" bmButton type="button" (click)="adoptCatalogue()">
-          Review current catalogue
+          heading="Catalogue updated"
+          message="Review and adopt the latest planning limits before saving a new revision."
+        />
+        <button bmButton type="button" size="sm" (click)="adoptCatalogue()">
+          Adopt latest limits
         </button>
       }
-      <fieldset class="mt-7" [disabled]="catalogueChanged()">
-        <legend class="text-xl text-text">Building programme</legend>
-        <label
-          class="mt-5 flex max-w-md items-center justify-between gap-5 border-y border-border py-4"
-          ><span class="text-text">Number of floors</span
-          ><input
-            class="h-11 w-24 rounded-md border border-border bg-surface px-3 text-right text-text"
-            type="number"
-            [min]="policy.floorCountBounds.minimum"
-            [max]="policy.floorCountBounds.maximum"
-            [ngModel]="floorCount()"
-            (ngModelChange)="setFloors($event)"
-        /></label>
-        <h2 class="mt-9 text-xl text-text">Ground-floor rooms</h2>
-        <div class="mt-4 divide-y divide-border border-y border-border">
-          @for (room of rooms(); track room.roomType; let i = $index) {
-            <label class="flex items-center justify-between gap-5 py-4"
-              ><span class="text-text"
-                >{{ room.roomType }}
-                @if (room.required) {
-                  <small class="text-muted">Required</small>
-                }</span
-              ><span class="flex items-center gap-3 text-xs text-muted"
-                >{{ room.minimum }}–{{ room.maximum
-                }}<input
-                  class="h-11 w-24 rounded-md border border-border bg-surface px-3 text-right text-text"
-                  type="number"
-                  [min]="room.minimum"
-                  [max]="room.maximum"
-                  [ngModel]="room.count"
-                  (ngModelChange)="setCount(i, $event)" /></span
-            ></label>
-          }
-        </div>
-        @if (spaces().length) {
-          <h2 class="mt-9 text-xl text-text">Additional spaces</h2>
-          <div class="mt-4 divide-y divide-border border-y border-border">
-            @for (space of spaces(); track space.option; let i = $index) {
-              <div class="py-4">
-                <label class="flex items-center gap-3 text-text"
-                  ><input
-                    type="checkbox"
-                    [ngModel]="space.selected"
-                    (ngModelChange)="toggleSpace(i, $event)"
-                  />{{ space.option }}</label
+
+      <fieldset [disabled]="catalogueChanged()" class="space-y-4">
+        <div
+          class="rounded-xl border border-border bg-surface p-4"
+          [class.hidden]="tab() !== 'core'"
+        >
+          <legend class="flex items-center gap-2 text-sm font-semibold text-text">
+            <bm-icon name="layers" [size]="18" class="text-accent" />
+            Your living spaces
+          </legend>
+
+          <div class="mt-3.5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div
+              class="flex flex-col justify-between rounded-lg border border-border bg-bg-deep/50 p-3 transition hover:border-border-strong"
+            >
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-bg-deep text-accent"
                 >
-                @if (space.selected && space.allowsOtherText) {
-                  <label class="mt-3 block text-sm text-muted"
-                    >Details<input
-                      class="mt-1 h-11 w-full rounded-md border border-border bg-surface px-3 text-text"
-                      [maxlength]="space.maximumLength ?? 256"
-                      [ngModel]="space.otherText"
-                      (ngModelChange)="setSpaceText(i, $event)"
-                  /></label>
+                  <bm-icon name="layers" [size]="18" />
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-sm font-semibold text-text" id="req-floors">Floors</span>
+                  <span class="block text-[0.7rem] text-muted">
+                    {{ policy.floorCountBounds.minimum }} – {{ policy.floorCountBounds.maximum }}
+                  </span>
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  class="flex size-8 items-center justify-center rounded-lg border border-border-strong bg-bg-deep text-sm font-semibold text-text transition hover:border-accent hover:text-accent disabled:opacity-35"
+                  [disabled]="!canRemoveFloor()"
+                  (click)="setFloors(floorCount() - 1)"
+                >
+                  <span aria-hidden="true">−</span><span class="sr-only">Fewer floors</span>
+                </button>
+                <input
+                  class="h-8 w-14 rounded-md border border-transparent bg-transparent text-center text-lg font-bold text-text tabular-nums focus:border-accent focus:outline-none"
+                  type="number"
+                  aria-labelledby="req-floors"
+                  [min]="policy.floorCountBounds.minimum"
+                  [max]="policy.floorCountBounds.maximum"
+                  [ngModel]="floorCount()"
+                  (ngModelChange)="setFloors($event)"
+                />
+                <button
+                  type="button"
+                  class="flex size-8 items-center justify-center rounded-lg border border-accent/60 bg-bg-deep text-sm font-semibold text-accent transition hover:bg-accent hover:text-on-accent disabled:opacity-35"
+                  [disabled]="!canAddFloor()"
+                  (click)="setFloors(floorCount() + 1)"
+                >
+                  <span aria-hidden="true">+</span><span class="sr-only">More floors</span>
+                </button>
+              </div>
+              @if (floorLockReason(); as why) {
+                <p
+                  class="mt-1.5 text-[0.68rem] leading-snug text-warning"
+                  data-testid="lock-floors"
+                >
+                  {{ why }}
+                </p>
+              }
+            </div>
+
+            @for (room of rooms(); track room.roomType; let i = $index) {
+              <div
+                class="flex flex-col justify-between rounded-lg border border-border bg-bg-deep/50 p-3 transition hover:border-border-strong"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-bg-deep text-accent"
+                  >
+                    <bm-icon [name]="roomIcon(room.roomType)" [size]="18" />
+                  </span>
+                  <div class="min-w-0">
+                    <span
+                      class="block truncate text-sm font-semibold text-text"
+                      [id]="'req-room-' + i"
+                    >
+                      {{ roomLabel(room.roomType) }}
+                    </span>
+                    <span class="block text-[0.7rem] text-muted">
+                      {{ room.minimum }} – {{ room.maximum }}
+                      @if (!room.required) {
+                        · Optional
+                      }
+                    </span>
+                  </div>
+                </div>
+                <div class="mt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    class="flex size-8 items-center justify-center rounded-lg border border-border-strong bg-bg-deep text-sm font-semibold text-text transition hover:border-accent hover:text-accent disabled:opacity-35"
+                    [disabled]="room.count <= room.minimum"
+                    (click)="setCount(i, room.count - 1)"
+                  >
+                    <span aria-hidden="true">−</span
+                    ><span class="sr-only">Fewer {{ roomLabel(room.roomType) }}</span>
+                  </button>
+                  <input
+                    class="h-8 w-14 rounded-md border border-transparent bg-transparent text-center text-lg font-bold text-text tabular-nums focus:border-accent focus:outline-none"
+                    type="number"
+                    [attr.aria-labelledby]="'req-room-' + i"
+                    [min]="room.minimum"
+                    [max]="room.maximum"
+                    [ngModel]="room.count"
+                    (ngModelChange)="setCount(i, $event)"
+                  />
+                  <button
+                    type="button"
+                    class="flex size-8 items-center justify-center rounded-lg border border-accent/60 bg-bg-deep text-sm font-semibold text-accent transition hover:bg-accent hover:text-on-accent disabled:opacity-35"
+                    [disabled]="!canAddRoom(room)"
+                    [attr.data-locked]="roomLockReason(room) ? 'true' : null"
+                    (click)="setCount(i, room.count + 1)"
+                  >
+                    <span aria-hidden="true">+</span
+                    ><span class="sr-only">More {{ roomLabel(room.roomType) }}</span>
+                  </button>
+                </div>
+                @if (roomLockReason(room); as why) {
+                  <p
+                    class="mt-1.5 text-[0.68rem] leading-snug text-warning"
+                    [attr.data-testid]="'lock-' + room.roomType"
+                  >
+                    {{ why }}
+                  </p>
                 }
               </div>
             }
           </div>
+        </div>
+
+        @if (spaces().length) {
+          <div
+            class="rounded-xl border border-border bg-surface p-4"
+            [class.hidden]="tab() !== 'spaces'"
+          >
+            <h2 class="text-sm font-semibold text-text">Additional spaces</h2>
+            <div class="mt-2.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+              @for (space of spaces(); track space.option; let i = $index) {
+                <div class="rounded-xl border border-border/80 bg-surface px-3.5 py-2.5">
+                  <label
+                    class="flex cursor-pointer items-center gap-2.5 text-sm text-text"
+                    [class.opacity-60]="!canSelectSpace(space)"
+                  >
+                    <input
+                      type="checkbox"
+                      class="size-4 accent-accent"
+                      [disabled]="!canSelectSpace(space)"
+                      [ngModel]="space.selected"
+                      (ngModelChange)="toggleSpace(i, $event)"
+                    />
+                    <span>{{ roomLabel(space.option) }}</span>
+                  </label>
+                  @if (spaceLockReason(space); as why) {
+                    <p
+                      class="mt-1 text-[0.68rem] leading-snug text-warning"
+                      [attr.data-testid]="'lock-space-' + space.option"
+                    >
+                      {{ why }}
+                    </p>
+                  } @else if (spaceUnchecked(space)) {
+                    <p class="mt-1 text-[0.68rem] leading-snug text-muted">
+                      No area rule yet, so not part of the fit check.
+                    </p>
+                  }
+                  @if (space.selected && space.allowsOtherText) {
+                    <label class="mt-2 block text-xs text-muted">
+                      Details
+                      <input
+                        class="mt-1 h-9 w-full rounded-md border border-border-strong bg-bg-deep px-2.5 text-xs text-text"
+                        [maxlength]="space.maximumLength ?? 256"
+                        [ngModel]="space.otherText"
+                        (ngModelChange)="setSpaceText(i, $event)"
+                      />
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          </div>
         }
+
+        @if (!spaces().length) {
+          <p class="text-sm text-muted" [class.hidden]="tab() !== 'spaces'">
+            This catalogue offers no additional spaces.
+          </p>
+        }
+
         <bm-design-method-card
+          class="block"
+          [class.hidden]="tab() !== 'core'"
           [projectId]="id()"
           [catalogue]="policy"
           [snapshot]="snapshot()"
@@ -99,71 +253,94 @@
           (saved)="snapshot.set($event)"
           (reload)="load()"
         />
-      </fieldset>
-      @if (validationError(); as message) {
-        <bm-form-alert
-          class="mt-5"
-          tone="error"
-          heading="Review requirements"
-          [message]="message"
+
+        <bm-advanced-requirements
+          class="block"
+          [class.hidden]="tab() !== 'style'"
+          [projectId]="id()"
+          [floorCount]="floorCount()"
+          [rooms]="roomCounts()"
         />
+      </fieldset>
+
+      @if (validationError(); as message) {
+        <bm-form-alert tone="error" heading="Review requirements" [message]="message" />
       }
       @if (saveError(); as message) {
-        <bm-form-alert
-          class="mt-5"
-          tone="error"
-          heading="Requirements not saved"
-          [message]="message"
-        />
+        <bm-form-alert tone="error" heading="Requirements not saved" [message]="message" />
       }
       @if (saved()) {
-        <bm-form-alert
-          class="mt-5"
-          tone="success"
-          message="Requirements saved as a new server revision."
-        />
+        <bm-form-alert tone="success" message="Requirements saved." />
       }
-      <div class="mt-6 flex flex-wrap gap-3">
+    </section>
+
+    <aside
+      class="flex h-fit flex-col rounded-xl border border-border bg-surface p-4 lg:sticky lg:top-18"
+    >
+      <h2 class="flex items-center gap-2 text-sm font-semibold text-text">
+        <bm-icon name="file-text" [size]="17" class="text-accent" />
+        Planning Summary
+      </h2>
+      <ul class="mt-3 space-y-2 text-sm" aria-live="polite">
+        <li class="flex items-center gap-3 text-text">
+          <bm-icon name="layers" [size]="16" class="shrink-0 text-accent" />
+          <span>{{ floorCount() }} {{ floorCount() === 1 ? 'Floor' : 'Floors' }}</span>
+        </li>
+        @for (room of rooms(); track room.roomType) {
+          @if (room.count > 0) {
+            <li class="flex items-center gap-3 text-text">
+              <bm-icon [name]="roomIcon(room.roomType)" [size]="16" class="shrink-0 text-accent" />
+              <span
+                >{{ room.count }} {{ roomLabel(room.roomType)
+                }}{{ room.count === 1 ? '' : 's' }}</span
+              >
+            </li>
+          }
+        }
+      </ul>
+      <bm-requirement-fit
+        [capacity]="capacity()"
+        [state]="capacityState()"
+        [message]="capacityMessage()"
+        (apply)="applyAlternative($event)"
+      />
+      <div class="mt-5 border-t border-border/70 pt-4">
+        <p class="text-xs text-muted">Estimated built-up area</p>
+        <p class="mt-1 text-sm font-medium text-text">Calculated after layout generation</p>
+        <p class="mt-1 text-[0.72rem] text-subtle">
+          Based on your confirmed land boundary, setbacks and active planning rules.
+        </p>
+      </div>
+      <div
+        class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3"
+      >
         <button
           bmButton
+          variant="secondary"
+          size="sm"
           type="button"
           [disabled]="catalogueChanged()"
           [loading]="saving()"
           (click)="save(false)"
         >
-          Save requirements</button
-        ><button
+          Save requirements
+        </button>
+        <button
           bmButton
-          variant="secondary"
+          size="sm"
           type="button"
-          [disabled]="catalogueChanged()"
+          [disabled]="catalogueChanged() || generationBlocked()"
           [loading]="saving()"
           (click)="save(true)"
         >
-          Save and generate layouts
+          Save &amp; Generate Layouts <bm-icon name="arrow-right" [size]="15" />
         </button>
       </div>
-    </section>
-    <aside class="border-l border-border pl-6">
-      <h2 class="text-xl text-text">Catalogue</h2>
-      <dl class="mt-5 divide-y divide-border text-sm">
-        <div class="pb-3">
-          <dt class="text-muted">Version</dt>
-          <dd class="mt-1 break-all text-text">{{ policy.version }}</dd>
-        </div>
-        <div class="py-3">
-          <dt class="text-muted">Schema</dt>
-          <dd class="mt-1 text-text">{{ policy.schemaVersion }}</dd>
-        </div>
-        <div class="py-3">
-          <dt class="text-muted">Current revision</dt>
-          <dd class="mt-1 text-text">{{ snapshot()?.revisionNumber ?? 'Not created' }}</dd>
-        </div>
-      </dl>
-      <p class="mt-6 text-sm text-muted">
-        Catalogue rules and ownership checks remain server-controlled. Saving creates an immutable
-        revision; it does not overwrite history.
-      </p>
+      @if (generationBlocked()) {
+        <p class="mt-2 text-[0.72rem] text-warning" data-testid="generation-blocked">
+          Save requirements keeps this as a draft. Layouts can be generated once the selection fits.
+        </p>
+      }
     </aside>
   </div>
 }

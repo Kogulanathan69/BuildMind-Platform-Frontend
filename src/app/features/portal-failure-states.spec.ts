@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { AppError } from '../core/api/app-error';
 import { AdminApi } from './admin/admin-api';
 import { AdminDashboardPage } from './admin/dashboard-page';
+import { V3Api } from './customer/plans/v3/v3-api';
 import { ArchitectApi } from './architect/architect-api';
 import { ArchitectDashboardPage } from './architect/dashboard-page';
 import { ArchitectRequestPage } from './architect/request-page';
@@ -23,6 +24,7 @@ describe('privileged portal load failures', () => {
       providers: [
         provideRouter([]),
         { provide: ArchitectApi, useValue: { dashboard: () => throwError(() => denied) } },
+        { provide: V3Api, useValue: { assignedReviews: () => throwError(() => denied) } },
       ],
     });
     const fixture = TestBed.createComponent(ArchitectDashboardPage);
@@ -93,11 +95,13 @@ describe('privileged portal load failures', () => {
   it('shows an error instead of a blank admin workspace', async () => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         {
           provide: AdminApi,
           useValue: {
             dashboard: () => throwError(() => denied),
             modules: () => of({ roles: [], modules: [] }),
+            systemDependencies: () => throwError(() => denied),
           },
         },
       ],

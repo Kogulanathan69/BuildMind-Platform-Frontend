@@ -58,3 +58,8 @@ Thumbs.db
 *.p12
 credentials*.json
 secrets*.json
+/public/config.local.json
+# Local files that may hold API keys; never commit.
+/public/*.local.*
+*.local.json
+*.local.html

@@ -6,6 +6,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,10 +22,12 @@ import { BmInput } from '../../../shared/ui/form-field/input.directive';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { CustomerApi, ProjectSummary } from '../customer-api';
+import { AiAgentButton } from '../assistant/ai-agent-button';
 
 @Component({
   selector: 'bm-edit-project-page',
   imports: [
+    AiAgentButton,
     ReactiveFormsModule,
     RouterLink,
     Button,
@@ -59,7 +62,11 @@ export class EditProjectPage {
       const error = this.submit$.error();
       if (error) applyServerErrors(this.form, error);
     });
-    queueMicrotask(() => this.load());
+    // Load again when the route switches to another project on the same page.
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
   }
 
   protected load(): void {

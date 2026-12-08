@@ -1,0 +1,164 @@
+== has-pending-model-changes
+No changes have been made to the model since the last migration.
+exit 0
+== migrations list --no-connect
+20261118133137_InitialFeatureSchema
+20261119092022_AddProjectAuthorizationVersion
+20261120202215_AddSessionSecurity
+20261122080431_AddPlanRevisionHistory
+20261124095515_AddSurveys
+20261124104612_AddCaptainPlanningWorkflow
+20261124112814_AddCaptainPlanLifecycle
+20261124114516_AddGenerationEvidencePackId
+20261124120204_AddCaptainDeliverables
+20261124170241_AddSurveyExtraction
+20261124182132_AddAdministration
+20261124184000_AddAccountSecurity
+20261124185244_AddSurveyExtractionReviews
+20261124190404_AddCatalogueAndArchitectPortal
+20261125030045_AddLandCoordinateFrame
+20261125053527_AddAtomicPlanMutationPersistence
+20261125103924_AddLandEdgeRoles
+20261126173737_AddRequirementMutationReceipts
+20261127114628_AddLandRevisionPersistence
+20261127153155_AddLandMetadataAndConstraints
+20261128180803_AddRegulatoryConstraintsAndProjectIdempotency
+20261129075518_AddRegulationRuleCandidates
+20261129094444_AddM5ReconciledRequirementConfirmation
+20261129152242_AddEmailOtpVerification
+20261129181904_AddDurableJobsMustChangePasswordAndEntitlements
+20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules
+20261206021221_AddSurveyIntelligenceLocationAndFieldReviews
+20261206053633_AddSurveyBoundaryDrafts
+20261207090000_AddLandMeasurementBasis
+Pending status not shown. Unable to determine which migrations have been applied. This can happen when your project uses a version of Entity Framework Core lower than 5.0.0 or when an error occurs while accessing the database.
+== count in list: 29
+== update from empty -> head
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Applying migration '20261118133137_InitialFeatureSchema'.
+Applying migration '20261119092022_AddProjectAuthorizationVersion'.
+Applying migration '20261120202215_AddSessionSecurity'.
+Applying migration '20261122080431_AddPlanRevisionHistory'.
+Applying migration '20261124095515_AddSurveys'.
+Applying migration '20261124104612_AddCaptainPlanningWorkflow'.
+Applying migration '20261124112814_AddCaptainPlanLifecycle'.
+Applying migration '20261124114516_AddGenerationEvidencePackId'.
+Applying migration '20261124120204_AddCaptainDeliverables'.
+Applying migration '20261124170241_AddSurveyExtraction'.
+Applying migration '20261124182132_AddAdministration'.
+Applying migration '20261124184000_AddAccountSecurity'.
+Applying migration '20261124185244_AddSurveyExtractionReviews'.
+Applying migration '20261124190404_AddCatalogueAndArchitectPortal'.
+Applying migration '20261125030045_AddLandCoordinateFrame'.
+Applying migration '20261125053527_AddAtomicPlanMutationPersistence'.
+Applying migration '20261125103924_AddLandEdgeRoles'.
+Applying migration '20261126173737_AddRequirementMutationReceipts'.
+Applying migration '20261127114628_AddLandRevisionPersistence'.
+Applying migration '20261127153155_AddLandMetadataAndConstraints'.
+Applying migration '20261128180803_AddRegulatoryConstraintsAndProjectIdempotency'.
+Applying migration '20261129075518_AddRegulationRuleCandidates'.
+Applying migration '20261129094444_AddM5ReconciledRequirementConfirmation'.
+Applying migration '20261129152242_AddEmailOtpVerification'.
+Applying migration '20261129181904_AddDurableJobsMustChangePasswordAndEntitlements'.
+Applying migration '20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules'.
+Applying migration '20261206021221_AddSurveyIntelligenceLocationAndFieldReviews'.
+Applying migration '20261206053633_AddSurveyBoundaryDrafts'.
+Applying migration '20261207090000_AddLandMeasurementBasis'.
+Done.
+exit 0
+applied rows: 29  last: 20261207090000_AddLandMeasurementBasis
+tables: 62
+== idempotent re-run (no-op)
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+No migrations were applied. The database is already up to date.
+Done.
+exit 0
+== rollback to 20261129181904 (before the four new migrations)
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Reverting migration '20261207090000_AddLandMeasurementBasis'.
+Reverting migration '20261206053633_AddSurveyBoundaryDrafts'.
+Reverting migration '20261206021221_AddSurveyIntelligenceLocationAndFieldReviews'.
+Reverting migration '20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules'.
+Done.
+exit 0
+applied rows: 25  v3 table present: 0
+== re-apply to head
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Applying migration '20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules'.
+Applying migration '20261206021221_AddSurveyIntelligenceLocationAndFieldReviews'.
+Applying migration '20261206053633_AddSurveyBoundaryDrafts'.
+Applying migration '20261207090000_AddLandMeasurementBasis'.
+Done.
+exit 0
+applied rows: 29
+== rollback to empty (database update 0)
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Reverting migration '20261207090000_AddLandMeasurementBasis'.
+Reverting migration '20261206053633_AddSurveyBoundaryDrafts'.
+Reverting migration '20261206021221_AddSurveyIntelligenceLocationAndFieldReviews'.
+Reverting migration '20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules'.
+Reverting migration '20261129181904_AddDurableJobsMustChangePasswordAndEntitlements'.
+Reverting migration '20261129152242_AddEmailOtpVerification'.
+Reverting migration '20261129094444_AddM5ReconciledRequirementConfirmation'.
+Reverting migration '20261129075518_AddRegulationRuleCandidates'.
+Reverting migration '20261128180803_AddRegulatoryConstraintsAndProjectIdempotency'.
+Reverting migration '20261127153155_AddLandMetadataAndConstraints'.
+Reverting migration '20261127114628_AddLandRevisionPersistence'.
+Reverting migration '20261126173737_AddRequirementMutationReceipts'.
+Reverting migration '20261125103924_AddLandEdgeRoles'.
+Reverting migration '20261125053527_AddAtomicPlanMutationPersistence'.
+Reverting migration '20261125030045_AddLandCoordinateFrame'.
+Reverting migration '20261124190404_AddCatalogueAndArchitectPortal'.
+Reverting migration '20261124185244_AddSurveyExtractionReviews'.
+Reverting migration '20261124184000_AddAccountSecurity'.
+Reverting migration '20261124182132_AddAdministration'.
+Reverting migration '20261124170241_AddSurveyExtraction'.
+Reverting migration '20261124120204_AddCaptainDeliverables'.
+Reverting migration '20261124114516_AddGenerationEvidencePackId'.
+Reverting migration '20261124112814_AddCaptainPlanLifecycle'.
+Reverting migration '20261124104612_AddCaptainPlanningWorkflow'.
+Reverting migration '20261124095515_AddSurveys'.
+Reverting migration '20261122080431_AddPlanRevisionHistory'.
+Reverting migration '20261120202215_AddSessionSecurity'.
+Reverting migration '20261119092022_AddProjectAuthorizationVersion'.
+Reverting migration '20261118133137_InitialFeatureSchema'.
+Done.
+exit 0
+applied rows: 0 feature tables left: 0
+== re-apply to head after full rollback
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Applying migration '20261118133137_InitialFeatureSchema'.
+Applying migration '20261119092022_AddProjectAuthorizationVersion'.
+Applying migration '20261120202215_AddSessionSecurity'.
+Applying migration '20261122080431_AddPlanRevisionHistory'.
+Applying migration '20261124095515_AddSurveys'.
+Applying migration '20261124104612_AddCaptainPlanningWorkflow'.
+Applying migration '20261124112814_AddCaptainPlanLifecycle'.
+Applying migration '20261124114516_AddGenerationEvidencePackId'.
+Applying migration '20261124120204_AddCaptainDeliverables'.
+Applying migration '20261124170241_AddSurveyExtraction'.
+Applying migration '20261124182132_AddAdministration'.
+Applying migration '20261124184000_AddAccountSecurity'.
+Applying migration '20261124185244_AddSurveyExtractionReviews'.
+Applying migration '20261124190404_AddCatalogueAndArchitectPortal'.
+Applying migration '20261125030045_AddLandCoordinateFrame'.
+Applying migration '20261125053527_AddAtomicPlanMutationPersistence'.
+Applying migration '20261125103924_AddLandEdgeRoles'.
+Applying migration '20261126173737_AddRequirementMutationReceipts'.
+Applying migration '20261127114628_AddLandRevisionPersistence'.
+Applying migration '20261127153155_AddLandMetadataAndConstraints'.
+Applying migration '20261128180803_AddRegulatoryConstraintsAndProjectIdempotency'.
+Applying migration '20261129075518_AddRegulationRuleCandidates'.
+Applying migration '20261129094444_AddM5ReconciledRequirementConfirmation'.
+Applying migration '20261129152242_AddEmailOtpVerification'.
+Applying migration '20261129181904_AddDurableJobsMustChangePasswordAndEntitlements'.
+Applying migration '20261203095053_AddV3PlanRevisionsArtifactsReviewsAndRules'.
+Applying migration '20261206021221_AddSurveyIntelligenceLocationAndFieldReviews'.
+Applying migration '20261206053633_AddSurveyBoundaryDrafts'.
+Applying migration '20261207090000_AddLandMeasurementBasis'.
+Done.
+exit 0
+applied rows: 29
+== has-pending-model-changes after round-trip
+No changes have been made to the model since the last migration.
+exit 0

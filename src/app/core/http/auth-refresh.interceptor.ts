@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { IS_API_REQUEST, SUPPRESS_SESSION_EXPIRY } from '../api/http-context';
-import { AuthRefreshService } from '../auth/auth-refresh.service';
+import { AuthRefreshService, isSessionRejected } from '../auth/auth-refresh.service';
 
 /** Retries one failed authenticated request after a single-flight refresh-token rotation. */
 export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
@@ -18,7 +18,10 @@ export const authRefreshInterceptor: HttpInterceptorFn = (req, next) => {
         switchMap((accessToken) =>
           next(req.clone({ setHeaders: { Authorization: `Bearer ${accessToken}` } })),
         ),
-        catchError(() => {
+        catchError((failure: unknown) => {
+          // A server that cannot be reached has not ended the session: report that failure instead.
+          if (!isSessionRejected(failure) && failure instanceof HttpErrorResponse)
+            return throwError(() => failure);
           refresh.clear();
           return throwError(() => error);
         }),

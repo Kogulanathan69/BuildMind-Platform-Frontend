@@ -1,5 +1,6 @@
 import { SAMPLE } from '../../shared/plan/plan-sample';
 import { currentMockRevisions } from './mock-customer-planning';
+import { surveyIntelligenceReply } from './mock-survey';
 import {
   MockHandler,
   MockReply,
@@ -126,13 +127,20 @@ function lifecycle(): MockReply {
   const revisions = currentMockRevisions();
   return ok({
     projectId: SAMPLE.projectId,
-    stage: revisions.designMethod ? 'PLANNING' : 'REQUIREMENTS',
+    // Same codes as develop `ProjectLifecycleReader`: land and requirements done, nothing generated yet.
+    stage: revisions.designMethod ? 'GENERATION_READY' : 'REQUIREMENTS_COMPLETED',
     milestones: [
+      { code: 'SURVEY_UPLOADED', required: false, satisfied: false },
+      { code: 'SURVEY_REVIEWED', required: false, satisfied: false },
       { code: 'LAND_CONFIRMED', required: true, satisfied: true },
-      { code: 'REQUIREMENTS_SAVED', required: true, satisfied: true },
+      { code: 'REQUIREMENTS_COMPLETED', required: true, satisfied: true },
+      { code: 'PLAN_GENERATED', required: true, satisfied: false },
+      { code: 'PLAN_SELECTED', required: true, satisfied: false },
       { code: 'PLAN_CONFIRMED', required: true, satisfied: false },
+      { code: 'REPORT_READY', required: true, satisfied: false },
+      { code: 'ARCHITECT_REVIEW_REQUESTED', required: false, satisfied: false },
     ],
-    nextActions: ['GENERATE_LAYOUTS'],
+    nextActions: ['START_GENERATION'],
     stale: { staleGenerationJobs: 0, stalePlans: 0, staleReports: 0, supersededConfirmations: 0 },
   });
 }
@@ -242,6 +250,9 @@ const handler: MockHandler = ({ path, method, body }) => {
   if (path === 'users/me/entitlement' && method === 'GET') return ok(entitlement);
   if (path === 'subscriptions/checkout' && method === 'POST') return checkout(body);
   if (path === 'projects' && method === 'GET') return ok(project ? [project] : []);
+  // The demo has no AI: it answers like a server where the assistant is not enabled, so the widget
+  // shows its guide-only state instead of invented answers.
+  if (path === 'regulations/assistant' && method === 'POST') return problem(404, 'NOT_FOUND');
 
   const m = /^projects\/([^/]+)(?:\/(.*))?$/.exec(path);
   if (!m || m[1] !== SAMPLE.projectId) return null;
@@ -276,9 +287,16 @@ const handler: MockHandler = ({ path, method, body }) => {
       return problem(402, 'ENTITLEMENT_REQUIRED');
     return ok(new Blob(['%PDF-1.4 demo report'], { type: 'application/pdf' }));
   }
-  if (rest === 'surveys' && method === 'GET') return ok({ items: surveys });
+  if (rest === 'surveys' && method === 'GET') {
+    const listed = surveys.map((s) => ({ ...s }));
+    // Processing finishes between one look and the next, as it does on a server.
+    for (const s of surveys) if (s.status === 'Uploaded') s.status = 'Completed';
+    return ok({ items: listed });
+  }
   if (rest === 'surveys' && method === 'POST') return upload(body);
-  return null;
+  return surveyIntelligenceReply(rest, method, body, (id) =>
+    surveys.some((s) => s.surveyId === id),
+  );
 };
 
 registerMockHandlers(handler);

@@ -40,6 +40,10 @@ export function toAppError(error: unknown, online = true, requestCorrelationId?:
       fieldErrors,
       correlationId,
       code: problem?.code,
+      reasonCode: problem?.reasonCode,
+      reasons: problem?.reasons,
+      explanation: problem?.explanation,
+      proposedCommand: problem?.proposedCommand,
       detail: `HTTP ${error.status} ${error.statusText || ''}`.trim(),
     });
   }

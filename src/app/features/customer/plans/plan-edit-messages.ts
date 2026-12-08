@@ -113,6 +113,15 @@ const KNOWN: Readonly<Record<string, Omit<EditFailure, 'reloadable'> & { reloada
       heading: 'The edit has blocking problems',
       message: 'The planner found problems that must be fixed. This edit cannot be applied.',
     },
+    INVALID_DEPENDENCY_RESPONSE: {
+      heading: 'The planner returned an invalid response',
+      message: 'The preview could not be verified. Your saved plan has not changed.',
+    },
+    EDIT_CANDIDATE_REJECTED: {
+      heading: 'The planner rejected this edit',
+      message:
+        'Check the selected geometry and try a different edit. Your saved plan has not changed.',
+    },
     WARNING_ACKNOWLEDGEMENT_REQUIRED: {
       heading: 'Please acknowledge the warnings',
       message: 'Tick the box to confirm you understand this remains a preliminary layout.',

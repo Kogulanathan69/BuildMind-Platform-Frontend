@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  --plan-room: var(--color-plan-room);
+  --plan-circulation: var(--color-plan-circulation);
+}
+
+.bm-plan-sheet {
+  background: var(--color-plan-sheet);
+}
+
+.bm-plan-text {
+  font-family: var(--font-sans, inherit);
+  fill: var(--color-ink);
+  /* halo keeps labels readable over furniture and dimension lines */
+  paint-order: stroke;
+  stroke: var(--color-plan-sheet);
+  stroke-width: 0.08px;
+  stroke-linejoin: round;
+}
+
+:host(:fullscreen) {
+  overflow: auto;
+  padding: 1rem;
+  background: var(--color-bg);
+}

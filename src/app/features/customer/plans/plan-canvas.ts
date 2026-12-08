@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -37,13 +38,37 @@ import {
   wallLength,
 } from '../../../shared/plan/plan-geometry';
 import { NeighborPolicy, PlanIntent } from './plan-intents';
+import {
+  CIRCULATION_TYPES,
+  Mark,
+  areaBreakdown,
+  dimensionLines,
+  doorSymbols,
+  formatArea,
+  furnitureLayout,
+  furnitureMarks,
+  roomLabels,
+  scaleBarLength,
+  stairSymbols,
+  wallPieces,
+  windowSymbols,
+} from '../../../shared/plan/architectural-drawing';
+
+/** Drawing layers the person can switch off; walls, doors and windows are always drawn. */
+export interface PlanLayers {
+  readonly furniture: boolean;
+  readonly dimensions: boolean;
+  readonly labels: boolean;
+}
 
 export type PlanSelection =
   | { readonly kind: 'room'; readonly id: string }
   | { readonly kind: 'wall'; readonly id: string }
   | { readonly kind: 'opening'; readonly id: string };
 
-const MARGIN_M = 1.5;
+/** Space around the floor for two tiers of dimension strings and the scale bar (metres). */
+export const PLAN_MARGIN_M = 2.8;
+const MARGIN_M = PLAN_MARGIN_M;
 const CORNERS: readonly Corner[] = ['sw', 'se', 'ne', 'nw'];
 
 /**
@@ -67,6 +92,12 @@ export class PlanCanvas {
   readonly editable = input(false);
   readonly neighborPolicy = input<NeighborPolicy>('reject');
   readonly zoom = input(100);
+  /** Show the area schedule under the drawing (gross, net, circulation, walls, rooms). */
+  readonly schedule = input(false);
+  /** Compact previews hide the layer switches and legend. */
+  readonly compact = input(false);
+  /** Optional land boundary polygon (metres) drawn behind the floor plan. */
+  readonly landBoundary = input<readonly Point[] | null>(null);
 
   readonly selectionChange = output<PlanSelection | null>();
   /** What the person asked for. Never applied by the canvas. */
@@ -77,12 +108,91 @@ export class PlanCanvas {
   protected readonly ends = ['start', 'end'] as const;
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   protected readonly drag = signal<DragSession | null>(null);
+  protected readonly layers = signal<PlanLayers>({
+    furniture: true,
+    dimensions: true,
+    labels: true,
+  });
+
+  // Architectural drawing primitives, all derived from the server geometry (never edited here).
+  protected readonly walls = computed(() => {
+    const f = this.floor();
+    return f ? wallPieces(f) : [];
+  });
+  protected readonly doors = computed(() => {
+    const f = this.floor();
+    return f ? doorSymbols(f) : [];
+  });
+  protected readonly windows = computed(() => {
+    const f = this.floor();
+    return f ? windowSymbols(f) : [];
+  });
+  protected readonly stairs = computed(() => {
+    const f = this.floor();
+    return f ? stairSymbols(f) : [];
+  });
+  protected readonly furniture = computed(() => {
+    const f = this.floor();
+    if (!f) return { marks: [] as Mark[], missing: 0 };
+    const { items, missing } = furnitureLayout(f);
+    const rooms = new Map(f.rooms.map((r) => [r.id, r]));
+    return { marks: items.flatMap((i) => furnitureMarks(i, rooms.get(i.roomId)!)), missing };
+  });
+  protected readonly dimensions = computed(() => {
+    const f = this.floor();
+    return f && f.rooms.length ? dimensionLines(f) : [];
+  });
+  protected readonly labels = computed(() => {
+    const f = this.floor();
+    return f ? roomLabels(f) : [];
+  });
+  protected readonly areas = computed(() => {
+    const f = this.floor();
+    return f && f.rooms.length ? areaBreakdown(f) : null;
+  });
+  protected readonly scheduleRows = computed(() =>
+    (this.areas()?.rooms ?? []).filter((r) => !CIRCULATION_TYPES.has(r.type)),
+  );
+  protected readonly scaleBar = computed(() => {
+    const b = floorBounds(this.floor());
+    const length = scaleBarLength(boundsWidth(b));
+    return { length, x: b.minX, y: b.minY - MARGIN_M + 0.45, ticks: [0, length / 2, length] };
+  });
+  protected readonly formatArea = formatArea;
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Shows the drawing (with its controls) using the whole screen; Escape returns. */
+  protected fullScreen(): void {
+    void this.host.nativeElement.requestFullscreen?.().catch(() => undefined);
+  }
+  protected toggleLayer(layer: keyof PlanLayers): void {
+    this.layers.update((l) => ({ ...l, [layer]: !l[layer] }));
+  }
+  protected arc(d: { leafEnd: Point; arcEnd: Point; radius: number; sweep: 0 | 1 }): string {
+    return `M ${d.leafEnd.x} ${d.leafEnd.y} A ${d.radius} ${d.radius} 0 0 ${d.sweep} ${d.arcEnd.x} ${d.arcEnd.y}`;
+  }
+  protected wallPath(points: string): string {
+    return `M ${points.split(' ').join(' L ')} Z`;
+  }
 
   protected readonly view = computed(() => {
     const b = floorBounds(this.floor());
-    const w = boundsWidth(b) + MARGIN_M * 2;
-    const h = boundsHeight(b) + MARGIN_M * 2;
-    return { x: b.minX - MARGIN_M, y: -(b.maxY + MARGIN_M), w, h };
+    const land = this.landBoundary();
+    let minX = b.minX,
+      maxX = b.maxX,
+      minY = b.minY,
+      maxY = b.maxY;
+    if (land && land.length >= 3) {
+      for (const p of land) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    const w = Math.max(maxX - minX, 1) + MARGIN_M * 2;
+    const h = Math.max(maxY - minY, 1) + MARGIN_M * 2;
+    return { x: minX - MARGIN_M, y: -(maxY + MARGIN_M), w, h };
   });
   protected readonly viewBox = computed(() => {
     const v = this.view();
@@ -113,8 +223,9 @@ export class PlanCanvas {
     return { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
   }
   protected roomFill(room: PlanRoom): string {
-    const share = this.isSelected('room', room.id) ? 26 : 13;
-    return `color-mix(in srgb, var(--color-accent) ${share}%, transparent)`;
+    if (this.isSelected('room', room.id))
+      return 'color-mix(in srgb, var(--color-accent) 22%, transparent)';
+    return CIRCULATION_TYPES.has(room.type) ? 'var(--plan-circulation)' : 'var(--plan-room)';
   }
   protected rectangle(room: PlanRoom): boolean {
     return isRectangle(room);

@@ -1,12 +1,15 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import * as z from 'zod/mini';
 import { ApiClient } from '../api/api-client';
 import { AppError } from '../api/app-error';
 import { AuthApi, RegisterInput, ResetPasswordInput, SessionUser, SignInInput } from './auth-api';
 import { AUTH_CONTRACTS } from './auth.contracts';
+import { AuthRefreshService } from './auth-refresh.service';
 import { AuthTokenStore } from './auth-token.store';
+import { SessionHint } from './session-hint';
 import { SessionStore } from './session.store';
+import { RuntimeConfigService } from '../config/runtime-config.service';
 
 const userSchema = z.object({
   id: z.string(),
@@ -42,6 +45,9 @@ export class LiveAuthApi implements AuthApi {
   private readonly api = inject(ApiClient);
   private readonly tokens = inject(AuthTokenStore);
   private readonly session = inject(SessionStore);
+  private readonly hint = inject(SessionHint);
+  private readonly refresher = inject(AuthRefreshService);
+  private readonly injector = inject(Injector);
 
   signIn(input: SignInInput): Observable<SessionUser> {
     return this.api
@@ -52,7 +58,12 @@ export class LiveAuthApi implements AuthApi {
         { contractId: AUTH_CONTRACTS.signIn.id, suppressSessionExpiry: true },
       )
       .pipe(
-        tap((response) => this.tokens.set(response.accessToken, response.refreshToken ?? null)),
+        tap((response) => {
+          this.tokens.set(response.accessToken, response.refreshToken ?? null);
+          // Only a server that issued a refresh session leaves something to restore.
+          if (response.refreshToken || response.refreshTokenExpiresAtUtc) this.hint.remember();
+          else this.hint.forget();
+        }),
         switchMap((response) =>
           this.loadProfile().pipe(
             catchError(() => of(this.toSessionUser(response.user.id, response.user.email, null))),
@@ -106,20 +117,45 @@ export class LiveAuthApi implements AuthApi {
   }
 
   signOut(): Observable<void> {
-    const refreshToken = this.tokens.refreshToken();
-    if (!refreshToken) {
+    if (!this.tokens.refreshToken() && !this.hint.present()) {
       this.clearSession();
       return of(undefined);
     }
-    return this.api
-      .post('api/v1/auth/logout', { refreshToken }, emptySchema, {
-        contractId: AUTH_CONTRACTS.signOut.id,
-        suppressSessionExpiry: true,
-      })
-      .pipe(
-        map(() => undefined),
-        tap({ finalize: () => this.clearSession() }),
+    // Forget first: even if the server cannot be reached, this browser must not restore the session.
+    this.hint.forget();
+    const logout = () =>
+      this.api.post(
+        'api/v1/auth/logout',
+        { refreshToken: this.tokens.refreshToken() ?? '' },
+        emptySchema,
+        { contractId: AUTH_CONTRACTS.signOut.id, suppressSessionExpiry: true },
       );
+    return logout().pipe(
+      // An expired access token must not leave the server session alive: renew once, then revoke.
+      catchError((error: unknown) => {
+        if (!(error instanceof AppError) || error.status !== 401) return throwError(() => error);
+        this.hint.remember();
+        const base = this.injector
+          .get(RuntimeConfigService)
+          .config()
+          .api.mainBaseUrl.replace(/\/+$/, '');
+        return this.refresher.renew(`${base}/api/v1/auth/refresh`).pipe(
+          switchMap(() => {
+            this.hint.forget();
+            return logout();
+          }),
+        );
+      }),
+      map(() => undefined),
+      tap({ finalize: () => this.clearSession() }),
+    );
+  }
+
+  /** The signed-in user after a session restore; the refresh response is enough if the profile is not. */
+  profileOf(user: { readonly id: string; readonly email: string }): Observable<SessionUser> {
+    return this.loadProfile().pipe(
+      catchError(() => of(this.toSessionUser(user.id, user.email, null))),
+    );
   }
 
   currentUser(): Observable<SessionUser | null> {
@@ -171,5 +207,6 @@ export class LiveAuthApi implements AuthApi {
   private clearSession(): void {
     this.tokens.clear();
     this.session.clear();
+    this.hint.forget();
   }
 }

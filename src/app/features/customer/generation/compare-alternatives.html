@@ -38,6 +38,7 @@
               <bm-plan-canvas
                 [floor]="column.candidate.geometry.floors[0]"
                 [label]="'Floor plan for alternative ' + column.candidate.ordinal"
+                [compact]="true"
               />
             </div>
             @if (column.figures; as f) {
@@ -45,7 +46,7 @@
                 <div class="flex justify-between gap-4 py-2">
                   <dt class="text-muted">Total floor area</dt>
                   <dd class="text-text tabular-nums">
-                    {{ f.totalFloorAreaM2 }} m²
+                    {{ f.totalFloorAreaM2 | measure }} m²
                     @if (largest() !== null && f.totalFloorAreaM2 === largest()) {
                       <span class="ml-2 text-muted">· largest</span>
                     }
@@ -53,7 +54,7 @@
                 </div>
                 <div class="flex justify-between gap-4 py-2">
                   <dt class="text-muted">Supported area</dt>
-                  <dd class="text-text tabular-nums">{{ f.supportedAreaM2 }} m²</dd>
+                  <dd class="text-text tabular-nums">{{ f.supportedAreaM2 | measure }} m²</dd>
                 </div>
                 <div class="flex justify-between gap-4 py-2">
                   <dt class="text-muted">Rooms</dt>
@@ -73,7 +74,7 @@
                 @for (room of f.roomBreakdown; track room.roomType) {
                   <li class="flex justify-between gap-4 py-2">
                     <span class="text-muted">{{ room.count }} × {{ room.roomType }}</span>
-                    <span class="text-text tabular-nums">{{ room.totalAreaM2 }} m²</span>
+                    <span class="text-text tabular-nums">{{ room.totalAreaM2 | measure }} m²</span>
                   </li>
                 }
               </ul>

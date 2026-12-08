@@ -16,7 +16,12 @@ test('static architectural homepage is complete across responsive layouts', asyn
   const failed: string[] = [];
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('requestfailed', (request) => failed.push(`${request.method()} ${request.url()}`));
+  // A request the next page.goto cancels (net::ERR_ABORTED, e.g. config.json still loading when the
+  // viewport loop moves on) is not a failed asset; every other failure still counts.
+  page.on('requestfailed', (request) => {
+    if (request.failure()?.errorText.includes('ERR_ABORTED')) return;
+    failed.push(`${request.method()} ${request.url()} ${request.failure()?.errorText ?? ''}`);
+  });
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });

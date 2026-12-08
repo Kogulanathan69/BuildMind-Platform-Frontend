@@ -1,5 +1,7 @@
 import { PlanFloor } from '../../shared/plan/plan-geometry';
-import { SAMPLE, sampleFloor, uid } from '../../shared/plan/plan-sample';
+import { areaBreakdown } from '../../shared/plan/architectural-drawing';
+import engineSample from '../../shared/plan/fixtures/architectural-engine-sample.json';
+import { SAMPLE, uid } from '../../shared/plan/plan-sample';
 import { replaceMockPlan } from './mock-customer-plan';
 import {
   MockHandler,
@@ -51,7 +53,7 @@ let LAND = seedLand();
 const CATALOGUE = {
   version: CATALOGUE_VERSION,
   schemaVersion: '1',
-  floorCountBounds: { minimum: 1, maximum: 1 },
+  floorCountBounds: { minimum: 1, maximum: 2 },
   rooms: [
     { roomType: 'living', bounds: { minimum: 1, maximum: 2 }, required: true },
     { roomType: 'kitchen', bounds: { minimum: 1, maximum: 1 }, required: true },
@@ -109,24 +111,6 @@ const reset = (): void => {
 };
 registerMockReset(reset);
 
-const mirrored = (floor: PlanFloor): PlanFloor => {
-  const flip = (p: { x: number; y: number }) => ({ x: 9 - p.x, y: p.y });
-  return {
-    ...floor,
-    rooms: floor.rooms.map((r) => ({ ...r, polygon: r.polygon.map(flip) })),
-    walls: floor.walls.map((w) => ({ ...w, start: flip(w.start), end: flip(w.end) })),
-  };
-};
-/** Swaps x and y, so the same rooms are arranged in a column instead of a row. */
-const turned = (floor: PlanFloor): PlanFloor => {
-  const swap = (p: { x: number; y: number }) => ({ x: p.y, y: p.x });
-  return {
-    ...floor,
-    rooms: floor.rooms.map((r) => ({ ...r, polygon: r.polygon.map(swap) })),
-    walls: floor.walls.map((w) => ({ ...w, start: swap(w.start), end: swap(w.end) })),
-  };
-};
-
 const area = (room: PlanFloor['rooms'][number]): number => {
   const xs = room.polygon.map((p) => p.x);
   const ys = room.polygon.map((p) => p.y);
@@ -136,16 +120,23 @@ const area = (room: PlanFloor['rooms'][number]): number => {
   );
 };
 
+/**
+ * Demo candidates: three concepts produced offline by the backend architectural engine
+ * (bm-architectural-engine/2, synthetic programme). Mock mode only; never evidence of live generation.
+ */
+const ENGINE_SINGLE = engineSample.single.map((c) => c.floors as unknown as PlanFloor[]);
+const ENGINE_TWO_STOREY = engineSample.twoStorey.map((c) => c.floors as unknown as PlanFloor[]);
+
 function makeJob() {
-  const floors = [sampleFloor(), mirrored(sampleFloor()), turned(sampleFloor())];
-  const geometry = (floor: PlanFloor) => ({
+  const concepts = requirements.floorCount >= 2 ? ENGINE_TWO_STOREY : ENGINE_SINGLE;
+  const geometry = (floors: PlanFloor[]) => ({
     schemaVersion: '0.1-draft',
     projectId: PROJECT,
     planId: SAMPLE.planId,
     landRevisionId: LAND.landRevisionId,
     requirementsRevisionId: requirements.revisionId,
     coordinateSystem: COORDINATES,
-    floors: [floor],
+    floors,
   });
   return {
     jobId: uid(60001),
@@ -153,7 +144,7 @@ function makeJob() {
     status: 'Succeeded',
     outcome: 'Success',
     reasonCode: null,
-    algorithmVersion: 'demo-1',
+    algorithmVersion: 'bm-architectural-engine/2 (demo fixture)',
     evidenceMode: 'UNVERIFIED',
     evidencePackId: null,
     seed: 1234,
@@ -163,15 +154,16 @@ function makeJob() {
     completedAtUtc: '2026-11-25T08:05:02Z',
     diagnostics: [],
     notice: 'Preliminary planning layouts. Not approved building drawings.',
-    candidates: floors.map((floor, i) => ({
+    candidates: concepts.map((floors, i) => ({
       candidateId: uid(61000 + i),
       diversitySignature: `demo-${i + 1}`,
-      geometry: geometry(floor),
+      geometry: geometry(floors),
       geometryHash: `demo-hash-${i + 1}`,
       metrics: {
-        floorAreaM2: Math.round(floor.rooms.reduce((n, r) => n + area(r), 0) * 100) / 100,
-        footprintAreaM2: 0,
-        roomCount: floor.rooms.length,
+        floorAreaM2:
+          Math.round(floors.reduce((n, f) => n + areaBreakdown(f).grossM2, 0) * 100) / 100,
+        footprintAreaM2: Math.round(areaBreakdown(floors[0]!).grossM2 * 100) / 100,
+        roomCount: floors.reduce((n, f) => n + f.rooms.length, 0),
       },
       ordinal: i + 1,
       rank: i + 1,
@@ -207,7 +199,8 @@ function compare(j: NonNullable<typeof job>) {
         alternativeId: c.candidateId,
         supportedAreaM2: Math.round(total * 100) / 100,
         totalFloorAreaM2: Math.round(total * 100) / 100,
-        roomCount: floor.rooms.length,
+        // like the backend comparison: generated hallways are not customer rooms
+        roomCount: floor.rooms.filter((r) => r.type !== 'hallway').length,
         wallCount: floor.walls.length,
         openingCount: floor.openings.length,
         roomBreakdown: [...byType].map(([roomType, e]) => ({
@@ -365,6 +358,74 @@ function replaceLand(body: unknown): MockReply {
   return ok(LAND);
 }
 
+interface Georeference {
+  sourceCrs?: string;
+  sourceExterior?: { x: number; y: number }[];
+}
+
+/**
+ * Demo stand-in for the server's PROJ transform: a flat projection around the first corner. Mock
+ * builds only; the live backend projects to EPSG:5235.
+ */
+function projectDemo(geo: Georeference): { x: number; y: number }[] | null {
+  const pts = geo.sourceExterior ?? [];
+  if (geo.sourceCrs !== 'EPSG:4326' || pts.length < 3) return null;
+  const [lng0, lat0] = [pts[0]!.x, pts[0]!.y];
+  const k = Math.cos((lat0 * Math.PI) / 180);
+  return pts.map((p) => ({
+    x: Math.round((p.x - lng0) * 111320 * k * 100) / 100,
+    y: Math.round((p.y - lat0) * 110540 * 100) / 100,
+  }));
+}
+
+/** PUT with a georeference: the server computes the exterior (sending both is rejected). */
+function withLocalExterior(body: unknown): unknown {
+  const b = (body ?? {}) as { georeference?: Georeference; exterior?: unknown };
+  if (!b.georeference) return body;
+  if (b.exterior) return { ...b, exterior: [] };
+  return { ...b, exterior: projectDemo(b.georeference) ?? [] };
+}
+
+const DEMO_ROLES = ['ROAD_FRONTAGE', 'SIDE', 'REAR', 'SIDE'];
+
+function edgesOf(exterior: { x: number; y: number }[]) {
+  return exterior.map((p, i) => {
+    const q = exterior[(i + 1) % exterior.length]!;
+    const bearing = ((Math.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI + 360) % 360;
+    return {
+      edgeId: `E${i + 1}`,
+      start: [p.x, p.y],
+      end: [q.x, q.y],
+      lengthM: Math.round(Math.hypot(q.x - p.x, q.y - p.y) * 100) / 100,
+      gridBearingDeg: Math.round(bearing * 10) / 10,
+      parentEdgeId: null,
+      role: 'UNASSIGNED',
+    };
+  });
+}
+
+function validateLand(body: unknown): MockReply {
+  const ext = ((body ?? {}) as { exterior?: { x: number; y: number }[] }).exterior ?? [];
+  const finite =
+    ext.length >= 3 && ext.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y));
+  const area = finite
+    ? Math.abs(
+        ext.reduce(
+          (s, p, i) => s + p.x * ext[(i + 1) % ext.length]!.y - ext[(i + 1) % ext.length]!.x * p.y,
+          0,
+        ) / 2,
+      )
+    : 0;
+  const valid = finite && area > 0;
+  return ok({
+    valid,
+    code: valid ? 'VALID' : 'POLYGON_INVALID',
+    areaM2: valid ? Math.round(area * 100) / 100 : null,
+    edgeCount: valid ? ext.length : null,
+    persisted: false,
+  });
+}
+
 /** The revisions the demo project is on now, so other demo endpoints can check what a request expected. */
 export function currentMockRevisions(): {
   landRevisionId: string;
@@ -383,7 +444,27 @@ const handler: MockHandler = ({ path, method, body }) => {
   if (!m || m[1] !== PROJECT) return null;
   const rest = m[2]!;
   if (rest === 'land' && method === 'GET') return ok(LAND);
-  if (rest === 'land' && method === 'PUT') return replaceLand(body);
+  if (rest === 'land' && method === 'PUT') return replaceLand(withLocalExterior(body));
+  if (rest === 'land/edges' && method === 'GET')
+    // The demo parcel is confirmed, so it carries the boundary roles that confirmation leads to.
+    return ok({
+      landRevisionId: LAND.landRevisionId,
+      edges: edgesOf(LAND.exterior).map((edge, i) => ({ ...edge, role: DEMO_ROLES[i] ?? 'SIDE' })),
+    });
+  if (rest === 'land/validate' && method === 'POST') return validateLand(body);
+  if (rest === 'land/confirm' && method === 'POST') return replaceLand(body);
+  if (rest === 'land/transform-preview' && method === 'POST') {
+    const local = projectDemo((body ?? {}) as Georeference);
+    if (!local) return problem(400, 'GEOREFERENCE_INVALID');
+    return ok({
+      crs: 'DEMO-EQUIRECTANGULAR',
+      anchor: null,
+      localExterior: local,
+      geometryDigest: null,
+      edges: [],
+      persisted: false,
+    });
+  }
   if (rest === 'requirements/catalogue' && method === 'GET') return ok(CATALOGUE);
   if (rest === 'requirements' && method === 'GET') return ok(requirements);
   if (rest === 'requirements' && method === 'PUT') {

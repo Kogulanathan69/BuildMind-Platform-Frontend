@@ -1,5 +1,5 @@
 import { MockHandler, ok, problem, registerMockHandlers, registerMockReset } from './mock-backend';
-import { DEMO_PASSWORD } from './mock-auth';
+import { DEMO_PASSWORD, REGISTERED_PASSWORDS } from './mock-auth';
 
 /**
  * Demo email verification with a six-digit code, for the mock build only. It follows the develop
@@ -34,17 +34,18 @@ const handler: MockHandler = ({ path, method, body }) => {
   const b = (body ?? {}) as Record<string, unknown>;
   const email = text(b['email']).trim().toLowerCase();
   const password = text(b['password']);
+  const known = password === DEMO_PASSWORD || password === REGISTERED_PASSWORDS.get(email);
 
   if (path === 'auth/send-otp' || path === 'auth/resend-otp') {
     const challengeId = newId();
-    if (email === DEMO_OTP_EMAIL && password === DEMO_PASSWORD && !verified.has(email))
+    if (email === DEMO_OTP_EMAIL && known && !verified.has(email))
       challenges.set(challengeId, { email, attempts: 0 });
     return ok({ challengeId, message: GENERIC }, 202);
   }
   if (path === 'auth/verify-otp') {
     const challenge = challenges.get(text(b['challengeId']));
     const fail = problem(400, 'BAD_REQUEST', 'Verification could not be completed.');
-    if (!challenge || challenge.email !== email || password !== DEMO_PASSWORD) return fail;
+    if (!challenge || challenge.email !== email || !known) return fail;
     if (challenge.attempts >= MAX_ATTEMPTS) return fail;
     challenge.attempts += 1;
     if (text(b['code']) !== DEMO_OTP_CODE) return fail;

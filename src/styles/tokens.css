@@ -52,16 +52,35 @@
   /* 2D drawing surface (plan paper) */
   --color-paper: #f7f4ee;
   --color-ink: #0b1626;
+  /* Architectural drawing (CAD-style, readability first) */
+  --color-plan-sheet: #fdfbf6;
+  --color-plan-room: #ffffff;
+  --color-plan-circulation: #f1ede4;
+  --color-plan-wall-interior: #4b4f57;
+  --color-plan-line: #5d6168;
+  --color-plan-furniture: #8a8d93;
 
   /* Utility */
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-black: #000000;
   --color-white: #ffffff;
+  /* BuildMind AI Agent button, sampled from its approved reference. */
+  --color-agent-gold: #ffcf7a;
+  --color-agent-gold-light: #ffdd8b;
+  --color-agent-peach: #f8b48b;
+  --color-agent-pink: #ef8ab8;
+  --color-agent-orchid: #dc6bd3;
+  --color-agent-violet: #b06fe7;
+  --color-agent-violet-deep: #8765d2;
+  --color-agent-bg-warm: #241b17;
+  --color-agent-bg: #18141c;
+  --color-agent-bg-cool: #151134;
 
   /* Typography */
   --font-sans:
     'Poppins', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Georgia', 'Iowan Old Style', 'Baskerville', 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Radius */
@@ -118,6 +137,8 @@
   --color-mk-chalk: #f5f1e8;
   --color-mk-silver: #b5bcbc;
   --color-mk-charcoal-line: #303a3c;
+  --color-mk-sage: #79a88b;
+  --color-mk-clay: #d87570;
 
   /* Existing public utility aliases. These can be remapped inside an editorial section. */
   --color-mk-navy: var(--color-mk-cinema);
@@ -151,4 +172,39 @@
   --color-scene-water: #3c8ea6;
   --color-scene-warm-light: #ffd9a0;
   --color-scene-stone: #b9b2a5;
+}
+
+/*
+ * Locked BuildMind V3 Unified Design System tokens across all authenticated portals.
+ * Palette Lock: #0B1419 bg, #15252C sidebar, #1D2D34 surface, #E8B76B champagne gold,
+ * #F4F1E9 primary text, #94A3AB secondary text, #FAF7F0 ivory CAD paper.
+ */
+[data-portal='admin'],
+[data-portal='staff'],
+[data-portal='architect'],
+[data-portal='customer'] {
+  --color-bg: #0b1419;
+  --color-bg-deep: #15252c;
+  --color-surface: #1d2d34;
+  --color-surface-raised: #243841;
+  --color-border: #2d444e;
+  --color-border-strong: #6e8b98;
+  --color-accent: #e8b76b;
+  --color-accent-hover: #f1c988;
+  --color-accent-soft: #f6dab0;
+  --color-accent-strong: #d4a152;
+  --color-on-accent: #0b1419;
+  --color-text: #f4f1e9;
+  --color-muted: #94a3ab;
+  --color-subtle: #94a3ab;
+  --color-focus: #f6dab0;
+  --color-success: #22c17a;
+  --color-warning: #f59a3c;
+  --color-danger: #fa827a;
+  --color-info: #7ea8f0;
+  --color-paper: #faf7f0;
+  --color-plan-sheet: #faf7f0;
+  /* The locked portal screens set headings in the same sans family as the interface. */
+  --font-display: var(--font-sans);
+  --font-mk-display: var(--font-sans);
 }

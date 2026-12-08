@@ -11,11 +11,11 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
-    baseURL: 'http://127.0.0.1:4300',
+    baseURL: process.env['BUILDMIND_E2E_BASE_URL'] ?? 'http://127.0.0.1:4300',
     channel: 'chrome',
     trace: 'retain-on-failure',
   },
-  webServer: {
+  webServer: process.env['BUILDMIND_E2E_BASE_URL'] ? undefined : {
     command: 'node tools/serve-dist.mjs',
     url: 'http://127.0.0.1:4300',
     reuseExistingServer: !process.env['CI'],

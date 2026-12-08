@@ -1,0 +1,144 @@
+/*
+ * Decorative photography of the customer and project workspace screens. Images only: no layout or
+ * behaviour. Every screen carries the header banner; the sidebar photograph is limited to the six
+ * customer workspace screens listed below.
+ */
+
+/* Sidebar: the house-model photograph fills the space left under the navigation. */
+[data-portal='customer']:has(
+    main
+      :is(
+        bm-dashboard-page,
+        bm-projects-page,
+        bm-plans-credits-page,
+        bm-profile-page,
+        bm-notifications-page,
+        bm-create-project-page
+      )
+  )
+  .bm-sidebar::after {
+  content: '';
+  flex: 1 1 0;
+  min-height: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--color-bg-deep), transparent 3rem),
+    url('/media/workspace/sidebar-house-model.webp') center bottom / cover no-repeat;
+}
+
+/* Page header banner: bleeds to the edges of the main column behind the existing heading. */
+.bm-workspace-banner {
+  position: relative;
+  isolation: isolate;
+}
+
+.bm-workspace-banner::before {
+  content: '';
+  position: absolute;
+  inset: -1.25rem -1rem 0 auto;
+  aspect-ratio: 724 / 127;
+  max-width: calc(100% + 2rem);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 60%, transparent), transparent 45%),
+    url('/media/workspace/header-villa-sunset.webp') right center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, var(--color-ink) 35%);
+}
+
+@media (width >= 40rem) {
+  .bm-workspace-banner::before {
+    right: -1.5rem;
+    max-width: calc(100% + 3rem);
+  }
+}
+
+@media (width >= 80rem) {
+  .bm-workspace-banner::before {
+    right: -1.75rem;
+    max-width: calc(100% + 3.5rem);
+  }
+}
+
+/* Narrow screens: text spans the whole banner, so the photograph is dimmed evenly. */
+@media (width < 48rem) {
+  .bm-workspace-banner::before {
+    left: -1rem;
+    aspect-ratio: auto;
+    max-width: none;
+    background:
+      linear-gradient(
+        color-mix(in srgb, var(--color-bg) 78%, transparent),
+        color-mix(in srgb, var(--color-bg) 86%, transparent)
+      ),
+      url('/media/workspace/header-villa-sunset.webp') 62% center / cover no-repeat;
+    mask-image: none;
+  }
+}
+
+@media (40rem <= width < 48rem) {
+  .bm-workspace-banner::before {
+    left: -1.5rem;
+  }
+}
+
+/*
+ * My Projects: only a tile with neither a saved plan nor a saved boundary gets the illustration,
+ * and it is labelled as illustrative. Real drawings and plot outlines are never covered.
+ */
+bm-projects-page bm-preview-tile figure:not(:has(bm-plan-canvas, svg)) {
+  justify-content: space-between;
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-bg-deep) 18%, transparent), transparent 60%),
+    url('/media/workspace/land-illustration.webp') center / cover no-repeat;
+}
+
+bm-projects-page bm-preview-tile figure:not(:has(bm-plan-canvas, svg)) figcaption,
+bm-projects-page bm-preview-tile figure:not(:has(bm-plan-canvas, svg))::after {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.125rem 0.625rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+bm-projects-page bm-preview-tile figure:not(:has(bm-plan-canvas, svg)) figcaption {
+  align-self: flex-start;
+}
+
+bm-projects-page bm-preview-tile figure:not(:has(bm-plan-canvas, svg))::after {
+  content: 'Illustrative image';
+  align-self: flex-end;
+}
+
+/*
+ * Project workspace headings carry small status labels and links over the photograph, so the lower
+ * half of their banner is dimmed further. The customer workspace banners are unchanged.
+ */
+@media (width >= 48rem) {
+  :is(
+      bm-project-detail-page,
+      bm-land-page,
+      bm-requirements-page,
+      bm-generation-page,
+      bm-plan-page,
+      bm-reports-page,
+      bm-survey-page,
+      bm-project-completion-page,
+      bm-project-gallery-page,
+      bm-regulations-page,
+      bm-review-page,
+      bm-manual-plan-page
+    )
+    .bm-workspace-banner::before {
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--color-bg) 82%, transparent),
+        transparent 80%
+      ),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 60%, transparent), transparent 45%),
+      url('/media/workspace/header-villa-sunset.webp') right center / cover no-repeat;
+  }
+}

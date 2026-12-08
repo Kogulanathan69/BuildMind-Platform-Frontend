@@ -1,3 +1,4 @@
+import { MeasurePipe } from '../../../shared/format/area.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -40,7 +41,7 @@ const COMPARE_MESSAGES: Readonly<Record<string, string>> = {
  */
 @Component({
   selector: 'bm-compare-alternatives',
-  imports: [Button, FormAlert, Skeleton, PlanCanvas],
+  imports: [MeasurePipe, Button, FormAlert, Skeleton, PlanCanvas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './compare-alternatives.html',
   styleUrl: './compare-alternatives.css',

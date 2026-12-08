@@ -6,6 +6,8 @@ import { AuthTokenStore } from './auth-token.store';
 import { LiveAuthApi } from './live-auth-api';
 
 describe('LiveAuthApi', () => {
+  beforeEach(() => localStorage.clear());
+
   it('holds credentials in memory and maps the verified profile after sign in', async () => {
     const api = {
       post: vi.fn(() =>

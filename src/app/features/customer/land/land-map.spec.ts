@@ -122,6 +122,17 @@ describe('LandMap', () => {
     expect(FakeMap.last!.removed).toBe(true);
   });
 
+  it('keeps a loaded map usable when only some imagery is refused', async () => {
+    const { fixture } = await mount();
+    // Tiles can be refused before the map reports that it has loaded.
+    FakeMap.last!.handlers['error']!();
+    FakeMap.last!.handlers['load']!();
+    fixture.detectChanges();
+    const text = () => fixture.nativeElement.textContent as string;
+    expect(text()).not.toContain('The map could not be loaded');
+    expect(text()).toContain('Some map imagery could not be loaded');
+  });
+
   it('says so when the map cannot load', async () => {
     const { fixture } = await mount(vi.fn(async () => Promise.reject(new Error('offline'))));
     expect(fixture.nativeElement.textContent).toContain('could not be loaded');

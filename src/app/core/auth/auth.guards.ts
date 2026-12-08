@@ -9,8 +9,12 @@ import { SessionStore } from './session.store';
 export const authGuard: CanMatchFn = (_route, segments: UrlSegment[]) => {
   const session = inject(SessionStore);
   if (session.isAuthenticated()) return true;
-  const returnUrl = '/' + segments.map((s) => s.path).join('/');
-  return inject(Router).createUrlTree(['/auth/sign-in'], { queryParams: { returnUrl } });
+  const router = inject(Router);
+  // The whole requested address, including query and fragment.
+  const returnUrl =
+    router.currentNavigation()?.extractedUrl.toString() ??
+    '/' + segments.map((s) => s.path).join('/');
+  return router.createUrlTree(['/auth/sign-in'], { queryParams: { returnUrl } });
 };
 
 /** Sign-in and registration pages are for signed-out visitors. */

@@ -10,6 +10,7 @@ const DEMO_PASSWORD = 'DemoPassword-12345';
 
 async function openSignIn(page: Page): Promise<void> {
   await page.goto('/auth/sign-in');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   test.skip((await page.getByText('Demo data').count()) === 0, 'Needs the mock build.');
   // One login page: no admin, staff or architect variants.
   await expect(page.getByRole('tab')).toHaveCount(0);
@@ -85,12 +86,12 @@ test('staff with a temporary password are made to choose a new one, then land on
   await expect(page).toHaveURL(/\/auth\/change-password$/);
 
   await page.locator('bm-password-input input').nth(0).fill('Temporary-Pass-12345');
-  await page.locator('bm-password-input input').nth(1).fill('Chosen-Strong-Pass-98765');
-  await page.locator('bm-password-input input').nth(2).fill('Chosen-Strong-Pass-98765');
+  await page.locator('bm-password-input input').nth(1).fill('Chosen-Pass-987');
+  await page.locator('bm-password-input input').nth(2).fill('Chosen-Pass-987');
   await page.getByRole('button', { name: 'Change password' }).click();
   await expect(page).toHaveURL(/\/auth\/sign-in/);
 
-  await signIn(page, 'staff-temp@demo.test', 'Chosen-Strong-Pass-98765');
+  await signIn(page, 'staff-temp@demo.test', 'Chosen-Pass-987');
   await expect(page).toHaveURL(/\/staff$/);
 
   // Only the PROJECTS module was assigned: no policies, regulations or catalogue, and nothing from /admin.

@@ -58,6 +58,18 @@ export class ApiClient {
     return this.http.get(path.replace(/^\/+/, ''), { params, context, responseType: 'blob' });
   }
 
+  /** POST that answers with a file (for example generated speech). */
+  postForBlob(path: string, body: unknown, options: ApiRequestOptions): Observable<Blob> {
+    const gate = this.checkContract(options.contractId);
+    if (gate) return throwError(() => gate);
+    const context = new HttpContext()
+      .set(IS_API_REQUEST, true)
+      .set(SKIP_GLOBAL_LOADING, options.skipGlobalLoading ?? false)
+      .set(SUPPRESS_SESSION_EXPIRY, options.suppressSessionExpiry ?? false)
+      .set(REQUEST_TIMEOUT_MS, options.timeoutMs ?? 0);
+    return this.http.post(path.replace(/^\/+/, ''), body, { context, responseType: 'blob' });
+  }
+
   post<T>(
     path: string,
     body: unknown,

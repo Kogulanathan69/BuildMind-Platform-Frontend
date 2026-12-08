@@ -19,9 +19,9 @@ describe('validators', () => {
       passwordPolicy: { missing: ['at least 8 characters'] },
     });
     expect(v(new FormControl('eightchr'))).toBeNull();
-    expect(v(new FormControl('x'.repeat(64)))).toBeNull();
-    expect(v(new FormControl('x'.repeat(65)))).toEqual({
-      passwordPolicy: { missing: ['no more than 64 characters'] },
+    expect(v(new FormControl('x'.repeat(15)))).toBeNull();
+    expect(v(new FormControl('x'.repeat(16)))).toEqual({
+      passwordPolicy: { missing: ['no more than 15 characters'] },
     });
   });
 

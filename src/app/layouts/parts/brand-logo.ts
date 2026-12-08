@@ -12,4 +12,6 @@ import { RouterLink } from '@angular/router';
 export class BrandLogo {
   readonly link = input('/');
   readonly showTagline = input(true);
+  /** Portal marker shown beside the logo in the headers of the signed-in screens. */
+  readonly badge = input<string | null>(null);
 }

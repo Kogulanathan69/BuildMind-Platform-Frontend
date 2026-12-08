@@ -1,6 +1,9 @@
 <div class="mx-auto max-w-2xl">
-  <a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
-  <h1 class="mt-5 text-3xl text-text">Edit project details</h1>
+  <div class="flex items-center justify-between gap-3">
+    <a [routerLink]="['/app/projects', id()]" class="text-sm">Back to project</a>
+    <bm-ai-agent />
+  </div>
+  <h1 class="bm-display bm-display-lg mt-5">Edit project details</h1>
   <p class="mt-2 text-muted">Update the project context without changing its planning evidence.</p>
   @if (loading()) {
     <div class="mt-8"><bm-skeleton height="16rem" /></div>

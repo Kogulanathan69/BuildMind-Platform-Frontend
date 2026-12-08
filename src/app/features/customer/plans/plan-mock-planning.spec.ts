@@ -143,7 +143,7 @@ describe('mock planning flow (demo data) through the real CustomerApi', () => {
     expect(compared.alternatives.map((a) => a.alternativeId)).toEqual(
       job.candidates.map((c) => c.candidateId),
     );
-    expect(compared.alternatives.every((a) => a.roomCount === 3 && a.totalFloorAreaM2 > 0)).toBe(
+    expect(compared.alternatives.every((a) => a.roomCount === 6 && a.totalFloorAreaM2 > 0)).toBe(
       true,
     );
     expect(compared.notice).toContain('not a regulatory approval');

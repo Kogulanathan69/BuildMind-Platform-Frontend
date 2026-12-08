@@ -4,12 +4,12 @@ export const CUSTOMER_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
-    title: 'Dashboard',
-    loadComponent: () => import('./projects/projects-page').then((m) => m.ProjectsPage),
+    title: 'Overview',
+    loadComponent: () => import('./dashboard/dashboard-page').then((m) => m.DashboardPage),
   },
   {
     path: 'projects',
-    title: 'Projects',
+    title: 'My projects',
     loadComponent: () => import('./projects/projects-page').then((m) => m.ProjectsPage),
   },
   {
@@ -34,8 +34,14 @@ export const CUSTOMER_ROUTES: Routes = [
   },
   {
     path: 'projects/:id/survey/:surveyId',
-    title: 'Survey extraction evidence',
+    title: 'Survey plan analysis',
     loadComponent: () => import('./survey/survey-evidence-page').then((m) => m.SurveyEvidencePage),
+  },
+  {
+    path: 'projects/:id/survey/:surveyId/boundary',
+    title: 'Create boundary from survey',
+    loadComponent: () =>
+      import('./boundary/survey-boundary-editor').then((m) => m.SurveyBoundaryEditor),
   },
   {
     path: 'projects/:id/land',
@@ -64,8 +70,19 @@ export const CUSTOMER_ROUTES: Routes = [
   },
   {
     path: 'projects/:id/reports',
-    title: 'Project reports',
+    title: 'Reports and drawings',
     loadComponent: () => import('./reports/reports-page').then((m) => m.ReportsPage),
+  },
+  {
+    path: 'projects/:id/completion',
+    title: 'Project summary',
+    loadComponent: () =>
+      import('./completion/project-completion-page').then((m) => m.ProjectCompletionPage),
+  },
+  {
+    path: 'projects/:id/gallery',
+    title: 'Project gallery',
+    loadComponent: () => import('./gallery/project-gallery-page').then((m) => m.ProjectGalleryPage),
   },
   {
     path: 'projects/:id/review',
@@ -84,9 +101,10 @@ export const CUSTOMER_ROUTES: Routes = [
   },
   {
     path: 'profile',
-    title: 'Profile and security',
+    title: 'Settings',
     loadComponent: () => import('./profile/profile-page').then((m) => m.ProfilePage),
   },
+  { path: 'settings', pathMatch: 'full', redirectTo: 'profile' },
   {
     path: 'notifications',
     title: 'Notifications',

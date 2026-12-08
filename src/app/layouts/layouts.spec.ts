@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AdminLayout } from './admin-layout/admin-layout';
 import { AuthLayout } from './auth-layout/auth-layout';
-import { CustomerLayout } from './customer-layout/customer-layout';
+import { CustomerLayout, projectIdFromUrl } from './customer-layout/customer-layout';
 import { ADMIN_NAV } from './parts/nav.model';
 import { AccountMenu } from './parts/account-menu';
 import { SkipLink } from './parts/skip-link';
@@ -47,6 +47,15 @@ describe('PublicLayout', () => {
   });
 });
 
+describe('projectIdFromUrl', () => {
+  it('finds the project in project URLs only', () => {
+    expect(projectIdFromUrl('/app/projects/p-1')).toBe('p-1');
+    expect(projectIdFromUrl('/app/projects/p-1/land?x=1')).toBe('p-1');
+    expect(projectIdFromUrl('/app/projects')).toBeNull();
+    expect(projectIdFromUrl('/app/dashboard')).toBeNull();
+  });
+});
+
 describe('CustomerLayout', () => {
   it('shows the main nav and a neutral account label when no user is known', async () => {
     const { el } = await render(CustomerLayout);
@@ -76,9 +85,8 @@ describe('AdminLayout', () => {
     const links = el.querySelectorAll('aside nav a');
     const expected = ADMIN_NAV.reduce((n, g) => n + g.items.length, 0);
     expect(links).toHaveLength(expected);
-    // Dashboard, 3 people lists, tasks, 5 monitoring kinds and the audit log. More entries are
-    // added as their pages are built.
-    expect(expected).toBe(16);
+    // Dashboard, 4 people/roles lists, tasks/proposals, 6 monitoring/AI views, V3 rules, system health, and audit log.
+    expect(expected).toBe(20);
     expect(el.textContent).toContain('Admin');
     expect(el.textContent).toContain('Auditor');
   });

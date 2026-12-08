@@ -10,6 +10,7 @@ import { UNCONFIGURED_RUNTIME_CONFIG } from '../../../core/config/runtime-config
 import { CustomerApi, LandGeometry } from '../customer-api';
 import { GEOLOCATION, LandLocationSection } from './land-location-section';
 import { MAPBOX_LOADER } from './land-map';
+import { GOOGLE_MAPS_LOADER } from '../../../core/gis/google-loader';
 
 const land = {
   landRevisionId: 'rev-1',
@@ -36,6 +37,8 @@ type Section = Record<string, (...args: never[]) => unknown> & Record<string, ()
 describe('LandLocationSection', () => {
   let fixture: ComponentFixture<LandLocationSection>;
   let replaceLand: ReturnType<typeof vi.fn>;
+  let setRole: ReturnType<typeof vi.fn>;
+  let edgesNow: unknown[] = [];
   let c: Section;
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
   const call = (name: string, ...args: unknown[]) =>
@@ -44,11 +47,15 @@ describe('LandLocationSection', () => {
   let geo: unknown = null;
   const setup = (
     map = { provider: 'none' as const, publicToken: '' } as {
-      provider: 'none' | 'mapbox';
+      provider: 'none' | 'mapbox' | 'google';
       publicToken: string;
+      googleApiKey?: string;
+      googleMapId?: string;
     },
   ) => {
     replaceLand = vi.fn(() => of({ ...land, landRevisionId: 'rev-2' }));
+    setRole = vi.fn(() => of([]));
+    edgesNow = [];
     TestBed.configureTestingModule({
       providers: [
         { provide: BUILD_ENV, useValue: { ...TEST_ENV, useMocks: true } },
@@ -56,9 +63,13 @@ describe('LandLocationSection', () => {
           provide: RuntimeConfigService,
           useValue: { config: signal({ ...UNCONFIGURED_RUNTIME_CONFIG, map }).asReadonly() },
         },
-        { provide: CustomerApi, useValue: { replaceLand } },
+        {
+          provide: CustomerApi,
+          useValue: { replaceLand, getLandEdges: () => of(edgesNow), setLandEdgeRole: setRole },
+        },
         { provide: GEOLOCATION, useFactory: () => geo },
         { provide: MAPBOX_LOADER, useValue: () => new Promise(() => undefined) },
+        { provide: GOOGLE_MAPS_LOADER, useValue: () => new Promise(() => undefined) },
       ],
     });
     fixture = TestBed.createComponent(LandLocationSection);
@@ -84,6 +95,34 @@ describe('LandLocationSection', () => {
     expect(text()).toContain('not verified by BuildMind');
     expect(fixture.nativeElement.querySelector('[data-testid="map-off"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('bm-land-map')).toBeNull();
+  });
+
+  const google = {
+    provider: 'google' as const,
+    publicToken: 'pk.test',
+    googleApiKey: 'test-key',
+    googleMapId: 'map-id',
+  };
+
+  it('shows only the Google map in Google mode, never beside Mapbox', () => {
+    setup(google);
+    expect(fixture.nativeElement.querySelector('bm-google-land-map')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('bm-land-map')).toBeNull();
+  });
+
+  it('does not copy a Google result name into the saved area name, and credits Google', async () => {
+    setup(google);
+    const gis = (c as unknown as { gis: { retrieve: unknown } }).gis;
+    gis.retrieve = async () => ({ name: 'Peradeniya', point: { lat: 7.27, lng: 80.59 } });
+    (c['suggestions'] as unknown as { set(v: unknown): void }).set([
+      { id: 'a', name: 'Peradeniya', detail: 'Kandy' },
+    ]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="search-attribution"]')?.textContent,
+    ).toContain('Google Maps');
+    await call('choose', { id: 'a', name: 'Peradeniya', detail: 'Kandy' });
+    expect((c['locality'] as () => string)()).toBe('');
   });
 
   it('shows the map when a public Mapbox token is configured', () => {
@@ -143,6 +182,29 @@ describe('LandLocationSection', () => {
     call('setCoordinate', 'lng', 80.27);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="outside-lk"]')).not.toBeNull();
+  });
+
+  it('keeps the road and side roles the customer already gave when only the location is saved', () => {
+    setup();
+    const edge = (id: string, start: number[], end: number[], role: string) => ({
+      edgeId: id,
+      start,
+      end,
+      lengthM: 1,
+      gridBearingDeg: 0,
+      parentEdgeId: null,
+      role,
+    });
+    edgesNow = [
+      edge('old-1', [0, 0], [10, 0], 'ROAD_FRONTAGE'),
+      edge('old-2', [10, 0], [10, 5], 'UNASSIGNED'),
+    ];
+    call('setPin', { lat: 7, lng: 80 });
+    (c['locality'] as unknown as { set(v: string): void }).set('A');
+    (c['confirmed'] as unknown as { set(v: boolean): void }).set(true);
+    call('save');
+    expect(setRole).toHaveBeenCalledTimes(1);
+    expect(setRole.mock.calls[0]).toEqual(['p1', 'old-1', 'rev-2', 'ROAD_FRONTAGE']);
   });
 
   it('offers a reload on a stale revision and plain wording for location codes', () => {

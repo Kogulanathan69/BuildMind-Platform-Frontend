@@ -1,4 +1,4 @@
-import { checkFile } from '../../../shared/ui/file-drop/file-drop';
+import { checkFile, formatNames } from '../../../shared/ui/file-drop/file-drop';
 import { SURVEY_ACCEPT, SURVEY_MAX_BYTES, withKnownType } from './survey-formats';
 
 const file = (name: string, type: string, size = 10) =>
@@ -49,5 +49,11 @@ describe('survey file formats', () => {
     expect(withKnownType(typed)).toBe(typed);
     const odd = file('a.xyz', '');
     expect(withKnownType(odd)).toBe(odd);
+  });
+});
+
+describe('accepted format names', () => {
+  it('lists each survey format once', () => {
+    expect(formatNames(SURVEY_ACCEPT)).toEqual(['PDF', 'JPEG', 'PNG', 'TIFF', 'WEBP']);
   });
 });

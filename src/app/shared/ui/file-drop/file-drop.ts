@@ -20,6 +20,16 @@ export function formatBytes(bytes: number): string {
   return `${Number.isInteger(value) ? value : value.toFixed(1)} ${units[i]}`;
 }
 
+/** Names each accepted format once: ".tif", ".tiff" and "image/tiff" all read as "TIFF". */
+export function formatNames(accept: readonly string[]): string[] {
+  const alias: Record<string, string> = { JPG: 'JPEG', TIF: 'TIFF' };
+  const names = accept.map((a) => {
+    const name = a.replace(/^\./, '').replace(/^.*\//, '').toUpperCase();
+    return a.endsWith('/*') ? a : (alias[name] ?? name);
+  });
+  return [...new Set(names)];
+}
+
 /** Checks a file against accepted extensions/MIME types and a size limit. UX only: the server re-checks. */
 export function checkFile(
   file: File,
@@ -81,9 +91,7 @@ export class FileDrop {
   protected readonly rejected = signal<readonly RejectedFile[]>([]);
   protected readonly hintId = `bm-file-hint-${Math.random().toString(36).slice(2, 8)}`;
   protected readonly hint = computed(() => {
-    const types = this.accept()
-      .map((a) => a.replace('.', '').toUpperCase())
-      .join(', ');
+    const types = formatNames(this.accept()).join(', ');
     return `${types ? `Supported: ${types}. ` : ''}Max size: ${formatBytes(this.maxBytes())}${this.multiple() ? ` · up to ${this.maxFiles()} files` : ''}.`;
   });
 

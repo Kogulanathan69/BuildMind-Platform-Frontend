@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
@@ -84,7 +85,26 @@ const RECT_DRAFT = {
 interface Hooks {
   draft?: { extractionId: string; content: Record<string, unknown> } | null;
   land?: unknown;
+  /** A closed outline in page-relative (0..1) coordinates, as the drawing analysis reports it. */
+  outline?: number[][];
   pin?: { localityName: string; latitude: number; longitude: number; version: number } | null;
+}
+
+function withOutline(points: number[][]) {
+  const d = EXTRACTION.extraction.evidence.drawing;
+  return {
+    ...EXTRACTION,
+    extraction: {
+      ...EXTRACTION.extraction,
+      evidence: {
+        ...EXTRACTION.extraction.evidence,
+        drawing: {
+          ...d,
+          outline: { ...d.outline, status: 'DRAFT_CLOSED', points, edges: [], warnings: [] },
+        },
+      },
+    },
+  };
 }
 
 function render(hooks: Hooks = {}) {
@@ -108,7 +128,7 @@ function render(hooks: Hooks = {}) {
       {
         provide: CustomerApi,
         useValue: {
-          getSurveyExtraction: () => of(EXTRACTION),
+          getSurveyExtraction: () => of(hooks.outline ? withOutline(hooks.outline) : EXTRACTION),
           listSurveyFieldReviews: () => of({ reviews: [] }),
           getSurveyBoundaryDraft: () =>
             of({
@@ -162,6 +182,208 @@ function render(hooks: Hooks = {}) {
 }
 
 describe('SurveyBoundaryEditor', () => {
+  const OUTLINE = [
+    [0.3, 0.2],
+    [0.24, 0.35],
+    [0.47, 0.4],
+    [0.54, 0.27],
+  ];
+
+  it('opens with the detected closed outline as an unconfirmed preview, with no scale, area or save', () => {
+    const r = render({ outline: OUTLINE });
+    expect(r.sig<unknown[]>('points')().length).toBe(4);
+    expect(r.sig<{ closed: boolean }>('draft')().closed).toBe(true);
+    expect(r.sig<{ origin: string }[]>('points')().every((p) => p.origin === 'DETECTED')).toBe(true);
+    expect(r.text()).toContain('unconfirmed preview');
+    expect(r.sig<{ status: string }>('calibration')().status).toBe('NONE');
+    expect(r.sig<unknown>('summary')()).toBeNull();
+    expect(r.sig<boolean>('readyToReview')()).toBe(false);
+    expect(r.sig<boolean>('dirty')()).toBe(false);
+    expect(r.sig<string[]>('blockers')().join(' ')).toContain('Set the scale');
+    expect(r.save).not.toHaveBeenCalled();
+  });
+
+  it('stops calling it a preview once the customer edits the boundary', () => {
+    const r = render({ outline: OUTLINE });
+    expect(r.sig<boolean>('previewedOutline')()).toBe(true);
+    r.cmp['clearAll']!();
+    expect(r.sig<boolean>('previewedOutline')()).toBe(false);
+  });
+
+  it('keeps a saved draft instead of the detected outline', () => {
+    const r = render({ outline: OUTLINE, draft: { extractionId: 'e1', content: RECT_DRAFT } });
+    expect(r.sig<{ x: number }[]>('points')()[0]!.x).toBe(100);
+    expect(r.sig<boolean>('previewedOutline')()).toBe(false);
+  });
+
+  describe('progressive disclosure', () => {
+    const el = (r: ReturnType<typeof render>) => r.fixture.nativeElement as HTMLElement;
+    const sections = ['details', 'scale', 'dimensions', 'frontage', 'north'];
+
+    it('collapses every advanced section by default and keeps the summary and the primary action visible', () => {
+      const r = render({ outline: OUTLINE });
+      for (const key of sections)
+        expect(el(r).querySelector<HTMLDetailsElement>('#adv-' + key)?.open).toBe(false);
+      const summary = el(r).querySelector('[data-testid="summary"]') as HTMLElement;
+      expect(summary.textContent).toContain('Reported area');
+      expect(summary.textContent).toContain('Calculated area');
+      expect(summary.textContent).toContain('Closed · 4 corners');
+      const primary = [...summary.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('Review'),
+      );
+      expect(primary).toBeTruthy();
+      expect(primary?.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('shows a blocking scale prerequisite in the default view, outside any collapsed section', () => {
+      const r = render({ outline: OUTLINE });
+      const item = el(r).querySelector('[data-testid="attention-scale-none"]') as HTMLElement;
+      expect(item).toBeTruthy();
+      expect(item.closest('details')).toBeNull();
+      expect(item.textContent).toContain('Resolve issue');
+    });
+
+    it('Resolve issue opens and focuses the scale section, and the customer can collapse it again', async () => {
+      const r = render({ outline: OUTLINE });
+      document.body.appendChild(el(r));
+      const button = el(r).querySelector(
+        '[data-testid="attention-scale-none"] button',
+      ) as HTMLButtonElement;
+      button.click();
+      r.fixture.detectChanges();
+      TestBed.inject(ApplicationRef).tick();
+      await r.fixture.whenStable();
+      const scale = el(r).querySelector<HTMLDetailsElement>('#adv-scale')!;
+      expect(scale.open).toBe(true);
+      expect(el(r).querySelector<HTMLDetailsElement>('#adv-north')!.open).toBe(false);
+      expect(document.activeElement).toBe(scale.querySelector('summary'));
+      scale.open = false;
+      scale.dispatchEvent(new Event('toggle'));
+      r.fixture.detectChanges();
+      expect(r.sig<Set<string>>('openSections')().has('scale')).toBe(false);
+    });
+
+    it('warns about a scale discrepancy without adopting either area, and Resolve opens the scale section', () => {
+      // Unconfirmed reported area 701.58 m^2 against the 1:500 stated scale on a shape that would give ~622 m^2.
+      const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+      r.sig<number | null>('reportedM2').set(701.58);
+      r.fixture.detectChanges();
+      const item = el(r).querySelector(
+        '[data-testid="attention-scale-discrepancy"]',
+      ) as HTMLElement | null;
+      expect(item?.textContent).toContain('701.58');
+      expect(item?.textContent).toContain('1:500');
+      expect(item?.closest('details')).toBeNull();
+      expect(r.sig<unknown>('summary')()).toBeNull();
+      expect(r.sig<{ status: string }>('calibration')().status).toBe('NONE');
+      (item!.querySelector('button') as HTMLButtonElement).click();
+      expect(r.sig<Set<string>>('openSections')().has('scale')).toBe(true);
+    });
+
+    it('keeps a clean default view when the boundary is ready: no attention items', () => {
+      const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+      // A real distance the customer confirmed (200 units = 20 m) gives 200 m², matching the confirmed reported area.
+      r.sig<number | null>('reportedM2').set(200);
+      r.sig<unknown[]>('pending').set([
+        { x: 100, y: 100 },
+        { x: 300, y: 100 },
+      ]);
+      r.sig<number | null>('pickDistance').set(20);
+      r.sig<string>('pickUnit').set('m');
+      r.cmp['addReference']!();
+      r.fixture.detectChanges();
+      expect(r.sig<boolean>('readyToReview')()).toBe(true);
+      expect(r.sig<unknown[]>('attention')()).toEqual([]);
+      expect(el(r).querySelector('[data-testid="attention"]')).toBeNull();
+    });
+
+    it('Review & continue brings the review into view and focuses it, and explains what is still needed', async () => {
+      const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+      document.body.appendChild(el(r));
+      r.sig<number | null>('reportedM2').set(701.58);
+      r.cmp['useSuggestedScale']!();
+      r.fixture.detectChanges();
+      const open = [...el(r).querySelectorAll('.summary button')].find((b) =>
+        b.textContent?.includes('Review'),
+      ) as HTMLButtonElement;
+      expect(open.disabled).toBe(false);
+      const scroll = vi.fn();
+      HTMLElement.prototype.scrollIntoView = scroll;
+      open.click();
+      r.fixture.detectChanges();
+      TestBed.inject(ApplicationRef).tick();
+      await r.fixture.whenStable();
+      const panel = el(r).querySelector('#boundary-review') as HTMLElement;
+      expect(panel).toBeTruthy();
+      expect(document.activeElement).toBe(panel);
+      expect(scroll).toHaveBeenCalled();
+      const hints = el(r).querySelector('[data-testid="review-hints"]')?.textContent ?? '';
+      expect(hints).toContain('checked this boundary against your survey');
+      expect(hints).toContain('estimated');
+      const go = [...panel.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('Use this boundary and continue'),
+      ) as HTMLButtonElement;
+      expect(go.disabled).toBe(true);
+    });
+
+    it('shows a rejected boundary inside the review, where the customer is looking', () => {
+      const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+      r.sig<number | null>('reportedM2').set(200);
+      r.sig<unknown[]>('pending').set([
+        { x: 100, y: 100 },
+        { x: 300, y: 100 },
+      ]);
+      r.sig<number | null>('pickDistance').set(20);
+      r.sig<string>('pickUnit').set('m');
+      r.cmp['addReference']!();
+      r.validate.mockReturnValue(
+        of({ areaM2: null, code: 'SELF_INTERSECTION', edgeCount: null, persisted: false, valid: false }),
+      );
+      r.cmp['openReview']!();
+      r.sig<boolean>('confirmed').set(true);
+      r.cmp['submit']!();
+      r.fixture.detectChanges();
+      expect(el(r).querySelector('#boundary-review [data-testid="review-problem"]')?.textContent).toContain(
+        'was not accepted',
+      );
+      expect(r.replace).not.toHaveBeenCalled();
+    });
+
+    it('keeps every advanced control available inside its section', () => {
+      const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+      expect(el(r).querySelector('#adv-scale [data-testid="use-suggested-scale"]')).toBeTruthy();
+      expect(el(r).querySelector('#adv-dimensions select')).toBeTruthy();
+      expect(el(r).querySelector('#adv-frontage select')).toBeTruthy();
+      expect(el(r).querySelector('#adv-north select[name="north"]')).toBeTruthy();
+    });
+  });
+
+  const EMPTY_DRAFT = { ...RECT_DRAFT, closed: false, points: [] };
+
+  it('does not let an untouched empty saved draft hide the detected outline', () => {
+    const r = render({ outline: OUTLINE, draft: { extractionId: 'e1', content: EMPTY_DRAFT } });
+    expect(r.sig<unknown[]>('points')().length).toBe(4);
+    expect(r.sig<{ closed: boolean }>('draft')().closed).toBe(true);
+    expect(r.sig<boolean>('previewedOutline')()).toBe(true);
+    expect(r.text()).toContain('unconfirmed preview');
+    expect(r.sig<boolean>('readyToReview')()).toBe(false);
+  });
+
+  it('keeps an empty saved draft that carries the customer’s note or decisions', () => {
+    const r = render({
+      outline: OUTLINE,
+      draft: { extractionId: 'e1', content: { ...EMPTY_DRAFT, note: 'I will trace this myself' } },
+    });
+    expect(r.sig<unknown[]>('points')().length).toBe(0);
+    expect(r.sig<boolean>('previewedOutline')()).toBe(false);
+  });
+
+  it('invents no corners when no closed outline was detected', () => {
+    const r = render();
+    expect(r.sig<unknown[]>('points')().length).toBe(0);
+    expect(r.sig<boolean>('previewedOutline')()).toBe(false);
+  });
+
   it('starts empty: no rectangle is invented and no area is calculated', () => {
     const { text } = render();
     expect(text()).toContain('Create boundary from survey');
@@ -175,8 +397,8 @@ describe('SurveyBoundaryEditor', () => {
   it('shows no metric result for a drawn boundary until a distance and its unit are confirmed', () => {
     const { fixture, text, sig } = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
     expect(sig<unknown>('draft')()).toMatchObject({ closed: true });
-    expect(text()).toContain('Not available yet');
-    expect(text()).toContain('Set the scale');
+    expect(text()).toContain('Available once the scale is set');
+    expect(text()).toContain('The scale is not set');
     const review = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
       (b) => b.textContent?.includes('Review'),
     );

@@ -28,6 +28,7 @@ import {
   LandEdge,
   LandEdgeRole,
   LandGeometry,
+  DrawingFeature,
   LandReplaceExtras,
   LandTransformPreview,
   SurveySummary,
@@ -100,6 +101,18 @@ export function edgeRoleLabel(role: string): string {
   return LAND_EDGE_ROLES.find((r) => r.value === role)?.label ?? role;
 }
 import { LngLat, carryOver, userSelectedLocation } from './land-location';
+import { EdgeThumbnail, sideContext, thumbnailShape } from './edge-thumbnail';
+import { parseDraft } from '../boundary/boundary-draft';
+import {
+  EdgeEvidence,
+  EvidenceResult,
+  FeatureKind,
+  FEATURE_LABEL,
+  FieldLike,
+  PagePoint,
+  SideFeature,
+  sideEvidence,
+} from './boundary-evidence';
 import { LandLocationSection, StagedLocation } from './land-location-section';
 import { LandMap } from './land-map';
 import { ProjectPinDrafts } from './project-pin-drafts';
@@ -182,6 +195,7 @@ export function rectangle(width: number, length: number): { x: number; y: number
   selector: 'bm-land-page',
   imports: [
     NgTemplateOutlet,
+    EdgeThumbnail,
     FormsModule,
     RouterLink,
     Button,
@@ -293,9 +307,163 @@ export class LandPage {
     const land = this.land();
     return land ? ringPerimeter(land.exterior) : 0;
   });
+  /**
+   * What the survey plan shows beside each side. Read only when the land came from a survey with confirmed corners; the
+   * land is never changed by it. Nothing is applied to an edge until the customer confirms it.
+   */
+  private readonly planEvidence = signal<{
+    readonly surveyId: string;
+    readonly fields: readonly FieldLike[];
+    /** The reader's boundary features; undefined for a reading made before they were read. */
+    readonly features: readonly DrawingFeature[] | undefined;
+    readonly corners: readonly PagePoint[];
+    readonly page: number;
+    readonly pageSize: { readonly width: number; readonly height: number };
+    readonly marks: readonly { segment: number; kind: 'MAIN_ROAD' | 'ACCESS_LANE' | 'OTHER_ROAD' | 'UNKNOWN' }[];
+  } | null>(null);
+  protected readonly evidence = computed<EvidenceResult | null>(() => {
+    const src = this.planEvidence();
+    const edges = this.edges();
+    if (!src || edges.length < 3) return null;
+    const result = sideEvidence({ edges, ...src });
+    return result.matched ? result : null;
+  });
+  /** The survey page, for showing where on the plan a suggestion came from. */
+  protected readonly planPageUrl = signal<string | null>(null);
+  protected readonly planPage = computed(() => this.planEvidence()?.pageSize ?? null);
+  protected evidenceFor(edge: LandEdge): EdgeEvidence | null {
+    return this.evidence()?.byEdge.get(edge.edgeId) ?? null;
+  }
+  /** The features of one side grouped by kind, so four wall marks read as one wall with a count. */
+  protected groupedFeatures(edge: LandEdge): { kind: FeatureKind; source: SideFeature['source']; first: SideFeature; items: SideFeature[] }[] {
+    const groups: { kind: FeatureKind; source: SideFeature['source']; first: SideFeature; items: SideFeature[] }[] = [];
+    for (const f of this.evidenceFor(edge)?.features ?? []) {
+      const g = groups.find((x) => x.kind === f.kind && x.source === f.source);
+      if (g) g.items.push(f);
+      else groups.push({ kind: f.kind, source: f.source, first: f, items: [f] });
+    }
+    return groups;
+  }
+  protected featureName(f: SideFeature): string {
+    return FEATURE_LABEL[f.kind];
+  }
+  /** The suggestion is open while the customer has not given the edge a role. */
+  protected suggestionOpen(edge: LandEdge): boolean {
+    const ev = this.evidenceFor(edge);
+    return !!ev?.suggestedRole && (!edge.role || edge.role === 'UNASSIGNED');
+  }
+  /** Customer-confirmed: the saved role is the one the plan evidence supported, and the customer chose it. */
+  protected suggestionConfirmed(edge: LandEdge): boolean {
+    const ev = this.evidenceFor(edge);
+    return !!ev?.suggestedRole && edge.role === ev.suggestedRole;
+  }
+  protected confirmSuggestion(edge: LandEdge): void {
+    const role = this.evidenceFor(edge)?.suggestedRole;
+    if (role) this.setEdgeRole(edge, role);
+  }
+  protected changeSuggestion(edge: LandEdge, index: number): void {
+    this.selectedEdgeId.set(edge.edgeId);
+    setTimeout(() => document.getElementById('edge-role-' + index)?.focus?.());
+  }
+  /** The part of the survey page around a label, as an SVG viewBox, with room to see what is next to it. */
+  protected cropBox(f: SideFeature): string | null {
+    const r = f.regionPt;
+    const page = this.planPage();
+    if (!r || !page) return null;
+    const cx = (r[0] + r[2]) / 2;
+    const cy = (r[1] + r[3]) / 2;
+    const w = 150;
+    const h = 90;
+    const x = Math.min(Math.max(0, cx - w / 2), Math.max(0, page.width - w));
+    const y = Math.min(Math.max(0, cy - h / 2), Math.max(0, page.height - h));
+    return `${x} ${y} ${w} ${h}`;
+  }
+  /** True when the plan was read for boundary features; false for a reading made before they existed. */
+  protected readonly evidenceHasFeatures = computed(() => this.planEvidence()?.features !== undefined);
+  /** The survey page where the customer can have the same uploaded plan read again, without uploading it twice. */
+  protected readonly surveyPageLink = computed(() => {
+    const surveyId = this.land()?.surveyId;
+    return surveyId ? ['/app/projects', this.id(), 'survey', surveyId] : null;
+  });
+  protected unplacedLabel(u: { kind: FeatureKind; text: string }): string {
+    return `${FEATURE_LABEL[u.kind]} “${u.text}”`;
+  }
+  /**
+   * The corners come from the survey the land was made from. The features come from the newest finished reading of the
+   * same uploaded file (a re-read makes a new survey row; the original, its history and the land are never changed).
+   */
+  private loadPlanEvidence(projectId: string, surveyId: string | null): void {
+    if (!surveyId) {
+      this.planEvidence.set(null);
+      return;
+    }
+    if (this.planEvidence()?.surveyId === surveyId) return;
+    if (typeof this.api.getSurveyExtraction !== 'function' || typeof this.api.getSurveyBoundaryDraft !== 'function')
+      return;
+    const list = this.surveyList();
+    const hash = list.find((s) => s.surveyId === surveyId)?.sha256Hash;
+    const sameFile = hash
+      ? list
+          .filter((s) => s.sha256Hash === hash && (s.status ?? '').toLowerCase() === 'completed' && !!s.surveyId)
+          .sort((m, n) => (n.uploadedAtUtc ?? '').localeCompare(m.uploadedAtUtc ?? ''))
+          .map((s) => s.surveyId as string)
+      : [];
+    const readIds = [...new Set([...sameFile.slice(0, 4), surveyId])];
+    forkJoin({
+      draft: this.api.getSurveyBoundaryDraft(projectId, surveyId),
+      readings: forkJoin(
+        readIds.map((id) => this.api.getSurveyExtraction(projectId, id).pipe(catchError(() => of(null)))),
+      ),
+    })
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((got) => {
+        if (this.id() !== projectId || this.land()?.surveyId !== surveyId) return;
+        const evidences = (got?.readings ?? []).map((r) => r?.extraction?.evidence ?? null);
+        const own = evidences[readIds.indexOf(surveyId)] ?? null;
+        // The newest reading that has boundary features wins; otherwise the land's own survey is read as before.
+        const newest = evidences.find((e) => e?.drawing?.features !== undefined) ?? null;
+        const evidence = newest ?? own;
+        const draft = got?.draft.draft ? parseDraft(got.draft.draft.content) : null;
+        const pageInfo = evidence?.pages?.find((p) => p.page_number === draft?.page);
+        if (!evidence || !draft || !draft.closed || draft.points.length < 3 || !pageInfo) {
+          this.planEvidence.set(null);
+          return;
+        }
+        const readFrom = newest ? readIds[evidences.indexOf(newest)] : surveyId;
+        this.planEvidence.set({
+          surveyId,
+          fields: evidence.fields ?? [],
+          features: evidence.drawing?.features,
+          corners: draft.points.map((p) => ({ x: p.x, y: p.y })),
+          page: draft.page,
+          pageSize: { width: pageInfo.width, height: pageInfo.height },
+          marks: draft.frontage.map((m) => ({ segment: m.segment, kind: m.kind })),
+        });
+        if (typeof this.api.getSurveyPageImage !== 'function' || !readFrom) return;
+        this.api
+          .getSurveyPageImage(projectId, readFrom, draft.page)
+          .pipe(
+            catchError(() => of(null)),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe((blob) => {
+            if (blob && this.planEvidence()?.surveyId === surveyId)
+              this.planPageUrl.set(URL.createObjectURL(blob));
+          });
+      });
+  }
   protected readonly edgeRoles = LAND_EDGE_ROLES;
   protected readonly edgeDirection = edgeDirection;
   protected readonly edgeRoleLabel = edgeRoleLabel;
+  /**
+   * Compass wording ("North side") is shown only when the land carries a confirmed orientation. The land contract has no
+   * such field today (the local frame's X/Y axes are a drawing convention, not a surveyed north), so sides are named by
+   * number and no direction is implied.
+   */
+  protected readonly orientationConfirmed = computed(() => false);
   protected readonly edgeSide = (edge: LandEdge) =>
     edgeSideOfPlot(edge, this.land()?.exterior ?? []);
   protected readonly selectedEdgeId = signal<string | null>(null);
@@ -324,7 +492,8 @@ export class LandPage {
       maxY = Math.max(...ys);
     const size = Math.max(maxX - minX, maxY - minY, 1);
     const unit = size / 60;
-    const pad = size * 0.22;
+    // Room for the survey symbols (road, lane, neighbour) drawn outside the sides that have them.
+    const pad = size * (this.canvasSymbols().length ? 0.6 : 0.22);
     const ccw = signedRingArea(pts) >= 0;
     const edgeSegments = this.edges().map((e, index) => {
       const x1 = e.start[0] ?? 0;
@@ -373,6 +542,93 @@ export class LandPage {
       axis: { x: minX - pad * 0.72, y: -minY + pad * 0.72 },
     };
   });
+  /**
+   * What the survey plan shows beside each side, drawn on the main canvas. Placement follows the evidence only as far as it
+   * goes: the side it was matched to, and for a gate how far along that side. Distances away from the land are schematic.
+   */
+  protected readonly canvasSymbols = computed(() => {
+    const ev = this.evidence();
+    const edges = this.edges();
+    if (!ev) return [];
+    const shape = thumbnailShape(edges, 0.12);
+    if (!shape) return [];
+    const centre = (points: string) => {
+      const p = points.split(' ').map((q) => q.split(',').map(Number));
+      return { x: p.reduce((a, q) => a + (q[0] ?? 0), 0) / p.length, y: p.reduce((a, q) => a + (q[1] ?? 0), 0) / p.length };
+    };
+    return edges.flatMap((e) => {
+      const features = ev.byEdge.get(e.edgeId)?.features ?? [];
+      if (!features.length) return [];
+      const c = sideContext(shape, e.edgeId, features, true);
+      if (!c) return [];
+      const tags: { text: string; x: number; y: number }[] = [];
+      if (c.strip) tags.push({ text: c.strip.kind === 'ROAD' ? 'Road' : 'Lane', ...centre(c.strip.points) });
+      if (c.reservation) tags.push({ text: 'Reservation', ...centre(c.reservation) });
+      if (c.neighbour) tags.push({ text: 'Neighbour', ...centre(c.neighbour) });
+      for (const g of c.gates) tags.push({ text: 'Gate', x: g.arrow[2], y: g.arrow[3] });
+      return [{ edgeId: e.edgeId, c, tags }];
+    });
+  });
+  /** Counts for the Land Intelligence card. Everything comes from this project's own land and survey reading. */
+  protected readonly landStats = computed(() => {
+    const edges = this.edges();
+    const ev = this.evidence();
+    const count = (kind: FeatureKind) => {
+      let n = 0;
+      ev?.byEdge.forEach((e) => {
+        n += e.features.filter((f) => f.kind === kind).length;
+      });
+      return n;
+    };
+    const stats: { key: string; label: string; value: string }[] = [
+      { key: 'sides', label: 'Sides', value: String(edges.length) },
+      {
+        key: 'roles',
+        label: 'Roles',
+        value: `${edges.filter((e) => e.role && e.role !== 'UNASSIGNED').length}/${edges.length}`,
+      },
+    ];
+    if (ev) {
+      const more: [string, string, FeatureKind][] = [
+        ['roads', 'Roads', 'ROAD'],
+        ['lanes', 'Lanes', 'LANE'],
+        ['gates', 'Gates', 'GATE'],
+        ['walls', 'Walls', 'WALL'],
+        ['neighbours', 'Neighbours', 'NEIGHBOUR'],
+      ];
+      for (const [key, label, kind] of more) {
+        const n = count(kind);
+        if (n > 0) stats.push({ key, label, value: String(n) });
+      }
+    }
+    return stats;
+  });
+  /** The kinds drawn on the canvas, for its key. */
+  protected readonly canvasKey = computed(() => {
+    const kinds = new Set(this.canvasSymbols().flatMap((s) => [
+      ...(s.c.strip ? [s.c.strip.kind] : []), ...(s.c.reservation ? ['RESERVATION'] : []), ...(s.c.wall ? ['WALL'] : []),
+      ...(s.c.fence ? ['FENCE'] : []), ...(s.c.streetLine ? ['STREET_LINE'] : []), ...(s.c.neighbour ? ['NEIGHBOUR'] : []),
+      ...(s.c.gates.length ? ['GATE'] : []), ...(s.c.undefinedMark ? ['UNKNOWN'] : []),
+    ]));
+    return [...kinds] as FeatureKind[];
+  });
+  protected keyName(kind: FeatureKind): string {
+    return kind === 'WALL' ? 'Wall' : kind === 'NEIGHBOUR' ? 'Neighbour' : kind === 'UNKNOWN' ? 'Undefined mark' : FEATURE_LABEL[kind];
+  }
+  /** One or two words for a side's summary line. */
+  protected shortName(kind: FeatureKind): string {
+    return this.keyName(kind);
+  }
+  /** The short warning that stays visible beside a feature; the full wording is under "View survey evidence". */
+  protected featureWarning(g: { kind: FeatureKind; source: SideFeature['source']; first: SideFeature }): string[] {
+    if (g.source !== 'DETECTED') return [];
+    const out: string[] = [];
+    if (g.first.confidence === 'LOW') out.push('Low confidence: please check it against your plan.');
+    if (g.kind === 'GATE') out.push('A gate is an entrance, not a boundary role.');
+    if (g.kind === 'NEIGHBOUR') out.push('A name on the plan, not verified ownership.');
+    if (g.kind === 'ROAD' || g.kind === 'LANE' || g.kind === 'RESERVATION') out.push('This does not show legal access.');
+    return out;
+  }
   protected readonly draftPolygon = computed(() => {
     const pts = this.draftCoordinates().filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
     if (pts.length < 3) return null;
@@ -457,6 +713,26 @@ export class LandPage {
   }
 
   constructor() {
+    effect(() => {
+      const id = this.id();
+      const surveyId = this.land()?.surveyId ?? null;
+      untracked(() => this.loadPlanEvidence(id, surveyId));
+    });
+    this.destroyRef.onDestroy(() => {
+      const url = this.planPageUrl();
+      if (url) URL.revokeObjectURL(url);
+    });
+    // Choosing an edge on the canvas highlights its role card; keep that card in view.
+    effect(() => {
+      const edgeId = this.selectedEdgeId();
+      if (!edgeId) return;
+      setTimeout(
+        () =>
+          document
+            .getElementById('edge-card-' + edgeId)
+            ?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
+      );
+    });
     effect(() => {
       // While confirming, the new revision has no roles yet: wait until they are carried over.
       const ready = this.confirmed() && this.edgeRolesReady() && !this.confirming();

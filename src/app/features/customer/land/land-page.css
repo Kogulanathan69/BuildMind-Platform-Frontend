@@ -45,3 +45,102 @@
 .bm-task-active {
   background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
+
+/* The land canvas stays in view while the boundary cards scroll, on a desktop-size window only. */
+/* No minimum height: a 1366x768 laptop leaves about 650px once the browser's own bars are counted. The canvas shrinks to
+   fit instead, so it, its key and the Land Intelligence card stay on screen together. */
+@media (min-width: 80rem) {
+  .bm-canvas-column {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+  }
+  .bm-land-svg {
+    min-height: 12rem !important;
+    max-height: calc(var(--bm-zoom, 1) * min(26rem, max(12rem, 100vh - 21.5rem))) !important;
+  }
+}
+.bm-evidence > summary {
+  list-style: none;
+}
+.bm-evidence > summary::-webkit-details-marker {
+  display: none;
+}
+.bm-evidence > summary::before {
+  content: '▸ ';
+}
+.bm-evidence[open] > summary::before {
+  content: '▾ ';
+}
+
+/* Survey symbols on the main canvas. Strokes are in screen pixels so they stay legible at any zoom. */
+.bm-sym {
+  cursor: pointer;
+  opacity: 0.8;
+}
+.bm-sym.is-selected {
+  opacity: 1;
+}
+.bm-sym line,
+.bm-sym polygon {
+  vector-effect: non-scaling-stroke;
+}
+.sym-strip {
+  fill: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  stroke: var(--color-ink);
+  stroke-width: 0.75;
+}
+.sym-strip.is-road {
+  fill: color-mix(in srgb, var(--color-ink) 42%, transparent);
+}
+.sym-lane-mark {
+  stroke: var(--color-paper);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.sym-reservation,
+.sym-neighbour {
+  fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.sym-wall {
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+.sym-fence {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-dasharray: 1.5 3;
+  stroke-linecap: round;
+}
+.sym-street {
+  stroke: #c0392b;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.sym-undefined {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-dasharray: 0.5 3;
+  stroke-linecap: round;
+}
+.sym-gate {
+  stroke: var(--color-ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.sym-gate-arrow {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.sym-tag {
+  fill: var(--color-ink);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}

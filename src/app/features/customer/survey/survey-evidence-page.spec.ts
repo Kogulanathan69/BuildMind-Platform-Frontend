@@ -58,6 +58,8 @@ describe('SurveyEvidencePage', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Extraction could not be completed.');
     expect(fixture.nativeElement.textContent).not.toContain('0 m');
+    // Nothing was read, so the alternative land methods stay available and no survey editor is offered.
+    expect(fixture.nativeElement.querySelector('[data-testid="continue-survey-boundary"]')).toBeNull();
   });
 
   it('renders nullable extraction evidence without inventing a value or page reference', async () => {
@@ -117,6 +119,12 @@ describe('SurveyEvidencePage', () => {
     expect(fixture.nativeElement.textContent).toContain('Not extracted');
     expect(fixture.nativeElement.textContent).toContain('Page unavailable');
     expect(fixture.nativeElement.textContent).toContain('No source text returned');
+    // The uploaded survey is reused: Continue opens the survey boundary editor, not the generic land method chooser.
+    const next = fixture.nativeElement.querySelector(
+      '[data-testid="continue-survey-boundary"]',
+    ) as HTMLAnchorElement | null;
+    expect(next?.getAttribute('href')).toBe('/app/projects/project-1/survey/survey-1/boundary');
+    expect(fixture.nativeElement.textContent).not.toContain('Continue to land boundary');
   });
 
   it('guides completed zero-evidence extraction to manual boundary entry', async () => {

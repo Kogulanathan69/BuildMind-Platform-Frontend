@@ -229,6 +229,11 @@ describe('Customer UAT — Land boundary edge roles, Generation readiness & Requ
     expect(friendlyGenerationError('REQUIREMENTS_INFEASIBLE')).toContain('Your draft is kept');
     expect(friendlyGenerationError('REQUIREMENTS_DEPENDENCY_UNMET')).toContain('needs more floors');
     expect(friendlyGenerationError('INSUFFICIENT_DIVERSITY')).toContain('three distinct layout');
+    expect(friendlyGenerationError('BUILDABLE_AREA_INSUFFICIENT')).toContain('buildable area');
+    expect(friendlyGenerationError('UPPER_FLOOR_LAYOUT_UNSATISFIABLE')).toContain('upper floor');
+    expect(friendlyGenerationError('FOOTPRINT_EXCEEDS_CAPACITY')).toContain('plot-coverage limit');
+    expect(friendlyGenerationError('GFA_EXCEEDS_CAPACITY')).toContain('floor-area limit');
+    expect(friendlyGenerationError('REGULATION_CHECK_FAILED_SETBACK_SIDE')).toContain('setback rule');
   });
 
   it('renders styled responsive AdvancedRequirements controls including parking and accessibility', async () => {

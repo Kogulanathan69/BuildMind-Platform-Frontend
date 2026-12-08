@@ -168,18 +168,33 @@
             </section>
             <section class="card" aria-labelledby="next-heading">
               <h2 id="next-heading" class="card-title">Continue</h2>
-              <p class="mt-2 text-sm text-muted">
-                Confirmed values are carried into the land step, where you still supply and confirm
-                the boundary. Your pin is not moved, and nothing here replaces a boundary you
-                confirm.
-              </p>
-              <a
-                class="mt-3 inline-block"
-                bmButton
-                [routerLink]="['/app/projects', id(), 'land']"
-                [queryParams]="{ survey: surveyId() }"
-                >Continue to land boundary</a
-              >
+              @if (canDraw()) {
+                <p class="mt-2 text-sm text-muted">
+                  Your uploaded survey is used directly: the boundary editor opens with what was
+                  read from it, and asks only for sides or dimensions it could not read reliably.
+                  You review, correct and confirm the boundary. Your pin is not moved.
+                </p>
+                <a
+                  class="mt-3 inline-block"
+                  bmButton
+                  data-testid="continue-survey-boundary"
+                  [routerLink]="['/app/projects', id(), 'survey', surveyId(), 'boundary']"
+                  >Continue to survey boundary</a
+                >
+              } @else {
+                <p class="mt-2 text-sm text-muted">
+                  Nothing could be read from this survey, so the boundary is supplied in the land
+                  step instead. Your pin is not moved, and nothing here replaces a boundary you
+                  confirm.
+                </p>
+                <a
+                  class="mt-3 inline-block"
+                  bmButton
+                  [routerLink]="['/app/projects', id(), 'land']"
+                  [queryParams]="{ survey: surveyId() }"
+                  >Continue to land boundary</a
+                >
+              }
             </section>
           </div>
           <div

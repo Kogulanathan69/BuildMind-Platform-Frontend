@@ -3,6 +3,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -72,7 +74,31 @@ import {
   zoomToPoints,
 } from './boundary-view';
 
-export type EditorTool = 'select' | 'draw' | 'insert' | 'calibrate' | 'pan';
+/** The collapsible advanced sections of the properties panel. */
+export type SectionKey = 'details' | 'scale' | 'dimensions' | 'frontage' | 'north';
+
+/** Something the customer must act on, always shown in the default view. */
+export interface Attention {
+  readonly id: string;
+  readonly level: 'error' | 'warning';
+  readonly text: string;
+  /** The advanced section that resolves it, or the drawing itself. */
+  readonly target: SectionKey | 'canvas';
+}
+
+/** A stated-scale area this far from the reported area means the scale on the page cannot be trusted as is. */
+const SCALE_DISCREPANCY_PERCENT = 5;
+
+/** A draft the customer has put nothing into. */
+const isUntouched = (d: BoundaryDraft): boolean =>
+  d.points.length === 0 &&
+  d.references.length === 0 &&
+  d.dimensions.length === 0 &&
+  d.frontage.length === 0 &&
+  d.note.trim() === '' &&
+  d.north.status === 'UNKNOWN';
+
+export type EditorTool ='select' | 'draw' | 'insert' | 'calibrate' | 'pan';
 const SQFT_TO_M2 = 0.09290304;
 const SNAP_PX = 10;
 const CLOSE_PX = 14;
@@ -120,6 +146,13 @@ export class SurveyBoundaryEditor {
   private readonly reportedArea = signal<ConfirmedArea | null>(null);
   /** An area the survey reports that the customer has not confirmed yet (m² or ft²). Never used as a measurement. */
   protected readonly unconfirmedArea = signal<string | null>(null);
+  /** The same unconfirmed area in m², used only to warn about a scale discrepancy, never as a measurement. */
+  private readonly unconfirmedM2 = signal<number | null>(null);
+  private readonly injector = inject(Injector);
+  /** Advanced sections the customer (or a Resolve action) has opened. All are collapsed by default. */
+  protected readonly openSections = signal<ReadonlySet<SectionKey>>(new Set());
+  /** True while the corners are the detected outline, unedited and unconfirmed. */
+  protected readonly previewedOutline = signal(false);
   protected readonly existingLand = signal<LandGeometry | null>(null);
 
   // The work in progress.
@@ -276,6 +309,112 @@ export class SurveyBoundaryEditor {
     return list;
   });
 
+  /**
+   * The printed scale gives a very different area from the one the survey reports. Both numbers are shown and neither is
+   * adopted: the customer is asked to confirm a real distance instead.
+   */
+  protected readonly scaleDiscrepancy = computed(() => {
+    const st = this.scaleSuggestion()?.statedScale;
+    const confirmed = this.reportedM2();
+    const reported = confirmed ?? this.unconfirmedM2();
+    if (!st || reported === null || !(reported > 0)) return null;
+    const percent = (Math.abs(st.areaM2 - reported) / reported) * 100;
+    return percent > SCALE_DISCREPANCY_PERCENT
+      ? { ratio: st.ratio, statedAreaM2: st.areaM2, reportedM2: reported, percent, confirmed: confirmed !== null }
+      : null;
+  });
+
+  /** Everything the customer must act on or know before continuing. Never hidden in a collapsed section. */
+  protected readonly attention = computed<readonly Attention[]>(() => {
+    const list: Attention[] = [];
+    const d = this.draft();
+    const ready = d.closed && this.issues().length === 0;
+    if (d.points.length < 3)
+      list.push({
+        id: 'corners',
+        level: 'error',
+        text: 'Place at least three corners on the survey to outline your land.',
+        target: 'canvas',
+      });
+    else if (!d.closed)
+      list.push({ id: 'open', level: 'error', text: 'Close the boundary to continue.', target: 'canvas' });
+    this.issues().forEach((i, n) =>
+      list.push({ id: `geometry-${n}`, level: 'error', text: i.message, target: 'canvas' }),
+    );
+    const status = this.calibration().status;
+    if (ready && status === 'NONE')
+      list.push({
+        id: 'scale-none',
+        level: 'error',
+        text: 'The scale is not set, so lengths and area in metres are unavailable. Confirm one real distance and its unit, or use the suggested scale.',
+        target: 'scale',
+      });
+    if (status === 'INCONSISTENT')
+      list.push({
+        id: 'scale-inconsistent',
+        level: 'error',
+        text: 'The distances you confirmed disagree with each other. Check them before continuing.',
+        target: 'scale',
+      });
+    const gap = this.scaleDiscrepancy();
+    if (ready && gap && (status === 'NONE' || status === 'ESTIMATED'))
+      list.push({
+        id: 'scale-discrepancy',
+        level: 'warning',
+        text: `The scale printed on the survey (1:${gap.ratio}) gives about ${gap.statedAreaM2.toFixed(2)} m², but the survey reports ${gap.reportedM2.toFixed(2)} m²${gap.confirmed ? '' : ' (not yet confirmed)'}. They are ${gap.percent.toFixed(0)}% apart, so the printed scale is not relied on. Confirm a real distance instead.`,
+        target: 'scale',
+      });
+    if (status === 'ESTIMATED')
+      list.push({
+        id: 'scale-estimated',
+        level: 'warning',
+        text: 'The scale is an estimate, not a verified measurement. You will be asked to acknowledge this at review.',
+        target: 'scale',
+      });
+    if (this.areaDiffers() && !this.scaleFittedToArea())
+      list.push({
+        id: 'area-differs',
+        level: 'warning',
+        text: 'The area calculated from your boundary differs from the reported area by more than 5%. Check the corners and the scale.',
+        target: 'scale',
+      });
+    return list;
+  });
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected isOpen(key: SectionKey): boolean {
+    return this.openSections().has(key);
+  }
+
+  protected onSectionToggle(key: SectionKey, open: boolean): void {
+    if (open === this.isOpen(key)) return;
+    this.openSections.update((s) => {
+      const next = new Set(s);
+      if (open) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  }
+
+  /** Opens and focuses the advanced section that fixes an issue, or puts the customer back on the drawing. */
+  protected resolve(target: SectionKey | 'canvas'): void {
+    if (target === 'canvas') {
+      if (!this.draft().closed && this.draft().points.length < 3) this.tool.set('draw');
+      this.svg()?.nativeElement.focus();
+      return;
+    }
+    this.openSections.update((s) => new Set(s).add(target));
+    afterNextRender(
+      () => {
+        const summary = this.host.nativeElement.querySelector<HTMLElement>(`#adv-${target} > summary`);
+        summary?.focus();
+        summary?.scrollIntoView?.({ block: 'nearest' });
+      },
+      { injector: this.injector },
+    );
+  }
+
   constructor() {
     effect(() => {
       this.id();
@@ -341,6 +480,11 @@ export class SurveyBoundaryEditor {
                   ? `${pending.number} ${pending.key === 'area_m2' ? 'm²' : 'ft²'}`
                   : null,
               );
+              this.unconfirmedM2.set(
+                pending && !area
+                  ? (pending.number ?? 0) * (pending.key === 'area_m2' ? 1 : SQFT_TO_M2)
+                  : null,
+              );
               this.reportedArea.set(area);
               this.reportedM2.set(
                 area
@@ -356,9 +500,19 @@ export class SurveyBoundaryEditor {
                 if (saved.extractionId !== current.extractionId) this.staleDraft.set(true);
                 else {
                   const parsed = parseDraft(saved.content);
-                  if (parsed) this.reset(parsed, false);
-                  else this.problem.set('The saved draft could not be read, so it was not loaded.');
+                  if (!parsed) {
+                    this.problem.set('The saved draft could not be read, so it was not loaded.');
+                  } else if (isUntouched(parsed)) {
+                    // A saved draft with no corners and no decisions holds none of the customer's work, so it must
+                    // not hide a detected outline. Any corner, scale, dimension, road or note keeps the draft as saved.
+                    this.reset(parsed, false);
+                    this.previewDetectedOutline();
+                  } else {
+                    this.reset(parsed, false);
+                  }
                 }
+              } else {
+                this.previewDetectedOutline();
               }
               this.loadImage(projectId, surveyId);
               this.loading.set(false);
@@ -415,7 +569,10 @@ export class SurveyBoundaryEditor {
   }
 
   private apply(next: BoundaryDraft, dirty = true, record = true): void {
-    if (record) this.history.push(next);
+    if (record) {
+      this.history.push(next);
+      this.previewedOutline.set(false);
+    }
     this.draft.set(next);
     this.canUndo.set(this.history.canUndo);
     this.canRedo.set(this.history.canRedo);
@@ -657,7 +814,24 @@ export class SurveyBoundaryEditor {
 
   // --------------------------------------------------------------------------------------------- decisions
 
+  /**
+   * Opens the editor with the closed outline the analysis already found, so the customer reviews and corrects it instead
+   * of retracing it. It is only a preview: nothing is confirmed, no scale is set from it and no draft is saved until the
+   * customer edits it. Only a closed outline on the first page (the page size the editor starts with) is used.
+   */
+  private previewDetectedOutline(): void {
+    const drawing = this.extraction()?.extraction?.evidence.drawing;
+    if (!drawing || (drawing.page_number ?? 1) !== 1) return;
+    const outline = this.suggestions().outline;
+    if (!outline) return;
+    let next = emptyDraft(1);
+    for (const p of outline) next = addPoint(next, p, 'DETECTED');
+    this.reset(setClosed(next, true), false);
+    this.previewedOutline.set(true);
+  }
+
   protected useDetectedOutline(): void {
+    this.previewedOutline.set(false);
     const outline = this.suggestions().outline;
     if (!outline) return;
     const d = emptyDraft(this.draft().page);
@@ -814,7 +988,30 @@ export class SurveyBoundaryEditor {
     this.confirmed.set(false);
     this.replaceAcknowledged.set(false);
     this.estimateAcknowledged.set(false);
+    // The review sits below the drawing, so bring it into view and move focus to it; otherwise the click seems to do nothing.
+    afterNextRender(
+      () => {
+        const panel = this.host.nativeElement.querySelector<HTMLElement>('#boundary-review');
+        panel?.focus({ preventScroll: true });
+        panel?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      },
+      { injector: this.injector },
+    );
   }
+
+  /** What still stops "Use this boundary and continue", in plain words, so a disabled button is never unexplained. */
+  protected readonly reviewHints = computed<readonly string[]>(() => {
+    const list: string[] = [];
+    if (this.areaDiffers() && !this.areaDifferenceReviewed())
+      list.push('Tick that you have reviewed the difference between the reported and calculated area.');
+    if (this.scaleIsEstimated() && !this.estimateAcknowledged())
+      list.push('Tick that you understand the scale and side lengths are estimated.');
+    if (this.replacesConfirmed() && !this.replaceAcknowledged())
+      list.push('Tick that you understand this adds a new boundary revision.');
+    if (!this.confirmed()) list.push('Tick that you have checked this boundary against your survey.');
+    return list;
+  });
+
   protected closeReview(): void {
     this.reviewing.set(false);
   }

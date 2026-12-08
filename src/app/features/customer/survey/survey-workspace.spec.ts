@@ -393,13 +393,13 @@ describe('Survey analysis workspace', () => {
     expect(root.querySelector('.source-mark')).not.toBeNull();
   });
 
-  it('continues to the land step carrying the survey', async () => {
+  it('continues straight to the survey boundary editor, not the land method chooser', async () => {
     const fixture = render({});
     await settle(fixture);
     const link = Array.from(host(fixture).querySelectorAll('a')).find((a) =>
-      a.textContent?.includes('Continue to land boundary'),
+      a.textContent?.includes('Continue to survey boundary'),
     );
-    expect(link?.getAttribute('href')).toBe('/app/projects/project-1/land?survey=survey-1');
+    expect(link?.getAttribute('href')).toBe('/app/projects/project-1/survey/survey-1/boundary');
   });
 });
 

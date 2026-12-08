@@ -8,6 +8,7 @@ import { AUTH_API } from '../../core/auth/auth-api';
 import { AuthTokenStore } from '../../core/auth/auth-token.store';
 import { safeReturnUrl } from '../../core/auth/return-url';
 import { SessionStore } from '../../core/auth/session.store';
+import { SessionHint } from '../../core/auth/session-hint';
 import { applyServerErrors } from '../../shared/forms/form-errors';
 import { createSubmitState } from '../../shared/forms/submit-state';
 import { Button } from '../../shared/ui/button/button';
@@ -44,6 +45,7 @@ export class SignIn {
   private readonly api = inject(AUTH_API);
   private readonly session = inject(SessionStore);
   private readonly tokens = inject(AuthTokenStore);
+  private readonly hint = inject(SessionHint);
   private readonly access = inject(AccessService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -82,6 +84,7 @@ export class SignIn {
               catchError((e: unknown) => {
                 this.tokens.clear();
                 this.session.clear();
+                this.hint.forget();
                 return throwError(() => e);
               }),
             );

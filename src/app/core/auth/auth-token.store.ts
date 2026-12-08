@@ -1,8 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 
 /**
- * Ephemeral authentication credentials. Tokens deliberately live only in memory: a reload
- * requires a new sign-in, and neither credential is exposed to localStorage/sessionStorage.
+ * Ephemeral authentication credentials. Tokens deliberately live only in memory and are never
+ * written to localStorage/sessionStorage. Against the live API the refresh token is not here at all:
+ * it is an HttpOnly cookie, which is how a reload restores the session (see SessionRestore).
  */
 @Injectable({ providedIn: 'root' })
 export class AuthTokenStore {

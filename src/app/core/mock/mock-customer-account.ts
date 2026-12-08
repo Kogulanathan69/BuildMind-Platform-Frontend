@@ -1,5 +1,6 @@
 import { SAMPLE } from '../../shared/plan/plan-sample';
 import { currentMockRevisions } from './mock-customer-planning';
+import { surveyIntelligenceReply } from './mock-survey';
 import {
   MockHandler,
   MockReply,
@@ -286,9 +287,16 @@ const handler: MockHandler = ({ path, method, body }) => {
       return problem(402, 'ENTITLEMENT_REQUIRED');
     return ok(new Blob(['%PDF-1.4 demo report'], { type: 'application/pdf' }));
   }
-  if (rest === 'surveys' && method === 'GET') return ok({ items: surveys });
+  if (rest === 'surveys' && method === 'GET') {
+    const listed = surveys.map((s) => ({ ...s }));
+    // Processing finishes between one look and the next, as it does on a server.
+    for (const s of surveys) if (s.status === 'Uploaded') s.status = 'Completed';
+    return ok({ items: listed });
+  }
   if (rest === 'surveys' && method === 'POST') return upload(body);
-  return null;
+  return surveyIntelligenceReply(rest, method, body, (id) =>
+    surveys.some((s) => s.surveyId === id),
+  );
 };
 
 registerMockHandlers(handler);

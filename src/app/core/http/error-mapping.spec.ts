@@ -54,4 +54,29 @@ describe('toAppError', () => {
     expect(e.kind).toBe('validation');
     expect(e.fieldErrors).toEqual({});
   });
+
+  it('keeps the specific reason behind a generic generation problem code', () => {
+    const e = toAppError(
+      http(422, {
+        code: 'GENERATION_UNSUCCESSFUL',
+        reasonCode: 'INSUFFICIENT_DIVERSITY',
+        title: 'Unprocessable Entity',
+      }),
+    );
+    expect(e.code).toBe('GENERATION_UNSUCCESSFUL');
+    expect(e.reasonCode).toBe('INSUFFICIENT_DIVERSITY');
+  });
+
+  it('carries the planner reasons and the proposed command of a refused AI edit', () => {
+    const e = toAppError(
+      http(422, {
+        code: 'OPENING_NO_LONGER_FITS_WALL',
+        reasons: [{ code: 'OPENING_NO_LONGER_FITS_WALL', message: 'A window no longer fits.' }],
+        proposedCommand: { commandType: 'resizeRoom', payload: { roomId: 'r1' } },
+      }),
+    );
+    expect(e.code).toBe('OPENING_NO_LONGER_FITS_WALL');
+    expect(e.reasons?.[0]?.message).toBe('A window no longer fits.');
+    expect(e.proposedCommand?.commandType).toBe('resizeRoom');
+  });
 });

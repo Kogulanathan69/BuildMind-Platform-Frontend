@@ -16,6 +16,7 @@ import { environment } from '../environments/environment';
 import { BUILD_ENV } from './core/config/build-env.token';
 import { AUTH_API } from './core/auth/auth-api';
 import { LiveAuthApi } from './core/auth/live-auth-api';
+import { SessionRestore } from './core/auth/session-restore.service';
 import { RuntimeConfigService } from './core/config/runtime-config.service';
 import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import { buildApiInterceptors } from './core/http';
@@ -36,6 +37,12 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
     provideHttpClient(withFetch(), withInterceptors(buildApiInterceptors(environment.useMocks))),
-    provideAppInitializer(() => inject(RuntimeConfigService).load()),
+    // One initializer, in order: the session can only be restored once the API address is known, and
+    // the first navigation (with its guards) waits for both.
+    provideAppInitializer(() => {
+      const config = inject(RuntimeConfigService);
+      const session = inject(SessionRestore);
+      return config.load().then(() => session.restore());
+    }),
   ],
 };

@@ -14,6 +14,22 @@ export const problemDetailsSchema = z.looseObject({
   traceId: z.optional(z.string()),
   /** Stable machine code from the backend (`code` extension), e.g. PERMISSION_DENIED. */
   code: z.optional(z.string()),
+  /** The specific domain reason behind a generic `code` (e.g. GENERATION_UNSUCCESSFUL -> INSUFFICIENT_DIVERSITY). */
+  reasonCode: z.optional(z.string()),
+  /** Plain-language reasons the backend gives for a refusal (e.g. the planner's or the instruction parser's). */
+  reasons: z.optional(
+    z.array(z.looseObject({ code: z.string(), message: z.optional(z.string()) })),
+  ),
+  /** A plain-language explanation of a refusal, written from the plan's real data (never contains secrets). */
+  explanation: z.optional(z.string()),
+  /** The single command a proposal was turned into, when the refusal came after parsing (numbers are server-computed). */
+  proposedCommand: z.optional(
+    z.looseObject({
+      commandType: z.string(),
+      targetId: z.nullish(z.string()),
+      payload: z.optional(z.record(z.string(), z.unknown())),
+    }),
+  ),
   errors: z.optional(z.record(z.string(), z.array(z.string()))),
 });
 

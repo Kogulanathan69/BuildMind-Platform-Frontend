@@ -10,6 +10,20 @@ import {
 
 export type RuntimeConfigStatus = 'pending' | 'loaded' | 'missing' | 'invalid';
 
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * In local development, calls the API on the same hostname as the page. `localhost` and `127.0.0.1`
+ * are different sites to a browser, which would keep the session cookie from being sent.
+ */
+export function alignLoopbackHost(apiBaseUrl: string, pageHost: string): string {
+  if (!LOOPBACK.has(pageHost)) return apiBaseUrl;
+  return apiBaseUrl.replace(
+    /^(https?:\/\/)(localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/,
+    (_all, scheme: string) => `${scheme}${pageHost}`,
+  );
+}
+
 /**
  * Loads public/config.json once at startup (see provideAppInitializer in app.config.ts).
  * Uses HttpBackend so the request bypasses the API interceptors.
@@ -81,7 +95,14 @@ export class RuntimeConfigService {
         );
         return;
       }
-      this._config.set(parsed.data);
+      const pageHost = typeof location === 'undefined' ? '' : location.hostname;
+      this._config.set({
+        ...parsed.data,
+        api: {
+          ...parsed.data.api,
+          mainBaseUrl: alignLoopbackHost(parsed.data.api.mainBaseUrl, pageHost),
+        },
+      });
       this._status.set('loaded');
       this._problems.set([]);
     } catch {

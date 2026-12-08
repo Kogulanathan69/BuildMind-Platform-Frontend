@@ -36,7 +36,7 @@ async function render(api: Partial<AccountSecurityApi>) {
 }
 
 describe('Change password', () => {
-  it('validates required fields, the 8 to 64 character policy and the match before calling the API', async () => {
+  it('validates required fields, the 8 to 15 character policy and the match before calling the API', async () => {
     const api = { changePassword: vi.fn(() => of(undefined)) };
     const { el, fill, submit } = await render(api);
     await submit();

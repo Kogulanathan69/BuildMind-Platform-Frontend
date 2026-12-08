@@ -20,6 +20,8 @@ interface Page extends Obj {
 
 /** The demo staff API must follow the develop rules: own tasks only, modules, writes are proposals. */
 describe('mock staff API (demo data)', () => {
+  beforeEach(() => localStorage.clear());
+
   beforeEach(() => resetMockState());
   beforeEach(() =>
     TestBed.configureTestingModule({

@@ -143,6 +143,65 @@ export function floorSvg(floor: PlanFloor, title: string): string {
   return out.join('\n');
 }
 
+/** The ground floor on its parcel: boundary lengths, and the road only where the frontage is confirmed. */
+export function sitePlanSvg(
+  ground: PlanFloor,
+  land: readonly Point[],
+  roles: readonly string[] | null = null,
+): string {
+  const xs = land.map((p) => p.x);
+  const ys = land.map((p) => p.y);
+  const [minX, maxX, minY, maxY] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const m = 8;
+  const width = maxX - minX + 2 * m;
+  const height = maxY - minY + 2 * m;
+  const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const cy = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const labels: string[] = [];
+  const label = (x: number, y: number, text: string, size: number, extra = '') =>
+    labels.push(
+      `<text x="${x}" y="${-y}" font-size="${size}" dominant-baseline="middle"${extra}>${esc(text)}</text>`,
+    );
+  land.forEach((p, i) => {
+    const q = land[(i + 1) % land.length]!;
+    const length = Math.hypot(q.x - p.x, q.y - p.y);
+    if (length < 0.01) return;
+    const mx = (p.x + q.x) / 2;
+    const my = (p.y + q.y) / 2;
+    const away = Math.hypot(mx - cx, my - cy) || 1;
+    const nx = (mx - cx) / away;
+    const x = mx + nx * 0.9;
+    const y = my + ((my - cy) / away) * 0.9;
+    // Side edges read outwards from the line, so a long label never runs across the parcel.
+    const anchor = ` text-anchor="${nx > 0.6 ? 'start' : nx < -0.6 ? 'end' : 'middle'}"`;
+    label(x, y, `${formatMetres(length)} m`, 0.5, anchor);
+    if (roles?.[i] === 'FRONT') label(x, y - 0.75, 'ROAD (confirmed frontage)', 0.55, anchor);
+  });
+  label(cx, minY - m + 0.8, `Site plan · metres · ${CONCEPT_STATUS}`, 0.45);
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - m} ${-(maxY + m)} ${width} ${height}" width="${width * 25}" height="${height * 25}">`,
+    '<title>Site plan</title>',
+    `<rect x="${minX - m}" y="${-(maxY + m)}" width="100%" height="100%" fill="ivory"/>`,
+    '<g transform="scale(1,-1)">',
+    `<polygon points="${land.map((p) => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="black" stroke-width="0.08" stroke-dasharray="0.6 0.25"/>`,
+    ...ground.rooms.map(
+      (r) =>
+        `<polygon points="${r.polygon.map((p) => `${p.x},${p.y}`).join(' ')}" fill="gainsboro"/>`,
+    ),
+    ...wallPieces(ground)
+      .filter((w) => w.exterior)
+      .map((w) => `<polygon points="${w.points}" fill="black"/>`),
+    '</g><g font-family="Helvetica, Arial, sans-serif" fill="black" text-anchor="middle">',
+    ...labels,
+    '</g></svg>',
+  ].join('\n');
+}
+
 // ------------------------------------------------------------------ DXF (AutoCAD R12, ASCII)
 export const DXF_LAYERS = {
   wallExterior: 'A-WALL-EXTR',

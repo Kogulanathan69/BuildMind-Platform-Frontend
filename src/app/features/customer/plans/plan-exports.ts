@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { catchError, firstValueFrom, of } from 'rxjs';
 import { CustomerApi, ProjectPlan } from '../customer-api';
-import { edgeRolesForRing } from './export-edge-roles';
-import { drawingSheets, floorSvg, levelName, plansDxf } from '../../../shared/plan/drawing-export';
+import { floorSvg, levelName, plansDxf } from '../../../shared/plan/drawing-export';
+import { parcelOf, planSheetsPdf } from './saved-drawings';
 
 /** Hands a generated file to the browser as a download (no server round trip, no storage). */
 export function downloadFile(name: string, type: string, data: BlobPart): void {
@@ -46,25 +45,7 @@ export class PlanExports {
     this.busy.set(true);
     this.message.set('');
     try {
-      // The parcel is drawn only when it is the land revision this plan was generated for.
-      const land = await firstValueFrom(this.api.getLand(p.projectId)).catch(() => null);
-      const parcel = land && land.landRevisionId === p.landRevisionId ? land.exterior : null;
-      const edges =
-        parcel && typeof this.api.getLandEdges === 'function'
-          ? await firstValueFrom(
-              this.api.getLandEdges(p.projectId).pipe(catchError(() => of(null))),
-            )
-          : null;
-      const bytes = drawingSheets({
-        projectName: this.projectName(),
-        projectRef: `${p.projectId.slice(0, 8).toUpperCase()} / plan v${p.versionNumber}`,
-        revision: `P${p.versionNumber}`,
-        date: new Date().toISOString().slice(0, 10),
-        floors: p.geometry.floors,
-        land: parcel,
-        edgeRoles: parcel ? edgeRolesForRing(parcel, edges) : null,
-        regulatoryStatus: `NOT ESTABLISHED (evidence status ${p.validation.regulatoryEvidenceStatus}; no reviewed jurisdiction rules)`,
-      });
+      const bytes = planSheetsPdf(p, this.projectName(), await parcelOf(this.api, p));
       downloadFile(`${this.baseName()}-drawings.pdf`, 'application/pdf', bytes as BlobPart);
       this.message.set('Drawing sheets downloaded.');
     } finally {

@@ -726,7 +726,10 @@ export function furnitureMarks(item: FurnitureItem, room: PlanRoom): Mark[] {
           chairs.push({ kind: 'rect', r: { x0: x1 + 0.05, y0: cy, x1: x1 + s * 0.7, y1: cy + s } });
         }
       }
-      return [outline, ...chairs];
+      const inside = (m: Mark): boolean =>
+        m.kind !== 'rect' ||
+        (m.r.x0 >= b.minX && m.r.y0 >= b.minY && m.r.x1 <= b.maxX && m.r.y1 <= b.maxY);
+      return [outline, ...chairs.filter(inside)];
     }
     case 'kitchenCounter': {
       const sink: Point = { x: x0 + w * 0.3, y: y0 + h / 2 };

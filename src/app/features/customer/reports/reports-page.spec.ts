@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AppError } from '../../../core/api/app-error';
+import { samplePlan } from '../../../shared/plan/plan-sample';
 import { CustomerApi, ProjectReport } from '../customer-api';
 import { V3Api } from '../plans/v3/v3-api';
 import { ReportsPage, isEntitlementRequired } from './reports-page';
@@ -48,6 +49,8 @@ describe('ReportsPage', () => {
   }
   async function settle() {
     fixture.detectChanges();
+    // The saved plan, its parcel and the drawings load one after another.
+    for (let i = 0; i < 5; i++) await new Promise((done) => setTimeout(done));
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -107,6 +110,57 @@ describe('ReportsPage', () => {
     expect(download).toHaveBeenCalledWith('a3');
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
+  });
+
+  const savedPlan = {
+    listProjectPlans: () => of({ plans: [{ planId: 'pl1', headRevisionId: 'rev2' }] }),
+    getPlan: () => of(samplePlan()),
+    getLand: () => of(null),
+  };
+  const button = (label: string) =>
+    [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!;
+
+  it('draws the saved revision and exports it when there is no server package', async () => {
+    await render(savedPlan);
+    await settle();
+    const revision = samplePlan().versionNumber;
+    expect(text()).toContain(`saved revision ${revision}`);
+    expect(root().querySelectorAll('figure img')).toHaveLength(4);
+    expect(button('PDF (A1)').disabled).toBe(true);
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    for (const label of ['PDF (A3)', 'CAD (DXF)', 'Vector (SVG)']) {
+      button(label).click();
+      await settle();
+      await settle();
+    }
+    expect(names.map((n) => n.split('.').pop())).toEqual(['pdf', 'dxf', 'zip']);
+    click.mockRestore();
+  });
+
+  it('never offers a package of an older revision as the current drawings', async () => {
+    const download = vi.fn(() => of(new Blob(['x'])));
+    await render(savedPlan, {
+      drawingPackages: () =>
+        of([
+          {
+            projectId: 'p1',
+            planId: 'pl1',
+            revision: samplePlan().versionNumber - 1,
+            geometryHash: 'h1',
+            state: 'SUCCEEDED',
+            artifacts: [],
+          },
+        ]),
+      download,
+    });
+    await settle();
+    expect(text()).toContain(`saved revision ${samplePlan().versionNumber}`);
+    expect(button('CAD (DXF)').disabled).toBe(false);
   });
 
   it('lists reports and only lets a ready one be downloaded', async () => {

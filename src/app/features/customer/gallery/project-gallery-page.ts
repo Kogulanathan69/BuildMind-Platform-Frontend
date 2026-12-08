@@ -18,11 +18,33 @@ import { Button } from '../../../shared/ui/button/button';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { ErrorState } from '../../../shared/ui/states/error-state';
-import { CustomerApi, LandGeometry, ProjectReport, ProjectSummary } from '../customer-api';
+import { ArtifactJob, ArtifactKind } from '../plans/v3/v3-api';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { plansDxf } from '../../../shared/plan/drawing-export';
+import {
+  Parcel,
+  parcelOf,
+  planSheetsPdf,
+  savedDrawingSheets,
+  savedPlanOf,
+  sheetFileName,
+} from '../plans/saved-drawings';
+import { PlanFloor } from '../../../shared/plan/plan-geometry';
+import { Building3d } from '../plans/building-3d';
+import { downloadFile } from '../plans/plan-exports';
+import {
+  CustomerApi,
+  LandGeometry,
+  ProjectPlan,
+  ProjectReport,
+  ProjectSummary,
+} from '../customer-api';
 import { StudioHeroHeader } from '../studio/studio-hero-header';
 import { V3Api } from '../plans/v3/v3-api';
 import { revisionSheets, sanitizedDrawing } from '../plans/v3/drawing-preview';
 import { primarySheetIndex } from '../plans/v3/svg-sheet';
+
+export { savedDrawingSheets };
 
 interface GalleryAsset {
   readonly id: string;
@@ -32,6 +54,21 @@ interface GalleryAsset {
   readonly badge: string;
   readonly caption: string;
   readonly illustrative: boolean;
+  /** Storeys the illustration shows; null when it is storey-neutral (e.g. an interior mood). */
+  readonly storeys?: number | null;
+  /** Server artifacts that can be downloaded for this sheet's package (project drawings only). */
+  readonly fileName?: string;
+}
+
+/** A reference is shown only when it matches the customer's real number of floors (or shows no exterior storeys). */
+export function referencesFor(
+  floorCount: number | null,
+  all: readonly GalleryAsset[],
+): readonly GalleryAsset[] {
+  if (floorCount === null) return [];
+  return all.filter(
+    (a) => a.storeys === null || a.storeys === undefined || a.storeys === floorCount,
+  );
 }
 
 const REFERENCE_ASSETS: readonly GalleryAsset[] = [
@@ -40,34 +77,46 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
     title: 'Tropical Modern Exterior (Reference)',
     category: 'Reference',
     imageUrl: 'assets/cinematic/residence-exterior-desktop.png',
-    badge: 'Illustrative',
+    badge: 'Illustrative · two-storey',
     caption:
-      'Illustrative Sri Lankan residential design direction — not generated from your specific floor plan.',
+      'Illustrative two-storey design direction — not generated from your specific floor plan.',
     illustrative: true,
+    storeys: 2,
   },
   {
     id: 'ref-approach',
     title: 'Architectural Approach (Reference)',
     category: 'Reference',
     imageUrl: 'assets/cinematic/residence-approach.png',
-    badge: 'Illustrative',
-    caption: 'Illustrative tropical dusk lighting and material mood study.',
+    badge: 'Illustrative · two-storey',
+    caption: 'Illustrative two-storey lighting and material mood study.',
     illustrative: true,
+    storeys: 2,
   },
   {
     id: 'ref-interior',
     title: 'Living & Courtyard Flow (Reference)',
     category: 'Reference',
     imageUrl: 'assets/cinematic/residence-interior-reveal.png',
-    badge: 'Illustrative',
-    caption: 'Illustrative interior daylight and cross-ventilation study.',
+    badge: 'Illustrative · interior',
+    caption: 'Illustrative interior daylight study. It shows no building storeys.',
     illustrative: true,
+    storeys: null,
   },
 ];
 
 @Component({
   selector: 'bm-project-gallery-page',
-  imports: [MeasurePipe, RouterLink, Button, Icon, Skeleton, ErrorState, StudioHeroHeader],
+  imports: [
+    Building3d,
+    MeasurePipe,
+    RouterLink,
+    Button,
+    Icon,
+    Skeleton,
+    ErrorState,
+    StudioHeroHeader,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <bm-studio-hero-header
@@ -103,6 +152,114 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
         }
       </div>
 
+      <div
+        class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border/80 bg-surface px-4 py-2.5 text-xs"
+        data-testid="gallery-revision"
+      >
+        @if (planInfo(); as p) {
+          <span class="text-muted"
+            >Current saved plan:
+            <strong class="text-text"
+              >revision {{ p.revision }} · {{ p.floors }}
+              {{ p.floors === 1 ? 'storey' : 'storeys' }}</strong
+            ></span
+          >
+        } @else {
+          <span class="text-muted"
+            >No saved plan yet, so no floor-matched references are shown.</span
+          >
+        }
+        <span
+          class="rounded-pill border px-2.5 py-0.5 font-semibold"
+          [class.border-accent]="drawingStatus() === 'ready'"
+          [class.text-accent]="drawingStatus() === 'ready'"
+          [class.border-warning]="drawingStatus() === 'outdated' || drawingStatus() === 'failed'"
+          [class.text-warning]="drawingStatus() === 'outdated' || drawingStatus() === 'failed'"
+          data-testid="gallery-drawing-status"
+        >
+          @switch (drawingStatus()) {
+            @case ('ready') {
+              Drawings ready · revision {{ local() ? planInfo()?.revision : job()?.revision }}
+            }
+            @case ('outdated') {
+              Drawings outdated · built from revision {{ job()?.revision }}
+            }
+            @case ('generating') {
+              Generating drawings…
+            }
+            @case ('failed') {
+              Drawing generation failed
+            }
+            @default {
+              Drawings not generated
+            }
+          }
+        </span>
+        @if (planInfo() && drawingStatus() !== 'ready' && drawingStatus() !== 'generating') {
+          <button
+            bmButton
+            size="sm"
+            type="button"
+            data-testid="gallery-generate"
+            (click)="generate()"
+          >
+            {{
+              drawingStatus() === 'none' ? 'Generate drawings' : 'Regenerate for current revision'
+            }}
+          </button>
+        }
+        @if (local()) {
+          <button
+            type="button"
+            class="rounded-pill border border-border px-2.5 py-0.5 text-text hover:border-accent"
+            (click)="downloadPdf()"
+          >
+            Download PDF drawing set
+          </button>
+          <button
+            type="button"
+            class="rounded-pill border border-border px-2.5 py-0.5 text-text hover:border-accent"
+            (click)="downloadDxf()"
+          >
+            Download DXF
+          </button>
+          @if (activeAsset(); as item) {
+            @if (item.fileName) {
+              <a
+                class="rounded-pill border border-border px-2.5 py-0.5 text-text hover:border-accent"
+                [href]="safe(item.imageUrl)"
+                [download]="item.fileName"
+              >
+                Download this sheet (SVG)
+              </a>
+            }
+          }
+        }
+        @for (k of kinds; track k.kind) {
+          @if (hasKind(k.kind)) {
+            <button
+              type="button"
+              class="rounded-pill border border-border px-2.5 py-0.5 text-text hover:border-accent"
+              (click)="download(k.kind)"
+            >
+              Download {{ k.label }}
+            </button>
+          }
+        }
+      </div>
+
+      @if (floors().length) {
+        <details
+          class="mt-3 rounded-xl border border-border/80 bg-surface px-4 py-2.5"
+          data-testid="gallery-3d"
+        >
+          <summary class="cursor-pointer text-sm font-semibold text-text">
+            Interactive 3D concept of the saved plan
+          </summary>
+          <bm-building-3d class="mt-3 block" [floors]="floors()" />
+        </details>
+      }
+
       @if (drawingMessage(); as message) {
         <p class="mt-3 text-sm text-muted" role="status">{{ message }}</p>
       }
@@ -121,15 +278,64 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
         @if (activeAsset(); as item) {
           <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]">
             <figure class="relative overflow-hidden rounded-xl border border-border/80 bg-surface">
-              <img
-                [src]="item.imageUrl"
-                [alt]="item.title"
-                width="1200"
-                height="720"
-                class="h-72 w-full sm:h-96"
-                [class.object-cover]="item.illustrative"
-                [class.object-contain]="!item.illustrative"
-              />
+              <div
+                class="overflow-auto"
+                [class.fixed]="full()"
+                [class.inset-x-0]="full()"
+                [class.bottom-0]="full()"
+                [class.top-18]="full()"
+                [class.z-50]="full()"
+                [class.bg-bg-deep]="full()"
+              >
+                <img
+                  [src]="item.imageUrl"
+                  [alt]="item.title"
+                  width="1200"
+                  height="720"
+                  class="w-full origin-top-left"
+                  [class.h-72]="!full()"
+                  [class.sm:h-96]="!full()"
+                  [class.h-full]="full()"
+                  [class.object-cover]="item.illustrative"
+                  [class.object-contain]="!item.illustrative"
+                  [style.transform]="'scale(' + zoom() + ')'"
+                  [style.margin-bottom]="zoom() > 1 ? (zoom() - 1) * 100 + '%' : null"
+                />
+                @if (full()) {
+                  <button
+                    type="button"
+                    class="fixed top-20 right-3 rounded-pill border border-border bg-surface px-3 py-1 text-xs text-text"
+                    (click)="full.set(false)"
+                  >
+                    Close
+                  </button>
+                }
+              </div>
+              <div class="absolute top-3 right-3 flex gap-1.5">
+                <button
+                  type="button"
+                  class="size-8 rounded-pill border border-border bg-bg-deep/85 text-text"
+                  aria-label="Zoom in"
+                  (click)="zoomBy(1.25)"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  class="size-8 rounded-pill border border-border bg-bg-deep/85 text-text"
+                  aria-label="Zoom out"
+                  (click)="zoomBy(0.8)"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  class="rounded-pill border border-border bg-bg-deep/85 px-3 text-xs text-text"
+                  (click)="full.set(true)"
+                >
+                  Fullscreen
+                </button>
+              </div>
               <span
                 class="absolute top-3 left-3 rounded-pill border border-border bg-bg-deep/85 px-3 py-1 text-[0.7rem] font-semibold text-accent backdrop-blur"
               >
@@ -225,8 +431,46 @@ export class ProjectGalleryPage {
   private readonly route = inject(ActivatedRoute);
   private readonly v3 = inject(V3Api);
   private drawingLoad = 0;
+  private readonly sanitizer = inject(DomSanitizer);
+  protected readonly kinds: readonly { kind: ArtifactKind; label: string }[] = [
+    { kind: 'SVG', label: 'SVG' },
+    { kind: 'PDF_A3', label: 'PDF A3' },
+    { kind: 'PDF_A1', label: 'PDF A1' },
+    { kind: 'DXF', label: 'DXF' },
+  ];
   protected readonly drawings = signal<readonly GalleryAsset[]>([]);
   protected readonly drawingMessage = signal('');
+  /** The customer's current saved plan: its floor count and revision decide which references and drawings apply. */
+  protected readonly planInfo = signal<{
+    planId: string;
+    revision: number;
+    floors: number;
+  } | null>(null);
+  protected readonly job = signal<ArtifactJob | null>(null);
+  /** True when the sheets shown were drawn here from the saved revision (no server package for it). */
+  protected readonly local = signal(false);
+  protected readonly floors = signal<readonly PlanFloor[]>([]);
+  protected readonly generating = signal(false);
+  private savedPlan: ProjectPlan | null = null;
+  private parcel: Parcel | null = null;
+  protected readonly zoom = signal(1);
+  protected readonly full = signal(false);
+  protected readonly drawingsOutdated = computed(() => {
+    const plan = this.planInfo();
+    const job = this.job();
+    return !!plan && !!job && job.revision < plan.revision;
+  });
+  protected readonly drawingStatus = computed<
+    'none' | 'generating' | 'ready' | 'outdated' | 'failed'
+  >(() => {
+    if (this.generating()) return 'generating';
+    if (this.local()) return 'ready';
+    const job = this.job();
+    if (!job) return 'none';
+    if (['QUEUED', 'RUNNING', 'RETRY_WAIT'].includes(job.state)) return 'generating';
+    if (job.state !== 'SUCCEEDED') return 'failed';
+    return this.drawingsOutdated() ? 'outdated' : 'ready';
+  });
 
   protected readonly loading = signal(true);
   protected readonly error = signal<AppError | null>(null);
@@ -236,9 +480,12 @@ export class ProjectGalleryPage {
   protected readonly selectedCategory = signal<GalleryAsset['category'] | 'All'>('All');
   protected readonly activeIndex = signal(0);
 
+  protected readonly references = computed(() =>
+    referencesFor(this.planInfo()?.floors ?? null, REFERENCE_ASSETS),
+  );
   protected readonly assets = computed<readonly GalleryAsset[]>(() => [
     ...this.drawings(),
-    ...REFERENCE_ASSETS,
+    ...this.references(),
   ]);
   protected readonly categories = computed(() => [
     {
@@ -275,6 +522,73 @@ export class ProjectGalleryPage {
   protected selectCategory(cat: GalleryAsset['category'] | 'All'): void {
     this.selectedCategory.set(cat);
     this.activeIndex.set(0);
+    this.zoom.set(1);
+  }
+
+  protected zoomBy(factor: number): void {
+    this.zoom.set(Math.min(5, Math.max(1, +(this.zoom() * factor).toFixed(2))));
+  }
+
+  protected async download(kind: ArtifactKind): Promise<void> {
+    const file = this.job()?.artifacts.find((a) => a.kind === kind);
+    if (!file) return;
+    try {
+      const blob = await firstValueFrom(this.v3.download(file.id));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.fileName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      this.drawingMessage.set('That file could not be downloaded. Please try again.');
+    }
+  }
+
+  /** Our own blob URL of a sheet we drew, for the download link. */
+  protected safe(url: string): SafeUrl {
+    return this.sanitizer.bypassSecurityTrustUrl(url);
+  }
+
+  protected hasKind(kind: ArtifactKind): boolean {
+    return !!this.job()?.artifacts.some((a) => a.kind === kind);
+  }
+
+  /** Builds a drawing package for the current saved revision (server-side; never reuses an older revision). */
+  protected async generate(): Promise<void> {
+    const plan = this.planInfo();
+    if (!plan || this.generating()) return;
+    this.generating.set(true);
+    this.drawingMessage.set('Generating drawings for revision ' + plan.revision + '…');
+    try {
+      const key = `gallery-rev${plan.revision}-${crypto.randomUUID().slice(0, 8)}`;
+      let job = await firstValueFrom(
+        this.v3.createArtifacts(
+          this.id(),
+          plan.planId,
+          plan.revision,
+          ['SVG', 'PDF_A3', 'DXF'],
+          key,
+        ),
+      );
+      for (let i = 0; i < 60 && ['QUEUED', 'RUNNING', 'RETRY_WAIT'].includes(job.state); i++) {
+        this.job.set(job);
+        await new Promise((r) => setTimeout(r, 2000));
+        job = await firstValueFrom(this.v3.job(job.id));
+      }
+      this.job.set(job);
+      if (job.state !== 'SUCCEEDED') {
+        this.drawingMessage.set(
+          `Drawing generation did not finish (${job.failureCode ?? job.state}). Nothing older is shown as current.`,
+        );
+        return;
+      }
+      await this.loadDrawings(this.id(), job);
+    } catch {
+      this.drawingMessage.set('Drawings could not be generated. Please try again.');
+    } finally {
+      this.generating.set(false);
+    }
   }
 
   protected step(delta: number): void {
@@ -300,7 +614,7 @@ export class ProjectGalleryPage {
           this.land.set(res.land);
           this.reports.set(res.reports);
           this.loading.set(false);
-          void this.loadDrawings(projectId);
+          void this.loadPlan(projectId).then(() => this.loadDrawings(projectId));
         },
         error: (err: AppError) => {
           this.error.set(err);
@@ -309,12 +623,73 @@ export class ProjectGalleryPage {
       });
   }
 
+  /** The saved plan whose floors and revision this gallery describes. */
+  private async loadPlan(projectId: string): Promise<void> {
+    this.planInfo.set(null);
+    this.floors.set([]);
+    this.savedPlan = null;
+    this.parcel = null;
+    try {
+      const wanted = this.route.snapshot.queryParamMap.get('plan');
+      const plan = await savedPlanOf(this.api, projectId, wanted);
+      if (!plan || this.id() !== projectId) return;
+      const parcel = await parcelOf(this.api, plan);
+      if (this.id() !== projectId) return;
+      this.savedPlan = plan;
+      this.parcel = parcel;
+      this.floors.set(plan.geometry.floors);
+      this.planInfo.set({
+        planId: plan.planId,
+        revision: plan.versionNumber,
+        floors: plan.geometry.floors.length,
+      });
+    } catch {
+      // Without a readable plan no reference is shown as matching: the gallery says so honestly.
+    }
+  }
+
+  private showSaved(revision: number): void {
+    this.job.set(null);
+    this.local.set(true);
+    this.drawings.set(
+      savedDrawingSheets(this.floors(), this.parcel).map((sheet, i) => ({
+        id: `saved-${i}`,
+        title: sheet.title,
+        category: 'Drawings' as const,
+        imageUrl: URL.createObjectURL(new Blob([sheet.svg], { type: 'image/svg+xml' })),
+        badge: `Revision ${revision}`,
+        caption: `Preliminary concept drawn from saved revision ${revision}. Not for construction.`,
+        illustrative: false,
+        fileName: sheetFileName(revision, sheet.title),
+      })),
+    );
+    this.selectCategory('Drawings');
+    this.drawingMessage.set('');
+  }
+
+  protected downloadDxf(): void {
+    const plan = this.planInfo();
+    if (plan)
+      downloadFile(`plan-rev${plan.revision}.dxf`, 'application/dxf', plansDxf(this.floors()));
+  }
+
+  protected downloadPdf(): void {
+    const plan = this.savedPlan;
+    if (!plan) return;
+    const bytes = planSheetsPdf(plan, this.project()?.name ?? 'Project', this.parcel);
+    downloadFile(
+      `plan-rev${plan.versionNumber}-drawings.pdf`,
+      'application/pdf',
+      bytes as BlobPart,
+    );
+  }
+
   private releaseDrawings(): void {
     for (const asset of this.drawings()) URL.revokeObjectURL(asset.imageUrl);
     this.drawings.set([]);
   }
 
-  private async loadDrawings(projectId: string): Promise<void> {
+  private async loadDrawings(projectId: string, given?: ArtifactJob): Promise<void> {
     const request = ++this.drawingLoad;
     this.releaseDrawings();
     this.drawingMessage.set('');
@@ -332,9 +707,21 @@ export class ProjectGalleryPage {
       ) {
         throw new Error('Incomplete drawing link.');
       }
-      const job = jobId
-        ? await firstValueFrom(this.v3.job(jobId))
-        : (await firstValueFrom(this.v3.drawingPackages(projectId)))[0];
+      const plan = this.planInfo();
+      const job =
+        given ??
+        (jobId
+          ? await firstValueFrom(this.v3.job(jobId))
+          : (await firstValueFrom(this.v3.drawingPackages(projectId)))
+              .filter((j) => !plan || j.planId === plan.planId)
+              .sort((a, b) => b.revision - a.revision)[0]);
+      this.job.set(job ?? null);
+      this.local.set(false);
+      const current = job && job.state === 'SUCCEEDED' && (!plan || job.revision === plan.revision);
+      if (!explicit && !current && plan && this.floors().length) {
+        this.showSaved(plan.revision);
+        return;
+      }
       if (request !== this.drawingLoad || projectId !== this.id()) return;
       if (!job) {
         this.drawingMessage.set('');
@@ -356,7 +743,10 @@ export class ProjectGalleryPage {
           title: preview.title,
           category: 'Drawings',
           imageUrl: URL.createObjectURL(preview.blob),
-          badge: `Revision ${job.revision}`,
+          badge:
+            job.revision < (this.planInfo()?.revision ?? job.revision)
+              ? `Outdated · revision ${job.revision}`
+              : `Revision ${job.revision}`,
           caption:
             file.drawingsVersion === 'demo'
               ? 'Demo drawing for layout testing.'

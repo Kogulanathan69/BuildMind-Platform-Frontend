@@ -5,6 +5,7 @@ import {
   doorSymbols,
   furnishRoom,
   furnitureLayout,
+  furnitureMarks,
   roomLabels,
   scaleBarLength,
   servedRoom,
@@ -204,5 +205,17 @@ describe('labels of non-rectangular rooms', () => {
 
     // Centre of the largest rectangle that fits inside the L: the bottom strip.
     expect(label!.at).toEqual({ x: 3, y: 0.6 });
+  });
+});
+
+describe('dining chairs', () => {
+  it('are never drawn through the walls of the room', () => {
+    const room = rect('d', 'diningRoom', 0, 0, 2.4, 3);
+    // the table stands against the bottom wall, so only the chairs on the open side fit
+    const table = { kind: 'diningTable', rect: { x0: 0.4, y0: 0.06, x1: 2, y1: 0.96 } };
+    const marks = furnitureMarks(table as Parameters<typeof furnitureMarks>[0], room);
+    const chairs = marks.slice(1).flatMap((m) => (m.kind === 'rect' ? [m.r] : []));
+    expect(chairs.length).toBeGreaterThan(0);
+    expect(chairs.every((c) => c.x0 >= 0 && c.y0 >= 0 && c.x1 <= 2.4 && c.y1 <= 3)).toBe(true);
   });
 });

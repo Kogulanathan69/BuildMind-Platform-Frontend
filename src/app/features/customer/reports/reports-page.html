@@ -125,7 +125,12 @@
 
           @if (previews().length > 0) {
             <p class="mt-3 text-xs text-muted">
-              Generated drawing sheets · Revision {{ previewRevision() }}
+              @if (saved()) {
+                Drawn from saved revision {{ previewRevision() }} · preliminary concept, not for
+                construction
+              } @else {
+                Generated drawing sheets · Revision {{ previewRevision() }}
+              }
             </p>
             <div class="mt-2 grid gap-3 sm:grid-cols-2">
               @for (sheet of previews(); track sheet.id) {
@@ -241,8 +246,8 @@
           </p>
           @if (reports().length === 0) {
             <p class="mt-4 rounded-lg border border-border/70 bg-bg-deep/60 p-4 text-xs text-muted">
-              No downloadable report files exist yet. Generate a plan and request a report to export
-              PDF, DXF and SVG artifacts.
+              No planning report has been requested yet. Drawing files (PDF, DXF and SVG) are under
+              Individual format exports once a plan is saved.
             </p>
           } @else {
             <ul class="mt-4 space-y-2.5 text-xs">
@@ -388,7 +393,9 @@
                 class="font-semibold"
                 [class.text-success]="f.count > 0"
                 [class.text-muted]="f.count === 0"
-                >{{ f.count > 0 ? 'In package' : 'Not generated' }}</span
+                >{{
+                  f.count === 0 ? 'Not generated' : saved() ? 'From saved plan' : 'In package'
+                }}</span
               >
             </li>
           }
@@ -410,8 +417,13 @@
           }
         </div>
         <p class="mt-3 text-xs text-muted">
-          Exports come from the generated drawing package of the saved revision. Missing or expired
-          formats can be generated again in Plan Studio.
+          @if (saved()) {
+            Exports are drawn from saved revision {{ previewRevision() }}. A1 sheets need a drawing
+            package, which can be generated in the Gallery.
+          } @else {
+            Exports come from the generated drawing package of the saved revision. Missing or
+            expired formats can be generated again in Plan Studio.
+          }
         </p>
       </section>
 

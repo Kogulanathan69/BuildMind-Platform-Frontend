@@ -14,13 +14,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
+import { plansDxf } from '../../../shared/plan/drawing-export';
 import { buildZipBlob } from '../../../shared/plan/zip-builder';
+import {
+  Parcel,
+  parcelOf,
+  planSheetsPdf,
+  savedDrawingSheets,
+  savedPlanOf,
+  sheetFileName,
+} from '../plans/saved-drawings';
 import { Button } from '../../../shared/ui/button/button';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { ErrorState } from '../../../shared/ui/states/error-state';
-import { CustomerApi, ProjectReport, ProjectSummary, RequirementsSnapshot } from '../customer-api';
+import {
+  CustomerApi,
+  ProjectPlan,
+  ProjectReport,
+  ProjectSummary,
+  RequirementsSnapshot,
+} from '../customer-api';
 import { StudioHeroHeader } from '../studio/studio-hero-header';
 
 import { ARTIFACT_KINDS, ArtifactFile, ArtifactKind, V3Api } from '../plans/v3/v3-api';
@@ -58,12 +73,15 @@ export class ReportsPage {
   /** Unexpired files of the drawing package that was verified against its saved revision. */
   private readonly packageFiles = signal<readonly ArtifactFile[]>([]);
   protected readonly exporting = signal<ArtifactKind | null>(null);
+  /** The saved revision drawn here, when no server package matches it. */
+  protected readonly saved = signal<{ plan: ProjectPlan; parcel: Parcel | null } | null>(null);
   protected readonly formats = computed(() =>
-    ARTIFACT_KINDS.map((kind) => ({
-      kind,
-      label: FORMAT_LABELS[kind],
-      count: this.packageFiles().filter((f) => f.kind === kind).length,
-    })),
+    ARTIFACT_KINDS.map((kind) => {
+      const packaged = this.packageFiles().filter((f) => f.kind === kind).length;
+      // A1 sheets only come from a server package; the others can be drawn from the saved plan.
+      const drawn = this.saved() && kind !== 'PDF_A1' ? 1 : 0;
+      return { kind, label: FORMAT_LABELS[kind], count: packaged || drawn };
+    }),
   );
 
   protected readonly activeTab = signal<ReportsTab>('drawings');
@@ -115,14 +133,28 @@ export class ReportsPage {
         this.previewRevision.set(null);
         this.previewPlanId.set(null);
         this.packageFiles.set([]);
+        this.saved.set(null);
       });
     });
   }
 
+  /** The server package of the saved revision if there is one, otherwise that revision drawn here. */
   private async loadPreviews(projectId: string, cancelled: () => boolean): Promise<void> {
     this.previewState.set('loading');
     try {
-      const [job] = await firstValueFrom(this.v3.drawingPackages(projectId));
+      const plan = await savedPlanOf(this.api, projectId).catch(() => null);
+      const packages = await firstValueFrom(this.v3.drawingPackages(projectId)).catch((e) => {
+        if (plan) return [];
+        throw e;
+      });
+      const job = plan
+        ? packages.find(
+            (j) =>
+              j.planId === plan.planId &&
+              j.revision === plan.versionNumber &&
+              j.state === 'SUCCEEDED',
+          )
+        : packages[0];
       if (cancelled()) return;
       if (job) {
         const files = await revisionSheets(this.v3, projectId, job);
@@ -148,6 +180,33 @@ export class ReportsPage {
           sheets.flatMap(({ file, drawing }) =>
             drawing
               ? [{ id: file.id, name: drawing.title, url: URL.createObjectURL(drawing.blob) }]
+              : [],
+          ),
+        );
+      } else if (plan) {
+        const parcel = await parcelOf(this.api, plan);
+        if (cancelled()) return;
+        const all = savedDrawingSheets(plan.geometry.floors, parcel);
+        // One of each kind first: a floor plan, an elevation, a section, then the site or roof.
+        const picked = [
+          all[0],
+          all.find((s) => /elevation/i.test(s.title)),
+          all.find((s) => s.title.startsWith('Section')),
+          all.at(-1),
+        ];
+        this.saved.set({ plan, parcel });
+        this.previewRevision.set(plan.versionNumber);
+        this.previewPlanId.set(plan.planId);
+        this.previews.set(
+          picked.flatMap((sheet, i) =>
+            sheet
+              ? [
+                  {
+                    id: `saved-${i}`,
+                    name: sheet.title,
+                    url: URL.createObjectURL(new Blob([sheet.svg], { type: 'image/svg+xml' })),
+                  },
+                ]
               : [],
           ),
         );
@@ -248,7 +307,8 @@ export class ReportsPage {
   protected async exportFormat(kind: ArtifactKind): Promise<void> {
     const projectId = this.id();
     const files = this.packageFiles().filter((f) => f.kind === kind);
-    if (!files.length || this.exporting()) return;
+    if (this.exporting()) return;
+    if (!files.length) return this.exportSaved(kind);
     this.exporting.set(kind);
     this.downloadError.set(null);
     try {
@@ -268,6 +328,38 @@ export class ReportsPage {
       this.downloadError.set((e as AppError)?.message ?? 'The export could not be downloaded.');
     } finally {
       this.exporting.set(null);
+    }
+  }
+
+  /** The same files the Design Studio exports, made from the saved revision in this browser. */
+  private exportSaved(kind: ArtifactKind): void {
+    const saved = this.saved();
+    if (!saved || kind === 'PDF_A1') return;
+    const { plan, parcel } = saved;
+    const revision = plan.versionNumber;
+    this.downloadError.set(null);
+    if (kind === 'PDF_A3') {
+      const bytes = planSheetsPdf(plan, this.project()?.name ?? 'Project', parcel);
+      this.saveBlob(
+        new Blob([bytes as BlobPart], { type: 'application/pdf' }),
+        `plan-rev${revision}-drawings.pdf`,
+      );
+    } else if (kind === 'DXF') {
+      this.saveBlob(
+        new Blob([plansDxf(plan.geometry.floors)], { type: 'application/dxf' }),
+        `plan-rev${revision}.dxf`,
+      );
+    } else {
+      const encoder = new TextEncoder();
+      this.saveBlob(
+        buildZipBlob(
+          savedDrawingSheets(plan.geometry.floors, parcel).map((sheet) => ({
+            name: sheetFileName(revision, sheet.title),
+            data: encoder.encode(sheet.svg),
+          })),
+        ),
+        `plan-rev${revision}-svg.zip`,
+      );
     }
   }
 

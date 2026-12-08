@@ -1091,11 +1091,15 @@ SQL
         break;
       }
       expect(refinementInstruction).not.toBe('');
-      await page.getByLabel('Plan refinement instruction').fill(refinementInstruction);
-      await page.getByRole('button', { name: 'Propose refinement' }).click();
-      await expect(page.getByText(/Source: RULE_BASED_LOCAL/)).toBeVisible({ timeout: 30_000 });
-      const applyProposal = page.getByRole('button', { name: 'Apply proposal' });
-      const proposalAcknowledgement = page.getByLabel('Acknowledge proposal warnings');
+      await page.getByTestId('open-assistant').click();
+      const assistant = page.getByTestId('design-assistant');
+      await assistant.locator('textarea').fill(refinementInstruction);
+      await assistant.locator('textarea').press('Enter');
+      await expect(assistant.getByText(/Source: rule-based parser/)).toBeVisible({
+        timeout: 30_000,
+      });
+      const applyProposal = assistant.getByRole('button', { name: 'Apply change' });
+      const proposalAcknowledgement = assistant.getByRole('checkbox');
       if (await proposalAcknowledgement.isVisible()) await proposalAcknowledgement.check();
       if (await applyProposal.isEnabled()) {
         await applyProposal.click();

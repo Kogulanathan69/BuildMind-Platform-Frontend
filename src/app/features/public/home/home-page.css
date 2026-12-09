@@ -1,0 +1,283 @@
+/* Home page styles (editorial hero, product demonstrations): loaded with the lazy home route, not on every page. */
+/* Final static homepage: editorial copy and a licensed architectural photograph share one field. */
+.bm-static-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(43rem, calc(100svh - 4rem), 58rem);
+  overflow: hidden;
+  background: var(--color-mk-cinema);
+  color: var(--color-mk-white);
+}
+
+.bm-static-hero__image,
+.bm-static-hero__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bm-static-hero__image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 62% center;
+}
+
+.bm-static-hero__shade {
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--color-mk-cinema) 0 20%, transparent 78%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-mk-cinema) 95%, transparent) 0 35%,
+      transparent 68%
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-mk-cinema) 82%, transparent),
+      transparent 38%
+    );
+}
+
+.bm-static-hero__content {
+  display: flex;
+  width: min(calc(100% - (2 * var(--spacing-mk-gutter))), var(--container-mk-wide));
+  min-height: inherit;
+  margin-inline: auto;
+  padding-block: clamp(4.5rem, 9vh, 7.5rem) 2.5rem;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bm-static-hero__kicker,
+.bm-planning-journey__label {
+  color: var(--color-mk-gold);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.23em;
+  text-transform: uppercase;
+}
+
+.bm-static-hero__title {
+  max-width: 42rem;
+  margin-top: 1.25rem;
+  font-family: var(--font-mk-display);
+  font-size: clamp(3.4rem, 6.1vw, 6.75rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.bm-static-hero__title span,
+.bm-static-hero__title em {
+  display: block;
+}
+
+.bm-static-hero__title em {
+  color: var(--color-mk-gold);
+  font-weight: 400;
+}
+
+.bm-static-hero__copy {
+  max-width: 34rem;
+  margin-top: 1.75rem;
+  color: color-mix(in srgb, var(--color-mk-white) 82%, transparent);
+  font-size: clamp(0.98rem, 1.25vw, 1.1rem);
+  line-height: 1.75;
+}
+
+.bm-static-hero__actions {
+  display: flex;
+  margin-top: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.bm-static-hero__primary,
+.bm-static-hero__secondary {
+  display: inline-flex;
+  min-height: 3.25rem;
+  padding-inline: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.bm-static-hero__primary {
+  background: var(--color-mk-gold);
+  color: var(--color-mk-ink);
+}
+
+.bm-static-hero__secondary {
+  border: 1px solid color-mix(in srgb, var(--color-mk-white) 52%, transparent);
+  color: var(--color-mk-white);
+}
+
+.bm-static-hero__primary:hover,
+.bm-static-hero__secondary:hover {
+  transform: translateY(-2px);
+}
+
+.bm-static-hero__secondary:hover {
+  background: color-mix(in srgb, var(--color-mk-white) 10%, transparent);
+}
+
+.bm-static-hero__play {
+  font-size: 0.68rem;
+}
+
+.bm-static-hero__highlights {
+  display: grid;
+  width: min(100%, 67rem);
+  margin-top: auto;
+  padding-top: clamp(3rem, 8vh, 6rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bm-static-hero__highlights li {
+  display: flex;
+  min-height: 3.25rem;
+  padding-inline: 1.15rem;
+  align-items: center;
+  gap: 0.8rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-mk-white) 20%, transparent);
+  color: var(--color-mk-gold);
+}
+
+.bm-static-hero__highlights li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.bm-static-hero__highlights span {
+  display: flex;
+  color: color-mix(in srgb, var(--color-mk-white) 68%, transparent);
+  font-size: 0.71rem;
+  line-height: 1.45;
+  flex-direction: column;
+}
+
+.bm-static-hero__highlights strong {
+  color: var(--color-mk-white);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+}
+
+.bm-static-hero__credit {
+  margin-top: 1.45rem;
+  color: color-mix(in srgb, var(--color-mk-white) 56%, transparent);
+  font-size: 0.65rem;
+}
+
+.bm-planning-journey {
+  position: relative;
+  padding: clamp(4.5rem, 7vw, 6.5rem) 0 clamp(4rem, 6vw, 5.5rem);
+  border-top: 1px solid var(--color-mk-charcoal-line);
+  background: var(--color-mk-charcoal);
+  color: var(--color-mk-chalk);
+}
+
+.bm-planning-journey__inner {
+  width: min(calc(100% - (2 * var(--spacing-mk-gutter))), var(--container-mk-content));
+  margin-inline: auto;
+  text-align: center;
+}
+
+.bm-planning-journey h2 {
+  max-width: 49rem;
+  margin: 0.85rem auto 0;
+  font-family: var(--font-mk-display);
+  font-size: clamp(2.15rem, 4vw, 4rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--color-mk-chalk);
+}
+
+.bm-planning-journey ol {
+  display: grid;
+  margin-top: clamp(2.75rem, 5vw, 4.25rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.bm-planning-journey li {
+  position: relative;
+  display: flex;
+  padding-inline: 0.75rem;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.7rem;
+  border-left: 1px solid var(--color-mk-charcoal-line);
+}
+
+.bm-planning-journey li:first-child {
+  border-left: 0;
+}
+
+.bm-planning-journey__icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-bottom: 1px solid var(--color-mk-champagne);
+  color: var(--color-mk-champagne);
+}
+
+.bm-planning-journey__number {
+  color: var(--color-mk-silver);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+}
+
+.bm-planning-journey li strong {
+  color: var(--color-mk-chalk);
+  font-size: 0.84rem;
+}
+
+.bm-planning-journey__arrow {
+  position: absolute;
+  top: 0.85rem;
+  right: -0.4rem;
+  color: var(--color-mk-champagne);
+}
+
+.bm-planning-journey__note {
+  margin-top: 3rem;
+  color: var(--color-mk-silver);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 63.99rem) {
+  .bm-static-hero__shade {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-mk-cinema) 94%, transparent),
+        transparent 92%
+      ),
+      linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--color-mk-cinema) 88%, transparent),
+        transparent 52%
+      );
+  }
+
+  .bm-static-hero__highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.25rem;
+  }
+
+  .bm-planning-journey ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 2.5rem;
+  }
+}

@@ -1,9 +1,13 @@
-<h1 class="text-3xl text-text">Review requests</h1>
+<h1 class="text-2xl font-bold text-text">Review requests</h1>
 <p class="mt-2 text-muted">
   Only active requests explicitly shared with your verified profile are shown.
 </p>
 @if (error(); as failure) {
   <bm-error-state class="mt-8" [error]="failure" (retry)="load()" />
+} @else if (loading()) {
+  <div class="mt-8" role="status" aria-label="Loading review requests">
+    <bm-skeleton [lines]="5" />
+  </div>
 } @else {
   <div class="mt-8 divide-y divide-border border-y border-border">
     @for (r of requests(); track r.requestId) {
@@ -12,7 +16,7 @@
         class="grid gap-2 py-5 text-text no-underline md:grid-cols-[1fr_auto]"
         ><div>
           <p class="font-medium">Project {{ r.projectId }}</p>
-          <p class="mt-1 text-sm text-muted">Requested {{ r.requestedAtUtc }}</p>
+          <p class="mt-1 text-sm text-muted">Requested {{ r.requestedAtUtc | date: 'medium' }}</p>
         </div>
         <span class="text-sm text-accent">{{ r.decision || r.requestStatus }}</span></a
       >

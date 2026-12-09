@@ -12,6 +12,13 @@
       <p class="mt-0.5 text-xs text-muted">
         Architectural alternatives produced for your confirmed land, setbacks and home requirements.
       </p>
+      @if (alternatives().length === 1 || alternatives().length === 2) {
+        <p class="mt-1 text-xs text-warning" role="status">
+          Only {{ alternatives().length }} distinct
+          {{ alternatives().length === 1 ? 'layout fits' : 'layouts fit' }} this land and these
+          requirements. Nothing is repeated to make up three.
+        </p>
+      }
     </div>
 
     @if ((comparison()?.alternatives?.length ?? 0) > 1) {
@@ -184,7 +191,7 @@
               bmButton
               size="sm"
               type="button"
-              [disabled]="!!selecting()"
+              [disabled]="!!selecting() || outdated()"
               (click)="choose.emit(alt)"
             >
               {{ selecting() === alt.alternativeId ? 'Opening…' : 'Open in Studio' }}
@@ -262,7 +269,7 @@
                       bmButton
                       type="button"
                       size="sm"
-                      [disabled]="!!selecting()"
+                      [disabled]="!!selecting() || outdated()"
                       (click)="choose.emit(alt)"
                     >
                       {{ selecting() === alt.alternativeId ? 'Opening…' : 'Open in Studio' }}
@@ -307,7 +314,7 @@
             bmButton
             size="sm"
             type="button"
-            [disabled]="!!selecting()"
+            [disabled]="!!selecting() || outdated()"
             (click)="previewing.set(null); choose.emit(active)"
           >
             Open in Studio

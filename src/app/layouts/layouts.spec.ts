@@ -1,14 +1,18 @@
 import { Component, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { AdminLayout } from './admin-layout/admin-layout';
 import { AuthLayout } from './auth-layout/auth-layout';
 import { CustomerLayout, projectIdFromUrl } from './customer-layout/customer-layout';
+import { SessionStore } from '../core/auth/session.store';
 import { ADMIN_NAV } from './parts/nav.model';
 import { AccountMenu } from './parts/account-menu';
 import { SkipLink } from './parts/skip-link';
 import { PublicLayout } from './public-layout/public-layout';
 import { WizardLayout } from './wizard-layout/wizard-layout';
+
+@Component({ template: '' })
+class Blank {}
 
 async function render<T>(cmp: Type<T>, inputs: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -45,6 +49,21 @@ describe('PublicLayout', () => {
     }
     expect(el.textContent).toContain('not approved building drawings');
   });
+
+  it('offers a signed-in visitor their workspace instead of another login', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(SessionStore).set({
+      id: 'user-1',
+      email: 'a@example.invalid',
+      displayName: 'A',
+      roles: [],
+      permissions: [],
+    });
+    const f = TestBed.createComponent(PublicLayout);
+    await f.whenStable();
+    const link = (f.nativeElement as HTMLElement).querySelector('a[href="/auth/sign-in"]');
+    expect(link?.textContent?.trim()).toBe('My workspace');
+  });
 });
 
 describe('projectIdFromUrl', () => {
@@ -69,6 +88,38 @@ describe('CustomerLayout', () => {
   it('announces the unread notification count', async () => {
     const { el } = await render(CustomerLayout, { notificationCount: 2 });
     expect(el.querySelector('[aria-label="Notifications, 2 unread"]')).not.toBeNull();
+  });
+
+  it('keeps Project Tools collapsed until asked, and remembers the choice', async () => {
+    localStorage.removeItem('buildmind.projectToolsOpen');
+    const open = async () => {
+      TestBed.configureTestingModule({
+        providers: [provideRouter([{ path: '**', component: Blank }])],
+      });
+      await TestBed.inject(Router).navigateByUrl('/app/projects/p1');
+      const f = TestBed.createComponent(CustomerLayout);
+      await f.whenStable();
+      const el = f.nativeElement as HTMLElement;
+      const nav = el.querySelector('nav[aria-label="Project tools"]')!;
+      return {
+        f,
+        button: nav.querySelector('button')!,
+        list: nav.querySelector('ul')!,
+      };
+    };
+    const first = await open();
+    expect(first.button.getAttribute('aria-expanded')).toBe('false');
+    expect(first.list.hidden).toBe(true);
+    expect(first.list.querySelectorAll('a')).toHaveLength(5);
+    first.button.click();
+    await first.f.whenStable();
+    expect(first.button.getAttribute('aria-expanded')).toBe('true');
+    expect(first.list.hidden).toBe(false);
+    first.f.destroy();
+    TestBed.resetTestingModule();
+    const second = await open();
+    expect(second.list.hidden).toBe(false);
+    localStorage.removeItem('buildmind.projectToolsOpen');
   });
 
   it('opens the mobile navigation drawer', async () => {

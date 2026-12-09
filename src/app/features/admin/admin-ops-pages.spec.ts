@@ -27,6 +27,7 @@ function fakeApi(over: Partial<FakeApi> = {}): FakeApi {
     task: vi.fn(() => of(taskDetail())),
     moveTask: vi.fn(() => of(adminTask({ status: 'IN_PROGRESS' }))),
     staff: vi.fn(() => of(page([staff({ modules: ['PROJECTS', 'REPORTS'] })]))),
+    monitor: vi.fn(() => of(page([]))),
     policies: vi.fn(() => of([policy()])),
     setPolicy: vi.fn(() => of(policy())),
     ...over,

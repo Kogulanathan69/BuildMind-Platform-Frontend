@@ -234,6 +234,10 @@ const surveyDrawingSchema = z.object({
     ),
     open_segments: z.array(z.array(z.number())),
     reason: z.nullish(z.string()),
+    /** Shapes the customer may choose from when the drawing does not settle which one is the land. */
+    candidates: z.optional(
+      z.array(z.object({ points: z.array(z.array(z.number())), matches_extent: z.boolean() })),
+    ),
     warnings: z.array(z.string()),
   }),
   north: z.object({
@@ -620,6 +624,8 @@ const confirmationSchema = z.object({
   publication: z.string(),
   notice: z.string(),
 });
+const currencySchema = z.object({ current: z.boolean(), reasons: z.array(z.string()) });
+
 const planSchema = z.object({
   planId: z.string(),
   projectId: z.string(),
@@ -683,6 +689,22 @@ export const feasibilitySchema = z.object({
   notice: z.string(),
 });
 const capacityChoiceSchema = z.object({ roomType: z.string(), count: z.number() });
+/** A dry run of the layout engine: only this can say a programme is drawable. */
+export const layoutCheckSchema = z.object({
+  geometry: z.string(),
+  layouts: z.number(),
+  reasonCode: z.nullable(z.string()),
+  alternatives: z.array(
+    z.object({
+      kind: z.string(),
+      summary: z.string(),
+      floorCount: z.number(),
+      rooms: z.array(capacityChoiceSchema),
+      additionalSpaces: z.array(z.string()),
+      requiredAreaM2: z.nullable(z.number()),
+    }),
+  ),
+});
 /** What the customer may still add to an unsaved selection, on the confirmed land (server-evaluated). */
 export const capacitySchema = z.object({
   status: z.string(),
@@ -1054,6 +1076,9 @@ export type SubscriptionPlan = z.infer<typeof subscriptionPlanSchema>;
 export type Entitlement = z.infer<typeof entitlementSchema>;
 export type Feasibility = z.infer<typeof feasibilitySchema>;
 export type Capacity = z.infer<typeof capacitySchema>;
+export type CapacityAlternative = Capacity['alternatives'][number];
+export type LayoutSelection = Parameters<CustomerApi['previewFeasibility']>[1];
+export type LayoutCheckAnswer = z.infer<typeof layoutCheckSchema>;
 export type AlternativeComparison = z.infer<typeof comparisonSchema>;
 export type PlanGeometry = z.infer<typeof planGeometrySchema>;
 export type SelectedPlan = z.infer<typeof selectedPlanSchema>;
@@ -1086,6 +1111,20 @@ export interface CreateProjectInput {
   readonly projectType: string;
   readonly locationReference: string | null;
 }
+
+const landOrientationSchema = z.object({
+  landRevisionId: z.string(),
+  northBearingDeg: z.nullish(z.number()),
+  source: z.nullish(z.string()),
+});
+export type LandOrientation = z.infer<typeof landOrientationSchema>;
+export type NorthSource = 'SURVEY_ARROW' | 'CUSTOMER_DECLARED';
+
+const landGatesSchema = z.object({
+  landRevisionId: z.string(),
+  edgeIds: z.array(z.string()),
+});
+export type LandGates = z.infer<typeof landGatesSchema>;
 
 @Injectable({ providedIn: 'root' })
 export class CustomerApi {
@@ -1517,6 +1556,43 @@ export class CustomerApi {
     );
   }
 
+  getLandOrientation(projectId: string): Observable<LandOrientation> {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/land/orientation`,
+      landOrientationSchema,
+      { contractId: CUSTOMER_CONTRACTS.landOrientation.id },
+    );
+  }
+
+  /** A null bearing withdraws the confirmation, so north reads "not established" again. */
+  setLandOrientation(
+    projectId: string,
+    expectedLandRevisionId: string,
+    northBearingDeg: number | null,
+    source: NorthSource,
+  ): Observable<LandOrientation> {
+    return this.api.put(
+      `api/v1/projects/${encodeURIComponent(projectId)}/land/orientation`,
+      { expectedLandRevisionId, northBearingDeg, source },
+      landOrientationSchema,
+      { contractId: CUSTOMER_CONTRACTS.landOrientationSet.id },
+    );
+  }
+
+  /** The sides on which the survey evidence shows a gate. Evidence for access planning, never legal access. */
+  setLandGates(
+    projectId: string,
+    expectedLandRevisionId: string,
+    edgeIds: readonly string[],
+  ): Observable<LandGates> {
+    return this.api.put(
+      `api/v1/projects/${encodeURIComponent(projectId)}/land/gates`,
+      { expectedLandRevisionId, edgeIds },
+      landGatesSchema,
+      { contractId: CUSTOMER_CONTRACTS.landGatesSet.id },
+    );
+  }
+
   getLandEdges(projectId: string): Observable<readonly LandEdge[]> {
     return this.api
       .get(`api/v1/projects/${encodeURIComponent(projectId)}/land/edges`, landEdgesSchema, {
@@ -1706,6 +1782,15 @@ export class CustomerApi {
     );
   }
 
+  layoutCheck(projectId: string, selection: LayoutSelection): Observable<LayoutCheckAnswer> {
+    return this.api.post(
+      `api/v1/projects/${encodeURIComponent(projectId)}/feasibility/layout-check`,
+      selection,
+      layoutCheckSchema,
+      { contractId: CUSTOMER_CONTRACTS.feasibilityLayoutCheck.id },
+    );
+  }
+
   /** Which rooms may still be added to an unsaved selection, what is left of the buildable area, and fitting alternatives. */
   capacity(
     projectId: string,
@@ -1811,6 +1896,22 @@ export class CustomerApi {
         ),
       }),
       { contractId: CUSTOMER_CONTRACTS.planList.id },
+    );
+  }
+
+  getGenerationCurrency(projectId: string, jobId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/generation-jobs/${encodeURIComponent(jobId)}/currency`,
+      currencySchema,
+      { contractId: CUSTOMER_CONTRACTS.generationCurrency.id },
+    );
+  }
+
+  getPlanCurrency(projectId: string, planId: string) {
+    return this.api.get(
+      `api/v1/projects/${encodeURIComponent(projectId)}/plans/${encodeURIComponent(planId)}/currency`,
+      currencySchema,
+      { contractId: CUSTOMER_CONTRACTS.planCurrency.id },
     );
   }
 

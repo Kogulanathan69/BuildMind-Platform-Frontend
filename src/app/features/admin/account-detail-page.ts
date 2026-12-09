@@ -11,6 +11,9 @@ import { FormAlert } from '../../shared/ui/form-alert/form-alert';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ErrorState } from '../../shared/ui/states/error-state';
 import { AdminApi, GrantableRole } from './admin-api';
+import { formatWhen, readable } from './admin-format';
+import { AdminHeader } from './ui/admin-header';
+import { AdminStats } from './ui/admin-stats';
 import { EntitlementGrant } from './entitlement-grant';
 import { createLoader } from './loader';
 
@@ -22,7 +25,17 @@ const GRANTABLE: readonly { role: GrantableRole; label: string; hint: string }[]
 /** One account: profile, counts, suspend or activate, and role grants. */
 @Component({
   selector: 'bm-admin-account-detail',
-  imports: [RouterLink, Badge, Button, EntitlementGrant, ErrorState, FormAlert, Skeleton],
+  imports: [
+    RouterLink,
+    AdminHeader,
+    AdminStats,
+    Badge,
+    Button,
+    EntitlementGrant,
+    ErrorState,
+    FormAlert,
+    Skeleton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-detail-page.html',
   styleUrl: './account-detail-page.css',
@@ -35,6 +48,12 @@ export class AdminAccountDetailPage implements OnInit {
   private readonly toast = inject(ToastService);
 
   protected readonly grantable = GRANTABLE;
+  protected readonly when = formatWhen;
+
+  protected roleList(values: readonly string[]): string {
+    return values.map((v) => readable(v)).join(', ');
+  }
+
   protected readonly busy = signal(false);
   protected readonly failure = signal<AppError | null>(null);
   protected readonly view = createLoader(() => this.admin.account(this.userId()));

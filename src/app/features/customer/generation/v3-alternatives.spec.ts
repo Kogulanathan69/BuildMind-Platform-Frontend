@@ -109,6 +109,21 @@ describe('V3Alternatives', () => {
     expect(element.querySelector('table')).toBeNull(); // nothing to compare against
   });
 
+  it.each([
+    [['a'], 'Only 1 distinct layout fits'],
+    [['a', 'b'], 'Only 2 distinct layouts fit'],
+  ])('says how many distinct layouts fit when there are fewer than three (%s)', (ids, line) => {
+    const fixture = render(ids.map((id) => alt(id)));
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain(line);
+    expect(element.querySelectorAll('.alts__card')).toHaveLength(ids.length);
+  });
+
+  it('adds no such line when three layouts were produced', () => {
+    const fixture = render([alt('a'), alt('b'), alt('c')]);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('distinct layout');
+  });
+
   it('says plainly when the engine produced no alternative', () => {
     const fixture = render([], comparison([]));
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(

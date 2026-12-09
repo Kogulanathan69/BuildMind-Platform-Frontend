@@ -1,15 +1,26 @@
-<header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-  <div>
-    <h1 class="text-3xl leading-tight font-semibold text-text">Requirement catalogue</h1>
-    <p class="mt-2 max-w-2xl text-muted">
-      Versioned room and finish preferences used when a customer plans a home. These are product
-      preferences, <strong class="text-text">not regulations</strong>.
-    </p>
+<bm-admin-header eyebrow="Governance" title="Requirement catalogue">
+  <p bmDescription>
+    Versioned room and finish preferences used when a customer plans a home. These are product
+    preferences, <strong class="text-text">not regulations</strong>.
+  </p>
+  <div bmActions>
+    <button bmButton type="button" [disabled]="busy()" (click)="createDraft()">New draft</button>
   </div>
-  <button bmButton type="button" [disabled]="busy()" (click)="createDraft()">New draft</button>
-</header>
+</bm-admin-header>
 
 <bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+@if (view.data(); as all) {
+  <bm-admin-stats
+    class="mt-6"
+    [stats]="[
+      { label: 'Versions', value: all.length, tint: 'purple' },
+      { label: 'Drafts', value: countStatus(all, 'DRAFT'), tint: 'amber' },
+      { label: 'Published', value: countStatus(all, 'PUBLISHED'), tint: 'emerald' },
+      { label: 'Retired', value: countStatus(all, 'RETIRED'), tint: 'copper' },
+    ]"
+  />
+}
 
 <div class="mt-6">
   @if (view.error(); as loadError) {
@@ -31,7 +42,7 @@
               <div>
                 <h2 class="text-lg font-semibold text-text">{{ v.version }}</h2>
                 <p class="text-xs text-muted">
-                  {{ v.provenance }} · created {{ v.createdAtUtc.slice(0, 10) }}
+                  {{ readable(v.provenance) }} · created {{ when(v.createdAtUtc) }}
                   @if (v.effectiveFromUtc) {
                     · effective {{ v.effectiveFromUtc.slice(0, 10) }}
                   }
@@ -40,7 +51,7 @@
                   }
                 </p>
               </div>
-              <bm-badge [tone]="tone(v.status)">{{ v.status }}</bm-badge>
+              <bm-badge [tone]="tone(v.status)">{{ readable(v.status) }}</bm-badge>
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
               <button

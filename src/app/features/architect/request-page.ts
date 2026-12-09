@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +17,7 @@ import { ArchitectApi, ArchitectRequest } from './architect-api';
 
 @Component({
   selector: 'bm-architect-request',
-  imports: [RouterLink, Button, ErrorState],
+  imports: [DatePipe, RouterLink, Button, ErrorState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './request-page.html',
   styleUrl: './request-page.css',

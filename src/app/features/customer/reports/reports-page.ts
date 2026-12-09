@@ -20,6 +20,7 @@ import {
   Parcel,
   parcelOf,
   planSheetsPdf,
+  siteDxfOf,
   savedDrawingSheets,
   savedPlanOf,
   sheetFileName,
@@ -53,6 +54,8 @@ const FORMAT_LABELS: Record<ArtifactKind, string> = {
 };
 
 type ReportsTab = 'drawings' | 'report' | 'files' | 'history';
+
+import { currentPlanRefusal } from '../plans/plan-currency';
 
 @Component({
   selector: 'bm-reports-page',
@@ -184,7 +187,7 @@ export class ReportsPage {
           ),
         );
       } else if (plan) {
-        const parcel = await parcelOf(this.api, plan);
+        const parcel = await parcelOf(this.api, plan, this.v3);
         if (cancelled()) return;
         const all = savedDrawingSheets(plan.geometry.floors, parcel);
         // One of each kind first: a floor plan, an elevation, a section, then the site or roof.
@@ -308,6 +311,14 @@ export class ReportsPage {
     const projectId = this.id();
     const files = this.packageFiles().filter((f) => f.kind === kind);
     if (this.exporting()) return;
+    const planId = this.saved()?.plan.planId;
+    if (planId) {
+      const refusal = await currentPlanRefusal(this.api, projectId, planId);
+      if (refusal || this.id() !== projectId) {
+        this.downloadError.set(refusal);
+        return;
+      }
+    }
     if (!files.length) return this.exportSaved(kind);
     this.exporting.set(kind);
     this.downloadError.set(null);
@@ -346,7 +357,9 @@ export class ReportsPage {
       );
     } else if (kind === 'DXF') {
       this.saveBlob(
-        new Blob([plansDxf(plan.geometry.floors)], { type: 'application/dxf' }),
+        new Blob([plansDxf(plan.geometry.floors, siteDxfOf(plan.geometry.floors, parcel))], {
+          type: 'application/dxf',
+        }),
         `plan-rev${revision}.dxf`,
       );
     } else {

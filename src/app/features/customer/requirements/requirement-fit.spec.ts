@@ -44,7 +44,7 @@ function mount(c: Capacity | null, state: 'ready' | 'unavailable' | 'checking' =
 describe('RequirementFit', () => {
   it('shows required, buildable and remaining area for a selection that fits', () => {
     const { el, text } = mount(capacity());
-    expect(text()).toContain('Fits the buildable area');
+    expect(text()).toContain('Enough area');
     expect(el.querySelector('[data-testid="fit-required"]')?.textContent).toContain('60');
     expect(el.querySelector('[data-testid="fit-buildable"]')?.textContent).toContain('100');
     expect(el.querySelector('[data-testid="fit-remaining"]')?.textContent).toContain('40');

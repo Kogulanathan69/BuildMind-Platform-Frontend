@@ -43,6 +43,7 @@ function adminApi(over: Partial<Fake<AdminApi>> = {}): Fake<AdminApi> {
     createCatalogueDraft: vi.fn(() => of(catalogueVersion())),
     transitionCatalogue: vi.fn(() => of(catalogueVersion())),
     architects: vi.fn(() => of([architect()])),
+    accounts: vi.fn(() => of({ items: [], page: 1, pageSize: 100, total: 0 })),
     createArchitect: vi.fn(() => of(architect())),
     setArchitectVerification: vi.fn(() => of(architect())),
     setArchitectListing: vi.fn(() => of(architect())),
@@ -125,7 +126,7 @@ describe('Admin catalogue', () => {
     const { el } = await mount(AdminCataloguePage);
     expect(el.textContent).toContain('not regulations');
     expect(el.textContent).toContain('cat-2026.2');
-    expect(el.textContent).toContain('PUBLISHED');
+    expect(el.textContent).toContain('Published');
   });
 
   it('offers Publish only for drafts and Retire only for published versions', async () => {
@@ -357,7 +358,7 @@ describe('Admin architects', () => {
 });
 
 describe('Regulations review', () => {
-  const BANNER = 'Synthetic data only until STEP 8B is approved';
+  const BANNER = 'Unreviewed drafts only: nothing here is an approved regulation';
 
   it('shows the synthetic-data banner on every regulation screen', async () => {
     const pages: [Type<unknown>, Record<string, unknown>][] = [

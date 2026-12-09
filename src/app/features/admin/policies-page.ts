@@ -1,3 +1,5 @@
+import { formatWhen } from './admin-format';
+import { AdminStats } from './ui/admin-stats';
 import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { firstValueFrom, take } from 'rxjs';
@@ -13,16 +15,19 @@ import { AdminFailure } from './admin-failure';
 import { createLoader } from './loader';
 import { PolicyDialog, PolicyDialogResult } from './policy-dialog';
 import { prettyJson } from './proposal-review-dialog';
+import { AdminHeader } from './ui/admin-header';
 
 /** System policies as key and JSON value. Edits send the version the admin saw. */
 @Component({
   selector: 'bm-admin-policies',
-  imports: [AdminFailure, Button, EmptyState, ErrorState, Skeleton],
+  imports: [AdminStats, AdminHeader, AdminFailure, Button, EmptyState, ErrorState, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './policies-page.html',
   styleUrl: './policies-page.css',
 })
 export class AdminPoliciesPage implements OnInit {
+  protected readonly when = formatWhen;
+
   private readonly admin = inject(AdminApi);
   private readonly dialog = inject(Dialog);
   private readonly toast = inject(ToastService);

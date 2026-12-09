@@ -1,24 +1,138 @@
-<header class="border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">{{ title() }}</h1>
-  <p class="mt-2 text-muted">Metadata only. No customer documents are shown here.</p>
+<header class="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+  <div>
+    <p class="bm-eyebrow">Permitted monitoring</p>
+    <h1 class="mt-0.5 text-2xl font-bold text-text">{{ title() }}</h1>
+    <p class="mt-2 text-sm text-muted">Metadata only. No customer documents are shown here.</p>
+  </div>
+  @if (view.data(); as page) {
+    <span class="rounded-pill border border-border bg-surface px-3 py-1 text-xs text-muted"
+      >{{ page.total }} total · paginated</span
+    >
+  }
 </header>
-<div class="mt-6">
+<form
+  class="mt-4 grid gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+  (ngSubmit)="changePage(1)"
+>
+  <label class="block">
+    <span class="sr-only">Filter records on this page</span>
+    <input
+      name="query"
+      type="search"
+      placeholder="Filter this page by reference or status"
+      class="min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text placeholder:text-muted"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+  </label>
+  <label class="block">
+    <span class="sr-only">Exact status across all pages</span>
+    <input
+      name="status"
+      type="search"
+      placeholder="Status: all (exact match)"
+      class="min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text placeholder:text-muted"
+      [ngModel]="status()"
+      (ngModelChange)="status.set($event)"
+    />
+  </label>
+  <label class="block">
+    <span class="sr-only">Sort by record date</span>
+    <select
+      name="sort"
+      class="min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text placeholder:text-muted"
+      [ngModel]="sort()"
+      (ngModelChange)="sort.set($event)"
+    >
+      <option value="">Sort: latest first</option>
+      <option value="at">Sort: oldest first</option>
+    </select>
+  </label>
+  <input
+    type="submit"
+    value="Apply"
+    class="min-h-10 cursor-pointer rounded-lg border border-border px-4 text-sm text-text hover:border-accent"
+  />
+</form>
+<div class="mt-4">
   @if (view.error(); as loadError) {
     <bm-error-state [error]="loadError" (retry)="view.load()" />
-  } @else if (view.loading() && !view.data()) {
+  } @else if (view.loading()) {
     <bm-skeleton [lines]="6" />
   } @else if (view.data(); as page) {
-    @if (page.items.length === 0) {
+    @if (rows().length === 0) {
       <bm-empty-state title="No matching records" icon="activity" />
     } @else {
-      <ul class="divide-y divide-border border-y border-border">
-        @for (item of page.items; track item.id) {
-          <li class="py-4">
-            <p class="text-text">{{ item.status }}</p>
-            <p class="text-sm text-muted">Project {{ item.projectId }} · {{ item.atUtc }}</p>
-          </li>
-        }
-      </ul>
+      <div class="overflow-x-auto rounded-t-xl border border-border bg-surface">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead class="bg-bg-deep text-xs text-muted">
+            <tr>
+              <th scope="col" class="p-3">Project reference</th>
+              <th scope="col" class="p-3">Status</th>
+              <th scope="col" class="p-3">Last activity (UTC)</th>
+              @if (kind() === 'projects') {
+                <th scope="col" class="p-3">Action</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of rows(); track item.id) {
+              <tr class="border-t border-border">
+                <td class="p-3" [attr.title]="item.projectId || item.id">
+                  Project #{{ (item.projectId || item.id).slice(0, 8) }}
+                </td>
+                <td class="p-3">
+                  <span
+                    class="rounded-pill border px-2 py-1 text-xs whitespace-nowrap"
+                    [class]="tone(item.status)"
+                    >{{ item.status }}</span
+                  >
+                </td>
+                <td class="p-3 whitespace-nowrap text-muted">
+                  {{ item.atUtc | date: 'MMM d, y, h:mm a' : 'UTC' }}
+                </td>
+                @if (kind() === 'projects') {
+                  <td class="p-3">
+                    <a
+                      [routerLink]="['/staff/projects', item.projectId || item.id]"
+                      class="inline-block rounded-pill bg-surface-raised px-3 py-1.5 text-xs font-medium whitespace-nowrap text-text no-underline hover:text-accent"
+                    >
+                      View project →
+                    </a>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
+    <nav
+      class="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border border-t-0 border-border bg-surface px-3 py-3 text-xs text-muted"
+      [class.mt-3]="rows().length === 0"
+      aria-label="Monitoring pages"
+    >
+      <span>Showing {{ rows().length }} of {{ page.total }} records · page {{ pageNumber() }}</span>
+      @if (page.total > 50 || pageNumber() > 1) {
+        <span class="flex gap-2">
+          <button
+            type="button"
+            class="rounded-pill border border-border px-3 py-1.5 text-text disabled:opacity-50"
+            [disabled]="pageNumber() <= 1"
+            (click)="changePage(pageNumber() - 1)"
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            class="rounded-pill border border-border px-3 py-1.5 text-text disabled:opacity-50"
+            [disabled]="pageNumber() * 50 >= page.total"
+            (click)="changePage(pageNumber() + 1)"
+          >
+            Next →
+          </button>
+        </span>
+      }
+    </nav>
   }
 </div>

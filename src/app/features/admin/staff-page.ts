@@ -25,6 +25,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { EmptyState } from '../../shared/ui/states/empty-state';
 import { ErrorState } from '../../shared/ui/states/error-state';
 import { AdminApi, AdminStaff } from './admin-api';
+import { readable } from './admin-format';
 import { createLoader } from './loader';
 import {
   StaffModulesDialog,
@@ -32,6 +33,7 @@ import {
   TemporaryPasswordDialog,
   TemporaryPasswordDialogData,
 } from './staff-dialogs';
+import { AdminHeader } from './ui/admin-header';
 
 const PAGE_SIZE = 25;
 
@@ -39,6 +41,7 @@ const PAGE_SIZE = 25;
 @Component({
   selector: 'bm-admin-staff',
   imports: [
+    AdminHeader,
     ReactiveFormsModule,
     Badge,
     BmCell,
@@ -57,6 +60,11 @@ const PAGE_SIZE = 25;
   styleUrl: './staff-page.css',
 })
 export class AdminStaffPage implements OnInit {
+  protected readonly readable = readable;
+  protected readableList(values: readonly string[]): string {
+    return values.map((v) => readable(v)).join(', ');
+  }
+
   private readonly admin = inject(AdminApi);
   private readonly dialog = inject(Dialog);
   private readonly confirm = inject(ConfirmService);

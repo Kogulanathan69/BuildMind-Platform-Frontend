@@ -5,11 +5,11 @@
 /* Full-screen sheet on small screens. */
 .bm-assistant-panel {
   inset: 0;
-  background: linear-gradient(180deg, #121314 0%, #08090a 100%);
+  background: linear-gradient(180deg, var(--color-panel-top) 0%, var(--color-panel-bottom) 100%);
   border: 1px solid color-mix(in srgb, var(--color-accent) 65%, transparent);
   box-shadow:
     0 0 28px color-mix(in srgb, var(--color-accent) 28%, transparent),
-    0 24px 60px rgb(0 0 0 / 55%);
+    0 24px 60px color-mix(in srgb, var(--color-black) 55%, transparent);
   animation: bm-panel-in 180ms ease-out;
 }
 

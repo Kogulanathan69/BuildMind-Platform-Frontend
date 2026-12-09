@@ -1,3 +1,5 @@
+import { SiteContextView } from './site-context-view';
+import { levelFloor } from '../../../shared/plan/planning-frame';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,9 +38,13 @@ import { NeighborPolicy, PlanIntent, buildEditRequest, describeIntent } from './
 /** The three steps every edit goes through. Nothing is applied before the last one is chosen. */
 type EditStep = 'idle' | 'previewing' | 'review';
 
+import { OutdatedNotice, PlanCurrency, planCurrency } from './plan-currency';
+
 @Component({
   selector: 'bm-plan-page',
   imports: [
+    SiteContextView,
+    OutdatedNotice,
     PlanExports,
     V3Studio,
     StudioHeroHeader,
@@ -73,6 +79,12 @@ export class PlanPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<AppError | null>(null);
   protected readonly zoom = signal(100);
+  protected readonly drawingView = signal<'floor' | 'site' | 'combined'>('floor');
+  protected readonly drawingViews = [
+    { id: 'floor', label: 'Floor Plan' },
+    { id: 'site', label: 'Site Context' },
+    { id: 'combined', label: 'Site Context + Floor Plan' },
+  ] as const;
   protected readonly selection = signal<PlanSelection | null>(null);
   protected readonly neighborPolicy = signal<NeighborPolicy>('reject');
   protected readonly step = signal<EditStep>('idle');
@@ -89,9 +101,11 @@ export class PlanPage {
 
   /** Which floor of a multi-storey plan is shown and edited (ground floor first). */
   protected readonly level = signal(0);
+  protected readonly currency = signal<PlanCurrency | null>(null);
+  protected readonly outdated = computed(() => this.currency()?.current === false);
   protected readonly floors = computed(() => this.plan()?.geometry.floors ?? []);
-  protected readonly floor = computed(
-    () => this.floors().find((f) => f.level === this.level()) ?? this.floors()[0],
+  protected readonly floor = computed(() =>
+    levelFloor(this.floors().find((f) => f.level === this.level()) ?? this.floors()[0]),
   );
   protected floorName(level: number): string {
     return level === 0 ? 'Ground floor' : level === 1 ? 'First floor' : `Floor ${level + 1}`;
@@ -177,6 +191,7 @@ export class PlanPage {
           this.editWarningsAcknowledged.set(false);
           this.dropStaleSelection(plan);
           this.loading.set(false);
+          this.checkCurrency();
           this.api
             .listPlanVersions(this.id(), this.planId())
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -187,6 +202,13 @@ export class PlanPage {
           this.loading.set(false);
         },
       });
+  }
+
+  /** Asked on every load: roles or rules can change without a new plan revision. */
+  protected checkCurrency(): void {
+    planCurrency(this.api, this.id(), this.planId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((answer) => this.currency.set(answer));
   }
 
   /** Reload after "This changed since you opened it": throws away any preview made on the old plan. */

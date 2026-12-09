@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   InjectionToken,
   computed,
   effect,
@@ -10,6 +11,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +24,6 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
 import { CustomerApi, LandGeometry } from '../customer-api';
 import {
-  DEFAULT_CENTRE,
   LOCALITY_MAX,
   LngLat,
   carryOver,
@@ -39,6 +40,7 @@ import { LandMap, MapView } from './land-map';
 import {
   GisError,
   GisService,
+  PlaceResult,
   PlaceSuggestion,
   SEARCH_DEBOUNCE_MS,
   SEARCH_MIN_CHARS,
@@ -106,7 +108,10 @@ export class LandLocationSection {
   protected readonly current = computed(() => this.land()?.location ?? null);
 
   protected readonly pin = signal<LngLat | null>(null);
-  protected readonly lookAt = signal<LngLat | null>(null);
+  protected readonly lookAt = signal<(LngLat & { zoom?: number }) | null>(null);
+  /** The chosen search result. It is shown on the map and is never the property pin by itself. */
+  protected readonly preview = signal<PlaceResult | null>(null);
+  private readonly mapBox = viewChild<ElementRef<HTMLElement>>('mapBox');
   protected readonly latText = signal<string>('');
   protected readonly lngText = signal<string>('');
   protected readonly locality = signal('');
@@ -149,6 +154,7 @@ export class LandLocationSection {
         this.suggested.set(!!hint && !(land ? savedPoint(land) : staged?.point));
         this.showPin(point);
         this.lookAt.set(point);
+        this.preview.set(null);
         this.confirmed.set(false);
       });
     });
@@ -160,6 +166,7 @@ export class LandLocationSection {
 
   protected setPin(point: LngLat): void {
     this.showPin(point);
+    this.clearPreview();
     this.confirmed.set(false);
     this.savedNote.set(null);
   }
@@ -171,6 +178,7 @@ export class LandLocationSection {
     const lng = Number(this.lngText());
     const complete = this.latText() !== '' && this.lngText() !== '';
     this.pin.set(complete && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null);
+    this.clearPreview();
     this.confirmed.set(false);
     this.savedNote.set(null);
   }
@@ -205,7 +213,9 @@ export class LandLocationSection {
     this.searchMessage.set(null);
     if (this.timer) clearTimeout(this.timer);
     const q = this.query().trim();
+    if (!q) this.preview.set(null);
     if (q.length < SEARCH_MIN_CHARS) {
+      this.searchSerial++;
       this.suggestions.set([]);
       return;
     }
@@ -219,7 +229,8 @@ export class LandLocationSection {
     const serial = ++this.searchSerial;
     try {
       const results = await this.gis.suggest(q, {
-        near: this.pin() ?? this.lookAt() ?? DEFAULT_CENTRE,
+        // Only the customer's own pin narrows the search; otherwise the whole island is searched.
+        near: this.pin() ?? undefined,
         signal: this.abortSearch().signal,
       });
       if (serial !== this.searchSerial) return;
@@ -234,20 +245,33 @@ export class LandLocationSection {
     }
   }
 
-  /** A chosen result moves the map and suggests the area name. It never places or saves the pin. */
+  /**
+   * A chosen result moves the map, marks the spot and suggests the area name. It never places, confirms or
+   * saves the property pin.
+   */
   protected async choose(s: PlaceSuggestion): Promise<void> {
+    if (this.timer) clearTimeout(this.timer);
+    const serial = ++this.searchSerial;
     this.suggestions.set([]);
+    this.query.set([s.name, s.detail].filter(Boolean).join(', '));
     try {
       const place = await this.gis.retrieve(s.id);
+      if (serial !== this.searchSerial) return;
       if (!place) {
         this.searchMessage.set('That place could not be opened. Try another result.');
         return;
       }
-      this.lookAt.set(place.point);
+      this.lookAt.set({ ...place.point, zoom: place.zoom });
+      this.preview.set({ ...place, address: place.address ?? s.detail });
+      this.mapBox()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       // Google's terms do not allow its place names to be stored, so the customer types the area.
       if (!this.googleMode() && !this.locality().trim())
         this.locality.set(place.name.slice(0, LOCALITY_MAX));
-      this.searchMessage.set(`Map moved to ${place.name}. Now place the pin on your land.`);
+      this.searchMessage.set(
+        this.mapToken()
+          ? `Map moved to ${place.name}. The red marker is the search result, not your property. Click the map or drag the marker to place your pin on your land.`
+          : `Map moved to ${place.name}. Now place the pin on your land.`,
+      );
     } catch (error) {
       this.searchMessage.set(this.gisMessage(error));
     }
@@ -269,6 +293,7 @@ export class LandLocationSection {
         };
         this.lookAt.set(point);
         this.setPin(point);
+        this.query.set('');
         this.locating.set(false);
         this.locateMessage.set(
           `Pin placed at your current location (accurate to about ${Math.round(pos.coords.accuracy)} m). Move it if you are not on the land.`,
@@ -340,6 +365,12 @@ export class LandLocationSection {
           );
         },
       });
+  }
+
+  private clearPreview(): void {
+    if (!this.preview()) return;
+    this.preview.set(null);
+    this.searchMessage.set(null);
   }
 
   private showPin(point: LngLat | null): void {

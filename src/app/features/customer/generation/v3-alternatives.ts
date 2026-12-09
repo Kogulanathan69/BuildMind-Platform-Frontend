@@ -96,6 +96,8 @@ export class V3Alternatives {
   readonly projectId = input.required<string>();
   readonly jobId = input.required<string>();
   readonly selecting = input<string | null>(null);
+  /** The run no longer matches the planning inputs: layouts stay visible but cannot be opened. */
+  readonly outdated = input(false);
   readonly choose = output<V3Alternative>();
 
   private readonly api = inject(V3Api);

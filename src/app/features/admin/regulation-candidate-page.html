@@ -5,15 +5,13 @@
 } @else if (view.loading() && !view.data()) {
   <bm-skeleton class="mt-6 block" [lines]="6" />
 } @else if (view.data(); as c) {
-  <header class="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-    <div>
-      <h1 class="text-3xl leading-tight font-semibold text-text">{{ c.ruleKey }}</h1>
-      <p class="mt-1 text-sm text-muted">
-        {{ c.category }} · {{ c.ruleType }} · extracted by {{ c.extractionMethod }}
-      </p>
-    </div>
-    <bm-badge [tone]="tone(c.reviewStatus)">{{ c.reviewStatus }}</bm-badge>
-  </header>
+  <bm-admin-header class="mt-4" eyebrow="Governance · Rule candidate" [title]="c.ruleKey">
+    <span bmDescription
+      >{{ readable(c.category) }} · {{ readable(c.ruleType) }} · extracted by
+      {{ readable(c.extractionMethod) }}</span
+    >
+    <bm-badge bmActions [tone]="tone(c.reviewStatus)">{{ readable(c.reviewStatus) }}</bm-badge>
+  </bm-admin-header>
 
   <bm-regulation-banner class="mt-6 block" />
 
@@ -37,7 +35,7 @@
       <dd class="text-text">{{ c.originalValue }} {{ c.originalUnit }}</dd>
       <dt class="text-muted">Jurisdiction</dt>
       <dd class="text-text">
-        {{ c.jurisdictionId || 'Not resolved' }} ({{ c.jurisdictionStatus }})
+        {{ c.jurisdictionId || 'Not resolved' }} ({{ readable(c.jurisdictionStatus) }})
       </dd>
       <dt class="text-muted">Zone</dt>
       <dd class="text-text">{{ c.zone || 'Not stated' }}</dd>

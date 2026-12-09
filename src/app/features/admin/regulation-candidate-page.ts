@@ -1,3 +1,5 @@
+import { readable } from './admin-format';
+import { AdminHeader } from './ui/admin-header';
 import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -37,12 +39,23 @@ const hasEntries = (json: string): boolean => {
 /** One rule candidate with its source page and excerpt, and the review actions. */
 @Component({
   selector: 'bm-admin-regulation-candidate',
-  imports: [RouterLink, AdminFailure, Badge, Button, ErrorState, RegulationBanner, Skeleton],
+  imports: [
+    AdminHeader,
+    RouterLink,
+    AdminFailure,
+    Badge,
+    Button,
+    ErrorState,
+    RegulationBanner,
+    Skeleton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './regulation-candidate-page.html',
   styleUrl: './regulation-candidate-page.css',
 })
 export class AdminRegulationCandidatePage implements OnInit {
+  protected readonly readable = readable;
+
   /** Route parameter `:candidateId`. */
   readonly candidateId = input.required<string>();
   private readonly api = inject(RegulationApi);

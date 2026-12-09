@@ -1,3 +1,5 @@
+import { formatWhen, readable } from './admin-format';
+import { AdminStats } from './ui/admin-stats';
 import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom, take } from 'rxjs';
@@ -19,6 +21,7 @@ import {
   CatalogueViewDialog,
 } from './catalogue-dialogs';
 import { createLoader } from './loader';
+import { AdminHeader } from './ui/admin-header';
 
 const STATUS_TONE: Record<string, BadgeTone> = {
   DRAFT: 'neutral',
@@ -29,12 +32,18 @@ const STATUS_TONE: Record<string, BadgeTone> = {
 /** Requirement catalogue versions: product preferences, not regulations. */
 @Component({
   selector: 'bm-admin-catalogue',
-  imports: [AdminFailure, Badge, Button, EmptyState, ErrorState, Skeleton],
+  imports: [AdminStats, AdminHeader, AdminFailure, Badge, Button, EmptyState, ErrorState, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
 })
 export class AdminCataloguePage implements OnInit {
+  protected readonly readable = readable;
+  protected readonly when = formatWhen;
+  protected countStatus(items: readonly { status: string }[], status: string): number {
+    return items.filter((i) => i.status === status).length;
+  }
+
   private readonly admin = inject(AdminApi);
   private readonly dialog = inject(Dialog);
   private readonly confirm = inject(ConfirmService);

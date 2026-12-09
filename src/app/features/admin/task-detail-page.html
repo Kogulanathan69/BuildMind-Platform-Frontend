@@ -6,15 +6,12 @@
   <bm-skeleton class="mt-6 block" [lines]="6" />
 } @else if (view.data(); as d) {
   @let t = d.task;
-  <header class="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-    <div>
-      <h1 class="text-3xl leading-tight font-semibold text-text">{{ t.title }}</h1>
-      <p class="mt-1 text-sm text-muted">
-        {{ t.module }} · version {{ t.version }} · updated {{ t.updatedAtUtc.slice(0, 10) }}
-      </p>
-    </div>
-    <bm-badge [tone]="tone(t.status)">{{ label(t.status) }}</bm-badge>
-  </header>
+  <bm-admin-header class="mt-4" eyebrow="Operations · Task" [title]="t.title">
+    <span bmDescription
+      >{{ readable(t.module) }} · version {{ t.version }} · updated {{ when(t.updatedAtUtc) }}</span
+    >
+    <bm-badge bmActions [tone]="tone(t.status)">{{ label(t.status) }}</bm-badge>
+  </bm-admin-header>
 
   @if (t.description) {
     <p class="mt-4 text-text">{{ t.description }}</p>
@@ -56,9 +53,7 @@
         @for (n of d.notes; track n.noteId) {
           <li class="py-3">
             <p class="text-text">{{ n.body }}</p>
-            <p class="text-xs text-muted">
-              {{ n.kind }} · {{ n.createdAtUtc.slice(0, 16).replace('T', ' ') }}
-            </p>
+            <p class="text-xs text-muted">{{ readable(n.kind) }} · {{ when(n.createdAtUtc) }}</p>
           </li>
         }
       </ul>

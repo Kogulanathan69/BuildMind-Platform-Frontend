@@ -246,6 +246,53 @@ export type TemporaryPassword = z.infer<typeof temporaryPasswordSchema>;
 /** Roles an admin may grant or revoke through the accounts API. */
 export type GrantableRole = 'ADMIN' | 'ARCHITECT';
 
+export const dependencyCheckSchema = z.object({
+  name: z.string(),
+  status: z.string(),
+  description: z.nullish(z.string()),
+  durationMs: z.number(),
+});
+export type DependencyCheck = z.infer<typeof dependencyCheckSchema>;
+
+export const systemDependenciesSchema = z.object({
+  status: z.string(),
+  totalDurationMs: z.number(),
+  checks: z.array(dependencyCheckSchema),
+});
+export type SystemDependencies = z.infer<typeof systemDependenciesSchema>;
+
+export const workerHealthSchema = z.object({
+  worker: z.string(),
+  lastSuccessUtc: z.nullish(z.string()),
+  lastFailureUtc: z.nullish(z.string()),
+  lastFailureType: z.nullish(z.string()),
+  successes: z.number(),
+  failures: z.number(),
+  healthy: z.boolean(),
+  lastHeartbeatUtc: z.nullish(z.string()),
+});
+export type WorkerHealth = z.infer<typeof workerHealthSchema>;
+
+export const systemWorkersSchema = z.object({
+  observedAtUtc: z.string(),
+  items: z.array(workerHealthSchema),
+});
+export type SystemWorkers = z.infer<typeof systemWorkersSchema>;
+
+const aiProviderSchema = z.object({
+  name: z.string(),
+  enabled: z.boolean(),
+  reachable: z.nullish(z.boolean()),
+  status: z.string(),
+  model: z.nullish(z.string()),
+});
+export const aiProvidersSchema = z.object({
+  assistant: aiProviderSchema,
+  voice: aiProviderSchema,
+  fallback: z.string(),
+});
+export type AiProviders = z.infer<typeof aiProvidersSchema>;
+
 export interface ListQuery {
   readonly page?: number;
   readonly pageSize?: number;
@@ -561,6 +608,24 @@ export class AdminApi {
   verifyAudit(): Observable<Integrity> {
     return this.api.get('api/v1/admin/audit/verify', integritySchema, {
       contractId: ADMIN_CONTRACTS.auditVerify.id,
+    });
+  }
+
+  systemDependencies(): Observable<SystemDependencies> {
+    return this.api.get('api/v1/admin/system/dependencies', systemDependenciesSchema, {
+      contractId: ADMIN_CONTRACTS.systemDependencies.id,
+    });
+  }
+
+  systemWorkers(): Observable<SystemWorkers> {
+    return this.api.get('api/v1/admin/system/workers', systemWorkersSchema, {
+      contractId: ADMIN_CONTRACTS.systemWorkers.id,
+    });
+  }
+
+  aiProviders(): Observable<AiProviders> {
+    return this.api.get('api/v1/admin/system/ai-providers', aiProvidersSchema, {
+      contractId: ADMIN_CONTRACTS.aiProviders.id,
     });
   }
 

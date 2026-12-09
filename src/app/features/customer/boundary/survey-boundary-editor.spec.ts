@@ -87,6 +87,8 @@ interface Hooks {
   land?: unknown;
   /** A closed outline in page-relative (0..1) coordinates, as the drawing analysis reports it. */
   outline?: number[][];
+  /** Shapes the analysis offers without choosing one. */
+  candidates?: number[][][];
   pin?: { localityName: string; latitude: number; longitude: number; version: number } | null;
 }
 
@@ -105,6 +107,17 @@ function withOutline(points: number[][]) {
       },
     },
   };
+}
+
+function withCandidates(shapes: number[][][]) {
+  const d = EXTRACTION.extraction.evidence.drawing;
+  const outline = {
+    ...d.outline,
+    reason: 'No shape could be confirmed as your land.',
+    candidates: shapes.map((points, i) => ({ points, matches_extent: i === 0 })),
+  };
+  const evidence = { ...EXTRACTION.extraction.evidence, drawing: { ...d, outline } };
+  return { ...EXTRACTION, extraction: { ...EXTRACTION.extraction, evidence } };
 }
 
 function render(hooks: Hooks = {}) {
@@ -128,7 +141,14 @@ function render(hooks: Hooks = {}) {
       {
         provide: CustomerApi,
         useValue: {
-          getSurveyExtraction: () => of(hooks.outline ? withOutline(hooks.outline) : EXTRACTION),
+          getSurveyExtraction: () =>
+            of(
+              hooks.candidates
+                ? withCandidates(hooks.candidates)
+                : hooks.outline
+                  ? withOutline(hooks.outline)
+                  : EXTRACTION,
+            ),
           listSurveyFieldReviews: () => of({ reviews: [] }),
           getSurveyBoundaryDraft: () =>
             of({
@@ -193,7 +213,11 @@ describe('SurveyBoundaryEditor', () => {
     const r = render({ outline: OUTLINE });
     expect(r.sig<unknown[]>('points')().length).toBe(4);
     expect(r.sig<{ closed: boolean }>('draft')().closed).toBe(true);
-    expect(r.sig<{ origin: string }[]>('points')().every((p) => p.origin === 'DETECTED')).toBe(true);
+    expect(
+      r
+        .sig<{ origin: string }[]>('points')()
+        .every((p) => p.origin === 'DETECTED'),
+    ).toBe(true);
     expect(r.text()).toContain('unconfirmed preview');
     expect(r.sig<{ status: string }>('calibration')().status).toBe('NONE');
     expect(r.sig<unknown>('summary')()).toBeNull();
@@ -337,21 +361,41 @@ describe('SurveyBoundaryEditor', () => {
       r.sig<string>('pickUnit').set('m');
       r.cmp['addReference']!();
       r.validate.mockReturnValue(
-        of({ areaM2: null, code: 'SELF_INTERSECTION', edgeCount: null, persisted: false, valid: false }),
+        of({
+          areaM2: null,
+          code: 'SELF_INTERSECTION',
+          edgeCount: null,
+          persisted: false,
+          valid: false,
+        }),
       );
       r.cmp['openReview']!();
       r.sig<boolean>('confirmed').set(true);
       r.cmp['submit']!();
       r.fixture.detectChanges();
-      expect(el(r).querySelector('#boundary-review [data-testid="review-problem"]')?.textContent).toContain(
-        'was not accepted',
-      );
+      expect(
+        el(r).querySelector('#boundary-review [data-testid="review-problem"]')?.textContent,
+      ).toContain('was not accepted');
       expect(r.replace).not.toHaveBeenCalled();
+    });
+
+    it('offers the suggested scale in the main panel, with the areas and their difference', () => {
+      const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+      const card = el(r).querySelector('[data-testid="main-scale"]')!;
+      expect(card.closest('details')).toBeNull();
+      for (const part of ['reported', 'estimated', 'difference'])
+        expect(card.querySelector(`[data-testid="main-scale-${part}"]`)).toBeTruthy();
+      expect(card.textContent).toContain('Preliminary planning only');
+      const use = card.querySelector('[data-testid="use-suggested-scale"]') as HTMLButtonElement;
+      use.click();
+      r.fixture.detectChanges();
+      expect(card.querySelector('[data-testid="remove-estimated-scale"]')).toBeTruthy();
+      expect(el(r).querySelectorAll('[data-testid="use-suggested-scale"]')).toHaveLength(0);
     });
 
     it('keeps every advanced control available inside its section', () => {
       const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
-      expect(el(r).querySelector('#adv-scale [data-testid="use-suggested-scale"]')).toBeTruthy();
+      expect(el(r).querySelector('#adv-scale .scale-suggestion')).toBeTruthy();
       expect(el(r).querySelector('#adv-dimensions select')).toBeTruthy();
       expect(el(r).querySelector('#adv-frontage select')).toBeTruthy();
       expect(el(r).querySelector('#adv-north select[name="north"]')).toBeTruthy();
@@ -382,6 +426,26 @@ describe('SurveyBoundaryEditor', () => {
     const r = render();
     expect(r.sig<unknown[]>('points')().length).toBe(0);
     expect(r.sig<boolean>('previewedOutline')()).toBe(false);
+  });
+
+  it('offers ambiguous shapes without choosing one, and uses only the shape the customer picks', () => {
+    const r = render({ candidates: [OUTLINE, OUTLINE.map(([x, y]) => [x! + 0.3, y!])] });
+    expect(r.sig<unknown[]>('points')().length).toBe(0);
+    expect(r.text()).toContain('No shape could be confirmed as your land.');
+    const buttons = [
+      ...(r.fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+        '[data-testid="outline-candidates"] button',
+      ),
+    ];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      'Use shape 1 (size matches the reported area)',
+      'Use shape 2',
+    ]);
+    buttons[1]!.click();
+    r.fixture.detectChanges();
+    expect(r.sig<unknown[]>('points')().length).toBe(4);
+    expect(r.sig<{ closed: boolean }>('draft')().closed).toBe(true);
+    expect(r.save).not.toHaveBeenCalled();
   });
 
   it('starts empty: no rectangle is invented and no area is calculated', () => {
@@ -605,6 +669,41 @@ describe('SurveyBoundaryEditor', () => {
     expect(args[1]).toBe('E1');
     expect(args[2]).toBe('L2');
     expect(args[3]).toBe('ROAD_FRONTAGE');
+  });
+
+  it('keeps the confirmed corners on the survey, so the land page can match the plan to its sides', () => {
+    const r = render({ draft: { extractionId: 'e1', content: RECT_DRAFT } });
+    confirmAndSubmit(r);
+    expect(r.save).toHaveBeenCalledWith(
+      'p1',
+      's1',
+      expect.objectContaining({ extractionId: 'e1', expectedVersion: 2 }),
+    );
+    expect(r.save.mock.invocationCallOrder[0]!).toBeLessThan(
+      r.replace.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it('marks the very side the customer chose, whichever way round the corners were placed', () => {
+    for (const segment of [0, 2]) {
+      TestBed.resetTestingModule();
+      const r = render({
+        draft: {
+          extractionId: 'e1',
+          content: { ...RECT_DRAFT, frontage: [{ segment, kind: 'MAIN_ROAD' }] },
+        },
+      });
+      confirmAndSubmit(r);
+      const ring = (r.replace.mock.calls[0] as unknown as unknown[])[1] as {
+        x: number;
+        y: number;
+      }[];
+      const i = Number(String((r.setRole.mock.calls[0] as unknown[])[1]).slice(1));
+      const y = [ring[i]!.y, ring[(i + 1) % ring.length]!.y];
+      // Segment 0 is the top of the page (highest Y on the land), segment 2 the bottom.
+      const wanted = segment === 0 ? Math.max(...ring.map((p) => p.y)) : 0;
+      expect(y).toEqual([wanted, wanted]);
+    }
   });
 
   it('marks no road when the customer chose none', () => {

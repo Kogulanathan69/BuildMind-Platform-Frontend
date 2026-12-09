@@ -54,7 +54,9 @@ function ensureStylesheet(doc: Document): void {
 export class LandMap {
   readonly token = input.required<string>();
   /** Where the map should look. Changing it flies the map there; it does not move the pin. */
-  readonly centre = input<LngLat | null>(null);
+  readonly centre = input<(LngLat & { readonly zoom?: number }) | null>(null);
+  /** A search result, shown in red. It is not the customer's pin until they click or drag it. */
+  readonly preview = input<LngLat | null>(null);
   readonly pin = input<LngLat | null>(null);
   /** Satellite photo or street map. */
   readonly view = input<MapView>('satellite');
@@ -72,11 +74,13 @@ export class LandMap {
   protected readonly partial = signal(false);
   private map: MapboxMap | null = null;
   private marker: MapboxMarker | null = null;
+  private previewMarker: MapboxMarker | null = null;
   private lib: MapboxModule | null = null;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.marker?.remove();
+      this.previewMarker?.remove();
       this.map?.remove();
       this.map = null;
     });
@@ -85,7 +89,13 @@ export class LandMap {
     effect(() => {
       const centre = this.centre();
       if (centre && this.ready())
-        untracked(() => this.map?.flyTo({ center: [centre.lng, centre.lat], zoom: 16 }));
+        untracked(() =>
+          this.map?.flyTo({ center: [centre.lng, centre.lat], zoom: centre.zoom ?? 16 }),
+        );
+    });
+    effect(() => {
+      const preview = this.preview();
+      if (this.ready()) untracked(() => this.placePreview(preview));
     });
     effect(() => {
       const pin = this.pin();
@@ -243,6 +253,21 @@ export class LandMap {
         if (p) this.report({ lng: p.lng, lat: p.lat });
       });
     } else this.marker.setLngLat([pin.lng, pin.lat]);
+  }
+
+  private placePreview(point: LngLat | null): void {
+    if (!this.map || !this.lib) return;
+    this.previewMarker?.remove();
+    this.previewMarker = null;
+    if (!point) return;
+    const marker = new this.lib.Marker({ draggable: true, color: 'red', scale: 1.2 })
+      .setLngLat([point.lng, point.lat])
+      .addTo(this.map);
+    marker.on('dragend', () => {
+      const p = marker.getLngLat();
+      this.report({ lng: p.lng, lat: p.lat });
+    });
+    this.previewMarker = marker;
   }
 
   private tokenColour(name: string, fallback: string): string {

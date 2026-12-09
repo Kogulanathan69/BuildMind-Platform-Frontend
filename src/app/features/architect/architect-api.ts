@@ -2,6 +2,69 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import * as z from 'zod/mini';
 import { ApiClient } from '../../core/api/api-client';
+import { declareContract } from '../../core/api/contract-status';
+
+const ARCHITECT_EVIDENCE =
+  'Verified live on bm-v3-int (http://127.0.0.1:5382/swagger/v1/swagger.json) 2026-12-04';
+
+export const ARCHITECT_CONTRACTS = {
+  dashboard: declareContract({
+    id: 'architect.dashboard',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'GET',
+    path: '/api/v1/architect/dashboard',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+  requestsList: declareContract({
+    id: 'architect.requests.list',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'GET',
+    path: '/api/v1/architect/requests',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+  requestsGet: declareContract({
+    id: 'architect.requests.get',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'GET',
+    path: '/api/v1/architect/requests/{requestId}',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+  requestsRespond: declareContract({
+    id: 'architect.requests.respond',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'POST',
+    path: '/api/v1/architect/requests/{requestId}/respond',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+  requestsFeedback: declareContract({
+    id: 'architect.requests.feedback',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'POST',
+    path: '/api/v1/architect/requests/{requestId}/feedback',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+  requestsComplete: declareContract({
+    id: 'architect.requests.complete',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'POST',
+    path: '/api/v1/architect/requests/{requestId}/complete',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+  requestsReport: declareContract({
+    id: 'architect.requests.report',
+    owner: 'C',
+    status: 'VERIFIED',
+    method: 'GET',
+    path: '/api/v1/architect/requests/{requestId}/report',
+    evidence: ARCHITECT_EVIDENCE,
+  }),
+} as const;
 
 const profileSchema = z.object({
   recipientId: z.string(),

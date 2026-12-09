@@ -9,6 +9,10 @@ export interface BoundarySuggestions {
   readonly outline: DocPoint[] | null;
   readonly snapTargets: DocPoint[];
   readonly openSegments: { a: DocPoint; b: DocPoint }[];
+  /** Shapes offered for the customer to choose from; none of them is assumed to be the land. */
+  readonly candidates: { points: DocPoint[]; matchesExtent: boolean }[];
+  /** Why no outline was chosen, in the analysis's own words. */
+  readonly reason: string | null;
 }
 
 interface DrawingLike {
@@ -16,6 +20,8 @@ interface DrawingLike {
     readonly status?: unknown;
     readonly points?: unknown;
     readonly open_segments?: unknown;
+    readonly candidates?: readonly { points?: unknown; matches_extent?: unknown }[] | null;
+    readonly reason?: unknown;
   } | null;
 }
 
@@ -31,7 +37,13 @@ export function suggestionsFrom(
   pageWidth: number,
   pageHeight: number,
 ): BoundarySuggestions {
-  const none: BoundarySuggestions = { outline: null, snapTargets: [], openSegments: [] };
+  const none: BoundarySuggestions = {
+    outline: null,
+    snapTargets: [],
+    openSegments: [],
+    candidates: [],
+    reason: null,
+  };
   const outline = drawing?.outline;
   if (!outline) return none;
   const snapTargets: DocPoint[] = [];
@@ -54,5 +66,22 @@ export function suggestionsFrom(
     }
   }
   for (const p of closed) pushUnique(snapTargets, p);
-  return { outline: closed.length >= 3 ? closed : null, snapTargets, openSegments };
+
+  const candidates: BoundarySuggestions['candidates'] = [];
+  for (const candidate of outline.candidates ?? []) {
+    if (!Array.isArray(candidate.points)) continue;
+    const points = candidate.points.flatMap((p) =>
+      Array.isArray(p) && unit(p[0]) && unit(p[1]) ? [at(p[0], p[1])] : [],
+    );
+    if (points.length < 3) continue;
+    candidates.push({ points, matchesExtent: candidate.matches_extent === true });
+    for (const p of points) pushUnique(snapTargets, p);
+  }
+  return {
+    outline: closed.length >= 3 ? closed : null,
+    snapTargets,
+    openSegments,
+    candidates,
+    reason: typeof outline.reason === 'string' ? outline.reason : null,
+  };
 }

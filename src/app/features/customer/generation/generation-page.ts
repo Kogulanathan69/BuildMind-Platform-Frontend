@@ -1,3 +1,4 @@
+import { extraFrontageNote, isSavedAtAnAngle } from '../land/land-checks';
 import { MeasurePipe } from '../../../shared/format/area.pipe';
 import {
   ChangeDetectionStrategy,
@@ -36,6 +37,8 @@ import {
   RequirementsSnapshot,
 } from '../customer-api';
 import { AiAgentButton } from '../assistant/ai-agent-button';
+import { LayoutCheck } from './layout-check';
+import { OutdatedNotice, PlanCurrency, generationCurrency } from '../plans/plan-currency';
 
 /** Translates backend V3 domain reason codes into clear, actionable customer guidance. */
 export function friendlyGenerationError(
@@ -53,7 +56,7 @@ export function friendlyGenerationError(
     case 'ENVELOPE_EMPTY':
       return 'No buildable area remained after applying setbacks to this plot. Check your boundary dimensions and edge roles.';
     case 'INSUFFICIENT_DIVERSITY':
-      return 'The current plot and room program left too little space for three distinct layout alternatives. Try reducing room counts or adjusting boundary roles.';
+      return 'The current plot and room program left no valid layout. Try reducing room counts or adding a floor, and check your boundary roles.';
     case 'REQUIREMENTS_INFEASIBLE':
       return 'Your saved requirements do not fit the buildable area of your land, so layouts cannot be generated yet. Open Home Requirements, choose one of the suggested selections or reduce rooms, and save again. Your draft is kept.';
     case 'REQUIREMENTS_DEPENDENCY_UNMET':
@@ -93,6 +96,8 @@ export function friendlyGenerationError(
     FeasibilityCard,
     EnvelopeViewer,
     V3Alternatives,
+    OutdatedNotice,
+    LayoutCheck,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './generation-page.html',
@@ -124,12 +129,26 @@ export class GenerationPage {
   /** WP08: what the V3 engine reported for the finished run, in its own words. */
   protected readonly v3Outcome = signal<V3GenerationOutcome | null>(null);
 
+  /** The saved programme, for the layout dry run before generating. */
+  protected readonly layoutSelection = computed(() => {
+    const r = this.requirements();
+    if (!r || !this.land() || !this.rolesResolved() || this.job()) return null;
+    return {
+      floorCount: r.floorCount,
+      catalogueVersion: r.catalogueVersion,
+      rooms: r.groundFloorRooms,
+      additionalSpaces: (r.additionalSpaces ?? []).map((s) => s.option),
+    };
+  });
+
   protected readonly unresolvedEdgeCount = computed(
     () => this.edges().filter((e) => !e.role || e.role === 'UNASSIGNED').length,
   );
   protected readonly hasRoadFrontage = computed(() =>
     this.edges().some((e) => e.role === 'ROAD_FRONTAGE'),
   );
+  protected readonly frontageNote = computed(() => extraFrontageNote(this.edges()));
+  protected readonly savedAtAnAngle = computed(() => isSavedAtAnAngle(this.land()?.exterior ?? []));
   protected readonly rolesResolved = computed(
     () =>
       !this.edgesLoaded() ||
@@ -170,6 +189,9 @@ export class GenerationPage {
     () => this.envelope()?.envelope.syntheticEvidence === true,
   );
   protected readonly friendlyError = friendlyGenerationError;
+  /** Whether the layouts on screen still match the current land, roles, requirements and rules. */
+  protected readonly currency = signal<PlanCurrency | null>(null);
+  protected readonly outdated = computed(() => this.currency()?.current === false);
 
   constructor() {
     // Load again when the route switches to another project on the same page.
@@ -177,6 +199,21 @@ export class GenerationPage {
       this.id();
       untracked(() => this.load());
     });
+    effect(() => {
+      this.job();
+      untracked(() => this.checkCurrency());
+    });
+  }
+
+  protected checkCurrency(): void {
+    const job = this.job();
+    this.currency.set(null);
+    if (!job) return;
+    generationCurrency(this.api, this.id(), job.jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((answer) => {
+        if (this.job()?.jobId === job.jobId) this.currency.set(answer);
+      });
   }
   protected load(): void {
     this.loading.set(true);
@@ -270,6 +307,8 @@ export class GenerationPage {
           (j) =>
             j.landRevisionId === land.landRevisionId &&
             j.requirementsRevisionId === requirements.revisionId &&
+            // A run that produced no layouts has nothing to show again.
+            (j.status ?? '').toLowerCase() !== 'failed' &&
             (j.outcome ?? '').toLowerCase() !== 'failed',
         );
         if (!latest || this.job() || this.id() !== id) return;
@@ -323,6 +362,7 @@ export class GenerationPage {
   }
 
   protected chooseV3(job: GenerationJob, alternative: V3Alternative): void {
+    if (this.outdated()) return;
     this.selecting.set(alternative.alternativeId);
     this.actionError.set(null);
     this.api
@@ -334,6 +374,7 @@ export class GenerationPage {
         error: (error: AppError) => {
           this.actionError.set(error.message);
           this.selecting.set(null);
+          if (error.code === 'STALE_PLANNING_INPUTS') this.checkCurrency();
         },
       });
   }
@@ -410,6 +451,7 @@ export class GenerationPage {
       : { x: 0, y: 0 };
   }
   protected select(job: GenerationJob, candidate: LayoutCandidate): void {
+    if (this.outdated()) return;
     this.selecting.set(candidate.candidateId);
     this.actionError.set(null);
     this.api
@@ -421,6 +463,7 @@ export class GenerationPage {
         error: (error: AppError) => {
           this.actionError.set(error.message);
           this.selecting.set(null);
+          if (error.code === 'STALE_PLANNING_INPUTS') this.checkCurrency();
         },
       });
   }

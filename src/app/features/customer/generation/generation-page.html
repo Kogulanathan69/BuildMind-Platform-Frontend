@@ -443,6 +443,31 @@
     }
   }
 
+  @if (frontageNote(); as note) {
+    <p
+      class="mt-2.5 rounded-lg border border-warning/50 bg-warning/10 px-3 py-2.5 text-xs text-warning"
+      role="status"
+      data-testid="extra-frontage"
+    >
+      {{ note }}
+    </p>
+  }
+  @if (savedAtAnAngle() && land()?.surveyId) {
+    <p
+      class="mt-2.5 rounded-lg border border-warning/50 bg-warning/10 px-3 py-2.5 text-xs text-warning"
+      role="status"
+      data-testid="tilted-land"
+    >
+      This boundary was saved at the angle it was drawn on your plan, which can stop layouts
+      fitting.
+      <a
+        class="underline"
+        [routerLink]="['/app/projects', id(), 'survey', land()!.surveyId, 'boundary']"
+        >Confirm the boundary again from your survey</a
+      >. You will be asked to confirm the side roles again.
+    </p>
+  }
+
   @if (actionError(); as message) {
     <bm-form-alert
       class="mt-3.5"
@@ -461,6 +486,14 @@
   <!-- Generated Layout Alternatives Section -->
   @if (job(); as result) {
     <section id="generated-alternatives" class="mt-4">
+      @if (outdated() && currency(); as state) {
+        <bm-outdated-notice
+          class="mb-3 block"
+          subject="set of layouts"
+          [currency]="state"
+          (recheck)="checkCurrency()"
+        />
+      }
       @if (isV3(result)) {
         @if (v3Outcome(); as outcome) {
           @if (outcome.feasibleDistinctConcepts === 0) {
@@ -485,6 +518,7 @@
           [projectId]="id()"
           [jobId]="result.jobId"
           [selecting]="selecting()"
+          [outdated]="outdated()"
           [(comparing)]="comparingAlternatives"
           (choose)="chooseV3(result, $event)"
         />
@@ -526,7 +560,7 @@
                 [block]="true"
                 class="mt-3"
                 type="button"
-                [disabled]="candidate.validation.hasBlockingIssues || !!selecting()"
+                [disabled]="candidate.validation.hasBlockingIssues || !!selecting() || outdated()"
                 [loading]="selecting() === candidate.candidateId"
                 (click)="select(result, candidate)"
               >
@@ -535,7 +569,7 @@
             </article>
           }
         </div>
-        <bm-compare-alternatives [projectId]="id()" [job]="result" />
+        <bm-compare-alternatives [projectId]="id()" [job]="result" [outdated]="outdated()" />
       }
     </section>
   }
@@ -543,6 +577,15 @@
   <!-- Requirement fit: does the requested room programme fit the confirmed land? Read-only, visible before generating. -->
   @if (!comparingAlternatives() && land() && requirements()) {
     <section class="mt-4" aria-label="Does your home fit your land">
+      @if (layoutSelection(); as selection) {
+        <bm-layout-check [projectId]="id()" [selection]="selection" />
+        <p class="mt-1 text-xs text-muted">
+          To change rooms or floors, open
+          <a class="text-accent underline" [routerLink]="['/app/projects', id(), 'requirements']"
+            >Home Requirements</a
+          >.
+        </p>
+      }
       <bm-feasibility-card
         [projectId]="id()"
         [landRevisionId]="land()!.landRevisionId"

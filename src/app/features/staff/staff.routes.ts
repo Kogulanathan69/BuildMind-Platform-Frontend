@@ -58,4 +58,29 @@ export const STAFF_ROUTES: Routes = [
     canActivate: [moduleGuard('REGULATORY_CONSTRAINTS')],
     loadComponent: () => import('./staff-reference-pages').then((m) => m.StaffCandidatesPage),
   },
+  {
+    path: 'projects/:id',
+    title: 'Project detail',
+    canActivate: [moduleGuard('PROJECTS')],
+    loadComponent: () =>
+      import('./staff-project-detail-page').then((m) => m.StaffProjectDetailPage),
+  },
+  {
+    path: 'profile',
+    title: 'Profile and security',
+    loadComponent: () => import('../customer/profile/profile-page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'notifications',
+    title: 'Notifications',
+    loadComponent: () =>
+      import('../customer/notifications/notifications-page').then((m) => m.NotificationsPage),
+  },
+  // Staff prototype route aliases keep working (module guards still apply at target).
+  { path: 'dashboard', pathMatch: 'full', redirectTo: '' },
+  { path: 'projects', pathMatch: 'full', redirectTo: 'monitoring/projects' },
+  { path: 'review/regulations', pathMatch: 'full', redirectTo: 'regulatory-constraints' },
+  { path: 'revisions', pathMatch: 'full', redirectTo: 'proposals' },
+  { path: 'reports', pathMatch: 'full', redirectTo: 'monitoring/reports' },
+  { path: 'settings', pathMatch: 'full', redirectTo: 'policies' },
 ];

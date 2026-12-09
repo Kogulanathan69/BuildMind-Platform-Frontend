@@ -1,9 +1,8 @@
-<header class="border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">Proposals</h1>
-  <p class="mt-2 text-muted">
+<bm-admin-header eyebrow="Governance" title="Proposals">
+  <p bmDescription>
     Every staff change is a proposal. Nothing is applied until an admin approves it.
   </p>
-</header>
+</bm-admin-header>
 
 <div class="mt-6">
   <label for="proposal-status" class="mb-1.5 block text-sm font-medium text-text">Status</label>
@@ -30,6 +29,7 @@
   } @else if (view.loading() && !view.data()) {
     <bm-skeleton [lines]="6" />
   } @else if (view.data(); as result) {
+    <bm-admin-stats class="mb-4 block" [stats]="proposalStats(result.total, result.items.length)" />
     @if (result.items.length === 0) {
       <bm-empty-state
         title="No proposals"
@@ -45,7 +45,9 @@
       >
         <ng-template bmCell="target" let-row>
           <p class="text-text">{{ row.targetKey }}</p>
-          <p class="text-xs text-muted">{{ row.targetType }} · {{ row.changeType }}</p>
+          <p class="text-xs text-muted">
+            {{ readable(row.targetType) }} · {{ readable(row.changeType) }}
+          </p>
         </ng-template>
         <ng-template bmCell="status" let-row>
           <bm-badge [tone]="tone(row.status)">{{ row.status }}</bm-badge>

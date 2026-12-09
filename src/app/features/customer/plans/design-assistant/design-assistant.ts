@@ -136,7 +136,7 @@ const OFFER_LIMIT = 3;
   providers: [VoiceSession],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './design-assistant.html',
-  styleUrl: './design-assistant.css',
+  styleUrls: ['./design-assistant.css', './design-assistant-more.css'],
 })
 export class DesignAssistant implements OnInit {
   /** The open project, or '' on pages without one. */

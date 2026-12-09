@@ -6,7 +6,14 @@ import {
   wallPieces,
   windowSymbols,
 } from './architectural-drawing';
-import { DXF_LAYERS, drawingSheets, fitScale, floorSvg, plansDxf } from './drawing-export';
+import {
+  DXF_LAYERS,
+  drawingSheets,
+  fitScale,
+  floorSvg,
+  plansDxf,
+  sitePlanSvg,
+} from './drawing-export';
 import { pdfText } from './pdf-writer';
 import { PlanFloor } from './plan-geometry';
 
@@ -171,5 +178,84 @@ describe('drawing exports', () => {
     expect(svg).toContain('NOT FOR CONSTRUCTION');
     expect(windowSymbols(single[0]!).length).toBeGreaterThan(0);
     expect(svg).not.toMatch(/var\(--/); // standalone: no theme variables
+  });
+});
+
+describe('site context drawing', () => {
+  const land = [
+    { x: 0, y: 0 },
+    { x: 14, y: 0 },
+    { x: 14, y: 16 },
+    { x: 0, y: 16 },
+  ];
+  const ground = {
+    id: 'g',
+    level: 0,
+    rooms: [
+      {
+        id: 'r',
+        name: 'Living',
+        type: 'living',
+        wallIds: ['w'],
+        polygon: [
+          { x: 3, y: 4 },
+          { x: 9, y: 4 },
+          { x: 9, y: 10 },
+          { x: 3, y: 10 },
+        ],
+      },
+    ],
+    walls: [{ id: 'w', start: { x: 3, y: 4 }, end: { x: 9, y: 4 }, thickness: 0.2 }],
+    openings: [{ id: 'd', type: 'door', wallId: 'w', offset: 2, width: 1 }],
+  };
+
+  it('shows road, entrance, survey notes, scale and legend, and no north arrow until north is known', () => {
+    const svg = sitePlanSvg(ground, land, ['FRONT', 'SIDE', 'REAR', 'SIDE'], {
+      edgeNotes: [[], ['Lane (survey): 10 ft'], [], []],
+    });
+    for (const text of [
+      'ROAD (confirmed frontage)',
+      'Lane (survey): 10 ft',
+      'ENTRANCE',
+      '5 m',
+      'Legend',
+      'North not established',
+      'Building 6.20 m × 6.20 m',
+    ])
+      expect(svg).toContain(text);
+    expect(svg).not.toContain('data-north');
+  });
+
+  it('draws the confirmed north', () => {
+    expect(sitePlanSvg(ground, land, null, { northBearingDeg: 90 })).toContain('data-north="90"');
+  });
+
+  it('keeps a surveyed lane or path as such on a confirmed frontage, with setbacks and clearances', () => {
+    const svg = sitePlanSvg(ground, land, ['FRONT', 'SIDE', 'REAR', 'SIDE'], {
+      edgeKinds: [['PATH'], [], [], []],
+      setbacks: [{ edgeIndex: 0, distanceM: 3, synthetic: true }],
+    });
+    expect(svg).toContain('PATH (survey) · confirmed frontage');
+    expect(svg).not.toContain('ROAD (confirmed frontage)');
+    expect(svg).toContain('Setback 3.00 m (synthetic rule)');
+    expect(svg).toContain('stroke-dasharray="0.15 0.12"');
+  });
+
+  it('draws the room names inside the parcel in the combined view, and compass letters when north is known', () => {
+    const svg = sitePlanSvg(ground, land, null, { view: 'combined', northBearingDeg: 0 });
+    expect(svg).toContain('Living');
+    expect(svg).not.toContain('Building 6.20');
+    for (const letter of ['>N<', '>E<', '>S<', '>W<']) expect(svg).toContain(letter);
+  });
+
+  it('writes the site into the DXF on its own layers, and no north arrow unless north is known', () => {
+    const dxf = plansDxf([ground], { land, roles: ['FRONT', 'SIDE', 'REAR', 'SIDE'] });
+    for (const layer of ['A-SITE-BNDY', 'A-SITE-FRNT', 'A-SITE-BLDG', 'A-SITE-ENTR'])
+      expect(dxf).toContain(layer);
+    expect(dxf).toContain('NORTH NOT ESTABLISHED');
+    expect(plansDxf([ground], { land, northBearingDeg: 90 })).not.toContain(
+      'NORTH NOT ESTABLISHED',
+    );
+    expect(plansDxf([ground])).not.toContain('SITE PLAN');
   });
 });

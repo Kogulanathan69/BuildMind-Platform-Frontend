@@ -1,8 +1,10 @@
+import { gateSideIndexes } from './site-gates';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   computed,
   inject,
   input,
@@ -19,6 +21,11 @@ import {
 } from '../../../shared/plan/building-drawings';
 import { levelName } from '../../../shared/plan/drawing-export';
 import { PlanFloor } from '../../../shared/plan/plan-geometry';
+import { levelPoints, planAngle } from '../../../shared/plan/planning-frame';
+import { entranceOf } from '../../../shared/plan/drawing-export';
+import { CustomerApi, ProjectPlan } from '../customer-api';
+import { Parcel, fittingElements, parcelOf } from './saved-drawings';
+import { V3Api } from './v3/v3-api';
 
 type ViewMode = 'exterior' | 'cutaway' | 'top';
 
@@ -45,6 +52,13 @@ const COLOURS: Record<Box['kind'], number> = {
 })
 export class Building3d {
   readonly floors = input.required<readonly PlanFloor[]>();
+  /** The saved plan, so its land can be shown around the model. */
+  readonly plan = input<ProjectPlan | null>(null);
+  private readonly injector = inject(Injector);
+  protected readonly siteShown = signal(false);
+  protected readonly siteNote = signal('');
+  private addSite: ((parcel: Parcel) => { visible: boolean }) | null = null;
+  private site: { visible: boolean } | null = null;
   private readonly host = viewChild<ElementRef<HTMLDivElement>>('viewport');
   private readonly sanitizer = inject(DomSanitizer);
   protected readonly open = signal(false);
@@ -183,6 +197,137 @@ export class Building3d {
             : [];
         this.resetView?.();
       };
+      this.addSite = (parcel) => {
+        const angle = planAngle(this.floors());
+        const at = (p: { x: number; y: number }, z: number) =>
+          new THREE.Vector3(p.x - centre.x, p.y - centre.y, z);
+        const group = new THREE.Group();
+        const line = (points: readonly { x: number; y: number }[], color: number, z: number) =>
+          group.add(
+            new THREE.LineLoop(
+              new THREE.BufferGeometry().setFromPoints(points.map((p) => at(p, z))),
+              new THREE.LineBasicMaterial({ color }),
+            ),
+          );
+        const flat = (
+          points: readonly { x: number; y: number }[],
+          color: number,
+          z: number,
+          opacity = 1,
+        ) => {
+          const shape = new THREE.Shape(
+            points.map((p) => new THREE.Vector2(p.x - centre.x, p.y - centre.y)),
+          );
+          const mesh = new THREE.Mesh(
+            new THREE.ShapeGeometry(shape),
+            new THREE.MeshStandardMaterial({
+              color,
+              side: THREE.DoubleSide,
+              transparent: opacity < 1,
+              opacity,
+            }),
+          );
+          mesh.position.z = z;
+          group.add(mesh);
+        };
+        const land = levelPoints(parcel.land, angle);
+        line(land, 0x2b2b2b, 0.08);
+        for (const part of parcel.envelope ?? []) line(levelPoints(part, angle), 0x2e8b57, 0.06);
+        // Setback zones: the band each applied setback keeps clear along its side, drawn inside the parcel.
+        const middle = {
+          x: land.reduce((a, p) => a + p.x, 0) / land.length,
+          y: land.reduce((a, p) => a + p.y, 0) / land.length,
+        };
+        const bands = new Map<number, number>();
+        for (const b of parcel.setbacks ?? [])
+          bands.set(b.edgeIndex, Math.max(bands.get(b.edgeIndex) ?? 0, b.distanceM));
+        for (const [i, depth] of bands) {
+          const p = land[i];
+          const q = land[(i + 1) % land.length];
+          if (!p || !q) continue;
+          const length = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+          let nx = -(q.y - p.y) / length;
+          let ny = (q.x - p.x) / length;
+          if (nx * (middle.x - p.x) + ny * (middle.y - p.y) < 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          flat(
+            [
+              p,
+              q,
+              { x: q.x + nx * depth, y: q.y + ny * depth },
+              { x: p.x + nx * depth, y: p.y + ny * depth },
+            ],
+            0xe0a030,
+            0.03,
+            0.28,
+          );
+        }
+        land.forEach((p, i) => {
+          if (parcel.roles?.[i] !== 'FRONT') return;
+          const q = land[(i + 1) % land.length]!;
+          // A frontage the survey calls a lane or path (and not a road) keeps that colour: it is not drawn as a road.
+          const kinds = parcel.edgeKinds?.[i] ?? [];
+          const notRoad =
+            !kinds.includes('ROAD') && (kinds.includes('LANE') || kinds.includes('PATH'));
+          const strip = new THREE.Mesh(
+            new THREE.BoxGeometry(Math.hypot(q.x - p.x, q.y - p.y), 0.35, 0.12),
+            new THREE.MeshStandardMaterial({ color: notRoad ? 0x4aa3a3 : 0xc9a227 }),
+          );
+          strip.position.copy(at({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, 0.06));
+          strip.rotation.z = Math.atan2(q.y - p.y, q.x - p.x);
+          group.add(strip);
+        });
+        // Gate evidence is per side: the whole side carries a violet rail, because no position is surveyed.
+        for (const i of gateSideIndexes(parcel.edgeKinds, land.length)) {
+          const p = land[i]!;
+          const q = land[(i + 1) % land.length]!;
+          const rail = new THREE.Mesh(
+            new THREE.BoxGeometry(Math.hypot(q.x - p.x, q.y - p.y), 0.18, 0.7),
+            new THREE.MeshStandardMaterial({ color: 0x7a5cf0, transparent: true, opacity: 0.55 }),
+          );
+          rail.position.copy(at({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, 0.35));
+          rail.rotation.z = Math.atan2(q.y - p.y, q.x - p.x);
+          group.add(rail);
+        }
+        const ground = [...this.floors()].sort((a, b) => a.level - b.level)[0]!;
+        for (const e of fittingElements(ground, parcel.siteElements ?? []))
+          flat(
+            levelPoints(e.polygon, angle),
+            e.kind === 'PEDESTRIAN_PATH' ? 0xd2b48c : 0x9fb4cc,
+            0.04,
+          );
+        const door = entranceOf(ground);
+        if (door) {
+          const mark = new THREE.Mesh(
+            new THREE.ConeGeometry(0.35, 0.8, 12),
+            new THREE.MeshStandardMaterial({ color: 0x8b1e1e }),
+          );
+          mark.position.copy(at(levelPoints([door], angle)[0]!, 3.4));
+          mark.rotation.x = -Math.PI / 2;
+          group.add(mark);
+        }
+        if (parcel.northBearingDeg != null) {
+          const a = ((parcel.northBearingDeg + angle) * Math.PI) / 180;
+          const corner = {
+            x: Math.max(...land.map((p) => p.x)),
+            y: Math.max(...land.map((p) => p.y)),
+          };
+          group.add(
+            new THREE.ArrowHelper(
+              new THREE.Vector3(Math.sin(a), Math.cos(a), 0),
+              at(corner, 0.2),
+              3,
+              0x8b1e1e,
+              1,
+              0.7,
+            ),
+          );
+        }
+        scene.add(group);
+        return group;
+      };
       this.applyView(this.mode());
       this.groups = groups as unknown as Map<number, { visible: boolean }>;
       let frame = 0;
@@ -204,6 +349,27 @@ export class Building3d {
         '3D view is not available in this browser (WebGL is required). The drawings below still work.',
       );
     }
+  }
+
+  protected async toggleSite(): Promise<void> {
+    const plan = this.plan();
+    if (!plan) return;
+    if (!this.site) {
+      const parcel = await parcelOf(this.injector.get(CustomerApi), plan, this.injector.get(V3Api));
+      if (!parcel || !this.addSite) {
+        this.siteNote.set('The land for this saved plan is not available.');
+        return;
+      }
+      this.site = this.addSite(parcel);
+      this.site.visible = false;
+      this.siteNote.set(
+        'Dark line: land boundary · Gold: confirmed road side · Green line: buildable area · ' +
+          'Tan: walking path · Amber band: setback · Teal strip: surveyed lane or path · Violet rail: a gate is on this side (position not surveyed) · Red cone: entrance · ' +
+          (parcel.northBearingDeg == null ? 'North not established' : 'Red arrow: north'),
+      );
+    }
+    this.siteShown.set(!this.siteShown());
+    this.site.visible = this.siteShown();
   }
 
   protected setView(view: ViewMode): void {

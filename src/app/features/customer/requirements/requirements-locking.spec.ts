@@ -130,7 +130,7 @@ describe('Home Requirements selection locking', () => {
     expect(el.querySelector('[data-testid="lock-balcony"]')?.textContent).toContain(
       '2 or more floors',
     );
-    expect(text()).toContain('Fits the buildable area');
+    expect(text()).toContain('Enough area');
     expect(text()).toContain('Remaining capacity');
   });
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { StaticHomeHero } from './static-home-hero';
 import { ArchitectShowcase, ClosingSections } from './sections/closing-sections';
 import {
@@ -29,6 +29,8 @@ import { HowItWorks, LandShowcases } from './sections/workflow-sections';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block bg-mk-navy text-mk-white' },
   templateUrl: './home-page.html',
-  styleUrl: './home-page.css',
+  styleUrls: ['./home-page.css', './home-page-more.css'],
+  // These styles also reach the hero and demo child components, so they cannot be emulated per component.
+  encapsulation: ViewEncapsulation.None,
 })
 export class HomePage {}

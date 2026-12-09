@@ -1,3 +1,6 @@
+import { readable } from './admin-format';
+import { AdminHeader } from './ui/admin-header';
+import { AdminStats } from './ui/admin-stats';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -17,6 +20,8 @@ const PAGE_SIZE = 25;
 @Component({
   selector: 'bm-admin-regulation-candidates',
   imports: [
+    AdminHeader,
+    AdminStats,
     FormsModule,
     RouterLink,
     Badge,
@@ -31,6 +36,11 @@ const PAGE_SIZE = 25;
   styleUrl: './regulation-candidates-page.css',
 })
 export class AdminRegulationCandidatesPage implements OnInit {
+  protected readonly readable = readable;
+  protected countStatus(items: readonly { reviewStatus: string }[], status: string): number {
+    return items.filter((i) => i.reviewStatus === status).length;
+  }
+
   private readonly api = inject(RegulationApi);
 
   protected readonly statuses = REVIEW_STATUSES;

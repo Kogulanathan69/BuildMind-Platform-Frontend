@@ -46,13 +46,14 @@ describe('AdminApi', () => {
     }
   });
 
-  it('keeps the V3 rule-version operations MOCK until they are verified live', () => {
+  it('verifies the V3 rule-version operations against the live backend', () => {
     const v3 = listContracts().filter((c) => c.id.startsWith('admin.v3.'));
     expect(v3.length).toBe(Object.keys(RULE_V3_CONTRACTS).length);
     for (const c of v3) {
-      expect(c.status).toBe('MOCK');
-      expect(c.method).toBeUndefined();
-      expect(c.path).toBeUndefined();
+      expect(c.status).toBe('VERIFIED');
+      expect(c.method).toBeTruthy();
+      expect(c.path).toContain('/api/v1/admin/v3/rules');
+      expect(c.evidence).toContain('bm-v3-int');
     }
   });
 

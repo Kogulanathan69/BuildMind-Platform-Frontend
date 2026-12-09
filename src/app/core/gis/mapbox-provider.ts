@@ -10,7 +10,9 @@ import {
   PlaceResult,
   PlaceSuggestion,
   SEARCH_MIN_CHARS,
+  expandAbbreviations,
   withReliability,
+  zoomForPlace,
 } from './gis-provider';
 
 const SEARCH_BASE = 'https://api.mapbox.com/search/searchbox/v1';
@@ -33,7 +35,12 @@ const retrieveSchema = z.object({
   features: z.array(
     z.object({
       geometry: z.object({ coordinates: z.tuple([z.number(), z.number()]) }),
-      properties: z.object({ name: z.string() }),
+      properties: z.object({
+        name: z.string(),
+        full_address: z.nullish(z.string()),
+        place_formatted: z.nullish(z.string()),
+        feature_type: z.nullish(z.string()),
+      }),
     }),
   ),
 });
@@ -137,7 +144,7 @@ export class MapboxGisProvider implements GisProvider {
     this.require();
     const near = options.near;
     const params = new URLSearchParams({
-      q: q.slice(0, 256),
+      q: expandAbbreviations(q).slice(0, 256),
       access_token: this.token,
       session_token: this.session,
       country: 'lk',
@@ -165,7 +172,13 @@ export class MapboxGisProvider implements GisProvider {
     const feature = data.features[0];
     if (!feature) return null;
     const [lng, lat] = feature.geometry.coordinates;
-    return { name: feature.properties.name, point: { lng, lat } };
+    const p = feature.properties;
+    return {
+      name: p.name,
+      point: { lng, lat },
+      address: p.full_address ?? p.place_formatted ?? undefined,
+      zoom: zoomForPlace(p.feature_type ? [p.feature_type] : []),
+    };
   }
 
   async geocode(address: string, options: GisRequestOptions): Promise<PlaceResult | null> {

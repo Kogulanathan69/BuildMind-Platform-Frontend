@@ -1,12 +1,11 @@
 <p class="text-sm"><a routerLink="/admin/regulations">← Regulations review</a></p>
-<header class="mt-4 border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">Rule versions (V3)</h1>
-  <p class="mt-2 max-w-2xl text-muted">
+<bm-admin-header class="mt-4" eyebrow="Governance" title="Rule versions (V3)">
+  <p bmDescription>
     Stored bm-rule/3.0 versions used by the V3 engine. Registering checks the structure only; it
     does not verify that a rule is legally current. Publishing requires a second administrator. Only
     synthetic test rules can be activated while STEP 8B / G06 is on hold.
   </p>
-</header>
+</bm-admin-header>
 
 @if (error()) {
   <p class="mt-4 text-sm text-danger" role="alert">{{ error() }}</p>
@@ -14,6 +13,16 @@
 @if (notice()) {
   <p class="mt-4 text-sm text-text" role="status">{{ notice() }}</p>
 }
+
+<bm-admin-stats
+  class="mt-6"
+  [stats]="[
+    { label: 'Stored versions', value: rules().length, tint: 'purple' },
+    { label: 'Published', value: countPublished(true), tint: 'emerald' },
+    { label: 'Unpublished', value: countPublished(false), tint: 'amber' },
+    { label: 'Synthetic (test only)', value: countSynthetic(), tint: 'blue' },
+  ]"
+/>
 
 <section class="mt-8" aria-labelledby="rules-heading">
   <h2 id="rules-heading" class="text-xl font-semibold text-text">Stored versions</h2>
@@ -27,7 +36,7 @@
       (ngModelChange)="note.set($event)"
     />
   </label>
-  <div class="mt-4 overflow-x-auto">
+  <div class="relative mt-4 overflow-x-auto">
     <table class="w-full text-left text-sm">
       <thead>
         <tr class="border-b border-border text-muted">
@@ -45,9 +54,11 @@
           <tr class="border-b border-border align-top">
             <td class="py-3 pr-4">
               {{ r.ruleId }} v{{ r.version }}
-              <span class="block text-muted">sha256 {{ r.payloadSha256.slice(0, 12) }}…</span>
+              <span class="block text-muted"
+                >sha256 {{ r.payloadSha256.replace('sha256:', '').slice(0, 12) }}…</span
+              >
             </td>
-            <td class="py-3 pr-4">{{ r.category }}</td>
+            <td class="py-3 pr-4">{{ readable(r.category) }}</td>
             <td class="py-3 pr-4">
               {{ r.synthetic ? 'SYNTHETIC (test only)' : 'Real — on hold' }}
             </td>
@@ -55,10 +66,14 @@
               {{ r.declaredReviewerId }} · {{ r.declaredReviewedOn }}
               <span class="block text-muted">as declared in the payload</span>
             </td>
-            <td class="py-3 pr-4">{{ r.publication }}</td>
+            <td class="py-3 pr-4">
+              <bm-badge [tone]="r.publication === 'UNPUBLISHED' ? 'warning' : 'success'">{{
+                readable(r.publication)
+              }}</bm-badge>
+            </td>
             <td class="py-3 pr-4">
               @for (e of r.events; track $index) {
-                <span class="block text-muted">{{ e.action }} · {{ e.atUtc }}</span>
+                <span class="block text-muted">{{ readable(e.action) }} · {{ when(e.atUtc) }}</span>
               } @empty {
                 <span class="text-muted">—</span>
               }

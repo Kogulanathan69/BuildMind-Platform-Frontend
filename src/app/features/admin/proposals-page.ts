@@ -14,8 +14,11 @@ import { EmptyState } from '../../shared/ui/states/empty-state';
 import { ErrorState } from '../../shared/ui/states/error-state';
 import { AdminFailure } from './admin-failure';
 import { AdminApi, AdminProposal } from './admin-api';
+import { readable } from './admin-format';
 import { createLoader } from './loader';
 import { ProposalReviewDialog, ProposalReviewResult } from './proposal-review-dialog';
+import { AdminHeader } from './ui/admin-header';
+import { AdminStat, AdminStats } from './ui/admin-stats';
 
 const PAGE_SIZE = 25;
 const STATUS_TONE: Record<string, BadgeTone> = {
@@ -30,6 +33,8 @@ const STATUS_TONE: Record<string, BadgeTone> = {
 @Component({
   selector: 'bm-admin-proposals',
   imports: [
+    AdminHeader,
+    AdminStats,
     FormsModule,
     AdminFailure,
     Badge,
@@ -46,6 +51,15 @@ const STATUS_TONE: Record<string, BadgeTone> = {
   styleUrl: './proposals-page.css',
 })
 export class AdminProposalsPage implements OnInit {
+  protected proposalStats(total: number, shown: number): AdminStat[] {
+    return [
+      { label: 'Proposals in this filter', value: total, tint: 'amber' },
+      { label: 'Shown on this page', value: shown, tint: 'purple' },
+    ];
+  }
+
+  protected readonly readable = readable;
+
   private readonly admin = inject(AdminApi);
   private readonly dialog = inject(Dialog);
   private readonly toast = inject(ToastService);

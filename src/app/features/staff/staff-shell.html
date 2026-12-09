@@ -1,8 +1,11 @@
-<bm-admin-layout
-  portal="Staff"
-  homeLink="/staff"
-  [nav]="nav()"
-  [userName]="session.user()?.displayName ?? null"
-  [role]="roleLabel"
-  (signOut)="signOut()"
-/>
+<div data-portal="staff" class="bm-studio-theme">
+  <bm-admin-layout
+    portal="Staff"
+    homeLink="/staff"
+    [nav]="nav()"
+    [userName]="session.user()?.displayName ?? null"
+    [role]="roleLabel"
+    [accountItems]="accountItems"
+    (signOut)="signOut()"
+  />
+</div>

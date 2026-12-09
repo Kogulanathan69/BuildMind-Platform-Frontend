@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 import { CustomerApi, ProjectPlan } from '../customer-api';
 import { samplePlan } from '../../../shared/plan/plan-sample';
 import { PlanExports } from './plan-exports';
+import { V3Api } from './v3/v3-api';
 
 describe('PlanExports', () => {
   const blobs: { name: string; blob: Blob }[] = [];
@@ -15,7 +16,10 @@ describe('PlanExports', () => {
       blobs.push({ name: this.download, blob: current! });
     };
     TestBed.configureTestingModule({
-      providers: [{ provide: CustomerApi, useValue: { getLand: () => of(null) } }],
+      providers: [
+        { provide: CustomerApi, useValue: { getLand: () => of(null) } },
+        { provide: V3Api, useValue: null },
+      ],
     });
   });
 
@@ -45,7 +49,9 @@ describe('PlanExports', () => {
   it('downloads a DXF and one SVG per floor', async () => {
     const { button } = render();
     button(/DXF/).click();
+    await new Promise((resolve) => setTimeout(resolve));
     button(/SVG/).click();
+    await new Promise((resolve) => setTimeout(resolve));
     expect(blobs.map((b) => b.name.split('.').pop())).toEqual(['dxf', 'svg']);
     expect(await blobs[0]!.blob.text()).toContain('A-WALL-EXTR');
   });

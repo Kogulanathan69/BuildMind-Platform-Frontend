@@ -33,6 +33,12 @@
     </form>
   }
   @case ('code') {
+    @if (fromRegistration()) {
+      <p class="mt-1 text-sm text-muted">
+        Your account was created. Confirm your email with the code we send to
+        <span class="text-text">{{ credentials.controls.email.value }}</span>, then sign in.
+      </p>
+    }
     <bm-email-code-step
       [email]="credentials.controls.email.value.trim()"
       [password]="credentials.controls.password.value"

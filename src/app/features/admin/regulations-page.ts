@@ -13,11 +13,13 @@ import { AdminFailure } from './admin-failure';
 import { createLoader } from './loader';
 import { RegulationApi, RegulationDocument } from './regulation-api';
 import { RegulationBanner } from './regulation-banner';
+import { AdminHeader } from './ui/admin-header';
 
 /** Regulation review home: source documents, extraction jobs and a way into the rule candidates. */
 @Component({
   selector: 'bm-admin-regulations',
   imports: [
+    AdminHeader,
     RouterLink,
     AdminFailure,
     Badge,

@@ -451,6 +451,16 @@ const handler: MockHandler = ({ path, method, body }) => {
       landRevisionId: LAND.landRevisionId,
       edges: edgesOf(LAND.exterior).map((edge, i) => ({ ...edge, role: DEMO_ROLES[i] ?? 'SIDE' })),
     });
+  if (rest === 'land/orientation' && method === 'GET')
+    return ok({ landRevisionId: LAND.landRevisionId, northBearingDeg: null, source: null });
+  if (rest === 'land/orientation' && method === 'PUT') {
+    const b = (body ?? {}) as { northBearingDeg?: number | null; source?: string };
+    return ok({
+      landRevisionId: LAND.landRevisionId,
+      northBearingDeg: b.northBearingDeg ?? null,
+      source: b.northBearingDeg == null ? null : b.source,
+    });
+  }
   if (rest === 'land/validate' && method === 'POST') return validateLand(body);
   if (rest === 'land/confirm' && method === 'POST') return replaceLand(body);
   if (rest === 'land/transform-preview' && method === 'POST') {
@@ -507,11 +517,12 @@ const handler: MockHandler = ({ path, method, body }) => {
     job = makeJob();
     return ok(job, 201);
   }
-  const g = /^generation-jobs\/([^/]+)(?:\/(compare|select))?$/.exec(rest);
+  const g = /^generation-jobs\/([^/]+)(?:\/(compare|select|currency))?$/.exec(rest);
   if (g) {
     if (!job || g[1] !== job.jobId) return problem(404, 'NOT_FOUND');
     if (!g[2] && method === 'GET') return ok(job);
     if (g[2] === 'compare' && method === 'GET') return ok(compare(job));
+    if (g[2] === 'currency' && method === 'GET') return ok({ current: true, reasons: [] });
     if (g[2] === 'select' && method === 'POST') {
       const chosen = job.candidates.find(
         (c) => c.candidateId === (body as { alternativeId?: string }).alternativeId,

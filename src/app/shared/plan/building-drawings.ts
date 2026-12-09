@@ -1,3 +1,4 @@
+import { levelFloors } from './planning-frame';
 /**
  * Elevations, sections and roof plan drawn from the building model (SVG for the screen, PDF for sheets).
  * Heights are concept-design defaults (see BUILDING_DEFAULTS); drawings carry that note.
@@ -52,6 +53,7 @@ export const levelMm = (z: number): string =>
   Math.abs(z) < 5e-4 ? '±0' : `${z > 0 ? '+' : '−'}${Math.round(Math.abs(z) * 1000)}`;
 
 export function elevations(floors: readonly PlanFloor[]): Projection[] {
+  floors = levelFloors(floors);
   return (['front', 'rear', 'left', 'right'] as Facing[]).map((f) => ({
     title: FACING_LABEL[f],
     shapes: elevation(floors, f),
@@ -60,6 +62,7 @@ export function elevations(floors: readonly PlanFloor[]): Projection[] {
 }
 
 export function sections(floors: readonly PlanFloor[]): Projection[] {
+  floors = levelFloors(floors);
   const a = section(floors, 'x');
   const b = section(floors, 'y');
   return [
@@ -278,6 +281,7 @@ export const projectionSize = (p: Projection) => {
 
 /** Roof plan SVG (top view). */
 export function roofPlanSvg(floors: readonly PlanFloor[]): string {
+  floors = levelFloors(floors);
   const areas = roofPlan(floors);
   const rects = areas.flatMap((a) => a.rects);
   const minX = Math.min(...rects.map((r) => r.x0)) - 2;

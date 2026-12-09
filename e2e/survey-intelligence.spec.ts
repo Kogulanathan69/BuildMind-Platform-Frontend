@@ -69,12 +69,12 @@ test('survey plan upload and analysis workspace at every width (demo build)', as
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await goTo(page, `/app/projects/${PROJECT}/survey`);
-    await expect(page.getByRole('link', { name: 'Review evidence' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Review results & continue' })).toBeVisible();
     await noHorizontalOverflow(page);
     await page.screenshot({ path: `${DIR}/upload-${size.name}.png`, fullPage: true });
   }
 
-  await page.getByRole('link', { name: 'Review evidence' }).click();
+  await page.getByRole('link', { name: 'Review results & continue' }).click();
   await expect(page.getByRole('heading', { name: 'Survey plan analysis', level: 1 })).toBeVisible();
   await expect(page.getByText('Page 1 of 1')).toBeVisible();
   // The workspace opens on the Overview tab; the editable evidence lives on the Evidence tab.

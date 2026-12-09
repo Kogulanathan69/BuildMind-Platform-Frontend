@@ -62,7 +62,7 @@ export function capacityReason(code: string | null | undefined): string | null {
       @if (capacity(); as c) {
         @switch (verdict()) {
           @case ('fits') {
-            <p class="mt-1 text-sm font-medium text-success">Fits the buildable area</p>
+            <p class="mt-1 text-sm font-medium text-success">Enough area</p>
           }
           @case ('too-large') {
             <p class="mt-1 text-sm font-medium text-warning">Too large for the buildable area</p>

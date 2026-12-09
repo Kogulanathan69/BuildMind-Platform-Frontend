@@ -5,7 +5,38 @@ export interface EditFailure {
   readonly message: string;
   /** The plan moved on or the preview is gone: offer Reload, never retry automatically. */
   readonly reloadable: boolean;
+  /** The server's validation codes, for the details panel. */
+  readonly technical?: string;
 }
+
+/** What each geometry check means for the person editing. */
+const REASONS: Readonly<Record<string, string>> = {
+  ROOM_OUTSIDE_PARCEL: 'A room would be outside your land boundary.',
+  ROOM_OUTSIDE_BUILDABLE_AREA:
+    'A room would cross a setback line, outside the area you may build on.',
+  SETBACKS_INVALID: 'The setbacks leave no valid space for this change.',
+  ROOMS_OVERLAP: 'A room would overlap another room.',
+  ROOM_POLYGON_INVALID: 'A room would end up with an impossible shape.',
+  NO_ROOMS: 'The plan would have no rooms left.',
+  PLOT_COVERAGE_EXCEEDED:
+    'There is not enough buildable space: the building would cover too much of the land.',
+  FLOOR_AREA_RATIO_EXCEEDED:
+    'There is not enough buildable space: the total floor area would be too large.',
+  FLOOR_COUNT_EXCEEDED: 'The plan would have more floors than allowed.',
+  BUILDING_HEIGHT_EXCEEDED: 'The building would be taller than allowed.',
+  OPENING_OUTSIDE_WALL: 'A door or window would not fit on its wall.',
+  OPENINGS_OVERLAP: 'Two doors or windows would overlap.',
+  OPENING_WALL_NOT_FOUND: 'A door or window would lose its wall.',
+  WINDOW_NOT_ON_EXTERIOR: 'A window would no longer open to the outside.',
+  DOOR_CONNECTS_NO_SPACES: 'A door would no longer connect two spaces, blocking the way through.',
+  ROOM_MIN_DIMENSION_VIOLATION: 'A room would be smaller than allowed.',
+  STAIRCASE_WIDTH_INSUFFICIENT: 'The staircase would be too narrow.',
+  PARKING_REQUIREMENT_UNMET: 'There would not be enough parking.',
+  REGULATION_REVIEW_REQUIRED:
+    'The buildable area could not be confirmed for your land, so the change was not accepted.',
+  REGULATION_JURISDICTION_UNRESOLVED:
+    'The planning area for your land is not established, so the change was not accepted.',
+};
 
 /** Plain-language wording for the plan editor's backend codes (develop PlanEditorErrorCodes). */
 const KNOWN: Readonly<Record<string, Omit<EditFailure, 'reloadable'> & { reloadable?: boolean }>> =
@@ -149,6 +180,16 @@ export function editFailure(
   error: AppError,
   fallbackHeading = 'The edit could not be previewed',
 ): EditFailure {
+  const codes = error.reasons.map((r) => r.code).filter((code) => code in REASONS);
+  if (codes.length || error.code === 'VALIDATION_EVIDENCE_INVALID')
+    return {
+      heading: 'The planner cannot accept this edit',
+      message: codes.length
+        ? [...new Set(codes.map((code) => REASONS[code]))].join(' ')
+        : 'The changed plan did not pass the geometry checks. Your saved plan has not changed.',
+      reloadable: false,
+      technical: codes.length ? [...new Set(codes)].join(', ') : error.code,
+    };
   const known = error.code ? KNOWN[error.code] : undefined;
   if (known) {
     const stale = known.message === '';

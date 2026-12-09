@@ -184,6 +184,8 @@ describe('suggestions from drawing analysis', () => {
       outline: null,
       snapTargets: [],
       openSegments: [],
+      candidates: [],
+      reason: null,
     });
   });
 });

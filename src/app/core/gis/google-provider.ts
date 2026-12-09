@@ -8,20 +8,40 @@ import {
   PlaceResult,
   PlaceSuggestion,
   SEARCH_MIN_CHARS,
+  SRI_LANKA_BOUNDS,
+  expandAbbreviations,
   withReliability,
+  zoomForPlace,
 } from './gis-provider';
 import { GoogleMapsLoader } from './google-loader';
 
 /** A slower debounce than the default: every Google suggestion request counts towards a bill. */
 const GOOGLE_SEARCH_DEBOUNCE_MS = 600;
 const SEARCH_BIAS_RADIUS_M = 50_000;
+const MAX_SUGGESTIONS = 6;
+/** The areas and roads people describe land by. Google accepts at most five types in one request. */
+const AREA_TYPES = [
+  'locality',
+  'sublocality',
+  'neighborhood',
+  'route',
+  'administrative_area_level_3',
+];
+const WHOLE_ISLAND = {
+  south: SRI_LANKA_BOUNDS.minLat,
+  west: SRI_LANKA_BOUNDS.minLng,
+  north: SRI_LANKA_BOUNDS.maxLat,
+  east: SRI_LANKA_BOUNDS.maxLng,
+};
 
 interface Prediction {
   readonly placeId: string;
   readonly mainText?: { readonly text: string } | null;
   readonly secondaryText?: { readonly text: string } | null;
+  readonly types?: readonly string[];
   toPlace(): {
     location?: { lat(): number; lng(): number } | null;
+    formattedAddress?: string | null;
     fetchFields(options: { fields: string[] }): Promise<unknown>;
   };
 }
@@ -36,6 +56,34 @@ interface PlacesLibrary {
 }
 
 const round = (value: number): number => Math.round(value * 1e6) / 1e6;
+
+const isArea = (p: Prediction): boolean =>
+  !!p.types?.some(
+    (t) =>
+      t === 'route' ||
+      t === 'geocode' ||
+      t.startsWith('administrative_area') ||
+      AREA_TYPES.includes(t) ||
+      t.startsWith('sublocality'),
+  );
+
+const isMatch = (p: Prediction, input: string): boolean => {
+  const text = `${p.mainText?.text ?? ''} ${p.secondaryText?.text ?? ''}`.toLowerCase();
+  return input
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .every((word) => text.includes(word));
+};
+
+/**
+ * Names that match what was typed come first, and among those villages, towns and roads come before
+ * businesses. Otherwise Google's own order is kept, so a business or landmark search still works.
+ */
+function rank(predictions: readonly Prediction[], input: string): Prediction[] {
+  const score = (p: Prediction) => (isMatch(p, input) ? 2 : 0) + (isArea(p) ? 1 : 0);
+  const unique = new Map(predictions.map((p) => [p.placeId, p]));
+  return [...unique.values()].sort((a, b) => score(b) - score(a)).slice(0, MAX_SUGGESTIONS);
+}
 
 /**
  * Google Maps: Places API (New) autocomplete limited to Sri Lanka, and the Maps JavaScript API for the
@@ -103,49 +151,62 @@ export class GoogleMapsGisProvider implements GisProvider {
   }
 
   async suggest(query: string, options: GisRequestOptions): Promise<PlaceSuggestion[]> {
-    const input = query.trim().slice(0, 256);
-    if (input.length < SEARCH_MIN_CHARS) return [];
+    const typed = query.trim();
+    if (typed.length < SEARCH_MIN_CHARS) return [];
+    const input = expandAbbreviations(typed).slice(0, 256);
     return this.once(async () => {
       const places = await this.places();
       this.session ??= new places.AutocompleteSessionToken();
       const near = options.near;
-      const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+      const request = {
         input,
         sessionToken: this.session,
         includedRegionCodes: ['lk'],
         language: 'en',
         region: 'lk',
-        ...(near
-          ? {
-              locationBias: {
-                center: { lat: near.lat, lng: near.lng },
-                radius: SEARCH_BIAS_RADIUS_M,
-              },
-            }
-          : {}),
-      });
-      return suggestions.flatMap(({ placePrediction: p }) => {
-        if (!p) return [];
+        locationBias: near
+          ? { center: { lat: near.lat, lng: near.lng }, radius: SEARCH_BIAS_RADIUS_M }
+          : WHOLE_ISLAND,
+      };
+      const search = async (extra: object): Promise<Prediction[]> => {
+        const found = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+          ...request,
+          ...extra,
+        });
+        return found.suggestions.flatMap((s) => (s.placePrediction ? [s.placePrediction] : []));
+      };
+      let found = await search({});
+      // A second billed request only when no matching village, town or road came back.
+      if (!found.some((p) => isArea(p) && isMatch(p, input)) && !options.signal?.aborted)
+        found = [...(await search({ includedPrimaryTypes: AREA_TYPES }).catch(() => [])), ...found];
+      return rank(found, input).map((p) => {
         this.predictions.set(p.placeId, p);
-        return [
-          { id: p.placeId, name: p.mainText?.text ?? '', detail: p.secondaryText?.text ?? '' },
-        ];
+        return {
+          id: p.placeId,
+          name: p.mainText?.text ?? '',
+          detail: p.secondaryText?.text ?? '',
+        };
       });
     }, options);
   }
 
-  /** Asks for the location only, which is the cheapest detail request and closes the search session. */
+  /**
+   * Asks for the location and address only, both in Google's cheapest detail tier; the request closes
+   * the search session.
+   */
   async retrieve(id: string, options: GisRequestOptions): Promise<PlaceResult | null> {
     const prediction = this.predictions.get(id);
     if (!prediction) return null;
     const result = await this.once(async () => {
       const place = prediction.toPlace();
-      await place.fetchFields({ fields: ['location'] });
+      await place.fetchFields({ fields: ['location', 'formattedAddress'] });
       const at = place.location;
       return at
         ? {
             name: prediction.mainText?.text ?? '',
             point: { lat: round(at.lat()), lng: round(at.lng()) },
+            address: place.formattedAddress ?? undefined,
+            zoom: zoomForPlace(prediction.types ?? []),
           }
         : null;
     }, options);

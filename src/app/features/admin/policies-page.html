@@ -1,14 +1,20 @@
-<header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-  <div>
-    <h1 class="text-3xl leading-tight font-semibold text-text">Policies</h1>
-    <p class="mt-2 text-muted">
-      System policy values. Staff can propose changes; admins can edit them directly.
-    </p>
+<bm-admin-header eyebrow="Governance" title="Policies">
+  <p bmDescription>
+    System policy values. Staff can propose changes; admins can edit them directly.
+  </p>
+  <div bmActions>
+    <button bmButton type="button" [disabled]="busy()" (click)="edit()">Add a policy</button>
   </div>
-  <button bmButton type="button" [disabled]="busy()" (click)="edit()">Add a policy</button>
-</header>
+</bm-admin-header>
 
 <bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+@if (view.data(); as all) {
+  <bm-admin-stats
+    class="mt-6"
+    [stats]="[{ label: 'Policies', value: all.length, tint: 'purple' }]"
+  />
+}
 
 <div class="mt-6">
   @if (view.error(); as loadError) {
@@ -26,7 +32,7 @@
               <div>
                 <h2 class="text-lg font-semibold text-text">{{ p.key }}</h2>
                 <p class="text-xs text-muted">
-                  Version {{ p.version }} · updated {{ p.updatedAtUtc.slice(0, 10) }}
+                  Version {{ p.version }} · updated {{ when(p.updatedAtUtc) }}
                 </p>
               </div>
               <button

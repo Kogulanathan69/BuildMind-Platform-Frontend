@@ -66,6 +66,7 @@ export interface StaffListQuery {
   readonly page?: number;
   readonly pageSize?: number;
   readonly status?: string;
+  readonly sort?: 'at';
 }
 
 /** A proposal a staff member submits. Nothing changes until an admin approves it. */

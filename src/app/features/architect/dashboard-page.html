@@ -1,33 +1,76 @@
-<header class="border-b border-border pb-6">
-  <p class="text-xs font-semibold tracking-[.18em] text-accent uppercase">Professional workspace</p>
-  <h1 class="mt-2 text-3xl text-text">Architect dashboard</h1>
+<header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+  <div>
+    <p class="text-xs font-semibold tracking-[.18em] text-accent uppercase">
+      Professional workspace
+    </p>
+    <h1 class="mt-1 text-2xl font-bold text-text">Architect dashboard</h1>
+    <p class="mt-2 text-sm text-muted">
+      Manage requests and inspect the plan revisions shared with you.
+    </p>
+  </div>
+  <a
+    routerLink="/architect/plan-reviews"
+    class="rounded-pill bg-accent px-4 py-2 text-sm font-medium text-on-accent no-underline"
+    >Open plan revision reviews →</a
+  >
 </header>
 @if (error(); as failure) {
   <bm-error-state class="mt-8" [error]="failure" (retry)="load()" />
 } @else if (data(); as d) {
-  <section class="mt-8 grid gap-8 md:grid-cols-[1fr_2fr]">
-    <div>
+  <section class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-xl border border-border bg-surface px-4 py-3">
       <p class="text-sm text-muted">Verified profile</p>
-      <h2 class="mt-2 text-2xl text-text">{{ d.profile.displayName }}</h2>
-      <p class="mt-2 text-sm text-muted">
+      <h2 class="mt-2 text-lg text-text">{{ d.profile.displayName }}</h2>
+      <p class="mt-2 text-xs text-muted">
         {{ d.profile.registrationNumber || 'No registration number supplied' }} ·
-        {{ d.profile.verificationStatus }}
+        {{ label(d.profile.verificationStatus) }}
       </p>
     </div>
-    <div class="grid grid-cols-2 divide-x divide-border border-y border-border py-6 text-center">
-      <div>
-        <strong class="text-4xl text-accent">{{ d.pending }}</strong>
-        <p class="mt-2 text-sm text-muted">Pending</p>
-      </div>
-      <div>
-        <strong class="text-4xl text-accent">{{ d.accepted }}</strong>
-        <p class="mt-2 text-sm text-muted">Accepted</p>
-      </div>
+    <div class="rounded-xl border border-border bg-surface px-4 py-3">
+      <p class="text-sm text-muted">Pending requests</p>
+      <strong class="mt-1 block text-2xl text-accent">{{ d.pending }}</strong>
+    </div>
+    <div class="rounded-xl border border-border bg-surface px-4 py-3">
+      <p class="text-sm text-muted">Accepted requests</p>
+      <strong class="mt-1 block text-2xl text-accent">{{ d.accepted }}</strong>
+    </div>
+    <div class="rounded-xl border border-border bg-surface px-4 py-3">
+      <p class="text-sm text-muted">Assigned plan revisions</p>
+      <strong class="mt-1 block text-2xl text-accent">{{ reviews()?.length ?? '—' }}</strong>
     </div>
   </section>
-  <a routerLink="/architect/requests" class="mt-8 inline-block text-sm text-accent"
-    >Open review requests →</a
-  >
+  <section class="mt-5 rounded-xl border border-border bg-surface p-5" aria-labelledby="queue">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="queue" class="text-lg text-text">Assigned review queue</h2>
+      <a routerLink="/architect/requests" class="text-sm text-accent">All review requests →</a>
+    </div>
+    @if (queueFailed()) {
+      <p class="mt-3 text-sm text-muted" role="status">
+        The plan revision queue could not be loaded.
+      </p>
+    } @else if (reviews(); as list) {
+      <ul class="mt-3 grid gap-2">
+        @for (r of list; track r.id) {
+          <li
+            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-bg-deep px-4 py-3"
+          >
+            <div>
+              <p class="text-sm font-medium text-text">Plan revision {{ r.revision }}</p>
+              <p class="text-xs text-muted">Updated {{ r.updatedAtUtc | date: 'medium' }}</p>
+            </div>
+            <span class="rounded-pill border border-border px-3 py-1 text-xs text-muted">{{
+              label(r.state)
+            }}</span>
+            <a routerLink="/architect/plan-reviews" class="text-sm text-accent">Inspect →</a>
+          </li>
+        } @empty {
+          <li class="text-sm text-muted">No plan revisions have been shared with you.</li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-3 text-sm text-muted">Loading assigned revisions…</p>
+    }
+  </section>
 } @else {
   <p class="mt-8 text-muted">Loading verified professional profile…</p>
 }

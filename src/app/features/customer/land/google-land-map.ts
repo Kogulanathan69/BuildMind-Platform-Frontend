@@ -52,6 +52,7 @@ interface Kept {
   readonly map: GoogleMapObject;
   readonly markers: MarkerLibrary;
   marker: GoogleMarker | null;
+  preview: GoogleMarker | null;
   /** The component showing the map now; null while no page shows it. */
   report: ((point: LngLat) => void) | null;
 }
@@ -101,7 +102,9 @@ export class GoogleLandMap {
   /** The browser key, restricted in the Google console to this site. */
   readonly token = input.required<string>();
   readonly mapId = input.required<string>();
-  readonly centre = input<LngLat | null>(null);
+  readonly centre = input<(LngLat & { readonly zoom?: number }) | null>(null);
+  /** A search result, shown in red. It is not the customer's pin until they click or drag it. */
+  readonly preview = input<LngLat | null>(null);
   readonly pin = input<LngLat | null>(null);
   readonly view = input<MapView>('satellite');
   /** Part of the shared map template; the location step never needs the tall map. */
@@ -137,7 +140,11 @@ export class GoogleLandMap {
     });
     effect(() => {
       const centre = this.centre();
-      if (centre && this.ready()) untracked(() => this.moveTo(centre, 16));
+      if (centre && this.ready()) untracked(() => this.moveTo(centre, centre.zoom ?? 16));
+    });
+    effect(() => {
+      const preview = this.preview();
+      if (this.ready()) untracked(() => this.placePreview(preview));
     });
     effect(() => {
       const pin = this.pin();
@@ -205,7 +212,7 @@ export class GoogleLandMap {
       fullscreenControl: false,
       tilt: 0,
     });
-    const kept: Kept = { el, map, markers, marker: null, report: null };
+    const kept: Kept = { el, map, markers, marker: null, preview: null, report: null };
     map.addListener('click', (e) => {
       if (e.latLng) kept.report?.({ lat: numberOf(e.latLng.lat), lng: numberOf(e.latLng.lng) });
     });
@@ -231,22 +238,59 @@ export class GoogleLandMap {
         borderColor: this.colour('--color-ink', 'black'),
         glyphColor: this.colour('--color-ink', 'black'),
       });
-      const marker = new kept.markers.AdvancedMarkerElement({
-        map: kept.map,
-        position,
-        gmpDraggable: true,
-        content: head,
-        title: 'Your land pin',
-      });
-      marker.addEventListener('gmp-dragend', () => {
-        const at = marker.position;
-        if (at) kept.report?.({ lat: numberOf(at.lat), lng: numberOf(at.lng) });
-      });
-      kept.marker = marker;
+      kept.marker = this.draggable(kept, position, head, 'Your land pin');
       return;
     }
     kept.marker.position = position;
     kept.marker.map = kept.map;
+  }
+
+  private placePreview(point: LngLat | null): void {
+    const kept = this.kept;
+    if (!kept) return;
+    if (!point) {
+      if (kept.preview) kept.preview.map = null;
+      return;
+    }
+    const position = { lat: point.lat, lng: point.lng };
+    if (!kept.preview) {
+      const head = new kept.markers.PinElement({
+        background: 'red',
+        borderColor: 'darkred',
+        glyphColor: 'white',
+        scale: 1.2,
+      });
+      kept.preview = this.draggable(
+        kept,
+        position,
+        head,
+        'Search result. Drag it onto your land to place your pin.',
+      );
+      return;
+    }
+    kept.preview.position = position;
+    kept.preview.map = kept.map;
+  }
+
+  /** Dropping either marker reports where the customer put it. */
+  private draggable(
+    kept: Kept,
+    position: { lat: number; lng: number },
+    content: unknown,
+    title: string,
+  ): GoogleMarker {
+    const marker = new kept.markers.AdvancedMarkerElement({
+      map: kept.map,
+      position,
+      gmpDraggable: true,
+      content,
+      title,
+    });
+    marker.addEventListener('gmp-dragend', () => {
+      const at = marker.position;
+      if (at) kept.report?.({ lat: numberOf(at.lat), lng: numberOf(at.lng) });
+    });
+    return marker;
   }
 
   private colour(name: string, fallback: string): string {

@@ -1,10 +1,9 @@
-<header class="border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">Architects</h1>
-  <p class="mt-2 max-w-2xl text-muted">
+<bm-admin-header eyebrow="People" title="Architects">
+  <p bmDescription>
     The directory customers can contact. Verification records what an admin checked.
     <strong class="text-text">BuildMind does not certify professional registration.</strong>
   </p>
-</header>
+</bm-admin-header>
 
 <section class="mt-6 surface-card p-5" aria-labelledby="create-architect-heading">
   <h2 id="create-architect-heading" class="text-lg font-semibold text-text">
@@ -24,7 +23,19 @@
   />
   <form [formGroup]="form" (ngSubmit)="create()" novalidate class="mt-4 grid gap-5 md:grid-cols-2">
     <bm-form-field label="Account id" [control]="form.controls.userId" [required]="true">
-      <input bmInput type="text" formControlName="userId" autocomplete="off" />
+      <input
+        bmInput
+        type="text"
+        formControlName="userId"
+        autocomplete="off"
+        list="architect-account-options"
+        placeholder="Choose an account or paste an id"
+      />
+      <datalist id="architect-account-options">
+        @for (a of accountOptions(); track a.userId) {
+          <option [value]="a.userId">{{ a.fullName || a.email }} · {{ a.email }}</option>
+        }
+      </datalist>
     </bm-form-field>
     <bm-form-field label="Display name" [control]="form.controls.displayName" [required]="true">
       <input bmInput type="text" formControlName="displayName" autocomplete="off" />
@@ -46,6 +57,7 @@
   } @else if (view.loading() && !view.data()) {
     <bm-skeleton [lines]="6" />
   } @else if (view.data(); as architects) {
+    <bm-admin-stats class="mb-4 block" [stats]="architectStats(architects)" />
     @if (architects.length === 0) {
       <bm-empty-state
         title="No architects yet"

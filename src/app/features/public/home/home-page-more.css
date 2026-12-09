@@ -1,0 +1,271 @@
+/* Continuation of home-page.css, kept in a second file so each stays under the component style budget. */
+@media (max-width: 39.99rem) {
+  .bm-static-hero {
+    min-height: 52rem;
+  }
+
+  .bm-static-hero__image {
+    object-position: 68% center;
+  }
+
+  .bm-static-hero__shade {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-mk-cinema) 91%, transparent),
+        color-mix(in srgb, var(--color-mk-cinema) 38%, transparent)
+      ),
+      linear-gradient(0deg, var(--color-mk-cinema), transparent 52%);
+  }
+
+  .bm-static-hero__content {
+    padding-block: 3.5rem 1.5rem;
+    justify-content: flex-start;
+  }
+
+  .bm-static-hero__title {
+    font-size: clamp(3rem, 14vw, 4.4rem);
+  }
+
+  .bm-static-hero__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bm-static-hero__primary,
+  .bm-static-hero__secondary {
+    width: 100%;
+  }
+
+  .bm-static-hero__highlights {
+    margin-top: auto;
+    padding-top: 2.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bm-static-hero__highlights li,
+  .bm-static-hero__highlights li:first-child {
+    padding-inline: 0.65rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-mk-white) 20%, transparent);
+  }
+
+  .bm-static-hero__credit {
+    line-height: 1.45;
+  }
+
+  .bm-planning-journey ol {
+    grid-template-columns: 1fr;
+  }
+
+  .bm-planning-journey li,
+  .bm-planning-journey li:first-child {
+    padding-block: 0.5rem;
+    border-left: 0;
+  }
+
+  .bm-planning-journey__arrow {
+    top: auto;
+    right: auto;
+    bottom: -1.75rem;
+    transform: rotate(90deg);
+  }
+}
+
+/* One continuous editorial field: live copy and architecture share the viewport. */
+.mk-cinematic-stage {
+  background:
+    radial-gradient(
+      circle at 78% 22%,
+      color-mix(in srgb, var(--color-mk-blueprint) 16%, transparent),
+      transparent 34%
+    ),
+    linear-gradient(
+      112deg,
+      var(--color-mk-paper) 0 34%,
+      color-mix(in srgb, var(--color-mk-paper) 84%, transparent) 52%,
+      transparent 72%
+    );
+}
+
+.mk-cinematic-media {
+  mask-image: linear-gradient(90deg, transparent 0, black 22%, black 100%);
+}
+
+.mk-architectural-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-mk-ink) 24%, transparent);
+  border-radius: 50%;
+  color: var(--color-mk-ink);
+}
+
+@media (max-width: 63.99rem) {
+  .mk-cinematic-media {
+    mask-image: linear-gradient(180deg, transparent 0, black 12%, black 100%);
+  }
+}
+
+.mk-editorial {
+  --color-mk-navy: var(--color-mk-charcoal);
+  --color-mk-surface: var(--color-mk-charcoal-2);
+  --color-mk-surface-2: var(--color-mk-charcoal-surface);
+  --color-mk-line: var(--color-mk-charcoal-line);
+  --color-mk-cyan: var(--color-mk-champagne);
+  --color-mk-white: var(--color-mk-chalk);
+  --color-mk-muted: var(--color-mk-silver);
+  --color-mk-gold: var(--color-mk-champagne);
+
+  position: relative;
+  background: var(--color-mk-charcoal);
+  color: var(--color-mk-chalk);
+}
+
+.mk-editorial::before {
+  display: none;
+}
+
+.mk-editorial > * {
+  display: block;
+  background: var(--color-mk-charcoal);
+}
+
+.mk-editorial > :nth-child(even),
+.mk-editorial bm-closing-sections > section:nth-child(even) {
+  background: var(--color-mk-charcoal-2);
+}
+
+.mk-editorial section {
+  border-color: var(--color-mk-charcoal-line);
+}
+
+.mk-editorial :is(.rounded-xl, .rounded-2xl) {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.mk-editorial :focus-visible {
+  outline-color: var(--color-mk-champagne);
+}
+
+body:has(bm-home-page) footer {
+  --color-mk-white: var(--color-mk-chalk);
+  --color-mk-muted: var(--color-mk-silver);
+  --color-mk-line: var(--color-mk-charcoal-line);
+
+  border-color: var(--color-mk-charcoal-line);
+  background: var(--color-mk-charcoal-2);
+}
+
+/* Architectural product demonstrations: chalk drawing sheets inside the charcoal editorial field. */
+.bm-plan-drawing {
+  overflow: hidden;
+  border: 1px solid var(--color-mk-charcoal-line);
+  background: var(--color-mk-chalk);
+}
+
+.bm-plan-paper {
+  fill: var(--color-mk-chalk);
+}
+
+.bm-plan-grid {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-mk-ink) 8%, transparent);
+  stroke-width: 0.65;
+}
+
+.bm-plan-content {
+  transform-origin: center;
+}
+
+.bm-plan-walls {
+  fill: var(--color-mk-ink);
+  stroke: var(--color-mk-ink);
+  stroke-width: 10;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.bm-plan-windows {
+  fill: none;
+  stroke: var(--color-mk-blueprint);
+  stroke-width: 8;
+  stroke-linecap: butt;
+}
+
+.bm-plan-doors {
+  fill: none;
+  stroke: var(--color-mk-aperture);
+  stroke-width: 2;
+}
+
+.bm-plan-furniture {
+  fill: color-mix(in srgb, var(--color-mk-limestone) 35%, transparent);
+  stroke: color-mix(in srgb, var(--color-mk-ink) 72%, transparent);
+  stroke-width: 1.5;
+}
+
+.bm-plan-labels {
+  fill: var(--color-mk-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.bm-plan-annotation {
+  fill: var(--color-mk-ink-muted);
+  stroke: var(--color-mk-ink-muted);
+  stroke-width: 1;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.bm-plan-room-hit rect {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 3;
+  cursor: pointer;
+  outline: none;
+}
+
+.bm-plan-room-hit:hover rect,
+.bm-plan-room-hit:focus-visible rect {
+  fill: color-mix(in srgb, var(--color-mk-blueprint) 12%, transparent);
+  stroke: var(--color-mk-blueprint);
+}
+
+.bm-plan-room-hit rect.is-selected {
+  fill: color-mix(in srgb, var(--color-mk-aperture) 18%, transparent);
+  stroke: var(--color-mk-aperture);
+}
+
+.bm-demo-toolbar {
+  display: flex;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.65rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-mk-charcoal-line);
+  border-bottom: 0;
+  background: var(--color-mk-charcoal-2);
+}
+
+.bm-demo-tool {
+  display: inline-flex;
+  min-width: 2.1rem;
+  height: 2rem;
+  padding-inline: 0.55rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid var(--color-mk-charcoal-line);
+  color: var(--color-mk-silver);
+  font-size: 0.72rem;
+}
+
+.bm-demo-tool:hover,
+.bm-demo-tool[aria-pressed='true'] {
+  border-color: var(--color-mk-champagne);
+  color: var(--color-mk-champagne);
+}

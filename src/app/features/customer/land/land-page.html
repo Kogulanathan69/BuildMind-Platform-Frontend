@@ -633,7 +633,7 @@
               </div>
             </div>
             <div class="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(23rem,1fr)]">
-              <div class="min-w-0 bm-canvas-column" data-testid="land-canvas-column">
+              <div class="bm-canvas-column min-w-0" data-testid="land-canvas-column">
                 <div
                   class="overflow-auto rounded-xl border-2 border-accent/35 bg-paper p-4 shadow-inner"
                 >
@@ -661,9 +661,19 @@
                           (click)="selectedEdgeId.set(s.edgeId)"
                         >
                           @if (s.c.strip; as strip) {
-                            <polygon [attr.points]="strip.points" class="sym-strip" [class.is-road]="strip.kind === 'ROAD'" />
+                            <polygon
+                              [attr.points]="strip.points"
+                              class="sym-strip"
+                              [class.is-road]="strip.kind === 'ROAD'"
+                            />
                             @if (strip.mark; as m) {
-                              <line class="sym-lane-mark" [attr.x1]="m.x1" [attr.y1]="m.y1" [attr.x2]="m.x2" [attr.y2]="m.y2" />
+                              <line
+                                class="sym-lane-mark"
+                                [attr.x1]="m.x1"
+                                [attr.y1]="m.y1"
+                                [attr.x2]="m.x2"
+                                [attr.y2]="m.y2"
+                              />
                             }
                           }
                           @if (s.c.reservation; as r) {
@@ -673,20 +683,56 @@
                             <polygon class="sym-neighbour" [attr.points]="n" />
                           }
                           @if (s.c.wall; as w) {
-                            <line class="sym-wall" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+                            <line
+                              class="sym-wall"
+                              [attr.x1]="w.x1"
+                              [attr.y1]="w.y1"
+                              [attr.x2]="w.x2"
+                              [attr.y2]="w.y2"
+                            />
                           }
                           @if (s.c.fence; as w) {
-                            <line class="sym-fence" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+                            <line
+                              class="sym-fence"
+                              [attr.x1]="w.x1"
+                              [attr.y1]="w.y1"
+                              [attr.x2]="w.x2"
+                              [attr.y2]="w.y2"
+                            />
                           }
                           @if (s.c.streetLine; as w) {
-                            <line class="sym-street" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+                            <line
+                              class="sym-street"
+                              [attr.x1]="w.x1"
+                              [attr.y1]="w.y1"
+                              [attr.x2]="w.x2"
+                              [attr.y2]="w.y2"
+                            />
                           }
                           @if (s.c.undefinedMark; as w) {
-                            <line class="sym-undefined" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+                            <line
+                              class="sym-undefined"
+                              [attr.x1]="w.x1"
+                              [attr.y1]="w.y1"
+                              [attr.x2]="w.x2"
+                              [attr.y2]="w.y2"
+                            />
                           }
                           @for (g of s.c.gates; track $index) {
-                            <line class="sym-gate-arrow" [attr.x1]="g.arrow[0]" [attr.y1]="g.arrow[1]" [attr.x2]="g.arrow[2]" [attr.y2]="g.arrow[3]" />
-                            <line class="sym-gate" [attr.x1]="g.posts[0]" [attr.y1]="g.posts[1]" [attr.x2]="g.posts[2]" [attr.y2]="g.posts[3]" />
+                            <line
+                              class="sym-gate-arrow"
+                              [attr.x1]="g.arrow[0]"
+                              [attr.y1]="g.arrow[1]"
+                              [attr.x2]="g.arrow[2]"
+                              [attr.y2]="g.arrow[3]"
+                            />
+                            <line
+                              class="sym-gate"
+                              [attr.x1]="g.posts[0]"
+                              [attr.y1]="g.posts[1]"
+                              [attr.x2]="g.posts[2]"
+                              [attr.y2]="g.posts[3]"
+                            />
                           }
                           @for (t of s.tags; track $index) {
                             <text
@@ -812,8 +858,8 @@
                     @for (k of canvasKey(); track k; let last = $last) {
                       {{ keyName(k) }}{{ last ? '.' : ',' }}
                     }
-                    Each is drawn beside the side it was matched to; its distance from the land is not to scale and it shows
-                    no legal access.
+                    Each is drawn beside the side it was matched to; its distance from the land is
+                    not to scale and it shows no legal access.
                   </p>
                 }
                 <section
@@ -821,7 +867,10 @@
                   aria-labelledby="land-intel-title"
                   data-testid="land-intelligence"
                 >
-                  <div class="relative hidden w-24 shrink-0 sm:block" data-testid="land-intelligence-image">
+                  <div
+                    class="relative hidden w-24 shrink-0 sm:block"
+                    data-testid="land-intelligence-image"
+                  >
                     <img
                       src="/media/workspace/sidebar-house-model.webp"
                       alt=""
@@ -844,26 +893,37 @@
                     </h3>
                     <dl class="mt-1 flex flex-wrap gap-1 sm:flex-nowrap">
                       @for (s of landStats(); track s.label) {
-                        <div class="min-w-[3.4rem] flex-1 rounded-md border border-border/60 bg-surface px-1.5 py-0.5 text-center">
+                        <div
+                          class="min-w-[3.4rem] flex-1 rounded-md border border-border/60 bg-surface px-1.5 py-0.5 text-center"
+                        >
                           <dt class="text-[0.58rem] whitespace-nowrap text-muted">{{ s.label }}</dt>
-                          <dd class="text-sm font-semibold text-text tabular-nums" [attr.data-testid]="'land-stat-' + s.key">
+                          <dd
+                            class="text-sm font-semibold text-text tabular-nums"
+                            [attr.data-testid]="'land-stat-' + s.key"
+                          >
                             {{ s.value }}
                           </dd>
                         </div>
                       }
                     </dl>
-                    <p class="mt-1 text-[0.625rem] leading-snug text-muted" data-testid="land-intelligence-note">
+                    <p
+                      class="mt-1 text-[0.625rem] leading-snug text-muted"
+                      data-testid="land-intelligence-note"
+                    >
                       Image is decorative, not a design generated for your project.
                     </p>
                   </div>
                 </section>
                 <details class="mt-3 text-sm text-muted" data-testid="advanced-land-details">
-                  <summary class="cursor-pointer font-medium text-text">Advanced land details</summary>
+                  <summary class="cursor-pointer font-medium text-text">
+                    Advanced land details
+                  </summary>
                   <p class="mt-2" data-testid="coordinate-system">
                     Coordinate system: {{ geometry.coordinateSystem.type }} ·
-                    {{ geometry.coordinateSystem.unit }} · X axis: {{ geometry.coordinateSystem.xDirection }}, Y axis:
-                    {{ geometry.coordinateSystem.yDirection }}. These are drawing axes, not a confirmed compass
-                    orientation.
+                    {{ geometry.coordinateSystem.unit }} · X axis:
+                    {{ geometry.coordinateSystem.xDirection }}, Y axis:
+                    {{ geometry.coordinateSystem.yDirection }}. These are drawing axes, not a
+                    confirmed compass orientation.
                   </p>
                 </details>
               </div>
@@ -948,6 +1008,10 @@
                   }
                 </div>
 
+                @if (land(); as current) {
+                  <bm-land-north [projectId]="id()" [land]="current" />
+                }
+
                 <section
                   class="rounded-xl border border-border/80 bg-bg-deep/60 p-3.5"
                   aria-labelledby="edge-roles-heading"
@@ -977,6 +1041,57 @@
                   @if (edgeError(); as err) {
                     <bm-form-alert class="mt-2.5" tone="error" [message]="err" />
                   }
+                  @if (frontageNote(); as note) {
+                    <p
+                      class="mt-2.5 rounded-lg border border-warning/50 bg-warning/10 px-3 py-2.5 text-xs text-warning"
+                      role="status"
+                      data-testid="extra-frontage"
+                    >
+                      {{ note }}
+                    </p>
+                  }
+                  @if (savedAtAnAngle() && land()?.surveyId) {
+                    <p
+                      class="mt-2.5 rounded-lg border border-warning/50 bg-warning/10 px-3 py-2.5 text-xs text-warning"
+                      role="status"
+                      data-testid="tilted-land"
+                    >
+                      This boundary was saved at the angle it was drawn on your plan, which can stop
+                      layouts fitting.
+                      <a
+                        class="underline"
+                        [routerLink]="[
+                          '/app/projects',
+                          id(),
+                          'survey',
+                          land()!.surveyId,
+                          'boundary',
+                        ]"
+                        >Confirm the boundary again from your survey</a
+                      >. You will be asked to confirm the side roles again.
+                    </p>
+                  }
+                  @if (rolePlan()?.question; as q) {
+                    <div
+                      class="mt-2.5 rounded-lg border border-accent/60 bg-accent/10 px-3 py-2.5 text-xs"
+                      data-testid="frontage-question"
+                    >
+                      <p class="text-text">{{ q.text }}</p>
+                      <div class="mt-2 flex flex-wrap gap-2">
+                        @for (id of q.edgeIds; track id) {
+                          <button
+                            type="button"
+                            class="h-7 rounded-md border border-accent px-2.5 text-xs font-medium text-accent hover:bg-accent/10"
+                            [disabled]="!!savingEdgeId()"
+                            (click)="chooseFrontage(id)"
+                          >
+                            {{ sideName(id) }}
+                          </button>
+                        }
+                      </div>
+                      <p class="mt-1.5 text-muted">Or choose the road side in the list below.</p>
+                    </div>
+                  }
                   <ol class="mt-3 space-y-2">
                     @for (edge of edges(); track edge.edgeId; let i = $index) {
                       <li
@@ -1002,7 +1117,9 @@
                           class="min-w-0 flex-1 text-left"
                           (click)="selectedEdgeId.set(edge.edgeId)"
                         >
-                          <span class="font-semibold text-text" data-testid="edge-name">Side {{ i + 1 }}</span>
+                          <span class="font-semibold text-text" data-testid="edge-name"
+                            >Side {{ i + 1 }}</span
+                          >
                           @if (orientationConfirmed()) {
                             <span class="ml-1.5 text-muted">· {{ edgeSide(edge) }}</span>
                           }
@@ -1019,6 +1136,8 @@
                               >
                                 <bm-icon name="check" [size]="11" />Role assigned
                               </span>
+                            } @else if (suggestionFor(edge)) {
+                              <span class="text-[0.6875rem] text-accent">Suggested, not saved</span>
                             } @else {
                               <span class="text-[0.6875rem] text-muted">Role needed</span>
                             }
@@ -1030,9 +1149,9 @@
                         <select
                           [id]="'edge-role-' + i"
                           [name]="'edgeRole-' + i"
-                          class="h-8 w-full shrink-0 rounded-md border border-border-strong sm:w-40 bg-bg-deep px-2 text-xs text-text"
+                          class="h-8 w-full shrink-0 rounded-md border border-border-strong bg-bg-deep px-2 text-xs text-text sm:w-40"
                           [disabled]="savingEdgeId() === edge.edgeId"
-                          [ngModel]="edge.role"
+                          [ngModel]="suggestionFor(edge)?.role ?? edge.role"
                           (ngModelChange)="setEdgeRole(edge, $event)"
                           (focus)="selectedEdgeId.set(edge.edgeId)"
                         >
@@ -1048,17 +1167,30 @@
                             [attr.data-testid]="'edge-evidence-' + (i + 1)"
                           >
                             @if (groupedFeatures(edge).length) {
-                              <ul class="flex flex-wrap gap-x-3 gap-y-1" aria-label="Seen on your plan beside this side">
+                              <ul
+                                class="flex flex-wrap gap-x-3 gap-y-1"
+                                aria-label="Seen on your plan beside this side"
+                              >
                                 @for (g of groupedFeatures(edge); track g.kind + g.source) {
-                                  <li class="min-w-0" [attr.data-testid]="'feature-' + (i + 1) + '-' + g.kind.toLowerCase()">
+                                  <li
+                                    class="min-w-0"
+                                    [attr.data-testid]="
+                                      'feature-' + (i + 1) + '-' + g.kind.toLowerCase()
+                                    "
+                                  >
                                     <span
                                       class="inline-flex items-center rounded-pill px-1.5 py-0.5 text-[0.6875rem] font-semibold"
                                       [class.bg-surface-raised]="g.source === 'DETECTED'"
                                       [class.text-text]="g.source === 'DETECTED'"
                                       [class.bg-success/15]="g.source === 'CUSTOMER'"
                                       [class.text-success]="g.source === 'CUSTOMER'"
-                                      >{{ shortName(g.kind) }}@if (g.items.length > 1) {<span class="ml-0.5 tabular-nums"> ×{{ g.items.length }}</span>}</span
-                                    >
+                                      >{{ shortName(g.kind) }}
+                                      @if (g.items.length > 1) {
+                                        <span class="ml-0.5 tabular-nums">
+                                          ×{{ g.items.length }}</span
+                                        >
+                                      }
+                                    </span>
                                     @for (w of featureWarning(g); track w) {
                                       <span class="ml-1 text-[0.6875rem] text-muted">{{ w }}</span>
                                     }
@@ -1066,53 +1198,87 @@
                                 }
                               </ul>
                             }
-                            @if (suggestionOpen(edge)) {
-                              <div class="flex flex-wrap items-center gap-2" [attr.data-testid]="'suggestion-' + (i + 1)">
-                                <span class="inline-flex items-center rounded-pill bg-accent/15 px-1.5 py-0.5 text-[0.6875rem] font-medium text-accent"
-                                  >AI suggested</span
+                            @if (suggestionFor(edge); as s) {
+                              <div
+                                class="flex flex-wrap items-center gap-2"
+                                [attr.data-testid]="'suggestion-' + (i + 1)"
+                              >
+                                <span
+                                  class="inline-flex items-center rounded-pill bg-accent/15 px-1.5 py-0.5 text-[0.6875rem] font-medium text-accent"
+                                  >Suggested · {{ s.confidence.toLowerCase() }} confidence</span
                                 >
                                 <span class="min-w-0 grow basis-[14rem] text-muted">
-                                  Road frontage, because a road or lane is written beside this side. This does not show
-                                  that you have legal access from it.
+                                  <span class="font-medium text-text"
+                                    >{{ edgeRoleLabel(s.role) }}.</span
+                                  >
+                                  {{ s.basis }}
                                 </span>
                                 <span class="flex shrink-0 gap-2">
-                                <button
-                                  type="button"
-                                  class="h-7 rounded-md border border-accent px-2.5 text-xs font-medium text-accent hover:bg-accent/10"
-                                  [attr.data-testid]="'suggestion-confirm-' + (i + 1)"
-                                  [disabled]="savingEdgeId() === edge.edgeId"
-                                  (click)="confirmSuggestion(edge)"
-                                >
-                                  Confirm
-                                </button>
-                                <button
-                                  type="button"
-                                  class="h-7 rounded-md border border-border-strong px-2.5 text-xs text-text hover:bg-surface-raised"
-                                  [attr.data-testid]="'suggestion-change-' + (i + 1)"
-                                  (click)="changeSuggestion(edge, i)"
-                                >
-                                  Change
-                                </button>
+                                  <button
+                                    type="button"
+                                    class="h-7 rounded-md border border-accent px-2.5 text-xs font-medium text-accent hover:bg-accent/10"
+                                    [attr.data-testid]="'suggestion-confirm-' + (i + 1)"
+                                    [disabled]="savingEdgeId() === edge.edgeId"
+                                    (click)="confirmSuggestion(edge)"
+                                  >
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="h-7 rounded-md border border-border-strong px-2.5 text-xs text-text hover:bg-surface-raised"
+                                    [attr.data-testid]="'suggestion-change-' + (i + 1)"
+                                    (click)="changeSuggestion(edge, i)"
+                                  >
+                                    Change
+                                  </button>
                                 </span>
                               </div>
                             } @else if (suggestionConfirmed(edge)) {
-                              <p class="text-muted" [attr.data-testid]="'suggestion-confirmed-' + (i + 1)">
-                                <span class="mr-1.5 inline-flex items-center rounded-pill bg-success/15 px-1.5 py-0.5 text-[0.6875rem] font-medium text-success"
+                              <p
+                                class="text-muted"
+                                [attr.data-testid]="'suggestion-confirmed-' + (i + 1)"
+                              >
+                                <span
+                                  class="mr-1.5 inline-flex items-center rounded-pill bg-success/15 px-1.5 py-0.5 text-[0.6875rem] font-medium text-success"
                                   >Confirmed by customer</span
                                 >Road frontage.
                               </p>
                             }
-                            @if (!(evidenceFor(edge)?.features?.length) && (!edge.role || edge.role === 'UNASSIGNED')) {
-                              <p class="text-muted" [attr.data-testid]="'not-identified-' + (i + 1)">
+                            @if (rolePlan()?.asks?.get(edge.edgeId); as ask) {
+                              <p class="text-warning" [attr.data-testid]="'role-ask-' + (i + 1)">
+                                {{ ask }}
+                              </p>
+                            }
+                            @if (
+                              !evidenceFor(edge)?.features?.length &&
+                              (!edge.role || edge.role === 'UNASSIGNED') &&
+                              !suggestionFor(edge)
+                            ) {
+                              <p
+                                class="text-muted"
+                                [attr.data-testid]="'not-identified-' + (i + 1)"
+                              >
                                 Not identified — please confirm manually
                               </p>
                             }
                             @if (groupedFeatures(edge).length) {
-                              <details class="bm-evidence" [attr.data-testid]="'evidence-details-' + (i + 1)">
-                                <summary class="cursor-pointer text-[0.6875rem] font-medium text-accent">View survey evidence</summary>
+                              <details
+                                class="bm-evidence"
+                                [attr.data-testid]="'evidence-details-' + (i + 1)"
+                              >
+                                <summary
+                                  class="cursor-pointer text-[0.6875rem] font-medium text-accent"
+                                >
+                                  View survey evidence
+                                </summary>
                                 <div class="mt-1.5 space-y-2">
                                   @for (g of groupedFeatures(edge); track g.kind + g.source) {
-                                    <div class="flex flex-wrap items-start gap-2" [attr.data-testid]="'evidence-' + (i + 1) + '-' + g.kind.toLowerCase()">
+                                    <div
+                                      class="flex flex-wrap items-start gap-2"
+                                      [attr.data-testid]="
+                                        'evidence-' + (i + 1) + '-' + g.kind.toLowerCase()
+                                      "
+                                    >
                                       <div class="min-w-0 flex-1 text-muted">
                                         <span
                                           class="mr-1.5 inline-flex items-center rounded-pill px-1.5 py-0.5 text-[0.6875rem] font-medium"
@@ -1120,14 +1286,21 @@
                                           [class.bg-success/15]="g.source === 'CUSTOMER'"
                                           [class.text-success]="g.source === 'CUSTOMER'"
                                           [attr.data-testid]="'evidence-source-' + (i + 1)"
-                                          >{{ g.source === 'CUSTOMER' ? 'Confirmed by customer' : 'Detected from survey' }}</span
+                                          >{{
+                                            g.source === 'CUSTOMER'
+                                              ? 'Confirmed by customer'
+                                              : 'Detected from survey'
+                                          }}</span
                                         >
-                                        <span class="font-semibold text-text">{{ featureName(g.first) }}</span>
+                                        <span class="font-semibold text-text">{{
+                                          featureName(g.first)
+                                        }}</span>
                                         @if (g.items.length > 1) {
                                           <span class="tabular-nums"> ×{{ g.items.length }}</span>
                                         }
                                         @if (g.source === 'DETECTED') {
-                                          — {{ g.first.evidence }}: “{{ g.first.text }}” beside this side (page {{ g.first.page }}).
+                                          — {{ g.first.evidence }}: “{{ g.first.text }}” beside this
+                                          side (page {{ g.first.page }}).
                                           @if (g.first.width; as w) {
                                             Width stated on the plan: {{ w.text }}.
                                           }
@@ -1135,7 +1308,13 @@
                                           — {{ g.first.text }}.
                                         }
                                       </div>
-                                      @if (g.source === 'DETECTED' && g.first.regionPt && planPageUrl() && planPage(); as page) {
+                                      @if (
+                                        g.source === 'DETECTED' &&
+                                          g.first.regionPt &&
+                                          planPageUrl() &&
+                                          planPage();
+                                        as page
+                                      ) {
                                         <svg
                                           class="h-16 w-28 shrink-0 rounded border border-border bg-white"
                                           [attr.viewBox]="cropBox(g.first)"
@@ -1158,7 +1337,7 @@
                                                 [attr.width]="r[2] - r[0] + 4"
                                                 [attr.height]="r[3] - r[1] + 4"
                                                 fill="none"
-                                                stroke="#c8a24a"
+                                                stroke="var(--color-evidence-gold)"
                                                 stroke-width="1.5"
                                               />
                                             }
@@ -1186,13 +1365,44 @@
                     }
                     @if (!evidenceHasFeatures()) {
                       <p class="mt-2 text-xs text-muted" data-testid="evidence-reread">
-                        This survey was read before gates, walls, lanes and neighbours were recognised.
+                        This survey was read before gates, walls, lanes and neighbours were
+                        recognised.
                         @if (surveyPageLink(); as link) {
-                          <a class="text-accent underline" [routerLink]="link">Read the same plan again</a>
+                          <a class="text-accent underline" [routerLink]="link"
+                            >Read the same plan again</a
+                          >
                         }
                         — your uploaded plan, land and roles stay as they are.
                       </p>
+                    } @else if (noAccessRead()) {
+                      <p class="mt-2 text-xs text-muted" data-testid="evidence-no-access">
+                        No road, lane or path was read beside any side. If your plan shows one,
+                        @if (surveyPageLink(); as link) {
+                          <a class="text-accent underline" [routerLink]="link"
+                            >read the same plan again</a
+                          >.
+                        }
+                      </p>
                     }
+                  }
+                  @if (allRolesSuggested() && (pendingSuggestions() > 0 || !confirmed())) {
+                    <div class="mt-3 border-t border-border/60 pt-3" data-testid="confirm-all">
+                      <button
+                        bmButton
+                        size="sm"
+                        [block]="true"
+                        type="button"
+                        [loading]="confirmingAll() || confirming()"
+                        (click)="confirmAll(geometry)"
+                      >
+                        Confirm all &amp; continue <bm-icon name="arrow-right" [size]="16" />
+                      </button>
+                      <p class="mt-1.5 text-xs text-muted">
+                        Saves the roles shown above, confirms your land and opens Home Requirements.
+                        Check them first: they are planning suggestions, not a legal or surveyor’s
+                        determination.
+                      </p>
+                    </div>
                   }
                 </section>
 

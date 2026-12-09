@@ -64,6 +64,7 @@ const sdk = {
     mapId="map-id"
     [view]="view()"
     [centre]="centre()"
+    [preview]="preview()"
     [pin]="pin()"
     (pinChange)="got.push($event)"
   />`,
@@ -72,6 +73,7 @@ class Host {
   readonly view = signal<MapView>('satellite');
   readonly centre = signal<LngLat | null>(null);
   readonly pin = signal<LngLat | null>(null);
+  readonly preview = signal<LngLat | null>(null);
   readonly got: LngLat[] = [];
 }
 
@@ -125,6 +127,24 @@ describe('GoogleLandMap', () => {
     marker.handlers['gmp-dragend']!();
     expect(f.componentInstance.got).toEqual([{ lat: 7.5, lng: 80.5 }]);
     f.componentInstance.pin.set(null);
+    f.detectChanges();
+    await settle();
+    expect(marker.map).toBeNull();
+  });
+
+  it('marks a search result separately, and dragging it reports where it is dropped', async () => {
+    const f = await mount();
+    f.componentInstance.preview.set({ lat: 7.2, lng: 80.2 });
+    f.detectChanges();
+    await settle();
+    const marker = FakeMarker.made[0]!;
+    expect(marker.options['title']).toContain('Search result');
+    expect(marker.options['gmpDraggable']).toBe(true);
+    expect(f.componentInstance.got).toEqual([]);
+    marker.position = { lat: 7.25, lng: 80.25 };
+    marker.handlers['gmp-dragend']!();
+    expect(f.componentInstance.got).toEqual([{ lat: 7.25, lng: 80.25 }]);
+    f.componentInstance.preview.set(null);
     f.detectChanges();
     await settle();
     expect(marker.map).toBeNull();

@@ -762,6 +762,8 @@ SQL
         expect(exported.suggestedFilename()).toMatch(/\.(svg|zip)$/);
         await page.getByRole('link', { name: 'Preview generated sheets' }).click();
       } else {
+        const tools = page.getByRole('button', { name: 'Project Tools' });
+        if ((await tools.getAttribute('aria-expanded')) !== 'true') await tools.click();
         await page.getByRole('link', { name: 'Project Gallery', exact: true }).click();
       }
       await expect(page).toHaveURL(new RegExp(`/app/projects/${projectId}/gallery$`));

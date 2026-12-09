@@ -55,6 +55,8 @@ interface UndoEntry {
  * undo/redo, controlled refinement proposals, revision history with comparison and server-side drawing packages.
  * It never shows a success the backend did not report; rejected edits list the backend's reasons.
  */
+import { currentPlanRefusal } from '../plan-currency';
+
 @Component({
   selector: 'bm-v3-studio',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -442,8 +444,16 @@ export class V3Studio implements OnInit {
     if (job) this.job.set(await firstValueFrom(this.api.cancel(job.id)));
   }
 
+  /** Drawing files of an outdated plan are not handed out as current. */
+  private async allowedToExport(): Promise<boolean> {
+    const refusal = await currentPlanRefusal(this.customer, this.projectId(), this.planId());
+    if (refusal) this.error.set(refusal);
+    return !refusal;
+  }
+
   protected async download(id: string, fileName: string, mediaType: string): Promise<void> {
     try {
+      if (!(await this.allowedToExport())) return;
       downloadFile(fileName, mediaType, await firstValueFrom(this.api.download(id)));
     } catch (e) {
       this.fail(e);
@@ -458,6 +468,7 @@ export class V3Studio implements OnInit {
     if (job.revision !== this.revisionNumber()) return;
     this.packagingDrawings.set(true);
     try {
+      if (!(await this.allowedToExport())) return;
       const entries = [];
       for (const artifact of job.artifacts) {
         const blob = await firstValueFrom(this.api.download(artifact.id));

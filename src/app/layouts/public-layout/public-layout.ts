@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { SessionStore } from '../../core/auth/session.store';
 import { Drawer } from '../../shared/ui/drawer/drawer';
 import { Icon } from '../../shared/ui/icon/icon';
 import { BrandLogo } from '../parts/brand-logo';
@@ -20,5 +21,7 @@ import { SkipLink } from '../parts/skip-link';
 })
 export class PublicLayout {
   protected readonly nav = PUBLIC_NAV;
+  /** A signed-in visitor is offered their workspace, not another sign-in. */
+  protected readonly signedIn = inject(SessionStore).isAuthenticated;
   protected readonly menuOpen = signal(false);
 }

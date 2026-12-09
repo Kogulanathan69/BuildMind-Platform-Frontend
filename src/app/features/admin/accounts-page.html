@@ -1,13 +1,12 @@
-<header class="border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">{{ title() }}</h1>
-  <p class="mt-2 text-muted">
+<bm-admin-header eyebrow="People" [title]="title()">
+  <p bmDescription>
     {{
       customersOnly()
         ? 'Customer accounts only.'
         : 'Every account, including staff, architects and admins.'
     }}
   </p>
-</header>
+</bm-admin-header>
 
 <form class="mt-6 flex flex-wrap items-end gap-4" (submit)="$event.preventDefault(); search()">
   <div class="min-w-64 flex-1">
@@ -46,6 +45,7 @@
   } @else if (view.loading() && !view.data()) {
     <bm-skeleton [lines]="6" />
   } @else if (view.data(); as result) {
+    <bm-admin-stats class="mb-4 block" [stats]="accountStats(result.items, result.total)" />
     @if (result.items.length === 0) {
       <bm-empty-state
         title="No accounts found"
@@ -73,7 +73,7 @@
           }}</bm-badge>
         </ng-template>
         <ng-template bmCell="roles" let-row>{{
-          row.roles.length ? row.roles.join(', ') : 'Customer'
+          row.roles.length ? roleList(row.roles) : 'Customer'
         }}</ng-template>
         <ng-template bmCell="createdAtUtc" let-row>{{ shortDate(row.createdAtUtc) }}</ng-template>
         <ng-template bmCell="open" let-row>

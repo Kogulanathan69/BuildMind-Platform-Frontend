@@ -6,17 +6,12 @@
   <bm-skeleton class="mt-6 block" [lines]="6" />
 } @else if (view.data(); as detail) {
   @let a = detail.account;
-  <header class="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-    <div>
-      <h1 class="text-3xl leading-tight font-semibold text-text">
-        {{ a.fullName || a.email }}
-      </h1>
-      <p class="mt-1 text-muted">{{ a.email }}</p>
-    </div>
-    <bm-badge [tone]="a.isActive ? 'success' : 'danger'">{{
+  <bm-admin-header class="mt-4" eyebrow="People · Account" [title]="a.fullName || a.email">
+    <span bmDescription>{{ a.email }} · created {{ when(a.createdAtUtc) }}</span>
+    <bm-badge bmActions [tone]="a.isActive ? 'success' : 'danger'">{{
       a.isActive ? 'Active' : 'Suspended'
     }}</bm-badge>
-  </header>
+  </bm-admin-header>
 
   @if (failure(); as f) {
     <bm-form-alert
@@ -32,29 +27,19 @@
     }
   }
 
-  <dl class="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
-    <div>
-      <dt class="text-sm text-muted">Projects</dt>
-      <dd class="text-2xl text-text">{{ a.projectCount }}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-muted">Surveys</dt>
-      <dd class="text-2xl text-text">{{ detail.surveyCount }}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-muted">Reports</dt>
-      <dd class="text-2xl text-text">{{ detail.reportCount }}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-muted">Architect requests</dt>
-      <dd class="text-2xl text-text">{{ detail.architectRequestCount }}</dd>
-    </div>
-  </dl>
+  <bm-admin-stats
+    class="mt-6"
+    [stats]="[
+      { label: 'Projects', value: a.projectCount, tint: 'purple' },
+      { label: 'Surveys', value: detail.surveyCount, tint: 'blue' },
+      { label: 'Reports', value: detail.reportCount, tint: 'emerald' },
+      { label: 'Architect requests', value: detail.architectRequestCount, tint: 'copper' },
+    ]"
+  />
   <p class="mt-4 text-sm text-muted">
-    Created {{ a.createdAtUtc.slice(0, 10) }}. Roles:
-    <span class="text-text">{{ a.roles.length ? a.roles.join(', ') : 'Customer' }}</span>.
+    Roles: <span class="text-text">{{ a.roles.length ? roleList(a.roles) : 'Customer' }}</span>.
     @if (detail.staffModules.length) {
-      Staff modules: <span class="text-text">{{ detail.staffModules.join(', ') }}</span>.
+      Staff modules: <span class="text-text">{{ roleList(detail.staffModules) }}</span>.
     }
   </p>
 

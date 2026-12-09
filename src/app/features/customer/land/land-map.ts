@@ -33,7 +33,28 @@ export const MAPBOX_LOADER = new InjectionToken<() => Promise<MapboxModule>>('MA
 /** mapbox-gl's stylesheet is copied to this path by angular.json and linked on first use only. */
 export const MAPBOX_CSS_HREF = 'vendor/mapbox/mapbox-gl.css';
 export const MAPBOX_WORKER_HREF = 'vendor/mapbox/mapbox-gl-csp-worker.js';
-export const MAP_STYLE = 'mapbox://styles/mapbox/satellite-streets-v12';
+/**
+ * Satellite with labels, drawn from the Styles API raster tiles. The ready-made satellite style reads the
+ * v4 raster tileset, which this account's token gets 429 for, while the same imagery through the Styles API
+ * is served normally.
+ */
+export function satelliteStyle(token: string) {
+  return {
+    version: 8 as const,
+    sources: {
+      'bm-satellite': {
+        type: 'raster' as const,
+        tiles: [
+          `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}?access_token=${encodeURIComponent(token)}`,
+        ],
+        tileSize: 512,
+        maxzoom: 20,
+        attribution: '© Mapbox © Maxar © OpenStreetMap',
+      },
+    },
+    layers: [{ id: 'bm-satellite', type: 'raster' as const, source: 'bm-satellite' }],
+  };
+}
 export const STREET_STYLE = 'mapbox://styles/mapbox/streets-v12';
 export type MapView = 'satellite' | 'streets';
 const OUTLINE_SOURCE = 'bm-outline';
@@ -130,7 +151,7 @@ export class LandMap {
       this.lib.accessToken = this.token();
       const map = new this.lib.Map({
         container: el,
-        style: this.view() === 'streets' ? STREET_STYLE : MAP_STYLE,
+        style: this.view() === 'streets' ? STREET_STYLE : satelliteStyle(this.token()),
         center: [start.lng, start.lat],
         zoom: this.pin() || this.centre() ? 16 : 11,
         attributionControl: true,
@@ -189,7 +210,7 @@ export class LandMap {
     if (!this.map || view === this.currentView || (this.fellBack && view === 'satellite')) return;
     this.currentView = view;
     this.partial.set(false);
-    this.map.setStyle(view === 'streets' ? STREET_STYLE : MAP_STYLE);
+    this.map.setStyle(view === 'streets' ? STREET_STYLE : (satelliteStyle(this.token()) as never));
   }
 
   private outlineAdded = false;

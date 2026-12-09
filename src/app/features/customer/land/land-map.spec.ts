@@ -100,7 +100,16 @@ describe('LandMap', () => {
     const { loader } = await mount();
     expect(loader).toHaveBeenCalledTimes(1);
     expect(fakeLib.accessToken).toBe('pk.test');
-    expect(FakeMap.last?.options['style']).toBe('mapbox://styles/mapbox/satellite-streets-v12');
+    // Satellite uses the Styles API raster tiles: the token's v4 raster endpoint is refused (429).
+    const style = FakeMap.last?.options['style'] as {
+      sources: Record<string, { type: string; tiles: string[] }>;
+    };
+    const source = Object.values(style.sources)[0]!;
+    expect(source.type).toBe('raster');
+    expect(source.tiles[0]).toContain(
+      '/styles/v1/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}',
+    );
+    expect(source.tiles[0]).toContain('access_token=pk.test');
     expect(document.querySelector(`link[href="${MAPBOX_CSS_HREF}"]`)).not.toBeNull();
   });
 

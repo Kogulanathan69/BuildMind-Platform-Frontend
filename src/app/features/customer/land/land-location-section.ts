@@ -88,6 +88,12 @@ export class LandLocationSection {
   readonly stage = output<StagedLocation>();
   readonly reload = output<void>();
   protected readonly mapView = signal<MapView>('satellite');
+  protected readonly satelliteBlocked = signal(false);
+
+  protected onSatelliteUnavailable(): void {
+    this.satelliteBlocked.set(true);
+    this.mapView.set('streets');
+  }
   protected readonly suggested = signal(false);
 
   private readonly api = inject(CustomerApi);

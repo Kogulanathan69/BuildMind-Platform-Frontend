@@ -73,6 +73,8 @@ export class LandMap {
   /** Taller map for the drawing step. */
   readonly tall = input(false);
   readonly pinChange = output<LngLat>();
+  /** Satellite imagery was refused and the street map is showing instead. */
+  readonly satelliteUnavailable = output<void>();
 
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   private readonly load = inject(MAPBOX_LOADER);
@@ -143,6 +145,7 @@ export class LandMap {
         if (this.currentView === 'satellite' && (status === 429 || status === 403)) {
           this.currentView = 'streets';
           this.fellBack = true;
+          this.satelliteUnavailable.emit();
           this.partial.set(true);
           this.failed.set(null);
           map.setStyle(STREET_STYLE);

@@ -46,6 +46,10 @@
               [class.bg-accent]="mapView() === 'satellite'"
               [class.text-on-accent]="mapView() === 'satellite'"
               [attr.aria-pressed]="mapView() === 'satellite'"
+              [disabled]="satelliteBlocked()"
+              [attr.title]="
+                satelliteBlocked() ? 'Satellite imagery is unavailable right now.' : null
+              "
               (click)="mapView.set('satellite')"
             >
               Satellite
@@ -75,6 +79,7 @@
         } @else {
           <bm-land-map
             [view]="mapView()"
+            (satelliteUnavailable)="onSatelliteUnavailable()"
             [token]="token"
             [centre]="lookAt()"
             [preview]="preview()?.point ?? null"

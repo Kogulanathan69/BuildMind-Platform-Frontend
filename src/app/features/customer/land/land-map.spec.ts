@@ -66,12 +66,14 @@ const fakeLib = { accessToken: '', Map: FakeMap, Marker: FakeMarker, NavigationC
     [centre]="centre()"
     [pin]="pin()"
     (pinChange)="got.push($event)"
+    (satelliteUnavailable)="unavailable = unavailable + 1"
   />`,
 })
 class Host {
   readonly centre = signal<LngLat | null>(null);
   readonly pin = signal<LngLat | null>(null);
   readonly got: LngLat[] = [];
+  unavailable = 0;
 }
 
 const settle = async () => {
@@ -131,6 +133,7 @@ describe('LandMap', () => {
     FakeMap.last!.handlers['error']!({ error: { status: 429 } });
     fixture.detectChanges();
     FakeMap.last!.handlers['error']!({ error: { status: 429 } }); // tiles still in flight
+    expect(fixture.componentInstance.unavailable).toBe(1);
     fixture.detectChanges();
     expect(FakeMap.last!.styles).toEqual(['mapbox://styles/mapbox/streets-v12']);
     const text = fixture.nativeElement.textContent as string;

@@ -30,6 +30,11 @@
                 "glob": "mapbox-gl.css",
                 "input": "node_modules/mapbox-gl/dist",
                 "output": "vendor/mapbox"
+              },
+              {
+                "glob": "mapbox-gl-csp-worker.js",
+                "input": "node_modules/mapbox-gl/dist",
+                "output": "vendor/mapbox"
               }
             ],
             "styles": [
@@ -48,6 +53,11 @@
                 { "glob": "**/*", "input": "public", "ignore": ["**/*.local.*"] },
                 {
                   "glob": "mapbox-gl.css",
+                  "input": "node_modules/mapbox-gl/dist",
+                  "output": "vendor/mapbox"
+                },
+                {
+                  "glob": "mapbox-gl-csp-worker.js",
                   "input": "node_modules/mapbox-gl/dist",
                   "output": "vendor/mapbox"
                 }
@@ -92,6 +102,11 @@
                 { "glob": "**/*", "input": "public", "ignore": ["**/*.local.*"] },
                 {
                   "glob": "mapbox-gl.css",
+                  "input": "node_modules/mapbox-gl/dist",
+                  "output": "vendor/mapbox"
+                },
+                {
+                  "glob": "mapbox-gl-csp-worker.js",
                   "input": "node_modules/mapbox-gl/dist",
                   "output": "vendor/mapbox"
                 }

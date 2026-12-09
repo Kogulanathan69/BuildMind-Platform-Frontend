@@ -20,11 +20,19 @@ type MapboxModule = typeof import('mapbox-gl').default;
 /** Seam for tests and for lazy loading: the mapbox-gl module is only fetched when a map is shown. */
 export const MAPBOX_LOADER = new InjectionToken<() => Promise<MapboxModule>>('MAPBOX_LOADER', {
   providedIn: 'root',
-  factory: () => () => import('mapbox-gl').then((m) => m.default),
+  // The CSP build with a separately served worker: the default build inlines its worker as a
+  // string, which the production minifier breaks ("x is not defined"), so vector tiles never drew.
+  factory: () => () =>
+    import('mapbox-gl/dist/mapbox-gl-csp.js').then((m) => {
+      const lib = m.default as unknown as MapboxModule;
+      lib.workerUrl = new URL(MAPBOX_WORKER_HREF, document.baseURI).href;
+      return lib;
+    }),
 });
 
 /** mapbox-gl's stylesheet is copied to this path by angular.json and linked on first use only. */
 export const MAPBOX_CSS_HREF = 'vendor/mapbox/mapbox-gl.css';
+export const MAPBOX_WORKER_HREF = 'vendor/mapbox/mapbox-gl-csp-worker.js';
 export const MAP_STYLE = 'mapbox://styles/mapbox/satellite-streets-v12';
 export const STREET_STYLE = 'mapbox://styles/mapbox/streets-v12';
 export type MapView = 'satellite' | 'streets';
@@ -128,8 +136,20 @@ export class LandMap {
       });
       map.addControl(new this.lib.NavigationControl({ showCompass: false }), 'top-right');
       map.on('click', (e) => this.report({ lng: e.lngLat.lng, lat: e.lngLat.lat }));
-      map.on('error', () => {
-        if (this.ready()) this.partial.set(true);
+      map.on('error', (e) => {
+        // Imagery the map account cannot use (rate limited or refused) leaves a blank satellite map. The
+        // street map still works, so show it rather than leave the page without a map.
+        const status = (e as { error?: { status?: number } } | undefined)?.error?.status;
+        if (this.currentView === 'satellite' && (status === 429 || status === 403)) {
+          this.currentView = 'streets';
+          this.fellBack = true;
+          this.partial.set(true);
+          this.failed.set(null);
+          map.setStyle(STREET_STYLE);
+          return;
+        }
+        // Satellite tiles already in flight can still be refused after the switch.
+        if (this.ready() || this.fellBack) this.partial.set(true);
         else
           this.failed.set(
             'The map could not be loaded. You can still type the latitude and longitude.',
@@ -140,6 +160,10 @@ export class LandMap {
         if (this.failed()) this.partial.set(true);
         this.failed.set(null);
         this.ready.set(true);
+      });
+      // A map whose first style had refused tiles may never emit 'load'; idle means it is usable.
+      map.on('idle', () => {
+        if (!this.ready() && !this.failed()) this.ready.set(true);
       });
       // A style switch drops custom layers; draw the outline again once the new style is in.
       map.on('style.load', () => {
@@ -155,9 +179,11 @@ export class LandMap {
   }
 
   private currentView: MapView = 'satellite';
+  private fellBack = false;
 
   private setView(view: MapView): void {
-    if (!this.map || view === this.currentView) return;
+    // Satellite imagery was refused, so the street map stays until the page is reopened.
+    if (!this.map || view === this.currentView || (this.fellBack && view === 'satellite')) return;
     this.currentView = view;
     this.partial.set(false);
     this.map.setStyle(view === 'streets' ? STREET_STYLE : MAP_STYLE);

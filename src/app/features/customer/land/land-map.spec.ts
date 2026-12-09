@@ -21,6 +21,10 @@ class FakeMap {
     this.handlers[event] = fn;
     return this;
   }
+  styles: unknown[] = [];
+  setStyle(s: unknown) {
+    this.styles.push(s);
+  }
   flyTo(o: unknown) {
     this.flown.push(o);
   }
@@ -62,12 +66,14 @@ const fakeLib = { accessToken: '', Map: FakeMap, Marker: FakeMarker, NavigationC
     [centre]="centre()"
     [pin]="pin()"
     (pinChange)="got.push($event)"
+    (satelliteUnavailable)="unavailable = unavailable + 1"
   />`,
 })
 class Host {
   readonly centre = signal<LngLat | null>(null);
   readonly pin = signal<LngLat | null>(null);
   readonly got: LngLat[] = [];
+  unavailable = 0;
 }
 
 const settle = async () => {
@@ -94,7 +100,16 @@ describe('LandMap', () => {
     const { loader } = await mount();
     expect(loader).toHaveBeenCalledTimes(1);
     expect(fakeLib.accessToken).toBe('pk.test');
-    expect(FakeMap.last?.options['style']).toBe('mapbox://styles/mapbox/satellite-streets-v12');
+    // Satellite uses the Styles API raster tiles: the token's v4 raster endpoint is refused (429).
+    const style = FakeMap.last?.options['style'] as {
+      sources: Record<string, { type: string; tiles: string[] }>;
+    };
+    const source = Object.values(style.sources)[0]!;
+    expect(source.type).toBe('raster');
+    expect(source.tiles[0]).toContain(
+      '/styles/v1/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}',
+    );
+    expect(source.tiles[0]).toContain('access_token=pk.test');
     expect(document.querySelector(`link[href="${MAPBOX_CSS_HREF}"]`)).not.toBeNull();
   });
 
@@ -120,6 +135,27 @@ describe('LandMap', () => {
     expect(FakeMarker.last).toBeNull();
     fixture.destroy();
     expect(FakeMap.last!.removed).toBe(true);
+  });
+
+  it('falls back to the street map when satellite imagery is refused before the map loads', async () => {
+    const { fixture } = await mount();
+    FakeMap.last!.handlers['error']!({ error: { status: 429 } });
+    fixture.detectChanges();
+    FakeMap.last!.handlers['error']!({ error: { status: 429 } }); // tiles still in flight
+    expect(fixture.componentInstance.unavailable).toBe(1);
+    fixture.detectChanges();
+    expect(FakeMap.last!.styles).toEqual(['mapbox://styles/mapbox/streets-v12']);
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).not.toContain('The map could not be loaded');
+    expect(text).toContain('Some map imagery could not be loaded');
+  });
+
+  it('also falls back when satellite imagery is refused after the map has loaded', async () => {
+    const { fixture } = await mount();
+    FakeMap.last!.handlers['load']!();
+    FakeMap.last!.handlers['error']!({ error: { status: 429 } });
+    fixture.detectChanges();
+    expect(FakeMap.last!.styles).toEqual(['mapbox://styles/mapbox/streets-v12']);
   });
 
   it('keeps a loaded map usable when only some imagery is refused', async () => {

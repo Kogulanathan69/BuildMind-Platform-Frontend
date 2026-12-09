@@ -445,7 +445,7 @@ describe('Staff module pages are read-only', () => {
       api,
       inputs: { kind: 'generation-jobs' },
     });
-    expect(api.monitor).toHaveBeenCalledWith('generation-jobs');
+    expect(api.monitor).toHaveBeenCalledWith('generation-jobs', { page: 1, pageSize: 50 });
     expect(el.querySelector('h1')?.textContent).toContain('Generation jobs');
     expect(el.textContent).toContain('SUCCEEDED');
     expect(buttons()).toEqual([]);
@@ -489,13 +489,17 @@ describe('Staff module pages are read-only', () => {
   it('constraints and candidates are read-only and carry the synthetic-data banner', async () => {
     const constraints = await mount(StaffConstraintsPage);
     expect(constraints.el.textContent).toContain('demo.setbacks');
-    expect(constraints.el.textContent).toContain('Synthetic data only until STEP 8B is approved');
+    expect(constraints.el.textContent).toContain(
+      'Unreviewed drafts only: nothing here is an approved regulation',
+    );
     expect(constraints.buttons()).toEqual([]);
     TestBed.resetTestingModule();
     const candidates = await mount(StaffCandidatesPage);
     expect(candidates.el.textContent).toContain('The front setback shall be not less than 3.0 m.');
     expect(candidates.el.textContent).toContain('page 4');
-    expect(candidates.el.textContent).toContain('Synthetic data only until STEP 8B is approved');
+    expect(candidates.el.textContent).toContain(
+      'Unreviewed drafts only: nothing here is an approved regulation',
+    );
     expect(candidates.buttons()).toEqual([]);
   });
 

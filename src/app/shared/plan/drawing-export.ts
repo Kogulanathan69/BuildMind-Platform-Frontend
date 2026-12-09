@@ -1,3 +1,4 @@
+import { levelFloor, levelFloors, levelPoints, planAngle } from './planning-frame';
 /**
  * Exports of the canonical plan geometry: standalone SVG, DXF (R12, metres) and A3 PDF drawing sheets.
  *
@@ -70,6 +71,7 @@ const esc = (s: string): string =>
 // ------------------------------------------------------------------ SVG
 /** Standalone SVG of one floor (named colours so it renders anywhere, units = metres). */
 export function floorSvg(floor: PlanFloor, title: string): string {
+  floor = levelFloor(floor);
   const b = floorBounds(floor);
   const m = 2.8;
   const vb = `${b.minX - m} ${-(b.maxY + m)} ${b.maxX - b.minX + 2 * m} ${b.maxY - b.minY + 2 * m}`;
@@ -143,11 +145,51 @@ export function floorSvg(floor: PlanFloor, title: string): string {
   return out.join('\n');
 }
 
+export interface SiteElementShape {
+  readonly kind: 'PARKING_BAY' | 'PEDESTRIAN_PATH' | 'DRIVEWAY';
+  readonly polygon: readonly Point[];
+}
+
+/** What is drawn around the house, in the same frame as the land passed with it. Nothing here is invented. */
+export interface SiteExtras {
+  /** Clockwise from the drawing's up direction; null = not established. */
+  readonly northBearingDeg?: number | null;
+  readonly envelope?: readonly (readonly Point[])[] | null;
+  readonly siteElements?: readonly SiteElementShape[] | null;
+  /** Survey or customer notes per boundary side, in land order. */
+  readonly edgeNotes?: readonly (readonly string[])[] | null;
+  /** What the survey calls what lies beside each side (ROAD, LANE, PATH, ...), kept apart from the confirmed role. */
+  readonly edgeKinds?: readonly (readonly string[])[] | null;
+  /** Applied setbacks from the buildable-area calculation (`synthetic` marks a placeholder rule). */
+  readonly setbacks?:
+    readonly { edgeIndex: number; distanceM: number; synthetic?: boolean }[] | null;
+  /** `combined` draws the interior floor plan inside the parcel. */
+  readonly view?: 'site' | 'combined';
+}
+
+/** The middle of the first door in a wall that only one room owns, i.e. the way in from outside. */
+export function entranceOf(ground: PlanFloor): Point | null {
+  for (const o of ground.openings) {
+    if (o.type !== 'door') continue;
+    if (ground.rooms.filter((r) => r.wallIds.includes(o.wallId)).length !== 1) continue;
+    const w = ground.walls.find((x) => x.id === o.wallId);
+    if (!w) continue;
+    const length = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) || 1;
+    const t = (o.offset + o.width / 2) / length;
+    return {
+      x: w.start.x + (w.end.x - w.start.x) * t,
+      y: w.start.y + (w.end.y - w.start.y) * t,
+    };
+  }
+  return null;
+}
+
 /** The ground floor on its parcel: boundary lengths, and the road only where the frontage is confirmed. */
 export function sitePlanSvg(
   ground: PlanFloor,
   land: readonly Point[],
   roles: readonly string[] | null = null,
+  extras: SiteExtras = {},
 ): string {
   const xs = land.map((p) => p.x);
   const ys = land.map((p) => p.y);
@@ -163,6 +205,9 @@ export function sitePlanSvg(
   const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
   const cy = ys.reduce((a, b) => a + b, 0) / ys.length;
   const labels: string[] = [];
+  const road: string[] = [];
+  const clearance: string[] = [];
+  const combined = extras.view === 'combined';
   const label = (x: number, y: number, text: string, size: number, extra = '') =>
     labels.push(
       `<text x="${x}" y="${-y}" font-size="${size}" dominant-baseline="middle"${extra}>${esc(text)}</text>`,
@@ -180,23 +225,174 @@ export function sitePlanSvg(
     // Side edges read outwards from the line, so a long label never runs across the parcel.
     const anchor = ` text-anchor="${nx > 0.6 ? 'start' : nx < -0.6 ? 'end' : 'middle'}"`;
     label(x, y, `${formatMetres(length)} m`, 0.5, anchor);
-    if (roles?.[i] === 'FRONT') label(x, y - 0.75, 'ROAD (confirmed frontage)', 0.55, anchor);
+    // Labels stack away from the parcel: upwards on a top side, downwards otherwise.
+    const step = (my - cy) / away > 0.6 ? 0.75 : -0.75;
+    let line = 1;
+    if (roles?.[i] === 'FRONT') {
+      // The confirmed role and the survey's own word for what is there stay separate: a lane or path is not
+      // relabelled as a road just because its side is the frontage.
+      const kinds = extras.edgeKinds?.[i] ?? [];
+      const named = ['LANE', 'PATH'].filter((k) => kinds.includes(k));
+      const text =
+        kinds.includes('ROAD') || !named.length
+          ? 'ROAD (confirmed frontage)'
+          : `${named.join(' / ')} (survey) · confirmed frontage`;
+      label(x, y + step * line++, text, 0.55, anchor);
+      // Only the side is known to be the road, so this is an indication, not a surveyed road.
+      const out = { x: (q.y - p.y) / length, y: (p.x - q.x) / length };
+      const sign = out.x * (mx - cx) + out.y * (my - cy) < 0 ? -1 : 1;
+      const at = (v: Point) => `${v.x + out.x * sign * 0.35},${-(v.y + out.y * sign * 0.35)}`;
+      road.push(
+        `<polyline points="${at(p)} ${at(q)}" fill="none" stroke="dimgray" stroke-width="0.35" stroke-dasharray="0.9 0.5"/>`,
+      );
+    }
+    for (const note of extras.edgeNotes?.[i] ?? []) label(x, y + step * line++, note, 0.42, anchor);
+    const back = [
+      ...new Set((extras.setbacks ?? []).filter((s) => s.edgeIndex === i).map((s) => s.distanceM)),
+    ];
+    if (back.length) {
+      const synthetic = (extras.setbacks ?? []).some((s) => s.edgeIndex === i && s.synthetic);
+      label(
+        x,
+        y + step * line,
+        `Setback ${back.map((d) => formatMetres(d)).join(' / ')} m${synthetic ? ' (synthetic rule)' : ''}`,
+        0.42,
+        anchor,
+      );
+    }
+    // Measured clearance from the outer wall face to this boundary side.
+    let best: { d: number; from: Point; to: Point } | null = null;
+    for (const piece of wallPieces(ground).filter((w) => w.exterior))
+      for (const v of pts(piece.points)) {
+        const ex = q.x - p.x;
+        const ey = q.y - p.y;
+        const t = Math.max(
+          0,
+          Math.min(1, ((v.x - p.x) * ex + (v.y - p.y) * ey) / (length * length)),
+        );
+        const to = { x: p.x + ex * t, y: p.y + ey * t };
+        const d = Math.hypot(v.x - to.x, v.y - to.y);
+        if (!best || d < best.d) best = { d, from: v, to };
+      }
+    if (best && best.d > 0.05) {
+      clearance.push(
+        `<line x1="${best.from.x}" y1="${best.from.y}" x2="${best.to.x}" y2="${best.to.y}" stroke="dimgray" stroke-width="0.04" stroke-dasharray="0.15 0.12"/>`,
+      );
+      label(
+        (best.from.x + best.to.x) / 2,
+        (best.from.y + best.to.y) / 2 + 0.3,
+        `${formatMetres(best.d)} m`,
+        0.4,
+        ' fill="dimgray"',
+      );
+    }
   });
-  label(cx, minY - m + 0.8, `Site plan · metres · ${CONCEPT_STATUS}`, 0.45);
+  const rooms = ground.rooms.flatMap((r) => r.polygon);
+  const wall = Math.max(0, ...ground.walls.map((w) => w.thickness)) / 2;
+  if (rooms.length && !combined) {
+    const bx = rooms.map((p) => p.x);
+    const by = rooms.map((p) => p.y);
+    label(
+      (Math.min(...bx) + Math.max(...bx)) / 2,
+      (Math.min(...by) + Math.max(...by)) / 2,
+      `Building ${formatMetres(Math.max(...bx) - Math.min(...bx) + 2 * wall)} m × ${formatMetres(Math.max(...by) - Math.min(...by) + 2 * wall)} m`,
+      0.45,
+    );
+  }
+  if (combined)
+    for (const r of ground.rooms) {
+      const c = {
+        x: r.polygon.reduce((a, v) => a + v.x, 0) / r.polygon.length,
+        y: r.polygon.reduce((a, v) => a + v.y, 0) / r.polygon.length,
+      };
+      label(c.x, c.y, r.name, 0.38);
+    }
+  const entrance = entranceOf(ground);
+  if (entrance) label(entrance.x, entrance.y - 0.8, 'ENTRANCE', 0.45, ' font-weight="bold"');
+  const left = minX - m + 0.8;
+  const bottom = minY - m + 1.6;
+  const north = extras.northBearingDeg;
+  const arrow: string[] = [];
+  const nx0 = maxX + m - 1.8;
+  const ny0 = maxY + m - 2;
+  if (north == null)
+    label(maxX + m - 0.5, ny0, 'North not established', 0.45, ' text-anchor="end"');
+  else {
+    arrow.push(
+      `<g data-north="${north}" transform="translate(${nx0} ${-ny0}) rotate(${north})"><path d="M0,-1.2 L0.45,0.6 L0,0.25 L-0.45,0.6 Z" fill="black"/></g>`,
+    );
+    const a = (north * Math.PI) / 180;
+    // Compass: the four directions turn with the drawing, so E, S and W always sit where they really are.
+    [
+      ['N', 0],
+      ['E', 90],
+      ['S', 180],
+      ['W', 270],
+    ].forEach(([letter, turn]) => {
+      const t = a + ((turn as number) * Math.PI) / 180;
+      label(
+        nx0 + Math.sin(t) * 1.7,
+        ny0 + Math.cos(t) * 1.7,
+        letter as string,
+        letter === 'N' ? 0.7 : 0.45,
+        ' font-weight="bold"',
+      );
+    });
+  }
+  const sx = maxX + m - 6.5;
+  if (!extras.siteElements?.some((e) => e.kind === 'PEDESTRIAN_PATH'))
+    label(cx, minY - m + 1.3, 'No walking path is saved for this layout', 0.4);
+  label(sx + 2.5, bottom + 0.7, '5 m', 0.45);
+  label(left, bottom + 2.6, 'Legend', 0.45, ' text-anchor="start" font-weight="bold"');
+  [
+    'Dashed black: land boundary · Grey: house · Dashed grey band: road side (schematic)',
+    'Dotted green: buildable area · Tan: walking path · Blue: parking · Triangle: entrance · Dotted line: clearance',
+  ].forEach((t, i) => label(left, bottom + 1.8 - i * 0.7, t, 0.4, ' text-anchor="start"'));
+  const ring = (points: readonly Point[], style: string) =>
+    `<polygon points="${points.map((p) => `${p.x},${p.y}`).join(' ')}" ${style}/>`;
+  label(cx, minY - m + 0.6, `Site plan · metres · ${CONCEPT_STATUS}`, 0.45);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - m} ${-(maxY + m)} ${width} ${height}" width="${width * 25}" height="${height * 25}">`,
     '<title>Site plan</title>',
     `<rect x="${minX - m}" y="${-(maxY + m)}" width="100%" height="100%" fill="ivory"/>`,
     '<g transform="scale(1,-1)">',
+    ...(extras.envelope ?? []).map((part) =>
+      ring(
+        part,
+        'fill="honeydew" stroke="seagreen" stroke-width="0.07" stroke-dasharray="0.15 0.15"',
+      ),
+    ),
     `<polygon points="${land.map((p) => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="black" stroke-width="0.08" stroke-dasharray="0.6 0.25"/>`,
+    ...(extras.siteElements ?? []).map((e) =>
+      ring(
+        e.polygon,
+        `fill="${e.kind === 'PEDESTRIAN_PATH' ? 'tan' : e.kind === 'DRIVEWAY' ? 'gainsboro' : 'lightsteelblue'}" stroke="gray" stroke-width="0.04"`,
+      ),
+    ),
     ...ground.rooms.map(
       (r) =>
-        `<polygon points="${r.polygon.map((p) => `${p.x},${p.y}`).join(' ')}" fill="gainsboro"/>`,
+        `<polygon points="${r.polygon.map((p) => `${p.x},${p.y}`).join(' ')}" fill="${combined ? 'white' : 'gainsboro'}"/>`,
     ),
     ...wallPieces(ground)
-      .filter((w) => w.exterior)
-      .map((w) => `<polygon points="${w.points}" fill="black"/>`),
-    '</g><g font-family="Helvetica, Arial, sans-serif" fill="black" text-anchor="middle">',
+      .filter((w) => combined || w.exterior)
+      .map((w) => `<polygon points="${w.points}" fill="${w.exterior ? 'black' : 'dimgray'}"/>`),
+    ...(combined
+      ? doorSymbols(ground).flatMap((d) => [
+          `<line x1="${d.hinge.x}" y1="${d.hinge.y}" x2="${d.leafEnd.x}" y2="${d.leafEnd.y}" stroke="black" stroke-width="0.04"/>`,
+          `<path d="M ${d.leafEnd.x} ${d.leafEnd.y} A ${d.radius} ${d.radius} 0 0 ${d.sweep} ${d.arcEnd.x} ${d.arcEnd.y}" fill="none" stroke="black" stroke-width="0.02" stroke-dasharray="0.08 0.05"/>`,
+        ])
+      : []),
+    ...clearance,
+    ...(entrance
+      ? [
+          `<polygon points="${entrance.x},${entrance.y} ${entrance.x - 0.35},${entrance.y - 0.5} ${entrance.x + 0.35},${entrance.y - 0.5}" fill="darkred"/>`,
+        ]
+      : []),
+    '</g>',
+    ...road,
+    ...arrow,
+    `<rect x="${sx}" y="${-bottom}" width="5" height="0.2" fill="black"/>`,
+    '<g font-family="Helvetica, Arial, sans-serif" fill="black" text-anchor="middle">',
     ...labels,
     '</g></svg>',
   ].join('\n');
@@ -214,10 +410,25 @@ export const DXF_LAYERS = {
   label: 'A-ANNO-TEXT',
   mark: 'A-ANNO-IDEN',
   room: 'A-AREA',
+  siteBoundary: 'A-SITE-BNDY',
+  siteEnvelope: 'A-SITE-ENVL',
+  siteFrontage: 'A-SITE-FRNT',
+  siteBuilding: 'A-SITE-BLDG',
+  siteSetback: 'A-SITE-SETB',
+  siteEntrance: 'A-SITE-ENTR',
+  sitePath: 'A-SITE-PATH',
+  siteNorth: 'A-SITE-NRTH',
 } as const;
 
+/** The parcel and what stands on it, in the drawing frame (see `siteContextSvg`), for the CAD file. */
+export interface DxfSite extends SiteExtras {
+  readonly land: readonly Point[];
+  readonly roles?: readonly string[] | null;
+}
+
 /** One DXF with every floor on the same layers, upper floors offset along X so they sit side by side. */
-export function plansDxf(floors: readonly PlanFloor[]): string {
+export function plansDxf(floors: readonly PlanFloor[], site: DxfSite | null = null): string {
+  floors = levelFloors(floors);
   const e: string[] = [];
   const marks = openingTypes(floors).markOf;
   const g = (code: number, value: string | number) =>
@@ -266,6 +477,70 @@ export function plansDxf(floors: readonly PlanFloor[]): string {
     g(31, 0);
   };
   let offset = 0;
+  if (site && site.land.length >= 3 && floors[0]) {
+    const ground = [...floors].sort((a, b) => a.level - b.level)[0]!;
+    poly(DXF_LAYERS.siteBoundary, site.land);
+    site.land.forEach((a, i) => {
+      const b = site.land[(i + 1) % site.land.length]!;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (site.roles?.[i] === 'FRONT') line(DXF_LAYERS.siteFrontage, a, b);
+      text(
+        DXF_LAYERS.dimension,
+        { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+        0.4,
+        `${fmt(Math.round(len * 100) / 100)} m`,
+        (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+      );
+      for (const s of (site.setbacks ?? []).filter((x) => x.edgeIndex === i))
+        text(
+          DXF_LAYERS.siteSetback,
+          { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 0.7 },
+          0.3,
+          `SETBACK ${fmt(s.distanceM)} m${s.synthetic ? ' (SYNTHETIC RULE)' : ''}`,
+        );
+    });
+    for (const part of site.envelope ?? []) poly(DXF_LAYERS.siteEnvelope, part);
+    for (const w of wallPieces(ground).filter((x) => x.exterior))
+      poly(DXF_LAYERS.siteBuilding, pts(w.points));
+    for (const el of site.siteElements ?? []) poly(DXF_LAYERS.sitePath, el.polygon);
+    const door = entranceOf(ground);
+    if (door) {
+      poly(DXF_LAYERS.siteEntrance, [
+        door,
+        { x: door.x - 0.35, y: door.y - 0.5 },
+        { x: door.x + 0.35, y: door.y - 0.5 },
+      ]);
+      text(DXF_LAYERS.siteEntrance, { x: door.x, y: door.y - 0.9 }, 0.3, 'ENTRANCE');
+    }
+    // North is drawn only when it is confirmed; otherwise the file says so.
+    const top = {
+      x: Math.max(...site.land.map((p) => p.x)) + 2,
+      y: Math.max(...site.land.map((p) => p.y)),
+    };
+    if (site.northBearingDeg == null) text(DXF_LAYERS.siteNorth, top, 0.4, 'NORTH NOT ESTABLISHED');
+    else {
+      const a = (site.northBearingDeg * Math.PI) / 180;
+      const tip = { x: top.x + Math.sin(a) * 2, y: top.y + Math.cos(a) * 2 };
+      line(DXF_LAYERS.siteNorth, top, tip);
+      text(
+        DXF_LAYERS.siteNorth,
+        { x: tip.x + Math.sin(a) * 0.5, y: tip.y + Math.cos(a) * 0.5 },
+        0.5,
+        'N',
+      );
+    }
+    text(
+      DXF_LAYERS.label,
+      {
+        x: Math.min(...site.land.map((p) => p.x)),
+        y: Math.min(...site.land.map((p) => p.y)) - 1.5,
+      },
+      0.4,
+      `SITE PLAN - METRES - ${CONCEPT_STATUS}`,
+    );
+    // The floor plans sit to the right of the site, in the same units.
+    offset = Math.max(...site.land.map((p) => p.x)) + 12;
+  }
   for (const floor of [...floors].sort((a, b) => a.level - b.level)) {
     const b = floorBounds(floor);
     const dx = offset - b.minX;
@@ -411,8 +686,11 @@ export interface SheetInput {
   readonly envelope?: readonly (readonly Point[])[] | null;
   readonly envelopeStatus?: string | null;
   /** Parking bays and pedestrian path from bm-geometry/3.0 `siteElements` (design defaults). */
-  readonly siteElements?:
-    readonly { kind: 'PARKING_BAY' | 'PEDESTRIAN_PATH'; polygon: readonly Point[] }[] | null;
+  readonly siteElements?: readonly SiteElementShape[] | null;
+  /** Survey or customer notes per boundary side, in land order. */
+  readonly edgeNotes?: readonly (readonly string[])[] | null;
+  readonly edgeKinds?: readonly (readonly string[])[] | null;
+  readonly setbacks?: SiteExtras['setbacks'];
 }
 
 const SHEET_W = 420;
@@ -748,13 +1026,26 @@ function table(
 /** A3 landscape concept sheets: site plan (when the parcel is known), one plan per floor, schedules. */
 export function drawingSheets(input: SheetInput): Uint8Array {
   const doc = new PdfDocument(`${input.projectName} — concept drawings`);
-  const floors = [...input.floors].sort((a, b) => a.level - b.level);
+  const floors = levelFloors(input.floors).sort((a, b) => a.level - b.level);
   let sheet = 0;
   const no = (prefix: string) => `${prefix}-${String(++sheet).padStart(2, '0')}`;
 
   const types = openingTypes(floors);
   const calc = input.land && input.land.length >= 3 ? coverageAndFar(floors, input.land) : null;
-  const north = input.northBearingDeg ?? null;
+  // The parcel, its site shapes and north all turn with the building, so the site plan still lines up.
+  const landTurn = planAngle(input.floors);
+  const north =
+    input.northBearingDeg == null ? null : (input.northBearingDeg + landTurn + 360) % 360;
+  if (landTurn)
+    input = {
+      ...input,
+      land: input.land && levelPoints(input.land, landTurn),
+      envelope: input.envelope?.map((part) => levelPoints(part, landTurn)),
+      siteElements: input.siteElements?.map((e) => ({
+        ...e,
+        polygon: levelPoints(e.polygon, landTurn),
+      })),
+    };
 
   if (input.land && input.land.length >= 3 && floors[0]) {
     const page = doc.addPage(SHEET_W, SHEET_H);
@@ -796,16 +1087,37 @@ export function drawingSheets(input: SheetInput): Uint8Array {
       page.gray(0).text(lab.x, lab.y - 1, `${formatMetres(len)} m`, 2.6, { align: 'center' });
       if (roles?.[i] === 'FRONT') {
         const road = T({ x: mx + ux * 3.2, y: my + uy * 3.2 });
-        page.text(road.x, road.y - 1, 'ROAD (confirmed frontage)', 2.8, {
-          align: 'center',
-          bold: true,
-        });
+        const kinds = input.edgeKinds?.[i] ?? [];
+        const named = ['LANE', 'PATH'].filter((k) => kinds.includes(k));
+        page.text(
+          road.x,
+          road.y - 1,
+          kinds.includes('ROAD') || !named.length
+            ? 'ROAD (confirmed frontage)'
+            : `${named.join(' / ')} (survey) - confirmed frontage`,
+          2.8,
+          {
+            align: 'center',
+            bold: true,
+          },
+        );
       }
+      const notes = T({ x: mx + ux * 3.2, y: my + uy * 3.2 });
+      const back = [
+        ...new Set((input.setbacks ?? []).filter((s) => s.edgeIndex === i).map((s) => s.distanceM)),
+      ];
+      [
+        ...(input.edgeNotes?.[i] ?? []),
+        ...(back.length ? [`Setback ${back.map((d) => formatMetres(d)).join(' / ')} m`] : []),
+      ].forEach((note, n) =>
+        page.text(notes.x, notes.y - 4.5 - n * 3, note, 2.2, { align: 'center' }),
+      );
     });
     // site access (design defaults): pedestrian path hatched light, parking bays outlined with a bay cross
     for (const el of input.siteElements ?? []) {
       const poly = el.polygon.map(T);
       if (el.kind === 'PEDESTRIAN_PATH') page.gray(0.4, 0.93).lineWidth(0.15).polygon(poly, 'both');
+      else if (el.kind === 'DRIVEWAY') page.gray(0.4).lineWidth(0.15).polygon(poly);
       else {
         page.gray(0).lineWidth(0.25).polygon(poly);
         page.lineWidth(0.1).line(poly[0]!, poly[2]!).line(poly[1]!, poly[3]!);

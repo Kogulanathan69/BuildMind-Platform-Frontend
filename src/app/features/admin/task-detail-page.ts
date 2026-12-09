@@ -10,6 +10,8 @@ import { ConfirmService } from '../../shared/ui/dialog/confirm.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ErrorState } from '../../shared/ui/states/error-state';
 import { AdminApi } from './admin-api';
+import { formatWhen, readable } from './admin-format';
+import { AdminHeader } from './ui/admin-header';
 import { AdminFailure } from './admin-failure';
 import { createLoader } from './loader';
 import { TaskStatus, nextStatuses, taskLabel, taskTone } from './task-status';
@@ -20,7 +22,7 @@ const NEEDS_NOTE: readonly TaskStatus[] = ['ESCALATED', 'CANCELLED'];
 /** One task: details, notes and status changes. Every change sends the version the admin saw. */
 @Component({
   selector: 'bm-admin-task-detail',
-  imports: [RouterLink, AdminFailure, Badge, Button, ErrorState, Skeleton],
+  imports: [RouterLink, AdminFailure, AdminHeader, Badge, Button, ErrorState, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './task-detail-page.html',
   styleUrl: './task-detail-page.css',
@@ -33,6 +35,8 @@ export class AdminTaskDetailPage implements OnInit {
   private readonly toast = inject(ToastService);
 
   protected readonly label = taskLabel;
+  protected readonly when = formatWhen;
+  protected readonly readable = readable;
   protected readonly tone = taskTone;
   protected readonly next = nextStatuses;
   protected readonly busy = signal(false);

@@ -1,10 +1,20 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../core/api/app-error';
 import { Button } from '../../shared/ui/button/button';
 import { downloadFile } from '../customer/plans/plan-exports';
+import { sanitizeSheet } from '../customer/plans/v3/svg-sheet';
 import { Review, ReviewView, V3Api } from '../customer/plans/v3/v3-api';
+import { reviewLabel } from '../../shared/review-label';
 
 /**
  * Architect side of the V3 review workflow: reviews of exact plan revisions shared with this architect. The architect
@@ -13,7 +23,7 @@ import { Review, ReviewView, V3Api } from '../customer/plans/v3/v3-api';
  */
 @Component({
   selector: 'bm-architect-v3-reviews',
-  imports: [FormsModule, Button],
+  imports: [DatePipe, FormsModule, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './v3-reviews-page.html',
 })
@@ -26,7 +36,18 @@ export class ArchitectV3ReviewsPage {
   protected readonly text = signal('');
   protected readonly kind = signal<'COMMENT' | 'REQUESTED_CHANGE'>('COMMENT');
 
+  protected readonly label = reviewLabel;
+  /** Sheets in drawing-number order; the server returns them unordered. */
+  protected readonly files = computed(() =>
+    [...(this.selected()?.files ?? [])].sort((a, b) =>
+      a.fileName.localeCompare(b.fileName, undefined, { numeric: true }),
+    ),
+  );
+  protected readonly preview = signal<{ url: string; name: string } | null>(null);
+  private previewRequest = 0;
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.clearPreview());
     void this.load();
   }
 
@@ -41,6 +62,34 @@ export class ArchitectV3ReviewsPage {
 
   protected async open(id: string): Promise<void> {
     await this.run(async () => this.selected.set(await firstValueFrom(this.api.review(id))));
+    void this.loadPreview();
+  }
+
+  /** Shows the ground floor plan sheet (A-002, otherwise the first SVG) of the selected review. */
+  private async loadPreview(): Promise<void> {
+    const request = ++this.previewRequest;
+    this.clearPreview();
+    const view = this.selected();
+    const sheets = this.files().filter((f) => f.kind === 'SVG');
+    const file = sheets.find((f) => f.fileName.includes('A-002')) ?? sheets[0];
+    if (!view || !file) return;
+    try {
+      const blob = await firstValueFrom(this.api.downloadReviewArtifact(view.review.id, file.id));
+      const sheet = sanitizeSheet(await blob.text());
+      if (!sheet || request !== this.previewRequest) return;
+      const safe = new Blob([new XMLSerializer().serializeToString(sheet)], {
+        type: 'image/svg+xml',
+      });
+      this.preview.set({ url: URL.createObjectURL(safe), name: file.fileName });
+    } catch {
+      // The file list stays available for download when a preview cannot be drawn.
+    }
+  }
+
+  private clearPreview(): void {
+    const current = this.preview();
+    if (current) URL.revokeObjectURL(current.url);
+    this.preview.set(null);
   }
 
   protected closed(r: Review): boolean {

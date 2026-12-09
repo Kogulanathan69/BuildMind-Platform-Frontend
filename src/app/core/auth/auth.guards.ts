@@ -1,8 +1,15 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, CanMatchFn, Router, UrlSegment, UrlTree } from '@angular/router';
 import { Observable, catchError, map, of } from 'rxjs';
-import { AccessProfile, AccessService, CHANGE_PASSWORD_URL, HomeArea } from './access.service';
+import {
+  AccessProfile,
+  AccessService,
+  CHANGE_PASSWORD_URL,
+  HomeArea,
+  resolveLandingUrl,
+} from './access.service';
 import { PERMISSION_CHECKER } from './permission';
+import { safeReturnUrl } from './return-url';
 import { SessionStore } from './session.store';
 
 /** Signed-in users only; others go to sign-in with a safe return URL. Frontend guards are UX only. */
@@ -17,10 +24,27 @@ export const authGuard: CanMatchFn = (_route, segments: UrlSegment[]) => {
   return router.createUrlTree(['/auth/sign-in'], { queryParams: { returnUrl } });
 };
 
-/** Sign-in and registration pages are for signed-out visitors. */
+/**
+ * Sign-in and registration pages are for signed-out visitors. Someone already signed in (a reload
+ * restores the session) goes to their workspace; sending them to the public home page looked as if
+ * signing in were impossible.
+ */
 export const guestGuard: CanMatchFn = () => {
-  const session = inject(SessionStore);
-  return session.isAuthenticated() ? inject(Router).createUrlTree(['/']) : true;
+  if (!inject(SessionStore).isAuthenticated()) return true;
+  const access = inject(AccessService);
+  const router = inject(Router);
+  const returnUrl = safeReturnUrl(
+    router.currentNavigation()?.extractedUrl.queryParams['returnUrl'],
+    '',
+  );
+  const workspace = (profile: AccessProfile) =>
+    router.parseUrl(resolveLandingUrl(profile, returnUrl));
+  const known = access.profile();
+  if (known) return workspace(known);
+  return access.load().pipe(
+    map(workspace),
+    catchError(() => of(router.createUrlTree(['/app/dashboard']))),
+  );
 };
 
 /**

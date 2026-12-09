@@ -16,7 +16,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of, tap } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
@@ -45,11 +45,14 @@ import {
   metricSummary,
   snapToCandidates,
   toMetricExterior,
+  exteriorSideOf,
+  landNorthBearing,
   validateDraftPolygon,
   type DocPoint,
   type LengthUnit,
 } from './boundary-geometry';
 import {
+  type NorthStatus,
   type BoundaryDraft,
   type DimensionAction,
   type FrontageKind,
@@ -98,7 +101,7 @@ const isUntouched = (d: BoundaryDraft): boolean =>
   d.note.trim() === '' &&
   d.north.status === 'UNKNOWN';
 
-export type EditorTool ='select' | 'draw' | 'insert' | 'calibrate' | 'pan';
+export type EditorTool = 'select' | 'draw' | 'insert' | 'calibrate' | 'pan';
 const SQFT_TO_M2 = 0.09290304;
 const SNAP_PX = 10;
 const CLOSE_PX = 14;
@@ -120,7 +123,7 @@ export const FRONTAGE_CHOICES: readonly { kind: FrontageKind; label: string }[] 
   imports: [FormsModule, RouterLink, Button, ErrorState, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './survey-boundary-editor.html',
-  styleUrl: './survey-boundary-editor.css',
+  styleUrls: ['./survey-boundary-editor.css', './survey-boundary-editor-more.css'],
 })
 export class SurveyBoundaryEditor {
   readonly id = input.required<string>();
@@ -146,8 +149,8 @@ export class SurveyBoundaryEditor {
   private readonly reportedArea = signal<ConfirmedArea | null>(null);
   /** An area the survey reports that the customer has not confirmed yet (m² or ft²). Never used as a measurement. */
   protected readonly unconfirmedArea = signal<string | null>(null);
-  /** The same unconfirmed area in m², used only to warn about a scale discrepancy, never as a measurement. */
-  private readonly unconfirmedM2 = signal<number | null>(null);
+  /** The same unconfirmed area in m², used only to show a discrepancy, never as a measurement. */
+  protected readonly unconfirmedM2 = signal<number | null>(null);
   private readonly injector = inject(Injector);
   /** Advanced sections the customer (or a Resolve action) has opened. All are collapsed by default. */
   protected readonly openSections = signal<ReadonlySet<SectionKey>>(new Set());
@@ -251,6 +254,11 @@ export class SurveyBoundaryEditor {
       statedScale: this.statedScale(),
     });
   });
+  /** How far the estimated area is from the reported one, in percent, with its sign. */
+  protected percentFrom(estimatedM2: number, reportedM2: number): string {
+    const percent = ((estimatedM2 - reportedM2) / reportedM2) * 100;
+    return `${percent > 0.005 ? '+' : ''}${Math.abs(percent) < 0.005 ? '0.00' : percent.toFixed(2)}`;
+  }
   protected readonly suggestionAnnotations = computed(
     () => this.scaleSuggestion()?.annotationNotes(this.candidates().map((c) => c.value)) ?? [],
   );
@@ -320,7 +328,13 @@ export class SurveyBoundaryEditor {
     if (!st || reported === null || !(reported > 0)) return null;
     const percent = (Math.abs(st.areaM2 - reported) / reported) * 100;
     return percent > SCALE_DISCREPANCY_PERCENT
-      ? { ratio: st.ratio, statedAreaM2: st.areaM2, reportedM2: reported, percent, confirmed: confirmed !== null }
+      ? {
+          ratio: st.ratio,
+          statedAreaM2: st.areaM2,
+          reportedM2: reported,
+          percent,
+          confirmed: confirmed !== null,
+        }
       : null;
   });
 
@@ -337,7 +351,12 @@ export class SurveyBoundaryEditor {
         target: 'canvas',
       });
     else if (!d.closed)
-      list.push({ id: 'open', level: 'error', text: 'Close the boundary to continue.', target: 'canvas' });
+      list.push({
+        id: 'open',
+        level: 'error',
+        text: 'Close the boundary to continue.',
+        target: 'canvas',
+      });
     this.issues().forEach((i, n) =>
       list.push({ id: `geometry-${n}`, level: 'error', text: i.message, target: 'canvas' }),
     );
@@ -407,7 +426,9 @@ export class SurveyBoundaryEditor {
     this.openSections.update((s) => new Set(s).add(target));
     afterNextRender(
       () => {
-        const summary = this.host.nativeElement.querySelector<HTMLElement>(`#adv-${target} > summary`);
+        const summary = this.host.nativeElement.querySelector<HTMLElement>(
+          `#adv-${target} > summary`,
+        );
         summary?.focus();
         summary?.scrollIntoView?.({ block: 'nearest' });
       },
@@ -831,9 +852,17 @@ export class SurveyBoundaryEditor {
   }
 
   protected useDetectedOutline(): void {
-    this.previewedOutline.set(false);
     const outline = this.suggestions().outline;
-    if (!outline) return;
+    if (outline) this.useShape(outline);
+  }
+
+  protected shapePoints(points: readonly DocPoint[]): string {
+    return points.map((p) => `${p.x},${p.y}`).join(' ');
+  }
+
+  /** Starts the customer's own boundary from a shape they chose; nothing is confirmed by choosing it. */
+  protected useShape(outline: readonly DocPoint[]): void {
+    this.previewedOutline.set(false);
     const d = emptyDraft(this.draft().page);
     let next = d;
     for (const p of outline) next = addPoint(next, p, 'DETECTED');
@@ -912,11 +941,32 @@ export class SurveyBoundaryEditor {
     return this.draft().frontage.find((f) => f.segment === segment)?.kind ?? 'UNKNOWN';
   }
 
-  protected setNorth(status: 'UNKNOWN' | 'MANUAL', angle: number | null): void {
+  protected setNorth(status: NorthStatus, angle: number | null): void {
     this.apply({
       ...this.draft(),
-      north: { status, pageAngleDeg: status === 'MANUAL' ? angle : null },
+      north: { status, pageAngleDeg: status === 'UNKNOWN' ? null : angle },
     });
+  }
+  /** The labelled arrow the reader found, offered for the customer to confirm; never applied by itself. */
+  protected readonly arrowAngle = computed(() => {
+    const n = this.northSymbol();
+    return n?.status === 'CANDIDATE' && n.angle_deg !== null && n.angle_deg !== undefined
+      ? n.angle_deg
+      : null;
+  });
+
+  /** Best effort, like the road side: the land page shows what was saved and can correct it. */
+  private carryNorth(projectId: string, landRevisionId: string): Observable<unknown> {
+    const north = this.draft().north;
+    if (north.status === 'UNKNOWN' || north.pageAngleDeg === null) return of(null);
+    return this.api
+      .setLandOrientation(
+        projectId,
+        landRevisionId,
+        landNorthBearing(this.draft().points, north.pageAngleDeg),
+        north.status === 'FROM_SYMBOL' ? 'SURVEY_ARROW' : 'CUSTOMER_DECLARED',
+      )
+      .pipe(catchError(() => of(null)));
   }
   protected northAngle(): number | null {
     return this.draft().north.pageAngleDeg;
@@ -1003,12 +1053,15 @@ export class SurveyBoundaryEditor {
   protected readonly reviewHints = computed<readonly string[]>(() => {
     const list: string[] = [];
     if (this.areaDiffers() && !this.areaDifferenceReviewed())
-      list.push('Tick that you have reviewed the difference between the reported and calculated area.');
+      list.push(
+        'Tick that you have reviewed the difference between the reported and calculated area.',
+      );
     if (this.scaleIsEstimated() && !this.estimateAcknowledged())
       list.push('Tick that you understand the scale and side lengths are estimated.');
     if (this.replacesConfirmed() && !this.replaceAcknowledged())
       list.push('Tick that you understand this adds a new boundary revision.');
-    if (!this.confirmed()) list.push('Tick that you have checked this boundary against your survey.');
+    if (!this.confirmed())
+      list.push('Tick that you have checked this boundary against your survey.');
     return list;
   });
 
@@ -1081,8 +1134,9 @@ export class SurveyBoundaryEditor {
     exterior: ReturnType<typeof toMetricExterior>,
   ): Observable<unknown> {
     const road = this.roadSide();
-    const a = road ? exterior[road.segment] : undefined;
-    const b = road ? exterior[(road.segment + 1) % exterior.length] : undefined;
+    const side = road ? exteriorSideOf(this.draft().points, road.segment) : -1;
+    const a = exterior[side];
+    const b = a ? exterior[(side + 1) % exterior.length] : undefined;
     if (!a || !b) return of(null);
     const near = (p: readonly number[], q: { x: number; y: number }) =>
       Math.hypot((p[0] ?? NaN) - q.x, (p[1] ?? NaN) - q.y) < 1e-3;
@@ -1139,12 +1193,17 @@ export class SurveyBoundaryEditor {
           }
         : {}),
     };
-    this.api
-      .replaceLand(projectId, exterior, land?.landRevisionId ?? null, extras)
+    this.keepTracedCorners(projectId)
       .pipe(
+        switchMap(() =>
+          this.api.replaceLand(projectId, exterior, land?.landRevisionId ?? null, extras),
+        ),
         // The side the customer marked as the road is carried onto the land, so it is not asked for again.
         switchMap((saved) =>
           this.carryRoadFrontage(projectId, saved.landRevisionId, exterior).pipe(map(() => saved)),
+        ),
+        switchMap((saved) =>
+          this.carryNorth(projectId, saved.landRevisionId).pipe(map(() => saved)),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -1161,6 +1220,25 @@ export class SurveyBoundaryEditor {
           this.problem.set(error.message);
         },
       });
+  }
+
+  /**
+   * The land holds metres only. The traced corners on the page are what tie the plan's lettering to each side, so they
+   * are saved with the survey before the land is made from them. A failed save costs the suggestions, never the land.
+   */
+  private keepTracedCorners(projectId: string): Observable<unknown> {
+    const current = this.extraction()?.extraction;
+    if (!current) return of(null);
+    return this.api
+      .saveSurveyBoundaryDraft(projectId, this.surveyId(), {
+        extractionId: current.extractionId,
+        expectedVersion: this.draftVersion(),
+        draft: serializeDraft(this.draft()),
+      })
+      .pipe(
+        tap((view) => this.draftVersion.set(view.version)),
+        catchError(() => of(null)),
+      );
   }
 
   protected metres(value: number): string {

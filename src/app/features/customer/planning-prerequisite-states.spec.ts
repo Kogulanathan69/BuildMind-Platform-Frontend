@@ -132,6 +132,14 @@ describe('customer planning prerequisite states', () => {
       expect(api.startGeneration).not.toHaveBeenCalled();
     });
 
+    it('does not bring back a run that produced no layouts', async () => {
+      const { api, page } = await open([
+        { ...summary('failed', 'L2', 'R2'), status: 'Failed', outcome: 'NEEDS_REVIEW' },
+      ]);
+      expect(api.getGeneration).not.toHaveBeenCalled();
+      expect(page.job()).toBeNull();
+    });
+
     it('leaves a run made from outdated land or requirements for a fresh generation', async () => {
       const { api, page } = await open([summary('stale', 'L1', 'R2')]);
       expect(api.getGeneration).not.toHaveBeenCalled();

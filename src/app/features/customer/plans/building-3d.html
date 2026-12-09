@@ -27,6 +27,16 @@
           {{ v[1] }}
         </button>
       }
+      @if (plan()) {
+        <button
+          type="button"
+          class="bm-plan-layer"
+          [attr.aria-pressed]="siteShown()"
+          (click)="toggleSite()"
+        >
+          Site Context
+        </button>
+      }
       <button type="button" class="bm-plan-layer" (click)="reset()">Reset view</button>
       <button type="button" class="bm-plan-layer" (click)="fullscreen()">Fullscreen</button>
       @for (level of levels(); track level) {
@@ -45,6 +55,9 @@
     }
   }
   <div #viewport class="bm-3d-viewport mt-3" [hidden]="!open()"></div>
+  @if (siteShown() && siteNote()) {
+    <p class="mt-2 text-xs text-muted" role="status">{{ siteNote() }}</p>
+  }
   <div class="mt-5 grid gap-4 md:grid-cols-2">
     @for (v of views(); track v.title) {
       <figure class="bm-projection">

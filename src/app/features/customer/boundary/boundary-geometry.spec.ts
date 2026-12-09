@@ -7,6 +7,7 @@ import {
   estimatedReference,
   isEstimatedReference,
   isSignificantAreaDifference,
+  landNorthBearing,
   insertOnNearestSegment,
   metricSummary,
   snapToCandidates,
@@ -289,5 +290,69 @@ describe('estimated scale', () => {
     const both = calibrate([ref, manual]);
     expect(both.status).toBe('SINGLE');
     expect(both.metresPerUnit).toBeCloseTo(0.1, 6);
+  });
+});
+
+describe('A parcel drawn at an angle on the page', () => {
+  // A 20 x 10 plot turned by the given angle, as a surveyor may draw it on the sheet.
+  const turned = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return [
+      [0, 0],
+      [200, 0],
+      [200, 100],
+      [0, 100],
+    ].map(([x, y]) => ({
+      x: 400 + x! * Math.cos(a) - y! * Math.sin(a),
+      y: 400 + x! * Math.sin(a) + y! * Math.cos(a),
+    }));
+  };
+
+  it('is saved square to the axes, so layouts can use the whole buildable area', () => {
+    for (const deg of [0, 7, 22, 44, 68, 113, 200, 331]) {
+      const exterior = toMetricExterior(turned(deg), 0.1);
+      const xs = exterior.map((p) => p.x);
+      const ys = exterior.map((p) => p.y);
+      const spans = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+      expect(spans.sort((m, n) => m - n)[0]).toBeCloseTo(10, 2);
+      expect(spans[1]).toBeCloseTo(20, 2);
+      expect(Math.min(...xs)).toBe(0);
+      expect(Math.min(...ys)).toBe(0);
+      expect(metricSummary(exterior).areaM2).toBeCloseTo(200, 2);
+      expect(metricSummary(exterior).signedAreaPositive).toBe(true);
+    }
+  });
+
+  it('keeps an irregular shape exactly: only turned, never squared up', () => {
+    const odd = [
+      { x: 100, y: 300 },
+      { x: 280, y: 230 },
+      { x: 330, y: 360 },
+      { x: 210, y: 470 },
+      { x: 120, y: 430 },
+    ];
+    const sides = odd
+      .map((p, i) => Math.hypot(odd[(i + 1) % 5]!.x - p.x, odd[(i + 1) % 5]!.y - p.y) * 0.1)
+      .sort((m, n) => m - n);
+    const saved = metricSummary(toMetricExterior(odd, 0.1))
+      .sidesM.slice()
+      .sort((m, n) => m - n);
+    saved.forEach((length, i) => expect(length).toBeCloseTo(sides[i]!, 2));
+  });
+});
+
+describe('landNorthBearing', () => {
+  it('turns the page direction of north by the same angle the boundary was squared by', () => {
+    // A 20 x 10 plot whose long side rises 10 degrees (page Y points down).
+    const c = Math.cos(Math.PI / 18);
+    const s = Math.sin(Math.PI / 18);
+    const page = [
+      [0, 0],
+      [20, 0],
+      [20, 10],
+      [0, 10],
+    ].map(([x, y]) => ({ x: 100 + x! * c - y! * s, y: 100 - (x! * s + y! * c) }));
+    expect(landNorthBearing(page, 0)).toBeCloseTo(10, 6);
+    expect(landNorthBearing(page, 355)).toBeCloseTo(5, 6);
   });
 });

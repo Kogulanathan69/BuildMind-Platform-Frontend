@@ -73,7 +73,7 @@ describe('FeasibilityCard', () => {
       landRevisionId: 'l1',
       requirementsRevisionId: 'r1',
     });
-    expect(text()).toContain('Looks large enough');
+    expect(text()).toContain('Enough area (layout not checked)');
     expect(text()).toContain('300 m²');
     expect(text()).toContain('198 m²');
     expect(text()).toContain('52 m²');
@@ -151,6 +151,6 @@ describe('FeasibilityCard', () => {
     );
     await check();
     expect(text()).toContain('Planner offline');
-    expect(text()).not.toContain('Looks large enough');
+    expect(text()).not.toContain('Enough area (layout not checked)');
   });
 });

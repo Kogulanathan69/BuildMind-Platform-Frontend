@@ -1,3 +1,4 @@
+import { levelFloors } from './planning-frame';
 /**
  * Concept building model in 3D, derived from the canonical floor plans (0.1-draft geometry).
  *
@@ -86,6 +87,7 @@ function openingSpans(floor: PlanFloor, wallId: string): OpeningSpan[] {
  * frozen 3D viewer receives exactly the same boxes as before (V3 Module 34).
  */
 export function buildingBoxes(floors: readonly PlanFloor[], withDoors = false): Box[] {
+  floors = levelFloors(floors);
   const boxes: Box[] = [];
   const sorted = [...floors].sort((a, b) => a.level - b.level);
   for (const floor of sorted) {
@@ -171,6 +173,7 @@ function stairSteps(room: PlanFloor['rooms'][number], level: number): Box[] {
 
 /** Flat concept roof: every space not covered by a floor above gets a roof slab; exposed edges get parapets. */
 export function roofBoxes(floors: readonly PlanFloor[]): Box[] {
+  floors = levelFloors(floors);
   const out: Box[] = [];
   floors.forEach((floor, i) => {
     const above = floors[i + 1];
@@ -238,6 +241,7 @@ export interface Shape2D {
 
 /** Orthographic elevation: boxes projected onto the view plane, far to near (painter's order). */
 export function elevation(floors: readonly PlanFloor[], facing: Facing): Shape2D[] {
+  floors = levelFloors(floors);
   const keep = new Set<Box['kind']>(['wall-ext', 'glass', 'door', 'parapet', 'roof', 'slab']);
   const shapes = buildingBoxes(floors, true)
     .filter((b) => keep.has(b.kind))
@@ -297,6 +301,7 @@ export function section(
   axis: 'x' | 'y',
   at?: number,
 ): { at: number; shapes: Shape2D[] } {
+  floors = levelFloors(floors);
   const all = buildingBoxes(floors);
   const b = floorBounds(floors[0]);
   const cut =
@@ -336,6 +341,7 @@ export interface RoofArea {
 
 /** Roof plan: flat roofs per level (upper roof, plus lower roofs/terraces where a floor above is smaller). */
 export function roofPlan(floors: readonly PlanFloor[]): RoofArea[] {
+  floors = levelFloors(floors);
   const sorted = [...floors].sort((a, b) => a.level - b.level);
   const top = sorted[sorted.length - 1]!.level;
   const byLevel = new Map<number, RoofArea>();

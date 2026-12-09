@@ -20,12 +20,41 @@ type MapboxModule = typeof import('mapbox-gl').default;
 /** Seam for tests and for lazy loading: the mapbox-gl module is only fetched when a map is shown. */
 export const MAPBOX_LOADER = new InjectionToken<() => Promise<MapboxModule>>('MAPBOX_LOADER', {
   providedIn: 'root',
-  factory: () => () => import('mapbox-gl').then((m) => m.default),
+  // The CSP build with a separately served worker: the default build inlines its worker as a
+  // string, which the production minifier breaks ("x is not defined"), so vector tiles never drew.
+  factory: () => () =>
+    import('mapbox-gl/dist/mapbox-gl-csp.js').then((m) => {
+      const lib = m.default as unknown as MapboxModule;
+      lib.workerUrl = new URL(MAPBOX_WORKER_HREF, document.baseURI).href;
+      return lib;
+    }),
 });
 
 /** mapbox-gl's stylesheet is copied to this path by angular.json and linked on first use only. */
 export const MAPBOX_CSS_HREF = 'vendor/mapbox/mapbox-gl.css';
-export const MAP_STYLE = 'mapbox://styles/mapbox/satellite-streets-v12';
+export const MAPBOX_WORKER_HREF = 'vendor/mapbox/mapbox-gl-csp-worker.js';
+/**
+ * Satellite with labels, drawn from the Styles API raster tiles. The ready-made satellite style reads the
+ * v4 raster tileset, which this account's token gets 429 for, while the same imagery through the Styles API
+ * is served normally.
+ */
+export function satelliteStyle(token: string) {
+  return {
+    version: 8 as const,
+    sources: {
+      'bm-satellite': {
+        type: 'raster' as const,
+        tiles: [
+          `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}?access_token=${encodeURIComponent(token)}`,
+        ],
+        tileSize: 512,
+        maxzoom: 20,
+        attribution: '© Mapbox © Maxar © OpenStreetMap',
+      },
+    },
+    layers: [{ id: 'bm-satellite', type: 'raster' as const, source: 'bm-satellite' }],
+  };
+}
 export const STREET_STYLE = 'mapbox://styles/mapbox/streets-v12';
 export type MapView = 'satellite' | 'streets';
 const OUTLINE_SOURCE = 'bm-outline';
@@ -54,7 +83,9 @@ function ensureStylesheet(doc: Document): void {
 export class LandMap {
   readonly token = input.required<string>();
   /** Where the map should look. Changing it flies the map there; it does not move the pin. */
-  readonly centre = input<LngLat | null>(null);
+  readonly centre = input<(LngLat & { readonly zoom?: number }) | null>(null);
+  /** A search result, shown in red. It is not the customer's pin until they click or drag it. */
+  readonly preview = input<LngLat | null>(null);
   readonly pin = input<LngLat | null>(null);
   /** Satellite photo or street map. */
   readonly view = input<MapView>('satellite');
@@ -63,6 +94,8 @@ export class LandMap {
   /** Taller map for the drawing step. */
   readonly tall = input(false);
   readonly pinChange = output<LngLat>();
+  /** Satellite imagery was refused and the street map is showing instead. */
+  readonly satelliteUnavailable = output<void>();
 
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   private readonly load = inject(MAPBOX_LOADER);
@@ -72,11 +105,13 @@ export class LandMap {
   protected readonly partial = signal(false);
   private map: MapboxMap | null = null;
   private marker: MapboxMarker | null = null;
+  private previewMarker: MapboxMarker | null = null;
   private lib: MapboxModule | null = null;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.marker?.remove();
+      this.previewMarker?.remove();
       this.map?.remove();
       this.map = null;
     });
@@ -85,7 +120,13 @@ export class LandMap {
     effect(() => {
       const centre = this.centre();
       if (centre && this.ready())
-        untracked(() => this.map?.flyTo({ center: [centre.lng, centre.lat], zoom: 16 }));
+        untracked(() =>
+          this.map?.flyTo({ center: [centre.lng, centre.lat], zoom: centre.zoom ?? 16 }),
+        );
+    });
+    effect(() => {
+      const preview = this.preview();
+      if (this.ready()) untracked(() => this.placePreview(preview));
     });
     effect(() => {
       const pin = this.pin();
@@ -110,7 +151,7 @@ export class LandMap {
       this.lib.accessToken = this.token();
       const map = new this.lib.Map({
         container: el,
-        style: this.view() === 'streets' ? STREET_STYLE : MAP_STYLE,
+        style: this.view() === 'streets' ? STREET_STYLE : satelliteStyle(this.token()),
         center: [start.lng, start.lat],
         zoom: this.pin() || this.centre() ? 16 : 11,
         attributionControl: true,
@@ -118,8 +159,21 @@ export class LandMap {
       });
       map.addControl(new this.lib.NavigationControl({ showCompass: false }), 'top-right');
       map.on('click', (e) => this.report({ lng: e.lngLat.lng, lat: e.lngLat.lat }));
-      map.on('error', () => {
-        if (this.ready()) this.partial.set(true);
+      map.on('error', (e) => {
+        // Imagery the map account cannot use (rate limited or refused) leaves a blank satellite map. The
+        // street map still works, so show it rather than leave the page without a map.
+        const status = (e as { error?: { status?: number } } | undefined)?.error?.status;
+        if (this.currentView === 'satellite' && (status === 429 || status === 403)) {
+          this.currentView = 'streets';
+          this.fellBack = true;
+          this.satelliteUnavailable.emit();
+          this.partial.set(true);
+          this.failed.set(null);
+          map.setStyle(STREET_STYLE);
+          return;
+        }
+        // Satellite tiles already in flight can still be refused after the switch.
+        if (this.ready() || this.fellBack) this.partial.set(true);
         else
           this.failed.set(
             'The map could not be loaded. You can still type the latitude and longitude.',
@@ -130,6 +184,10 @@ export class LandMap {
         if (this.failed()) this.partial.set(true);
         this.failed.set(null);
         this.ready.set(true);
+      });
+      // A map whose first style had refused tiles may never emit 'load'; idle means it is usable.
+      map.on('idle', () => {
+        if (!this.ready() && !this.failed()) this.ready.set(true);
       });
       // A style switch drops custom layers; draw the outline again once the new style is in.
       map.on('style.load', () => {
@@ -145,12 +203,14 @@ export class LandMap {
   }
 
   private currentView: MapView = 'satellite';
+  private fellBack = false;
 
   private setView(view: MapView): void {
-    if (!this.map || view === this.currentView) return;
+    // Satellite imagery was refused, so the street map stays until the page is reopened.
+    if (!this.map || view === this.currentView || (this.fellBack && view === 'satellite')) return;
     this.currentView = view;
     this.partial.set(false);
-    this.map.setStyle(view === 'streets' ? STREET_STYLE : MAP_STYLE);
+    this.map.setStyle(view === 'streets' ? STREET_STYLE : (satelliteStyle(this.token()) as never));
   }
 
   private outlineAdded = false;
@@ -243,6 +303,21 @@ export class LandMap {
         if (p) this.report({ lng: p.lng, lat: p.lat });
       });
     } else this.marker.setLngLat([pin.lng, pin.lat]);
+  }
+
+  private placePreview(point: LngLat | null): void {
+    if (!this.map || !this.lib) return;
+    this.previewMarker?.remove();
+    this.previewMarker = null;
+    if (!point) return;
+    const marker = new this.lib.Marker({ draggable: true, color: 'red', scale: 1.2 })
+      .setLngLat([point.lng, point.lat])
+      .addTo(this.map);
+    marker.on('dragend', () => {
+      const p = marker.getLngLat();
+      this.report({ lng: p.lng, lat: p.lat });
+    });
+    this.previewMarker = marker;
   }
 
   private tokenColour(name: string, fallback: string): string {

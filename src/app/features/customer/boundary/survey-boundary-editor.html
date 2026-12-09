@@ -205,6 +205,14 @@
                       [attr.y2]="s.b.y"
                     />
                   }
+                  @if (!points().length) {
+                    @for (c of suggestions().candidates; track $index) {
+                      <polygon class="suggest" fill="none" [attr.points]="shapePoints(c.points)" />
+                      <text class="corner-no" [attr.x]="c.points[0]!.x" [attr.y]="c.points[0]!.y">
+                        Shape {{ $index + 1 }}
+                      </text>
+                    }
+                  }
                   @if (draft().closed) {
                     <polygon class="area" [attr.points]="polyline()" />
                   } @else if (points().length > 1) {
@@ -346,24 +354,124 @@
               </dd>
             </div>
           </dl>
+          @if (scaleSuggestion(); as est) {
+            @if (calibration().status === 'NONE' || calibration().status === 'ESTIMATED') {
+              <section
+                class="grid gap-2 rounded-lg border border-accent p-3 text-sm"
+                aria-labelledby="main-scale-title"
+                data-testid="main-scale"
+              >
+                <h3 id="main-scale-title" class="font-semibold text-text">
+                  Suggested scale (estimated)
+                </h3>
+                <dl class="grid gap-1">
+                  <div class="flex flex-wrap justify-between gap-x-3">
+                    <dt class="text-muted">Reported area</dt>
+                    <dd class="text-text" data-testid="main-scale-reported">
+                      {{
+                        est.reportedAreaM2 !== null
+                          ? est.reportedAreaM2.toFixed(2) + ' m²'
+                          : (unconfirmedArea() ?? 'Not found on the survey')
+                      }}
+                      @if (est.reportedAreaM2 === null && unconfirmedArea()) {
+                        <a [routerLink]="['/app/projects', id(), 'survey', surveyId()]"
+                          >Confirm it</a
+                        >
+                      }
+                    </dd>
+                  </div>
+                  <div class="flex flex-wrap justify-between gap-x-3">
+                    <dt class="text-muted">Estimated area</dt>
+                    <dd class="text-text" data-testid="main-scale-estimated">
+                      {{ est.calculatedAreaM2.toFixed(2) }} m²
+                    </dd>
+                  </div>
+                  <div class="flex flex-wrap justify-between gap-x-3">
+                    <dt class="text-muted">Difference</dt>
+                    <dd class="text-text" data-testid="main-scale-difference">
+                      @if (est.reportedAreaM2 === null) {
+                        @if (unconfirmedM2(); as printed) {
+                          {{ percentFrom(est.calculatedAreaM2, printed) }}% from the unconfirmed
+                          area
+                        } @else {
+                          No reported area to compare
+                        }
+                      } @else {
+                        {{ percentFrom(est.calculatedAreaM2, est.reportedAreaM2) }}%
+                      }
+                    </dd>
+                  </div>
+                </dl>
+                @if (est.method === 'AREA') {
+                  <p class="muted">
+                    The estimate is fitted to the reported area, so the two agree by construction.
+                    @if (est.statedScale; as st) {
+                      @if (st.differencePercent !== null) {
+                        The printed scale 1:{{ st.ratio }} alone would differ by
+                        {{ st.differencePercent.toFixed(1) }}%.
+                      }
+                    }
+                  </p>
+                }
+                <p class="muted">
+                  Preliminary planning only: not an independently verified measurement.
+                </p>
+                @if (calibration().status === 'ESTIMATED') {
+                  <p class="text-success" role="status">You are using this suggested scale.</p>
+                  <button
+                    bmButton
+                    type="button"
+                    variant="ghost"
+                    data-testid="remove-estimated-scale"
+                    (click)="removeEstimatedScale()"
+                  >
+                    Remove estimated scale
+                  </button>
+                } @else {
+                  <button
+                    bmButton
+                    type="button"
+                    data-testid="use-suggested-scale"
+                    (click)="useSuggestedScale()"
+                  >
+                    Use suggested scale
+                  </button>
+                }
+              </section>
+            }
+          }
+
           @if (previewedOutline()) {
-          <p class="note" role="status" data-testid="outline-preview">
-          The corners shown are the closed outline detected on this survey. This is an unconfirmed
-          preview: check every corner against the drawing and move any that are wrong. No scale or
-          side length has been taken from it.
-          </p>
+            <p class="note" role="status" data-testid="outline-preview">
+              The corners shown are the closed outline detected on this survey. This is an
+              unconfirmed preview: check every corner against the drawing and move any that are
+              wrong. No scale or side length has been taken from it.
+            </p>
           } @else if (suggestions().outline) {
-          <p class="note">
-          A closed outline was detected on this page. It is only a suggestion.
-          <button type="button" class="link" (click)="useDetectedOutline()">
-          Use it as a starting point
-          </button>
-          </p>
+            <p class="note">
+              A closed outline was detected on this page. It is only a suggestion.
+              <button type="button" class="link" (click)="useDetectedOutline()">
+                Use it as a starting point
+              </button>
+            </p>
+          } @else if (suggestions().candidates.length) {
+            <div class="note" data-testid="outline-candidates">
+              <p>{{ suggestions().reason }}</p>
+              @for (c of suggestions().candidates; track $index) {
+                <button type="button" class="link" (click)="useShape(c.points)">
+                  Use shape {{ $index + 1
+                  }}{{ c.matchesExtent ? ' (size matches the reported area)' : '' }}
+                </button>
+              }
+            </div>
           } @else {
-          <p class="note">
-          No closed boundary could be detected on this page, so none is assumed. Place the corners
-          yourself.
-          </p>
+            <p class="note">
+              No closed boundary could be detected on this page, so none is assumed. Choose “Add
+              corners” and click each corner of your land.
+            </p>
+            @if (suggestions().reason; as why) {
+              <p class="muted" data-testid="outline-reason">{{ why }}</p>
+            }
           }
 
           @if (attention().length) {
@@ -387,393 +495,441 @@
           }
 
           @if (problem(); as p) {
-          <p class="note error" role="alert">{{ p }}</p>
+            <p class="note error" role="alert">{{ p }}</p>
           }
           @if (notice(); as n) {
-          <p class="note ok" role="status">{{ n }}</p>
+            <p class="note ok" role="status">{{ n }}</p>
           }
 
           <div class="actions">
-          <button
-          bmButton
-          type="button"
-          variant="secondary"
-          (click)="saveDraft()"
-          [disabled]="saving() || !dirty()"
-          >
-          Save draft
-          </button>
-          @if (draftVersion() > 0) {
-          <button bmButton type="button" variant="ghost" (click)="discardDraft()">
-          Discard draft
-          </button>
-          }
-          <button bmButton type="button" (click)="openReview()" [disabled]="!readyToReview()">
-          Review &amp; continue
-          </button>
+            <button
+              bmButton
+              type="button"
+              variant="secondary"
+              (click)="saveDraft()"
+              [disabled]="saving() || !dirty()"
+            >
+              Save draft
+            </button>
+            @if (draftVersion() > 0) {
+              <button bmButton type="button" variant="ghost" (click)="discardDraft()">
+                Discard draft
+              </button>
+            }
+            <button bmButton type="button" (click)="openReview()" [disabled]="!readyToReview()">
+              Review &amp; continue
+            </button>
           </div>
         </div>
 
         <div class="advanced" aria-label="Advanced survey details">
           <p class="adv-title">Advanced survey details</p>
-        <details class="adv" id="adv-details" data-testid="adv-details" [open]="isOpen('details')" (toggle)="onSectionToggle('details', $any($event.target).open)">
-          <summary>Boundary details<span class="adv-hint">corners, status, scale, areas</span></summary>
-          <div class="adv-body">
-            <dl class="facts">
-            <div>
-            <dt>Corners</dt>
-            <dd>{{ points().length }}</dd>
+          <details
+            class="adv"
+            id="adv-details"
+            data-testid="adv-details"
+            [open]="isOpen('details')"
+            (toggle)="onSectionToggle('details', $any($event.target).open)"
+          >
+            <summary>
+              Boundary details<span class="adv-hint">corners, status, scale, areas</span>
+            </summary>
+            <div class="adv-body">
+              <dl class="facts">
+                <div>
+                  <dt>Corners</dt>
+                  <dd>{{ points().length }}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    {{ draft().closed ? 'Closed' : points().length ? 'Open' : 'Not started' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Stated scale on the page</dt>
+                  <dd>{{ statedScale() ?? 'Not stated' }}</dd>
+                </div>
+                <div>
+                  <dt>Scale (calibration)</dt>
+                  <dd>
+                    @switch (calibration().status) {
+                      @case ('NONE') {
+                        Not set. Distances in metres are unavailable until you confirm one.
+                      }
+                      @case ('SINGLE') {
+                        One reference. Add a second to verify it.
+                      }
+                      @case ('VERIFIED') {
+                        Verified by {{ calibration().used }} references.
+                      }
+                      @case ('INCONSISTENT') {
+                        References disagree by {{ calibration().spreadPercent?.toFixed(1) }}%.
+                      }
+                      @case ('ESTIMATED') {
+                        Estimated, not independently verified. Preliminary planning only.
+                      }
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Reported area on the survey</dt>
+                  <dd>
+                    @if (reportedM2() !== null) {
+                      {{ reportedM2()!.toFixed(2) }} m²
+                    } @else if (unconfirmedArea(); as pending) {
+                      <span data-testid="reported-area-unconfirmed"
+                        >{{ pending }} read from the survey. Not confirmed: confirm it in the
+                        <a [routerLink]="['/app/projects', id(), 'survey', surveyId()]"
+                          >survey review</a
+                        >
+                        before it is used.</span
+                      >
+                    } @else {
+                      Not confirmed
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Area calculated from your boundary</dt>
+                  <dd>
+                    {{ summary() ? summary()!.areaM2.toFixed(2) + ' m²' : 'Not available yet' }}
+                  </dd>
+                </div>
+                @if (scaleFittedToArea()) {
+                  <div class="compare">
+                    <dt>Difference</dt>
+                    <dd>
+                      None by construction: the estimated scale was fitted to the reported area.
+                    </dd>
+                  </div>
+                } @else if (comparison(); as c) {
+                  <div class="compare">
+                    <dt>Difference</dt>
+                    <dd>
+                      {{ c.differenceM2 > 0 ? '+' : '' }}{{ c.differenceM2.toFixed(2) }} m² ({{
+                        c.differencePercent > 0 ? '+' : ''
+                      }}{{ c.differencePercent.toFixed(2) }}%). Neither value is adjusted.
+                    </dd>
+                  </div>
+                }
+              </dl>
             </div>
-            <div>
-            <dt>Status</dt>
-            <dd>{{ draft().closed ? 'Closed' : points().length ? 'Open' : 'Not started' }}</dd>
+          </details>
+          <details
+            class="adv"
+            id="adv-scale"
+            data-testid="adv-scale"
+            [open]="isOpen('scale')"
+            (toggle)="onSectionToggle('scale', $any($event.target).open)"
+          >
+            <summary>
+              Scale and calibration<span class="adv-hint">references, estimate, cross-check</span>
+            </summary>
+            <div class="adv-body">
+              @if (scaleSuggestion(); as est) {
+                @if (calibration().status === 'NONE' || calibration().status === 'ESTIMATED') {
+                  <section class="scale-suggestion" aria-labelledby="scale-suggestion-title">
+                    <h3 id="scale-suggestion-title">Suggested scale (estimated)</h3>
+                    <p class="muted">
+                      Worked out from the evidence on this survey. It is an estimate, not an
+                      independently verified measurement.
+                    </p>
+                    <dl class="facts">
+                      <div>
+                        <dt>Detected land shape</dt>
+                        <dd>{{ est.sidesM.length }} corners, closed</dd>
+                      </div>
+                      <div>
+                        <dt>Reported area</dt>
+                        <dd>
+                          {{
+                            est.reportedAreaM2 !== null
+                              ? est.reportedAreaM2.toFixed(2) + ' m² (as you confirmed)'
+                              : 'Not confirmed'
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Calculated area</dt>
+                        <dd>{{ est.calculatedAreaM2.toFixed(2) }} m²</dd>
+                      </div>
+                      <div>
+                        <dt>Calibration method</dt>
+                        <dd>
+                          {{
+                            est.method === 'AREA'
+                              ? 'Estimated from the reported area and the traced shape'
+                              : 'Estimated from the stated scale only'
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Estimated side lengths</dt>
+                        <dd>
+                          @for (s of est.sidesM; track $index) {
+                            Side {{ $index + 1 }}: about {{ s.toFixed(2) }} m{{ $last ? '' : '; ' }}
+                          }
+                        </dd>
+                      </div>
+                      @if (est.statedScale; as st) {
+                        <div>
+                          <dt>Stated scale 1:{{ st.ratio }} cross-check</dt>
+                          <dd>
+                            Would give {{ st.areaM2.toFixed(2) }} m²
+                            @if (st.differencePercent !== null) {
+                              ({{ st.differencePercent.toFixed(1) }}% from the reported area)
+                            }
+                          </dd>
+                        </div>
+                      }
+                      <div>
+                        <dt>Confidence</dt>
+                        <dd>{{ est.confidence === 'MEDIUM' ? 'Medium' : 'Low' }}</dd>
+                      </div>
+                    </dl>
+                    @if (est.reportedAreaM2 === null && unconfirmedArea(); as pending) {
+                      <p class="muted" data-testid="unconfirmed-area">
+                        The survey reports {{ pending }}, but you have not confirmed it. Confirm it
+                        in the
+                        <a [routerLink]="['/app/projects', id(), 'survey', surveyId()]"
+                          >survey review</a
+                        >
+                        to base the estimate on it instead of the stated scale.
+                      </p>
+                    }
+                    @if (suggestionAnnotations().length) {
+                      <p class="muted">
+                        Dimensions found on the page are listed below with no unit stated, and may
+                        cover only part of a side. They are not used or assigned to any side here.
+                        @for (n of suggestionAnnotations(); track n.value) {
+                          @if (n.closeToSides.length) {
+                            {{ n.value }} is close to the estimated length of
+                            {{ n.closeToSides.length > 1 ? 'sides' : 'side' }}
+                            {{ sideList(n.closeToSides) }} if read as metres.
+                          }
+                        }
+                      </p>
+                    }
+                    <ul class="muted">
+                      @for (l of est.limitations; track l) {
+                        <li>{{ l }}</li>
+                      }
+                    </ul>
+                  </section>
+                }
+              }
+              <h3>Scale references</h3>
+              @if (manualReferenceCount() === 0) {
+                <p class="muted">
+                  None yet. Use “Set scale”, or tie a confirmed dimension to a side below.
+                </p>
+              }
+              <ul class="plain">
+                @for (r of draft().references; track r.id) {
+                  @if (!isEstimatedRef(r)) {
+                    <li>
+                      {{ r.distance }} {{ r.unit }} between two points
+                      <button type="button" class="link" (click)="removeReference(r.id)">
+                        Remove
+                      </button>
+                    </li>
+                  }
+                }
+              </ul>
             </div>
-            <div>
-            <dt>Stated scale on the page</dt>
-            <dd>{{ statedScale() ?? 'Not stated' }}</dd>
+          </details>
+          <details
+            class="adv"
+            id="adv-dimensions"
+            data-testid="adv-dimensions"
+            [open]="isOpen('dimensions')"
+            (toggle)="onSectionToggle('dimensions', $any($event.target).open)"
+          >
+            <summary>
+              Dimensions and sides<span class="adv-hint"
+                >detected values, units, side assignment</span
+              >
+            </summary>
+            <div class="adv-body">
+              @if (!candidates().length) {
+                <p class="muted">No dimensions were detected on the page.</p>
+              }
+              @if (candidates().length) {
+                <h3>Dimensions found on the page</h3>
+                <p class="muted">
+                  Their unit is not stated on the survey. Choose what each one measures and its
+                  unit; nothing is assumed.
+                </p>
+                <ul class="plain candidates">
+                  @for (c of candidates(); track c.index) {
+                    <li>
+                      <strong>{{ c.text }}</strong>
+                      @if (draft().closed) {
+                        <label
+                          >Side
+                          <select
+                            [ngModel]="decisionOf(c.index)?.segment ?? ''"
+                            (ngModelChange)="
+                              decide(
+                                c.index,
+                                {
+                                  segment: $event === '' ? null : +$event,
+                                  action: 'CONFIRM',
+                                  value: c.value,
+                                },
+                                c.value
+                              )
+                            "
+                            [name]="'seg' + c.index"
+                          >
+                            <option value="">Not tied to a side</option>
+                            @for (s of sides(); track s.index) {
+                              <option [value]="s.index">{{ sideLabel(s.index) }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label
+                          >Unit
+                          <select
+                            [ngModel]="decisionOf(c.index)?.unit ?? ''"
+                            (ngModelChange)="
+                              decide(
+                                c.index,
+                                {
+                                  unit: $event === '' ? null : $event,
+                                  action: 'CONFIRM',
+                                  value: c.value,
+                                },
+                                c.value
+                              )
+                            "
+                            [name]="'unit' + c.index"
+                          >
+                            <option value="">Choose a unit</option>
+                            @for (u of unitChoices; track u) {
+                              <option [value]="u">{{ u }}</option>
+                            }
+                          </select>
+                        </label>
+                      } @else {
+                        <span class="muted">Close the boundary to tie this to a side.</span>
+                      }
+                      <button
+                        type="button"
+                        class="link"
+                        (click)="decide(c.index, { action: 'REJECT' }, c.value)"
+                      >
+                        Not a measurement
+                      </button>
+                      @if (decisionOf(c.index)?.action === 'REJECT') {
+                        <span class="muted"> · rejected</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
             </div>
-            <div>
-            <dt>Scale (calibration)</dt>
-            <dd>
-            @switch (calibration().status) {
-            @case ('NONE') {
-            Not set. Distances in metres are unavailable until you confirm one.
-            }
-            @case ('SINGLE') {
-            One reference. Add a second to verify it.
-            }
-            @case ('VERIFIED') {
-            Verified by {{ calibration().used }} references.
-            }
-            @case ('INCONSISTENT') {
-            References disagree by {{ calibration().spreadPercent?.toFixed(1) }}%.
-            }
-            @case ('ESTIMATED') {
-            Estimated, not independently verified. Preliminary planning only.
-            }
-            }
-            </dd>
+          </details>
+          <details
+            class="adv"
+            id="adv-frontage"
+            data-testid="adv-frontage"
+            [open]="isOpen('frontage')"
+            (toggle)="onSectionToggle('frontage', $any($event.target).open)"
+          >
+            <summary>
+              Road and frontage<span class="adv-hint">which side faces a road</span>
+            </summary>
+            <div class="adv-body">
+              @if (!draft().closed) {
+                <p class="muted">Close the boundary to mark which side faces a road.</p>
+              }
+              @if (draft().closed) {
+                <h3>Road frontage</h3>
+                <ul class="plain">
+                  @for (s of sides(); track s.index) {
+                    <li>
+                      <label
+                        >{{ sideLabel(s.index) }}
+                        <select
+                          [ngModel]="frontageOf(s.index)"
+                          (ngModelChange)="setFrontage(s.index, $event)"
+                          [name]="'front' + s.index"
+                        >
+                          @for (f of frontageChoices; track f.kind) {
+                            <option [value]="f.kind">{{ f.label }}</option>
+                          }
+                        </select>
+                      </label>
+                    </li>
+                  }
+                </ul>
+                <p class="muted">
+                  No road rights or legal access are inferred from what you choose.
+                </p>
+              }
             </div>
-            <div>
-            <dt>Reported area on the survey</dt>
-            <dd>
-            @if (reportedM2() !== null) {
-            {{ reportedM2()!.toFixed(2) }} m²
-            } @else if (unconfirmedArea(); as pending) {
-            <span data-testid="reported-area-unconfirmed"
-            >{{ pending }} read from the survey. Not confirmed: confirm it in the
-            <a [routerLink]="['/app/projects', id(), 'survey', surveyId()]">survey review</a>
-            before it is used.</span
-            >
-            } @else {
-            Not confirmed
-            }
-            </dd>
+          </details>
+          <details
+            class="adv"
+            id="adv-north"
+            data-testid="adv-north"
+            [open]="isOpen('north')"
+            (toggle)="onSectionToggle('north', $any($event.target).open)"
+          >
+            <summary>North orientation<span class="adv-hint">direction on the page</span></summary>
+            <div class="adv-body">
+              <h3>North</h3>
+              @if (northSymbol(); as n) {
+                @if (n.status === 'SYMBOL') {
+                  <p class="muted">
+                    A north-like symbol is drawn on the page, but which end is north is not stated.
+                  </p>
+                }
+              }
+              @if (arrowAngle() !== null) {
+                <p class="muted">
+                  The survey draws a north arrow {{ arrowAngle() }}° clockwise from the top of the
+                  page.
+                </p>
+                <button type="button" (click)="setNorth('FROM_SYMBOL', arrowAngle())">
+                  Use the survey arrow
+                </button>
+              }
+              <label
+                >Direction of north on the page
+                <select
+                  [ngModel]="draft().north.status"
+                  (ngModelChange)="
+                    setNorth($event, $event === 'FROM_SYMBOL' ? arrowAngle() : (northAngle() ?? 0))
+                  "
+                  name="north"
+                >
+                  <option value="UNKNOWN">Unknown</option>
+                  @if (arrowAngle() !== null) {
+                    <option value="FROM_SYMBOL">From the survey arrow</option>
+                  }
+                  <option value="MANUAL">I will enter it</option>
+                </select>
+              </label>
+              @if (draft().north.status === 'MANUAL') {
+                <label
+                  >Degrees clockwise from the top of the page
+                  <input
+                    type="number"
+                    min="0"
+                    max="359.9"
+                    step="any"
+                    [ngModel]="northAngle()"
+                    (ngModelChange)="setNorth('MANUAL', $event)"
+                    name="northAngle"
+                  />
+                </label>
+                <p class="muted">This is relative to the page. It is not a geographic bearing.</p>
+              }
             </div>
-            <div>
-            <dt>Area calculated from your boundary</dt>
-            <dd>{{ summary() ? summary()!.areaM2.toFixed(2) + ' m²' : 'Not available yet' }}</dd>
-            </div>
-            @if (scaleFittedToArea()) {
-            <div class="compare">
-            <dt>Difference</dt>
-            <dd>None by construction: the estimated scale was fitted to the reported area.</dd>
-            </div>
-            } @else if (comparison(); as c) {
-            <div class="compare">
-            <dt>Difference</dt>
-            <dd>
-            {{ c.differenceM2 > 0 ? '+' : '' }}{{ c.differenceM2.toFixed(2) }} m² ({{
-            c.differencePercent > 0 ? '+' : ''
-            }}{{ c.differencePercent.toFixed(2) }}%). Neither value is adjusted.
-            </dd>
-            </div>
-            }
-            </dl>
-          </div>
-        </details>
-        <details class="adv" id="adv-scale" data-testid="adv-scale" [open]="isOpen('scale')" (toggle)="onSectionToggle('scale', $any($event.target).open)">
-          <summary>Scale and calibration<span class="adv-hint">references, estimate, cross-check</span></summary>
-          <div class="adv-body">
-            @if (scaleSuggestion(); as est) {
-            @if (calibration().status === 'NONE' || calibration().status === 'ESTIMATED') {
-            <section class="scale-suggestion" aria-labelledby="scale-suggestion-title">
-            <h3 id="scale-suggestion-title">Suggested scale (estimated)</h3>
-            <p class="muted">
-            Worked out from the evidence on this survey. It is an estimate, not an independently
-            verified measurement.
-            </p>
-            <dl class="facts">
-            <div>
-            <dt>Detected land shape</dt>
-            <dd>{{ est.sidesM.length }} corners, closed</dd>
-            </div>
-            <div>
-            <dt>Reported area</dt>
-            <dd>
-            {{
-            est.reportedAreaM2 !== null
-            ? est.reportedAreaM2.toFixed(2) + ' m² (as you confirmed)'
-            : 'Not confirmed'
-            }}
-            </dd>
-            </div>
-            <div>
-            <dt>Calculated area</dt>
-            <dd>{{ est.calculatedAreaM2.toFixed(2) }} m²</dd>
-            </div>
-            <div>
-            <dt>Calibration method</dt>
-            <dd>
-            {{
-            est.method === 'AREA'
-            ? 'Estimated from the reported area and the traced shape'
-            : 'Estimated from the stated scale only'
-            }}
-            </dd>
-            </div>
-            <div>
-            <dt>Estimated side lengths</dt>
-            <dd>
-            @for (s of est.sidesM; track $index) {
-            Side {{ $index + 1 }}: about {{ s.toFixed(2) }} m{{ $last ? '' : '; ' }}
-            }
-            </dd>
-            </div>
-            @if (est.statedScale; as st) {
-            <div>
-            <dt>Stated scale 1:{{ st.ratio }} cross-check</dt>
-            <dd>
-            Would give {{ st.areaM2.toFixed(2) }} m²
-            @if (st.differencePercent !== null) {
-            ({{ st.differencePercent.toFixed(1) }}% from the reported area)
-            }
-            </dd>
-            </div>
-            }
-            <div>
-            <dt>Confidence</dt>
-            <dd>{{ est.confidence === 'MEDIUM' ? 'Medium' : 'Low' }}</dd>
-            </div>
-            </dl>
-            @if (est.reportedAreaM2 === null && unconfirmedArea(); as pending) {
-            <p class="muted" data-testid="unconfirmed-area">
-            The survey reports {{ pending }}, but you have not confirmed it. Confirm it in the
-            <a [routerLink]="['/app/projects', id(), 'survey', surveyId()]">survey review</a>
-            to base the estimate on it instead of the stated scale.
-            </p>
-            }
-            @if (suggestionAnnotations().length) {
-            <p class="muted">
-            Dimensions found on the page are listed below with no unit stated, and may cover
-            only part of a side. They are not used or assigned to any side here.
-            @for (n of suggestionAnnotations(); track n.value) {
-            @if (n.closeToSides.length) {
-            {{ n.value }} is close to the estimated length of
-            {{ n.closeToSides.length > 1 ? 'sides' : 'side' }}
-            {{ sideList(n.closeToSides) }} if read as metres.
-            }
-            }
-            </p>
-            }
-            <ul class="muted">
-            @for (l of est.limitations; track l) {
-            <li>{{ l }}</li>
-            }
-            </ul>
-            @if (calibration().status === 'ESTIMATED') {
-            <button
-            bmButton
-            type="button"
-            variant="ghost"
-            data-testid="remove-estimated-scale"
-            (click)="removeEstimatedScale()"
-            >
-            Remove estimated scale
-            </button>
-            } @else {
-            <button
-            bmButton
-            type="button"
-            variant="secondary"
-            data-testid="use-suggested-scale"
-            (click)="useSuggestedScale()"
-            >
-            Use suggested scale
-            </button>
-            }
-            </section>
-            }
-            }
-            <h3>Scale references</h3>
-            @if (manualReferenceCount() === 0) {
-            <p class="muted">
-            None yet. Use “Set scale”, or tie a confirmed dimension to a side below.
-            </p>
-            }
-            <ul class="plain">
-            @for (r of draft().references; track r.id) {
-            @if (!isEstimatedRef(r)) {
-            <li>
-            {{ r.distance }} {{ r.unit }} between two points
-            <button type="button" class="link" (click)="removeReference(r.id)">Remove</button>
-            </li>
-            }
-            }
-            </ul>
-          </div>
-        </details>
-        <details class="adv" id="adv-dimensions" data-testid="adv-dimensions" [open]="isOpen('dimensions')" (toggle)="onSectionToggle('dimensions', $any($event.target).open)">
-          <summary>Dimensions and sides<span class="adv-hint">detected values, units, side assignment</span></summary>
-          <div class="adv-body">
-            @if (!candidates().length) {
-            <p class="muted">No dimensions were detected on the page.</p>
-            }
-            @if (candidates().length) {
-            <h3>Dimensions found on the page</h3>
-            <p class="muted">
-            Their unit is not stated on the survey. Choose what each one measures and its unit;
-            nothing is assumed.
-            </p>
-            <ul class="plain candidates">
-            @for (c of candidates(); track c.index) {
-            <li>
-            <strong>{{ c.text }}</strong>
-            @if (draft().closed) {
-            <label
-            >Side
-            <select
-            [ngModel]="decisionOf(c.index)?.segment ?? ''"
-            (ngModelChange)="
-            decide(
-            c.index,
-            {
-            segment: $event === '' ? null : +$event,
-            action: 'CONFIRM',
-            value: c.value,
-            },
-            c.value
-            )
-            "
-            [name]="'seg' + c.index"
-            >
-            <option value="">Not tied to a side</option>
-            @for (s of sides(); track s.index) {
-            <option [value]="s.index">{{ sideLabel(s.index) }}</option>
-            }
-            </select>
-            </label>
-            <label
-            >Unit
-            <select
-            [ngModel]="decisionOf(c.index)?.unit ?? ''"
-            (ngModelChange)="
-            decide(
-            c.index,
-            {
-            unit: $event === '' ? null : $event,
-            action: 'CONFIRM',
-            value: c.value,
-            },
-            c.value
-            )
-            "
-            [name]="'unit' + c.index"
-            >
-            <option value="">Choose a unit</option>
-            @for (u of unitChoices; track u) {
-            <option [value]="u">{{ u }}</option>
-            }
-            </select>
-            </label>
-            } @else {
-            <span class="muted">Close the boundary to tie this to a side.</span>
-            }
-            <button
-            type="button"
-            class="link"
-            (click)="decide(c.index, { action: 'REJECT' }, c.value)"
-            >
-            Not a measurement
-            </button>
-            @if (decisionOf(c.index)?.action === 'REJECT') {
-            <span class="muted"> · rejected</span>
-            }
-            </li>
-            }
-            </ul>
-            }
-          </div>
-        </details>
-        <details class="adv" id="adv-frontage" data-testid="adv-frontage" [open]="isOpen('frontage')" (toggle)="onSectionToggle('frontage', $any($event.target).open)">
-          <summary>Road and frontage<span class="adv-hint">which side faces a road</span></summary>
-          <div class="adv-body">
-            @if (!draft().closed) {
-            <p class="muted">Close the boundary to mark which side faces a road.</p>
-            }
-            @if (draft().closed) {
-            <h3>Road frontage</h3>
-            <ul class="plain">
-            @for (s of sides(); track s.index) {
-            <li>
-            <label
-            >{{ sideLabel(s.index) }}
-            <select
-            [ngModel]="frontageOf(s.index)"
-            (ngModelChange)="setFrontage(s.index, $event)"
-            [name]="'front' + s.index"
-            >
-            @for (f of frontageChoices; track f.kind) {
-            <option [value]="f.kind">{{ f.label }}</option>
-            }
-            </select>
-            </label>
-            </li>
-            }
-            </ul>
-            <p class="muted">No road rights or legal access are inferred from what you choose.</p>
-            }
-          </div>
-        </details>
-        <details class="adv" id="adv-north" data-testid="adv-north" [open]="isOpen('north')" (toggle)="onSectionToggle('north', $any($event.target).open)">
-          <summary>North orientation<span class="adv-hint">direction on the page</span></summary>
-          <div class="adv-body">
-            <h3>North</h3>
-            @if (northSymbol(); as n) {
-            @if (n.status === 'SYMBOL') {
-            <p class="muted">
-            A north-like symbol is drawn on the page, but which end is north is not stated.
-            </p>
-            }
-            }
-            <label
-            >Direction of north on the page
-            <select
-            [ngModel]="draft().north.status"
-            (ngModelChange)="setNorth($event, $event === 'MANUAL' ? (northAngle() ?? 0) : null)"
-            name="north"
-            >
-            <option value="UNKNOWN">Unknown</option>
-            <option value="MANUAL">I will enter it</option>
-            </select>
-            </label>
-            @if (draft().north.status === 'MANUAL') {
-            <label
-            >Degrees clockwise from the top of the page
-            <input
-            type="number"
-            min="0"
-            max="359.9"
-            step="any"
-            [ngModel]="northAngle()"
-            (ngModelChange)="setNorth('MANUAL', $event)"
-            name="northAngle"
-            />
-            </label>
-            <p class="muted">This is relative to the page. It is not a geographic bearing.</p>
-            }
-          </div>
-        </details>
+          </details>
         </div>
       </aside>
     </div>
@@ -848,9 +1004,21 @@
                 : 'from one distance you confirmed'
           }}. North:
           {{
-            draft().north.status === 'MANUAL' ? 'entered by you, relative to the page' : 'unknown'
+            draft().north.status === 'MANUAL'
+              ? 'entered by you'
+              : draft().north.status === 'FROM_SYMBOL'
+                ? 'confirmed from the survey arrow'
+                : 'not established'
           }}. This boundary is measured from your survey page. It does not place your land on a map.
         </p>
+        @if (arrowAngle() !== null && draft().north.status === 'UNKNOWN') {
+          <p class="note" data-testid="north-suggestion">
+            The survey draws a north arrow {{ arrowAngle() }}° clockwise from the top of the page.
+            <button type="button" (click)="setNorth('FROM_SYMBOL', arrowAngle())">
+              Confirm this is north
+            </button>
+          </p>
+        }
         @if (scaleIsEstimated()) {
           <label class="check"
             ><input

@@ -4,6 +4,7 @@ import { take } from 'rxjs';
 import { AUTH_API } from '../../core/auth/auth-api';
 import { SessionStore } from '../../core/auth/session.store';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
+import { NavItem } from '../../layouts/parts/nav.model';
 
 /** Admin portal shell: the sidebar layout plus sign-out. Access is decided by `roleGuard('ADMIN')`. */
 @Component({
@@ -16,6 +17,10 @@ import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 export class AdminShell {
   /** Shown as a badge in the layout; bound as an input so it is not a DOM `role` attribute. */
   protected readonly roleLabel = 'Admin';
+  protected readonly accountItems: readonly NavItem[] = [
+    { label: 'Profile and security', link: '/admin/profile', icon: 'user' },
+    { label: 'Notifications', link: '/admin/notifications', icon: 'bell' },
+  ];
   protected readonly session = inject(SessionStore);
   private readonly auth = inject(AUTH_API);
   private readonly router = inject(Router);

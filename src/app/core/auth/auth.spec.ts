@@ -8,6 +8,7 @@ import { AppError } from '../api/app-error';
 import { IS_API_REQUEST, SUPPRESS_SESSION_EXPIRY } from '../api/http-context';
 import { listContracts } from '../api/contract-status';
 import { UnavailableAuthApi } from './auth-api';
+import { AccessService } from './access.service';
 import { authGuard, guestGuard, permissionGuard } from './auth.guards';
 import { PERMISSION_CHECKER } from './permission';
 import { safeReturnUrl } from './return-url';
@@ -72,7 +73,25 @@ describe('guards', () => {
       ),
     );
 
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AccessService,
+          useValue: {
+            profile: () => ({
+              userId: 'user-1',
+              roles: ['CUSTOMER'],
+              modules: [],
+              mustChangePassword: false,
+              homeArea: 'CUSTOMER',
+            }),
+          },
+        },
+      ],
+    }),
+  );
 
   it('authGuard sends signed-out visitors to sign-in with the return URL', () => {
     const result = run(authGuard) as UrlTree;
@@ -81,7 +100,7 @@ describe('guards', () => {
     );
   });
 
-  it('authGuard lets signed-in users through; guestGuard sends them home', () => {
+  it('authGuard lets signed-in users through; guestGuard sends them to their workspace', () => {
     TestBed.inject(SessionStore).set({
       id: 'user-1',
       email: 'a@example.invalid',
@@ -90,7 +109,7 @@ describe('guards', () => {
       permissions: [],
     });
     expect(run(authGuard)).toBe(true);
-    expect(TestBed.inject(Router).serializeUrl(run(guestGuard) as UrlTree)).toBe('/');
+    expect(TestBed.inject(Router).serializeUrl(run(guestGuard) as UrlTree)).toBe('/app/dashboard');
   });
 
   it('permissionGuard sends users without the permission to /forbidden', () => {

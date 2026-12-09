@@ -92,7 +92,8 @@ test.describe('INT-001–INT-015 live integration repairs', () => {
     await page.getByRole('textbox', { name: 'Confirm password' }).fill(password);
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('heading', { name: 'Account created' })).toBeVisible();
+    await expect(page).toHaveURL(/\/auth\/verify-code$/, { timeout: 15_000 });
+    await expect(page.getByText('Your account was created')).toBeVisible();
     const signUpCode = page.getByLabel('Verification code');
     const otpRequired = await signUpCode.waitFor({ timeout: 10_000 }).then(
       () => true,

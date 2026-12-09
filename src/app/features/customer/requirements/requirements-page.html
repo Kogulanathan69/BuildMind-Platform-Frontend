@@ -304,6 +304,13 @@
         [message]="capacityMessage()"
         (apply)="applyAlternative($event)"
       />
+      @if (layoutSelection(); as selection) {
+        <bm-layout-check
+          [projectId]="id()"
+          [selection]="selection"
+          (apply)="applyAlternative($event)"
+        />
+      }
       <div class="mt-5 border-t border-border/70 pt-4">
         <p class="text-xs text-muted">Estimated built-up area</p>
         <p class="mt-1 text-sm font-medium text-text">Calculated after layout generation</p>

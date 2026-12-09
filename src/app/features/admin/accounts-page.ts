@@ -19,6 +19,9 @@ import { EmptyState } from '../../shared/ui/states/empty-state';
 import { ErrorState } from '../../shared/ui/states/error-state';
 import { AdminApi } from './admin-api';
 import { createLoader } from './loader';
+import { readable } from './admin-format';
+import { AdminHeader } from './ui/admin-header';
+import { AdminStat, AdminStats } from './ui/admin-stats';
 
 const PAGE_SIZE = 25;
 
@@ -26,6 +29,8 @@ const PAGE_SIZE = 25;
 @Component({
   selector: 'bm-admin-accounts',
   imports: [
+    AdminHeader,
+    AdminStats,
     FormsModule,
     RouterLink,
     Badge,
@@ -42,6 +47,34 @@ const PAGE_SIZE = 25;
   styleUrl: './accounts-page.css',
 })
 export class AdminAccountsPage {
+  protected roleList(roles: readonly string[]): string {
+    return roles.map((r) => readable(r)).join(', ');
+  }
+
+  protected accountStats(
+    items: readonly { isActive: boolean; projectCount: number }[],
+    total: number,
+  ): AdminStat[] {
+    return [
+      { label: 'Accounts matching', value: total, tint: 'blue' },
+      {
+        label: 'Active (this page)',
+        value: items.filter((a) => a.isActive).length,
+        tint: 'emerald',
+      },
+      {
+        label: 'Suspended (this page)',
+        value: items.filter((a) => !a.isActive).length,
+        tint: 'amber',
+      },
+      {
+        label: 'Projects (this page)',
+        value: items.reduce((n, a) => n + a.projectCount, 0),
+        tint: 'purple',
+      },
+    ];
+  }
+
   /** Route data: the customers list uses a different endpoint. */
   readonly customersOnly = input(false);
   private readonly admin = inject(AdminApi);

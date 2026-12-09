@@ -22,8 +22,9 @@ interface StatusWording {
 /** Plain wording for the four statuses on develop. None of them says a layout is approved. */
 const STATUS: Readonly<Record<string, StatusWording>> = {
   FEASIBLE: {
-    label: 'Looks large enough',
-    detail: 'The buildable area is at least the area your requested rooms need.',
+    label: 'Enough area (layout not checked)',
+    detail:
+      'The buildable area is at least the area your requested rooms need. This compares areas only: whether the rooms can be arranged inside the shape of your land is answered by the layout check.',
   },
   INFEASIBLE: {
     label: 'Looks too small',
@@ -65,7 +66,7 @@ const area = (value: number | null): string =>
   value === null ? 'Not checked' : `${displayMeasure(value)} m²`;
 
 /**
- * A quick pre-design estimate: is the plot, after setbacks, big enough for the rooms asked for? It is
+ * A quick pre-design estimate: is the plot, after setbacks, big enough for the rooms asked for? Areas only. It is
  * read-only (nothing is saved) and not a plan or an approval.
  */
 @Component({

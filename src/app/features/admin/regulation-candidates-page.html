@@ -1,8 +1,7 @@
 <p class="text-sm"><a routerLink="/admin/regulations">← Regulations review</a></p>
-<header class="mt-4 border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">Rule candidates</h1>
-  <p class="mt-2 text-muted">Every candidate shows its source page and the original text.</p>
-</header>
+<bm-admin-header class="mt-4" eyebrow="Governance · Regulations" title="Rule candidates">
+  <span bmDescription>Every candidate shows its source page and the original text.</span>
+</bm-admin-header>
 
 <bm-regulation-banner class="mt-6 block" />
 
@@ -18,10 +17,22 @@
   >
     <option value="">All</option>
     @for (s of statuses; track s) {
-      <option [value]="s">{{ s }}</option>
+      <option [value]="s">{{ readable(s) }}</option>
     }
   </select>
 </div>
+
+@if (view.data(); as loaded) {
+  <bm-admin-stats
+    class="mt-6"
+    [stats]="[
+      { label: 'Candidates on this page', value: loaded.length, tint: 'purple' },
+      { label: 'Awaiting review', value: countStatus(loaded, 'PENDING_REVIEW'), tint: 'amber' },
+      { label: 'Verified', value: countStatus(loaded, 'VERIFIED'), tint: 'emerald' },
+      { label: 'Rejected', value: countStatus(loaded, 'REJECTED'), tint: 'pink' },
+    ]"
+  />
+}
 
 <div class="mt-6">
   @if (view.error(); as loadError) {
@@ -41,12 +52,12 @@
           <li class="py-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <a [routerLink]="['/admin/regulations/candidates', c.id]">{{ c.ruleKey }}</a>
-              <bm-badge [tone]="tone(c.reviewStatus)">{{ c.reviewStatus }}</bm-badge>
+              <bm-badge [tone]="tone(c.reviewStatus)">{{ readable(c.reviewStatus) }}</bm-badge>
             </div>
             <p class="mt-1 text-sm text-text">{{ c.description }}</p>
             <p class="text-xs text-muted">
-              {{ c.category }} · {{ c.comparator }} {{ c.normalizedValue }} {{ c.normalizedUnit }} ·
-              {{ c.sourceDocumentName }}, page
+              {{ readable(c.category) }} · {{ c.comparator }} {{ c.normalizedValue }}
+              {{ c.normalizedUnit }} · {{ c.sourceDocumentName }}, page
               {{ c.sourcePdfPage ?? 'not stated' }}
             </p>
           </li>

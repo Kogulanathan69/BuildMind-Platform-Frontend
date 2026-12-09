@@ -18,6 +18,7 @@ function fakeSdk(fail?: Error) {
     placeId: 'place-1',
     mainText: { text: 'Peradeniya' },
     secondaryText: { text: 'Kandy, Sri Lanka' },
+    types: ['locality'],
     toPlace: () => ({
       location: { lat: () => 7.2699123456, lng: () => 80.5938123456 },
       fetchFields: async (o: { fields: string[] }) => void fields.push(o.fields),
@@ -73,10 +74,59 @@ describe('Google Maps provider', () => {
     await p.suggest('perad', {});
     expect(f.requests[1]!['sessionToken']).toBe(f.requests[0]!['sessionToken']);
     const place = await p.retrieve('place-1', {});
-    expect(place).toEqual({ name: 'Peradeniya', point: { lat: 7.269912, lng: 80.593812 } });
-    expect(f.fields).toEqual([['location']]);
+    expect(place).toEqual({
+      name: 'Peradeniya',
+      point: { lat: 7.269912, lng: 80.593812 },
+      zoom: 15,
+    });
+    expect(f.fields).toEqual([['location', 'formattedAddress']]);
     await p.suggest('kandy', {});
     expect(f.requests[2]!['sessionToken']).not.toBe(f.requests[0]!['sessionToken']);
+  });
+
+  it('puts matching villages and roads before businesses, and keeps business searches', async () => {
+    const hit = (placeId: string, main: string, types: string[]) => ({
+      placePrediction: {
+        placeId,
+        mainText: { text: main },
+        secondaryText: { text: 'Sri Lanka' },
+        types,
+      },
+    });
+    const requests: Record<string, unknown>[] = [];
+    const p = provider({
+      importLibrary: async () => ({
+        AutocompleteSessionToken: class {},
+        AutocompleteSuggestion: {
+          fetchAutocompleteSuggestions: async (r: Record<string, unknown>) => {
+            requests.push(r);
+            return {
+              suggestions: r['includedPrimaryTypes']
+                ? [hit('town', 'Kadawatha', ['locality'])]
+                : [
+                    hit('shop', 'Kadawatha Hardware', ['establishment']),
+                    hit('other', 'City Bakery', ['establishment']),
+                  ],
+            };
+          },
+        },
+      }),
+    });
+    expect((await p.suggest('kadawatha', {})).map((s) => s.id)).toEqual(['town', 'shop', 'other']);
+    expect(requests).toHaveLength(2);
+    expect(requests[0]!['locationBias']).toEqual({
+      south: 5.7,
+      west: 79.4,
+      north: 10.1,
+      east: 82.1,
+    });
+    expect((await p.suggest('city bakery', {}))[0]!.id).toBe('other');
+  });
+
+  it('spells out road abbreviations before searching', async () => {
+    const f = fakeSdk();
+    await provider(f.sdk).suggest('Temple Rd, Kandy Mw.', {});
+    expect(f.requests[0]!['input']).toBe('Temple Road, Kandy Mawatha');
   });
 
   it('never retries a billed request, and names a refusal', async () => {

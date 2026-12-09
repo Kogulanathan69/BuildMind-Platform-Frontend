@@ -49,6 +49,7 @@ const COMPARE_MESSAGES: Readonly<Record<string, string>> = {
 export class CompareAlternatives {
   readonly projectId = input.required<string>();
   readonly job = input.required<GenerationJob>();
+  readonly outdated = input(false);
   readonly selecting = input<string | null>(null);
   readonly choose = output<LayoutCandidate>();
 

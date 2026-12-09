@@ -8,14 +8,17 @@
  * otherwise it stays unplaced and the side reads "Not identified". A road, lane or gate is never treated as legal
  * access, and walls, neighbours and gates never suggest a front, side or rear role.
  */
+import { sideLean, turnedSquare } from '../boundary/boundary-geometry';
 import type { DrawingFeature, LandEdge, LandEdgeRole } from '../customer-api';
 
 export type FeatureKind =
   | 'ROAD'
   | 'LANE'
+  | 'PATH'
   | 'GATE'
   | 'WALL'
   | 'FENCE'
+  | 'BOUNDARY_MARK'
   | 'NEIGHBOUR'
   | 'STREET_LINE'
   | 'RESERVATION'
@@ -27,9 +30,11 @@ export type EvidenceSource = 'DETECTED' | 'CUSTOMER';
 export const FEATURE_LABEL: Record<FeatureKind, string> = {
   ROAD: 'Road',
   LANE: 'Lane',
+  PATH: 'Path',
   GATE: 'Gate',
   WALL: 'Boundary wall',
   FENCE: 'Fence',
+  BOUNDARY_MARK: 'Boundary stone or mark',
   NEIGHBOUR: 'Neighbouring property',
   STREET_LINE: 'Street line',
   RESERVATION: 'Road reservation',
@@ -115,8 +120,6 @@ export interface EdgeEvidence {
   readonly features: readonly SideFeature[];
   /** The side on the page this edge came from, as two page points; used for the source crop. */
   readonly sidePt: readonly [PagePoint, PagePoint] | null;
-  /** A suggested role, only where the evidence supports one. Never a side or a rear. */
-  readonly suggestedRole: LandEdgeRole | null;
 }
 
 export interface EvidenceResult {
@@ -230,7 +233,8 @@ export function sideOfLabel(
 function sideOfBox(box: Region, corners: readonly PagePoint[], reach: number) {
   const [x0, y0, x1, y1] = box;
   const samples: PagePoint[] = [];
-  for (const x of [x0, (x0 + x1) / 2, x1]) for (const y of [y0, (y0 + y1) / 2, y1]) samples.push({ x, y });
+  for (const x of [x0, (x0 + x1) / 2, x1])
+    for (const y of [y0, (y0 + y1) / 2, y1]) samples.push({ x, y });
   return clearlyClosest(
     corners.map((a, i) => {
       const b = corners[(i + 1) % corners.length] as PagePoint;
@@ -274,7 +278,8 @@ function insidePolygon(p: PagePoint, corners: readonly PagePoint[]): boolean {
   for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
     const a = corners[i] as PagePoint;
     const b = corners[j] as PagePoint;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
+      inside = !inside;
   }
   return inside;
 }
@@ -296,7 +301,8 @@ export function sideOfFeature(
       corners,
     );
   }
-  if (['ROAD', 'LANE', 'NEIGHBOUR'].includes(f.kind) && insidePolygon(centre, corners)) return null;
+  if (['ROAD', 'LANE', 'PATH', 'NEIGHBOUR'].includes(f.kind) && insidePolygon(centre, corners))
+    return null;
   if (f.kind === 'NEIGHBOUR') return sideOfBox(box, corners, LABEL_REACH_PT);
   if (f.method === 'LEGEND_SYMBOL') return sideOfLabel(centre, corners, SYMBOL_REACH_PT);
   return sideOfLabel(centre, corners, f.kind === 'ROAD' ? ROAD_REACH_PT : LABEL_REACH_PT);
@@ -330,8 +336,26 @@ export function matchEdgesToSides(
   const metric = corners.map((p) => ({ x: (p.x - minX) * scale, y: (maxY - p.y) * scale }));
   const landMinX = Math.min(...landPts.map((p) => p.x));
   const landMinY = Math.min(...landPts.map((p) => p.y));
-  const metricMinY = Math.min(...metric.map((p) => p.y));
-  const shifted = metric.map((p) => ({ x: p.x + landMinX, y: p.y - metricMinY + landMinY }));
+  // Land saved earlier keeps the angle of the page; newer land is turned until a side lies on an axis. Each is tried,
+  // and only a shape whose every side coincides with a saved side is accepted.
+  const shapes = [metric, ...metric.map((_, i) => turnedSquare(metric, sideLean(metric, i)))];
+  for (const shape of shapes) {
+    const shapeMinX = Math.min(...shape.map((p) => p.x));
+    const shapeMinY = Math.min(...shape.map((p) => p.y));
+    const shifted = shape.map((p) => ({
+      x: p.x - shapeMinX + landMinX,
+      y: p.y - shapeMinY + landMinY,
+    }));
+    const matched = matchShifted(edges, shifted);
+    if (matched) return matched;
+  }
+  return null;
+}
+
+function matchShifted(
+  edges: readonly Pick<LandEdge, 'edgeId' | 'start' | 'end'>[],
+  shifted: readonly PagePoint[],
+): Map<string, number> | null {
   const result = new Map<string, number>();
   const used = new Set<number>();
   for (const e of edges) {
@@ -415,14 +439,20 @@ export function sideEvidence(input: EvidenceInput): EvidenceResult {
     if (!hit) continue;
     attached.add(f);
     // The customer's own mark of the same thing on the same side already says it; do not repeat it as detected.
-    if ((bySide.get(hit.side) ?? []).some((m) => m.source === 'CUSTOMER' && m.kind === f.kind)) continue;
+    if ((bySide.get(hit.side) ?? []).some((m) => m.source === 'CUSTOMER' && m.kind === f.kind))
+      continue;
     push(hit.side, {
       id: f.id,
       kind: f.kind,
       source: 'DETECTED',
       text: f.text,
       page: f.page,
-      regionPt: [f.region[0] * width, f.region[1] * height, f.region[2] * width, f.region[3] * height],
+      regionPt: [
+        f.region[0] * width,
+        f.region[1] * height,
+        f.region[2] * width,
+        f.region[3] * height,
+      ],
       along: hit.along,
       confidence: f.confidence,
       evidence: f.evidence,
@@ -440,16 +470,150 @@ export function sideEvidence(input: EvidenceInput): EvidenceResult {
       edgeId: e.edgeId,
       features,
       sidePt: [a, b],
-      // A road or a lane written beside a side supports "road frontage" only as a suggestion. Walls, fences, gates,
-      // neighbours and street lines say nothing about front, side or rear, so they never suggest a role.
-      suggestedRole: features.some((f) => f.kind === 'ROAD' || f.kind === 'LANE') ? 'ROAD_FRONTAGE' : null,
     });
   }
   // Only things a customer would look for beside the land are reported as unplaced: roads, lanes and street lines.
-  const notable = new Set<FeatureKind>(['ROAD', 'LANE', 'STREET_LINE', 'RESERVATION']);
+  const notable = new Set<FeatureKind>(['ROAD', 'LANE', 'PATH', 'STREET_LINE', 'RESERVATION']);
   const stillUnplaced = [
     ...unplaced,
-    ...placed.filter((f) => !attached.has(f) && notable.has(f.kind)).map((f) => ({ kind: f.kind, text: f.text })),
+    ...placed
+      .filter((f) => !attached.has(f) && notable.has(f.kind))
+      .map((f) => ({ kind: f.kind, text: f.text })),
   ].filter((u, i, all) => all.findIndex((v) => v.kind === u.kind && v.text === u.text) === i);
   return { matched: true, byEdge, unplaced: stillUnplaced };
+}
+
+export interface RoleSuggestion {
+  readonly role: Exclude<LandEdgeRole, 'UNASSIGNED'>;
+  readonly confidence: 'HIGH' | 'MEDIUM' | 'LOW';
+  /** Why, in words the customer can check against the plan. */
+  readonly basis: string;
+}
+
+export interface RolePlan {
+  /** Suggestions for sides the customer has not given a role. Nothing here is saved. */
+  readonly suggestions: ReadonlyMap<string, RoleSuggestion>;
+  /** The one thing to ask when the plan does not settle which side faces the road. */
+  readonly question: { readonly text: string; readonly edgeIds: readonly string[] } | null;
+  /** Sides left open, with the reason. */
+  readonly asks: ReadonlyMap<string, string>;
+}
+
+type RoleEdge = Pick<LandEdge, 'edgeId' | 'start' | 'end' | 'role'>;
+
+const unassigned = (e: RoleEdge) => !e.role || e.role === 'UNASSIGNED';
+
+/** The direction each side faces, away from the land, in degrees. */
+function facing(edges: readonly RoleEdge[]): Map<string, number> {
+  const at = (p: readonly number[]) => ({ x: p[0] ?? 0, y: p[1] ?? 0 });
+  const twiceArea = edges.reduce((sum, e) => {
+    const a = at(e.start);
+    const b = at(e.end);
+    return sum + a.x * b.y - b.x * a.y;
+  }, 0);
+  const turn = twiceArea >= 0 ? 1 : -1;
+  return new Map(
+    edges.map((e) => {
+      const a = at(e.start);
+      const b = at(e.end);
+      return [
+        e.edgeId,
+        (Math.atan2(-turn * (b.x - a.x), turn * (b.y - a.y)) * 180) / Math.PI,
+      ] as const;
+    }),
+  );
+}
+
+const apart = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
+
+/**
+ * Suggested roles from what the plan shows. A road written beside one side, or the customer's own road mark, suggests
+ * that side as road frontage. A lane or a path never does by itself: the customer is asked. Once the road side is known,
+ * the other sides follow from the shape (the side facing away is the rear, the sides running off it are sides); where
+ * the shape or a second road leaves doubt, nothing is suggested. Walls, fences, gates, marks and neighbours never
+ * decide a role.
+ */
+export function planRoles(edges: readonly RoleEdge[], evidence: EvidenceResult): RolePlan {
+  const suggestions = new Map<string, RoleSuggestion>();
+  const asks = new Map<string, string>();
+  const name = (edgeId: string) => `Side ${edges.findIndex((e) => e.edgeId === edgeId) + 1}`;
+  const on = (e: RoleEdge, ...kinds: FeatureKind[]) =>
+    (evidence.byEdge.get(e.edgeId)?.features ?? []).filter((f) => kinds.includes(f.kind));
+  const wide = (f: SideFeature) => (f.width ? `, width written as ${f.width.text}` : '');
+  const open = edges.filter(unassigned);
+  const saved = edges.filter((e) => e.role === 'ROAD_FRONTAGE');
+  let front: RoleEdge | undefined = saved[0];
+  let question: RolePlan['question'] = null;
+
+  if (!front && open.length) {
+    const main = open.filter((e) =>
+      on(e, 'ROAD').some((f) => f.source === 'CUSTOMER' && f.text.includes('main road')),
+    );
+    const roads = open.filter((e) => on(e, 'ROAD').length);
+    front = main.length === 1 ? main[0] : roads.length === 1 ? roads[0] : undefined;
+    if (front) {
+      const road = on(front, 'ROAD')[0]!;
+      suggestions.set(front.edgeId, {
+        role: 'ROAD_FRONTAGE',
+        confidence: road.source === 'CUSTOMER' ? 'HIGH' : (road.confidence ?? 'MEDIUM'),
+        basis:
+          road.source === 'CUSTOMER'
+            ? 'You marked this side as a road on your survey.'
+            : `“${road.text}” is written beside this side${wide(road)}. This does not show that you have legal access from it.`,
+      });
+    } else if (roads.length > 1) {
+      question = {
+        text: 'Your plan shows a road beside more than one side. Which one is the main frontage?',
+        edgeIds: roads.map((e) => e.edgeId),
+      };
+    } else {
+      const ways = open.filter((e) => on(e, 'LANE', 'PATH').length);
+      if (ways.length === 1) {
+        const way = on(ways[0]!, 'LANE', 'PATH')[0]!;
+        const what = FEATURE_LABEL[way.kind].toLowerCase();
+        question = {
+          text: `A ${what} is written beside ${name(ways[0]!.edgeId)}${wide(way)}. A ${what} is not treated as a road unless you say so. Which side do you enter from?`,
+          edgeIds: [ways[0]!.edgeId],
+        };
+      } else {
+        question = {
+          text: ways.length
+            ? 'Your plan shows a lane or path beside more than one side. Which side do you enter from?'
+            : 'Your plan does not show a road beside any side. Which side faces the road or your access?',
+          edgeIds: (ways.length ? ways : open).map((e) => e.edgeId),
+        };
+      }
+    }
+  }
+  if (!front) return { suggestions, question, asks };
+
+  const faces = facing(edges);
+  for (const e of open) {
+    if (e.edgeId === front.edgeId) continue;
+    if (on(e, 'ROAD').length) {
+      asks.set(
+        e.edgeId,
+        'A road is also written beside this side. Choose whether it is a second road frontage or a side.',
+      );
+      continue;
+    }
+    const angle = apart(faces.get(e.edgeId)!, faces.get(front.edgeId)!);
+    const rear = angle >= 140;
+    if (!rear && (angle < 40 || angle > 130)) {
+      asks.set(e.edgeId, 'The shape does not settle whether this is a side or the rear.');
+      continue;
+    }
+    const way = on(e, 'LANE', 'PATH')[0];
+    suggestions.set(e.edgeId, {
+      role: rear ? 'REAR' : 'SIDE',
+      confidence: saved.length ? 'MEDIUM' : 'LOW',
+      basis:
+        `Worked out from the shape: it ${rear ? 'faces away from' : 'runs off from'} the road side (${name(front.edgeId)}).` +
+        (way ? ` A ${FEATURE_LABEL[way.kind].toLowerCase()} is also written beside it.` : ''),
+    });
+  }
+  return { suggestions, question, asks };
 }

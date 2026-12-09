@@ -3,7 +3,7 @@
   <bm-error-state class="mt-8" [error]="failure" (retry)="load()" />
 } @else if (request(); as r) {
   <header class="mt-5 border-b border-border pb-6">
-    <h1 class="text-3xl text-text">Professional review</h1>
+    <h1 class="text-2xl font-bold text-text">Professional review</h1>
     <p class="mt-2 text-muted">Project {{ r.projectId }} · {{ r.requestStatus }}</p>
   </header>
   <div class="mt-8 grid gap-10 lg:grid-cols-[2fr_1fr]">
@@ -13,17 +13,23 @@
         This report is preliminary planning material, not professional approval. Access is
         consent-bound and audited.
       </p>
-      <button
-        bmButton
-        variant="secondary"
-        class="mt-5"
-        type="button"
-        [loading]="busy()"
-        (click)="download()"
-      >
-        Download exact shared report
-      </button>
-      @if (!r.decision) {
+      @if (r.requestStatus !== 'Completed') {
+        <button
+          bmButton
+          variant="secondary"
+          class="mt-5"
+          type="button"
+          [loading]="busy()"
+          (click)="download()"
+        >
+          Download exact shared report
+        </button>
+      }
+      @if (r.requestStatus === 'Completed') {
+        <p class="mt-10 border-t border-border pt-6 text-sm text-muted" role="status">
+          This review is completed. Consent-bound access to the shared report has ended.
+        </p>
+      } @else if (!r.decision) {
         <div class="mt-10 border-t border-border pt-6">
           <h2 class="text-xl text-text">Respond once</h2>
           <textarea
@@ -92,7 +98,7 @@
       <dl class="mt-5 space-y-4 text-sm">
         <div>
           <dt class="text-muted">Requested</dt>
-          <dd class="text-text">{{ r.requestedAtUtc }}</dd>
+          <dd class="text-text">{{ r.requestedAtUtc | date: 'medium' }}</dd>
         </div>
         <div>
           <dt class="text-muted">Decision</dt>

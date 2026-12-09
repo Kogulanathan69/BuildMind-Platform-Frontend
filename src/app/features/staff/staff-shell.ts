@@ -5,7 +5,7 @@ import { AccessService } from '../../core/auth/access.service';
 import { AUTH_API } from '../../core/auth/auth-api';
 import { SessionStore } from '../../core/auth/session.store';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
-import { buildStaffNav } from '../../layouts/parts/nav.model';
+import { buildStaffNav, NavItem } from '../../layouts/parts/nav.model';
 
 /**
  * Staff portal shell. The sidebar lists only the modules the staff member holds (from
@@ -27,6 +27,10 @@ export class StaffShell {
 
   /** Bound as an input so it is not a DOM `role` attribute. */
   protected readonly roleLabel = 'Staff';
+  protected readonly accountItems: readonly NavItem[] = [
+    { label: 'Profile and security', link: '/staff/profile', icon: 'user' },
+    { label: 'Notifications', link: '/staff/notifications', icon: 'bell' },
+  ];
   protected readonly nav = computed(() => buildStaffNav(this.access.modules()));
 
   protected signOut(): void {

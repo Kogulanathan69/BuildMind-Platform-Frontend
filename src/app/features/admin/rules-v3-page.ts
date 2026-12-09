@@ -1,3 +1,6 @@
+import { Badge } from '../../shared/ui/badge/badge';
+import { formatWhen, readable } from './admin-format';
+import { AdminStats } from './ui/admin-stats';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,6 +9,7 @@ import { AppError } from '../../core/api/app-error';
 import { Button } from '../../shared/ui/button/button';
 import { RuleForm } from './rule-form';
 import { RuleV3Api, RuleVersion } from './rule-v3-api';
+import { AdminHeader } from './ui/admin-header';
 
 /**
  * Administration of stored bm-rule/3.0 versions. Registration runs the backend's structural check and stores the
@@ -14,11 +18,20 @@ import { RuleV3Api, RuleVersion } from './rule-v3-api';
  */
 @Component({
   selector: 'bm-admin-rules-v3',
-  imports: [FormsModule, RouterLink, Button, RuleForm],
+  imports: [AdminStats, Badge, AdminHeader, FormsModule, RouterLink, Button, RuleForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rules-v3-page.html',
 })
 export class AdminRulesV3Page {
+  protected readonly readable = readable;
+  protected readonly when = formatWhen;
+  protected countPublished(published: boolean): number {
+    return this.rules().filter((r) => (r.publication !== 'UNPUBLISHED') === published).length;
+  }
+  protected countSynthetic(): number {
+    return this.rules().filter((r) => r.synthetic).length;
+  }
+
   private readonly api = inject(RuleV3Api);
   protected readonly rules = signal<RuleVersion[]>([]);
   protected readonly error = signal('');

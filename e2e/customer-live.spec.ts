@@ -90,7 +90,8 @@ test.describe('live customer application', () => {
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Account created' })).toBeVisible({
+    await expect(page).toHaveURL(/\/auth\/verify-code$/, { timeout: 15_000 });
+    await expect(page.getByText('Your account was created')).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByText('Check your email')).toBeVisible({ timeout: 15_000 });
@@ -200,6 +201,8 @@ test.describe('live customer application', () => {
       .filter({ hasText: projectName })
       .getByRole('link', { name: 'Continue planning' })
       .click();
+    const tools = page.getByRole('button', { name: 'Project Tools' });
+    if ((await tools.getAttribute('aria-expanded')) !== 'true') await tools.click();
     await page.getByRole('link', { name: /Survey plan/ }).click();
     await expect(page.getByRole('heading', { name: 'Survey plan' })).toBeVisible();
 

@@ -1,4 +1,5 @@
-<h1 class="text-3xl text-text">Plan revision reviews</h1>
+<p class="bm-eyebrow">Professional review</p>
+<h1 class="mt-1 text-2xl font-bold text-text">Plan revision reviews</h1>
 <p class="mt-2 text-muted">
   Exact plan revisions customers have shared with you, with the drawing package generated for that
   revision. Your comments are review comments only — not a professional approval, certification or
@@ -7,8 +8,11 @@
 @if (error()) {
   <p class="mt-4 text-sm text-danger" role="alert">{{ error() }}</p>
 }
-<div class="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-  <ul class="divide-y divide-border border-y border-border" aria-label="Assigned reviews">
+<div class="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)]">
+  <ul
+    class="divide-y divide-border rounded-xl border border-border bg-surface px-4"
+    aria-label="Assigned reviews"
+  >
     @for (r of reviews(); track r.id) {
       <li>
         <button
@@ -19,7 +23,7 @@
         >
           <span class="font-medium">Revision {{ r.revision }}</span>
           <span class="block text-sm text-muted"
-            >{{ r.state.replaceAll('_', ' ') }} · updated {{ r.updatedAtUtc }}</span
+            >{{ label(r.state) }} · updated {{ r.updatedAtUtc | date: 'medium' }}</span
           >
         </button>
       </li>
@@ -29,110 +33,144 @@
   </ul>
 
   @if (selected(); as v) {
-    <section aria-labelledby="review-title" class="grid gap-4">
-      <h2 id="review-title" class="text-xl text-text">
-        Revision {{ v.review.revision }} · {{ v.review.state.replaceAll('_', ' ') }}
-      </h2>
-      <p class="text-sm text-muted">
-        Geometry <code>{{ v.review.integrityHash.slice(0, 23) }}…</code>
-      </p>
-      @if (v.superseded) {
-        <p class="text-sm text-warning" role="note">
-          The customer has since created revision {{ v.latestRevision }}. Your review applies to
-          revision {{ v.review.revision }} only.
-        </p>
-      }
-      <p class="text-sm text-muted" role="note">{{ v.review.disclaimer }}</p>
-
-      <h3 class="text-lg text-text">Drawing package</h3>
-      <ul class="grid gap-2">
-        @for (f of v.files; track f.id) {
-          <li>
-            <button
-              type="button"
-              class="text-accent underline"
-              [disabled]="busy()"
-              (click)="download(f.id, f.fileName, f.mediaType)"
-            >
-              {{ f.fileName }}
-            </button>
-            <span class="text-sm text-muted">
-              · {{ (f.sizeBytes / 1024).toFixed(0) }} KB · sha256 {{ f.sha256.slice(0, 12) }}…</span
-            >
-          </li>
-        } @empty {
-          <li class="text-sm text-muted">No downloadable files (expired or withdrawn).</li>
+    <div class="grid min-w-0 gap-4">
+      <section
+        aria-labelledby="review-title"
+        class="grid min-w-0 gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5"
+      >
+        <h2 id="review-title" class="text-xl text-text">
+          Revision {{ v.review.revision }} · {{ label(v.review.state) }}
+        </h2>
+        @if (v.superseded) {
+          <p class="text-sm text-warning" role="note">
+            The customer has since created revision {{ v.latestRevision }}. Your review applies to
+            revision {{ v.review.revision }} only.
+          </p>
         }
-      </ul>
-
-      <h3 class="text-lg text-text">Conversation</h3>
-      <ol class="grid gap-2">
-        @for (e of v.review.entries; track e.id) {
-          <li class="border-l-2 border-border pl-3">
-            <span class="text-sm text-muted">{{ e.role }} · {{ e.kind.replaceAll('_', ' ') }}</span>
-            <p class="text-text">{{ e.text }}</p>
-          </li>
-        } @empty {
-          <li class="text-sm text-muted">No entries yet.</li>
-        }
-      </ol>
-
-      @if (!closed(v.review)) {
-        <form class="grid gap-3" (ngSubmit)="addEntry()">
-          <label class="grid gap-1 text-sm text-text"
-            >Entry type
-            <select
-              class="mt-1.5 min-h-11 w-full rounded-md border bg-surface-raised px-3.5 text-text"
-              name="kind"
-              [ngModel]="kind()"
-              (ngModelChange)="kind.set($event)"
-            >
-              <option value="COMMENT">Comment</option>
-              <option value="REQUESTED_CHANGE">Requested change</option>
-            </select>
-          </label>
-          <label class="grid gap-1 text-sm text-text"
-            >Text
-            <textarea
-              name="text"
-              maxlength="2000"
-              rows="4"
-              class="mt-1.5 w-full rounded-md border bg-surface-raised p-3 text-sm text-text"
-              [ngModel]="text()"
-              (ngModelChange)="text.set($event)"
-            ></textarea>
-          </label>
-          <button
-            bmButton
-            type="submit"
-            class="justify-self-start"
-            [disabled]="busy() || !text().trim()"
-          >
-            Add entry
-          </button>
-        </form>
-        <div class="flex flex-wrap gap-3">
-          <button
-            bmButton
-            variant="ghost"
-            type="button"
-            [disabled]="busy()"
-            (click)="close('CHANGES_REQUESTED')"
-          >
-            Close: changes requested
-          </button>
-          <button
-            bmButton
-            variant="ghost"
-            type="button"
-            [disabled]="busy()"
-            (click)="close('NO_FURTHER_COMMENTS')"
-          >
-            Close: no further comments
-          </button>
+        <p class="text-sm text-muted" role="note">{{ v.review.disclaimer }}</p>
+        <div
+          class="grid min-w-0 items-start gap-4 2xl:grid-cols-2"
+          [class.xl:grid-cols-2]="preview()"
+        >
+          <div class="min-w-0">
+            <h3 class="text-lg text-text">Drawing package</h3>
+            <ul class="mt-3 grid max-h-72 gap-2 overflow-y-auto">
+              @for (f of files(); track f.id) {
+                <li
+                  class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-bg-deep px-3 py-2"
+                >
+                  <button
+                    type="button"
+                    class="min-w-0 text-left text-sm break-all text-accent underline"
+                    [disabled]="busy()"
+                    (click)="download(f.id, f.fileName, f.mediaType)"
+                  >
+                    {{ f.fileName }}
+                  </button>
+                  <span class="text-xs text-muted">{{ (f.sizeBytes / 1024).toFixed(0) }} KB</span>
+                </li>
+              } @empty {
+                <li class="text-sm text-muted">No downloadable files (expired or withdrawn).</li>
+              }
+            </ul>
+            <details class="mt-3 rounded-lg border border-border px-3 py-2 text-xs text-muted">
+              <summary class="cursor-pointer text-text">
+                Technical integrity hashes (SHA-256)
+              </summary>
+              <p class="mt-2 break-all">
+                Geometry <code>{{ v.review.integrityHash }}</code>
+              </p>
+              @for (f of files(); track f.id) {
+                <p class="mt-1 break-all">
+                  {{ f.fileName }} <code>{{ f.sha256 }}</code>
+                </p>
+              }
+            </details>
+          </div>
+          @if (preview(); as p) {
+            <figure class="min-w-0 rounded-lg bg-text p-2">
+              <img class="h-auto max-h-96 w-full object-contain" [src]="p.url" [alt]="p.name" />
+              <figcaption class="mt-1 text-center text-xs break-all text-bg-deep">
+                {{ p.name }}
+              </figcaption>
+            </figure>
+          }
         </div>
-      }
-    </section>
+      </section>
+
+      <section
+        aria-labelledby="conversation-title"
+        class="grid min-w-0 gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5"
+      >
+        <h3 id="conversation-title" class="text-lg text-text">Review comments</h3>
+        <ol class="grid gap-2">
+          @for (e of v.review.entries; track e.id) {
+            <li class="border-l-2 border-border pl-3">
+              <span class="text-sm text-muted">{{ label(e.role) }} · {{ label(e.kind) }}</span>
+              <p class="text-text">{{ e.text }}</p>
+            </li>
+          } @empty {
+            <li class="text-sm text-muted">No entries yet.</li>
+          }
+        </ol>
+
+        @if (!closed(v.review)) {
+          <form class="grid gap-3" (ngSubmit)="addEntry()">
+            <label class="grid gap-1 text-sm text-text"
+              >Entry type
+              <select
+                class="mt-1.5 min-h-11 w-full rounded-md border bg-surface-raised px-3.5 text-text"
+                name="kind"
+                [ngModel]="kind()"
+                (ngModelChange)="kind.set($event)"
+              >
+                <option value="COMMENT">Comment</option>
+                <option value="REQUESTED_CHANGE">Requested change</option>
+              </select>
+            </label>
+            <label class="grid gap-1 text-sm text-text"
+              >Text
+              <textarea
+                name="text"
+                maxlength="2000"
+                rows="4"
+                class="mt-1.5 w-full rounded-md border bg-surface-raised p-3 text-sm text-text"
+                [ngModel]="text()"
+                (ngModelChange)="text.set($event)"
+              ></textarea>
+            </label>
+            <button
+              bmButton
+              type="submit"
+              class="justify-self-start"
+              [disabled]="busy() || !text().trim()"
+            >
+              Add entry
+            </button>
+          </form>
+          <div class="flex flex-wrap gap-3">
+            <button
+              bmButton
+              variant="ghost"
+              type="button"
+              [disabled]="busy()"
+              (click)="close('CHANGES_REQUESTED')"
+            >
+              Close: changes requested
+            </button>
+            <button
+              bmButton
+              variant="ghost"
+              type="button"
+              [disabled]="busy()"
+              (click)="close('NO_FURTHER_COMMENTS')"
+            >
+              Close: no further comments
+            </button>
+          </div>
+        }
+      </section>
+    </div>
   } @else {
     <p class="text-sm text-muted">Select a review to see the revision, package and conversation.</p>
   }

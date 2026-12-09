@@ -92,6 +92,13 @@ export const ADMIN_CONTRACTS = {
   ),
   auditList: verified('admin.audit.list', 'GET', '/api/v1/admin/audit'),
   auditVerify: verified('admin.audit.verify', 'GET', '/api/v1/admin/audit/verify'),
+  systemDependencies: verified(
+    'admin.system.dependencies',
+    'GET',
+    '/api/v1/admin/system/dependencies',
+  ),
+  systemWorkers: verified('admin.system.workers', 'GET', '/api/v1/admin/system/workers'),
+  aiProviders: verified('admin.system.aiProviders', 'GET', '/api/v1/admin/system/ai-providers'),
   monitoring: verified('admin.monitoring', 'GET', '/api/v1/admin/monitoring/{kind}'),
 } as const;
 
@@ -160,32 +167,42 @@ export const REGULATION_CONTRACTS = {
 } as const;
 
 /**
- * V3 rule versions (bm-rule/3.0). The backend endpoints exist (RuleReviewV3EndpointModule) but the .NET layer is not
- * compiled or verified yet: MOCK until the WSL run records evidence. Synthetic rules only (STEP 8B / G06 on hold).
+ * V3 rule versions (bm-rule/3.0). Verified against live isolated V3 backend (bm-v3-int, :5382)
+ * Swagger and Phase B/D integration evidence. Synthetic rules only (STEP 8B / G06 on hold).
  */
+const V3_ADMIN_EVIDENCE =
+  'Verified live on bm-v3-int (http://127.0.0.1:5382/swagger/v1/swagger.json) and Phase B/D 2026-12-03';
 export const RULE_V3_CONTRACTS = {
   list: declareContract({
     id: 'admin.v3.rules.list',
     owner: 'C',
-    status: 'MOCK',
-    notes: 'GET /admin/v3/rules',
+    status: 'VERIFIED',
+    method: 'GET',
+    path: '/api/v1/admin/v3/rules',
+    evidence: V3_ADMIN_EVIDENCE,
   }),
   register: declareContract({
     id: 'admin.v3.rules.register',
     owner: 'C',
-    status: 'MOCK',
-    notes: 'POST /admin/v3/rules (structural check, stored UNPUBLISHED)',
+    status: 'VERIFIED',
+    method: 'POST',
+    path: '/api/v1/admin/v3/rules',
+    evidence: V3_ADMIN_EVIDENCE,
   }),
   publish: declareContract({
     id: 'admin.v3.rules.publish',
     owner: 'C',
-    status: 'MOCK',
-    notes: 'POST /admin/v3/rules/{id}/publish (second administrator)',
+    status: 'VERIFIED',
+    method: 'POST',
+    path: '/api/v1/admin/v3/rules/{id}/publish',
+    evidence: V3_ADMIN_EVIDENCE,
   }),
   unpublish: declareContract({
     id: 'admin.v3.rules.unpublish',
     owner: 'C',
-    status: 'MOCK',
-    notes: 'POST /admin/v3/rules/{id}/unpublish',
+    status: 'VERIFIED',
+    method: 'POST',
+    path: '/api/v1/admin/v3/rules/{id}/unpublish',
+    evidence: V3_ADMIN_EVIDENCE,
   }),
 } as const;

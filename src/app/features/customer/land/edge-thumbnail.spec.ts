@@ -62,8 +62,14 @@ describe('thumbnailShape', () => {
     const ring = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
         edgeId: `e${i}`,
-        start: [10 * Math.cos((i / n) * 2 * Math.PI), 10 * Math.sin((i / n) * 2 * Math.PI)] as [number, number],
-        end: [10 * Math.cos(((i + 1) / n) * 2 * Math.PI), 10 * Math.sin(((i + 1) / n) * 2 * Math.PI)] as [number, number],
+        start: [10 * Math.cos((i / n) * 2 * Math.PI), 10 * Math.sin((i / n) * 2 * Math.PI)] as [
+          number,
+          number,
+        ],
+        end: [
+          10 * Math.cos(((i + 1) / n) * 2 * Math.PI),
+          10 * Math.sin(((i + 1) / n) * 2 * Math.PI),
+        ] as [number, number],
       }));
     expect(thumbnailShape(ring(3))?.segments).toHaveLength(3);
     expect(thumbnailShape(ring(8))?.segments).toHaveLength(8);
@@ -127,14 +133,20 @@ describe('Boundary role cards with land-shape thumbnails', () => {
     const text = el.querySelector('[data-testid="edge-card-1"]')!.textContent ?? '';
     expect(text).toContain('E1');
     expect(text).toContain('20.0 m');
-    expect(el.querySelector('[data-testid="edge-card-1"] [data-testid="edge-name"]')?.textContent).toBe('Side 1');
+    expect(
+      el.querySelector('[data-testid="edge-card-1"] [data-testid="edge-name"]')?.textContent,
+    ).toBe('Side 1');
   });
 
   it('names sides by number and shows no compass direction without a confirmed orientation', async () => {
     const { el } = await render([]);
-    const names = Array.from(el.querySelectorAll('[data-testid="edge-name"]')).map((n) => n.textContent?.trim());
+    const names = Array.from(el.querySelectorAll('[data-testid="edge-name"]')).map((n) =>
+      n.textContent?.trim(),
+    );
     expect(names).toEqual(['Side 1', 'Side 2', 'Side 3', 'Side 4', 'Side 5']);
-    expect(el.querySelector('[data-testid="edge-card-1"]')?.textContent).not.toMatch(/North|South|East|West/);
+    expect(el.querySelector('[data-testid="edge-card-1"]')?.textContent).not.toMatch(
+      /North|South|East|West/,
+    );
   });
 
   it('keeps the coordinate system in collapsed advanced details, not the default view', async () => {
@@ -142,7 +154,9 @@ describe('Boundary role cards with land-shape thumbnails', () => {
     const adv = el.querySelector('[data-testid="advanced-land-details"]') as HTMLDetailsElement;
     expect(adv).toBeTruthy();
     expect(adv.open).toBe(false);
-    expect(adv.querySelector('[data-testid="coordinate-system"]')?.textContent).toContain('LOCAL_METRIC');
+    expect(adv.querySelector('[data-testid="coordinate-system"]')?.textContent).toContain(
+      'LOCAL_METRIC',
+    );
     const clone = el.cloneNode(true) as HTMLElement;
     clone.querySelector('[data-testid="advanced-land-details"]')!.remove();
     expect(clone.textContent).not.toMatch(/Coordinate system|Xs*axis|NORTH|EAST/);

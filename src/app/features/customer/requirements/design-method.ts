@@ -10,7 +10,7 @@ export interface MethodWording {
 const KNOWN: Readonly<Record<string, MethodWording>> = {
   AI_GENERATED: {
     label: 'AI-assisted layouts',
-    help: 'The planner proposes three different layouts from your land and requirements. You choose one and refine it.',
+    help: 'The planner proposes up to three different layouts from your land and requirements. You choose one and refine it.',
   },
   MANUAL: {
     label: 'I will draw it myself',

@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom, take } from 'rxjs';
 import { AppError } from '../../core/api/app-error';
 import { AccessService } from '../../core/auth/access.service';
@@ -33,12 +35,20 @@ import { ProposalInput, StaffApi } from './staff-api';
 /** Metadata monitoring for one kind (the route and the sidebar only offer kinds the modules allow). */
 @Component({
   selector: 'bm-staff-monitoring',
-  imports: [EmptyState, ErrorState, Skeleton],
+  imports: [DatePipe, RouterLink, FormsModule, EmptyState, ErrorState, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './staff-reference-pages.staff-monitoring-page.html',
   styleUrl: './staff-reference-pages.staff-monitoring-page.css',
 })
 export class StaffMonitoringPage {
+  /** Pill colour only; the status text itself is the server value. */
+  protected tone(status: string): string {
+    if (/fail|reject|error|expired/i.test(status)) return 'border-danger/60 text-danger';
+    if (/confirm|succe|ready|complete|accept/i.test(status))
+      return 'border-success/60 text-success';
+    return 'border-info/60 text-info';
+  }
+
   /** Route parameter `:kind`. */
   readonly kind = input('projects');
   private readonly api = inject(StaffApi);
@@ -46,12 +56,39 @@ export class StaffMonitoringPage {
   protected readonly title = computed(
     () => MONITORING_KINDS.find((k) => k.kind === this.kind())?.label ?? 'Monitoring',
   );
-  protected readonly view = createLoader(() => this.api.monitor(this.kind()));
+  protected readonly pageNumber = signal(1);
+  protected readonly query = signal('');
+  protected readonly status = signal('');
+  protected readonly sort = signal<'' | 'at'>('');
+  protected readonly view = createLoader(() =>
+    this.api.monitor(this.kind(), {
+      page: this.pageNumber(),
+      pageSize: 50,
+      ...(this.status() ? { status: this.status() } : {}),
+      ...(this.sort() ? { sort: 'at' as const } : {}),
+    }),
+  );
+  protected readonly rows = computed(() => {
+    const query = this.query().trim().toLowerCase();
+    return (this.view.data()?.items ?? []).filter((row) =>
+      [row.projectId, row.id, row.status].some((value) => value?.toLowerCase().includes(query)),
+    );
+  });
+
+  protected changePage(page: number): void {
+    this.pageNumber.set(page);
+    this.view.load();
+  }
 
   constructor() {
     effect(() => {
       this.kind();
-      untracked(() => this.view.load());
+      untracked(() => {
+        this.query.set('');
+        this.status.set('');
+        this.sort.set('');
+        this.changePage(1);
+      });
     });
   }
 }

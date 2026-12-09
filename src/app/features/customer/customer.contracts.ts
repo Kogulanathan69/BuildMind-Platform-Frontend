@@ -19,6 +19,14 @@ const surveyIntelligence = {
   evidence: 'SurveyIntelligenceEndpointModule.cs, SurveyIntelligenceServices.cs (V3 working tree)',
 };
 
+/** Outdated-layout reads and the layout dry run (V3 working tree; not yet on the published backend). */
+const planningCurrency = {
+  owner: 'A' as const,
+  status: 'VERIFIED' as const,
+  evidence:
+    'PlanCurrencyEndpointModule.cs, V3RouteCompletionEndpointModule.cs layout-check (V3 working tree)',
+};
+
 export const CUSTOMER_CONTRACTS = {
   surveyFieldReviewList: declareContract({
     id: 'customer.surveys.fieldReviews.list',
@@ -260,6 +268,30 @@ export const CUSTOMER_CONTRACTS = {
     method: 'GET',
     path: '/api/v1/projects/{projectId}/land/edges',
   }),
+  landOrientation: declareContract({
+    id: 'customer.land.orientation',
+    owner: 'A',
+    status: 'VERIFIED',
+    evidence: 'CaptainCompletionEndpointModule.cs GetLandOrientation; LandOrientationTests.cs',
+    method: 'GET',
+    path: '/api/v1/projects/{projectId}/land/orientation',
+  }),
+  landOrientationSet: declareContract({
+    id: 'customer.land.orientation.set',
+    owner: 'A',
+    status: 'VERIFIED',
+    evidence: 'CaptainCompletionEndpointModule.cs SetLandOrientation; LandOrientationTests.cs',
+    method: 'PUT',
+    path: '/api/v1/projects/{projectId}/land/orientation',
+  }),
+  landGatesSet: declareContract({
+    id: 'customer.land.gates.set',
+    owner: 'A',
+    status: 'VERIFIED',
+    evidence: 'CaptainCompletionEndpointModule.cs SetLandGates; GateEvidenceTests.cs',
+    method: 'PUT',
+    path: '/api/v1/projects/{projectId}/land/gates',
+  }),
   landFrame: declareContract({
     id: 'customer.land.frame',
     ...verified,
@@ -380,6 +412,12 @@ export const CUSTOMER_CONTRACTS = {
     method: 'POST',
     path: '/api/v1/projects/{projectId}/feasibility/preview',
   }),
+  feasibilityLayoutCheck: declareContract({
+    id: 'customer.feasibility.layoutCheck',
+    ...planningCurrency,
+    method: 'POST',
+    path: '/api/v1/projects/{projectId}/feasibility/layout-check',
+  }),
   feasibilityCapacity: declareContract({
     id: 'customer.feasibility.capacity',
     ...developVerified,
@@ -427,6 +465,18 @@ export const CUSTOMER_CONTRACTS = {
     ...verified,
     method: 'POST',
     path: '/api/v1/projects/{projectId}/generation-jobs/{jobId}/select',
+  }),
+  generationCurrency: declareContract({
+    id: 'customer.generation.currency',
+    ...planningCurrency,
+    method: 'GET',
+    path: '/api/v1/projects/{projectId}/generation-jobs/{jobId}/currency',
+  }),
+  planCurrency: declareContract({
+    id: 'customer.plans.currency',
+    ...planningCurrency,
+    method: 'GET',
+    path: '/api/v1/projects/{projectId}/plans/{planId}/currency',
   }),
   planList: declareContract({
     id: 'customer.plans.list',

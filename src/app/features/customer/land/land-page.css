@@ -118,7 +118,7 @@
   stroke-linecap: round;
 }
 .sym-street {
-  stroke: #c0392b;
+  stroke: var(--color-evidence-road);
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }

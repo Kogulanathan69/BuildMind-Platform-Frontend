@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { EMPTY, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { RuntimeConfigService } from '../../../core/config/runtime-config.service';
@@ -52,7 +52,13 @@ const LAND = {
   projectId: 'proj-1',
   revisionNumber: 1,
   exterior: toMetricExterior(CORNERS, 0.3),
-  coordinateSystem: { type: 'LOCAL_METRIC', unit: 'METRE', origin: { x: 0, y: 0 }, xDirection: 'EAST', yDirection: 'NORTH' },
+  coordinateSystem: {
+    type: 'LOCAL_METRIC',
+    unit: 'METRE',
+    origin: { x: 0, y: 0 },
+    xDirection: 'EAST',
+    yDirection: 'NORTH',
+  },
   areaM2: 700,
   edgeCount: 4,
   surveyId: 'survey-1',
@@ -79,6 +85,9 @@ interface Setup {
   withSurvey?: boolean;
   frontage?: unknown[];
   roles?: Record<string, string>;
+  /** No traced corners were saved; the reading may still carry the outline it detected. */
+  noDraft?: boolean;
+  outline?: readonly { x: number; y: number }[];
 }
 
 async function render(opts: Setup = {}) {
@@ -94,13 +103,17 @@ async function render(opts: Setup = {}) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: RuntimeConfigService, useValue: { config: () => ({ map: { provider: 'none', publicToken: '' } }) } },
+      {
+        provide: RuntimeConfigService,
+        useValue: { config: () => ({ map: { provider: 'none', publicToken: '' } }) },
+      },
       {
         provide: CustomerApi,
         useValue: {
           getLand: () => of(opts.withSurvey === false ? { ...LAND, surveyId: null } : LAND),
           getLandEdges: () => of(edgesWith(roles)),
-          getProjectLifecycle: () => of({ milestones: [{ code: 'LAND_CONFIRMED', satisfied: true }] }),
+          getProjectLifecycle: () =>
+            of({ milestones: [{ code: 'LAND_CONFIRMED', satisfied: true }] }),
           setLandEdgeRole,
           getSurveyExtraction: () =>
             of({
@@ -111,13 +124,49 @@ async function render(opts: Setup = {}) {
                 outcome: 'COMPLETED',
                 evidence: {
                   fields,
-                  pages: [{ page_number: 1, width: PAGE.width, height: PAGE.height, text_source: 'PDF_TEXT' }],
-                  ...(opts.features ? { drawing: { features: opts.features } } : {}),
+                  pages: [
+                    {
+                      page_number: 1,
+                      width: PAGE.width,
+                      height: PAGE.height,
+                      text_source: 'PDF_TEXT',
+                    },
+                  ],
+                  ...(opts.features || opts.outline
+                    ? {
+                        drawing: {
+                          ...(opts.features ? { features: opts.features } : {}),
+                          ...(opts.outline
+                            ? {
+                                page_number: 1,
+                                outline: {
+                                  status: 'DRAFT_CLOSED',
+                                  points: opts.outline.map((p) => [
+                                    p.x / PAGE.width,
+                                    p.y / PAGE.height,
+                                  ]),
+                                },
+                              }
+                            : {}),
+                        },
+                      }
+                    : {}),
                 },
               },
             }),
           getSurveyBoundaryDraft: () =>
-            of({ version: 1, draft: { extractionId: 'x1', updatedAtUtc: '', content: draftContent(opts.frontage) } }),
+            of(
+              opts.noDraft
+                ? { version: 0, draft: null }
+                : {
+                    version: 1,
+                    draft: {
+                      extractionId: 'x1',
+                      updatedAtUtc: '',
+                      content: draftContent(opts.frontage),
+                    },
+                  },
+            ),
           getSurveyPageImage: () => EMPTY,
         },
       },
@@ -141,17 +190,40 @@ async function render(opts: Setup = {}) {
 const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 describe('Survey evidence on the boundary role cards', () => {
-  it('shows the lane as detected evidence on its own side, with a suggestion to confirm or change', async () => {
+  it('shows the lane as detected evidence and asks about it instead of suggesting a role', async () => {
     const { el, topCard } = await render();
     const card = el.querySelector(`[data-testid="edge-evidence-${topCard}"]`)!;
     expect(text(card)).toContain('Detected from survey');
-    expect(text(card)).toContain('Lane');
     expect(text(card)).toContain('“Lane” beside this side');
-    expect(text(card)).toContain('AI suggested');
-    expect(text(card)).toContain('does not show that you have legal access');
-    expect(el.querySelector(`[data-testid="suggestion-confirm-${topCard}"]`)).toBeTruthy();
-    expect(el.querySelector(`[data-testid="suggestion-change-${topCard}"]`)).toBeTruthy();
-    expect(el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-lane"]`)).toBeTruthy();
+    expect(el.querySelector('[data-testid^="suggestion-confirm-"]')).toBeNull();
+    expect(text(el.querySelector('[data-testid="frontage-question"]'))).toContain(
+      `Side ${topCard}`,
+    );
+    expect(el.querySelector('[data-testid="confirm-all"]')).toBeNull();
+    expect(
+      el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-lane"]`),
+    ).toBeTruthy();
+  });
+
+  it('answering the question saves that side, and the rest can be confirmed together', async () => {
+    const { f, el, setLandEdgeRole, topEdge } = await render();
+    (el.querySelector('[data-testid="frontage-question"] button') as HTMLButtonElement).click();
+    await f.whenStable();
+    f.detectChanges();
+    expect(setLandEdgeRole).toHaveBeenCalledWith('proj-1', topEdge, 'rev-1', 'ROAD_FRONTAGE');
+    expect(el.querySelectorAll('[data-testid^="suggestion-confirm-"]')).toHaveLength(3);
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    (el.querySelector('[data-testid="confirm-all"] button') as HTMLButtonElement).click();
+    await f.whenStable();
+    f.detectChanges();
+    expect(setLandEdgeRole.mock.calls.map((c) => c[3]).sort()).toEqual([
+      'REAR',
+      'ROAD_FRONTAGE',
+      'SIDE',
+      'SIDE',
+    ]);
+    expect(navigate).toHaveBeenCalledWith(['/app/projects', 'proj-1', 'requirements']);
   });
 
   it('says "Not identified — please confirm manually" for every other side and never invents a feature', async () => {
@@ -160,25 +232,35 @@ describe('Survey evidence on the boundary role cards', () => {
       expect(text(el.querySelector(`[data-testid="not-identified-${n}"]`))).toBe(
         'Not identified — please confirm manually',
       );
-      expect(el.querySelector(`[data-testid="edge-card-${n}"] [data-testid="thumb-unknown"]`)).toBeTruthy();
+      expect(
+        el.querySelector(`[data-testid="edge-card-${n}"] [data-testid="thumb-unknown"]`),
+      ).toBeTruthy();
       expect(el.querySelector(`[data-testid="suggestion-${n}"]`)).toBeNull();
     }
     expect(el.querySelector('[data-testid="thumb-road"]')).toBeNull();
   });
 
   it('Confirm saves the suggested role through the existing role call, then reads as confirmed by the customer', async () => {
-    const { f, el, setLandEdgeRole, topCard, topEdge } = await render();
-    (el.querySelector(`[data-testid="suggestion-confirm-${topCard}"]`) as HTMLButtonElement).click();
+    const { f, el, setLandEdgeRole, topCard, topEdge } = await render({
+      features: [feature('r1', 'ROAD', 'Road', [0.37264, 0.21858, 0.40351, 0.23124])],
+    });
+    (
+      el.querySelector(`[data-testid="suggestion-confirm-${topCard}"]`) as HTMLButtonElement
+    ).click();
     await f.whenStable();
     f.detectChanges();
     expect(setLandEdgeRole).toHaveBeenCalledWith('proj-1', topEdge, 'rev-1', 'ROAD_FRONTAGE');
     expect(setLandEdgeRole).toHaveBeenCalledTimes(1);
-    expect(text(el.querySelector(`[data-testid="suggestion-confirmed-${topCard}"]`))).toContain('Confirmed by customer');
+    expect(text(el.querySelector(`[data-testid="suggestion-confirmed-${topCard}"]`))).toContain(
+      'Confirmed by customer',
+    );
     expect(el.querySelector(`[data-testid="suggestion-confirm-${topCard}"]`)).toBeNull();
   });
 
   it('Change saves nothing and moves the customer to the role choice', async () => {
-    const { f, el, setLandEdgeRole, topCard } = await render();
+    const { f, el, setLandEdgeRole, topCard } = await render({
+      features: [feature('r1', 'ROAD', 'Road', [0.37264, 0.21858, 0.40351, 0.23124])],
+    });
     (el.querySelector(`[data-testid="suggestion-change-${topCard}"]`) as HTMLButtonElement).click();
     await f.whenStable();
     f.detectChanges();
@@ -190,7 +272,9 @@ describe('Survey evidence on the boundary role cards', () => {
     const { el, topCard } = await render({
       fields: [field('gate', 'Gate', [0.45, 0.228, 0.48, 0.238])],
     });
-    expect(el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-gate"]`)).toBeTruthy();
+    expect(
+      el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-gate"]`),
+    ).toBeTruthy();
     expect(text(el.querySelector(`[data-testid="edge-evidence-${topCard}"]`))).toContain(
       'A gate is an entrance, not a boundary role.',
     );
@@ -198,16 +282,25 @@ describe('Survey evidence on the boundary role cards', () => {
   });
 
   it("shows the customer's own road mark as theirs", async () => {
-    const { el, topCard } = await render({ fields: [], frontage: [{ segment: 3, kind: 'MAIN_ROAD' }] });
+    const { el, topCard } = await render({
+      fields: [],
+      frontage: [{ segment: 3, kind: 'MAIN_ROAD' }],
+    });
     const card = el.querySelector(`[data-testid="edge-evidence-${topCard}"]`)!;
     expect(text(card)).toContain('Confirmed by customer');
     expect(text(card)).not.toContain('Detected from survey');
-    expect(el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-road"]`)).toBeTruthy();
-    expect(el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-lane-marking"]`)).toBeTruthy();
+    expect(
+      el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-road"]`),
+    ).toBeTruthy();
+    expect(
+      el.querySelector(`[data-testid="edge-card-${topCard}"] [data-testid="thumb-lane-marking"]`),
+    ).toBeTruthy();
   });
 
   it('does not offer to confirm a role the customer already chose differently', async () => {
-    const top = [...matchEdgesToSides(edgesWith(), CORNERS)!.entries()].find(([, side]) => side === 3)![0];
+    const top = [...matchEdgesToSides(edgesWith(), CORNERS)!.entries()].find(
+      ([, side]) => side === 3,
+    )![0];
     const { el, topCard } = await render({ roles: { [top]: 'REAR' } });
     expect(el.querySelector(`[data-testid="edge-evidence-${topCard}"]`)).toBeTruthy();
     expect(el.querySelector(`[data-testid="suggestion-${topCard}"]`)).toBeNull();
@@ -215,11 +308,60 @@ describe('Survey evidence on the boundary role cards', () => {
     expect(el.querySelector(`[data-testid="not-identified-${topCard}"]`)).toBeNull();
   });
 
+  it('uses the detected outline when the traced corners were never saved', async () => {
+    const { el, topCard } = await render({ noDraft: true, outline: CORNERS });
+    expect(text(el.querySelector(`[data-testid="edge-evidence-${topCard}"]`))).toContain(
+      '“Lane” beside this side',
+    );
+    expect(el.querySelector('[data-testid="frontage-question"]')).toBeTruthy();
+  });
+
+  it('attaches nothing when the detected outline is not the shape of the saved land', async () => {
+    const other = CORNERS.map((p, i) => (i === 2 ? { x: p.x + 60, y: p.y + 40 } : p));
+    const { el } = await render({ noDraft: true, outline: other });
+    expect(el.querySelector('[data-testid^="edge-evidence-"]')).toBeNull();
+    expect(el.querySelector('[data-testid^="suggestion-"]')).toBeNull();
+    expect(el.querySelector('[data-testid="frontage-question"]')).toBeNull();
+  });
+
   it('shows no plan evidence at all when the land did not come from a survey', async () => {
     const { el } = await render({ withSurvey: false });
     expect(el.querySelector('[data-testid^="edge-evidence-"]')).toBeNull();
     expect(el.querySelector('[data-testid="thumb-unknown"]')).toBeNull();
     expect(el.querySelectorAll('[data-testid^="edge-card-"]')).toHaveLength(4);
+  });
+});
+
+describe('Matching plan corners to land sides', () => {
+  /** A land saved before boundaries were turned square: page Y flipped and scaled, nothing else. */
+  const asDrawn = CORNERS.map((p) => ({
+    x: (p.x - Math.min(...CORNERS.map((q) => q.x))) * 0.3,
+    y: (Math.max(...CORNERS.map((q) => q.y)) - p.y) * 0.3,
+  }));
+  const edgesOf = (ring: readonly { x: number; y: number }[]) =>
+    ring.map((p, i) => ({
+      edgeId: `e${i}`,
+      start: [p.x, p.y],
+      end: [ring[(i + 1) % ring.length]!.x, ring[(i + 1) % ring.length]!.y],
+    }));
+
+  it('works for land saved as drawn and for land saved square to the axes, with the same sides', () => {
+    const before = matchEdgesToSides(edgesOf(asDrawn), CORNERS)!;
+    const after = matchEdgesToSides(edgesOf(toMetricExterior(CORNERS, 0.3)), CORNERS)!;
+    expect(before).not.toBeNull();
+    expect(after).not.toBeNull();
+    // The same page side has the same length in both.
+    const lengths = (edges: ReturnType<typeof edgesOf>, sides: Map<string, number>) =>
+      edges
+        .map((e) => [
+          sides.get(e.edgeId)!,
+          Math.hypot(e.end[0]! - e.start[0]!, e.end[1]! - e.start[1]!),
+        ])
+        .sort((m, n) => m[0]! - n[0]!)
+        .map((x) => x[1]!);
+    const a = lengths(edgesOf(asDrawn), before);
+    const b = lengths(edgesOf(toMetricExterior(CORNERS, 0.3)), after);
+    a.forEach((length, i) => expect(b[i]).toBeCloseTo(length, 2));
   });
 });
 
@@ -253,7 +395,9 @@ describe('Side symbols on the thumbnail', () => {
       }
       return c;
     };
-    const pts = ctx.strip!.points.split(' ').map((s) => s.split(',').map(Number) as [number, number]);
+    const pts = ctx
+      .strip!.points.split(' ')
+      .map((s) => s.split(',').map(Number) as [number, number]);
     expect(pts.every(([x, y]) => !inside(x, y))).toBe(true);
   });
 
@@ -261,7 +405,11 @@ describe('Side symbols on the thumbnail', () => {
     const ctx = sideContext(
       shape,
       id,
-      [{ kind: 'WALL', along: null }, { kind: 'NEIGHBOUR', along: null }, { kind: 'GATE', along: 0.3 }],
+      [
+        { kind: 'WALL', along: null },
+        { kind: 'NEIGHBOUR', along: null },
+        { kind: 'GATE', along: 0.3 },
+      ],
       true,
     )!;
     expect(ctx.wall).not.toBeNull();
@@ -280,7 +428,13 @@ describe('Side symbols on the thumbnail', () => {
   });
 });
 
-const feature = (id: string, kind: string, text: string, region: number[], extra: Record<string, unknown> = {}) => ({
+const feature = (
+  id: string,
+  kind: string,
+  text: string,
+  region: number[],
+  extra: Record<string, unknown> = {},
+) => ({
   id,
   kind,
   text,
@@ -303,8 +457,13 @@ describe('Several features from the survey reader on one side', () => {
     feature('f2', 'GATE', 'Gate', [0.353, 0.24, 0.377, 0.247]),
     feature('f3', 'WALL', 'W', [0.43, 0.246, 0.438, 0.253]),
     feature('f4', 'WALL', 'W', [0.5, 0.261, 0.509, 0.267], { confidence: 'HIGH' }),
-    feature('f5', 'ROAD', 'Road(RDA)', [0.5447, 0.3317, 0.5791, 0.3768], { rotation_deg: -69.7, confidence: 'LOW' }),
-    feature('f6', 'NEIGHBOUR', 'Firstname Placeholder', [0.165, 0.269, 0.26, 0.289], { confidence: 'LOW' }),
+    feature('f5', 'ROAD', 'Road(RDA)', [0.5447, 0.3317, 0.5791, 0.3768], {
+      rotation_deg: -69.7,
+      confidence: 'LOW',
+    }),
+    feature('f6', 'NEIGHBOUR', 'Firstname Placeholder', [0.165, 0.269, 0.26, 0.289], {
+      confidence: 'LOW',
+    }),
   ];
 
   it('shows a lane, a gate and a wall together on the side they are beside, wall marks counted once', async () => {
@@ -316,9 +475,10 @@ describe('Several features from the survey reader on one side', () => {
     }
     expect(text(card.querySelector(`[data-testid="feature-${topCard}-wall"]`))).toContain('×2');
     expect(text(card)).toContain('A gate is an entrance, not a boundary role.');
-    // The gate and the wall suggest nothing. Only the lane side and the road side suggest road frontage, to be confirmed.
-    expect(el.querySelectorAll('[data-testid^="suggestion-confirm-"]')).toHaveLength(2);
-    expect(card.querySelectorAll('[data-testid^="suggestion-confirm-"]')).toHaveLength(1);
+    // Only the written road makes a frontage; the lane side follows from the shape like the others.
+    expect(el.querySelectorAll('[data-testid^="suggestion-confirm-"]')).toHaveLength(4);
+    expect(text(card)).not.toContain('Road frontage.');
+    expect(el.querySelector('[data-testid="confirm-all"]')).toBeTruthy();
   });
 
   it('attaches the turned road to its own side and the owner label to another, never both to one', async () => {
@@ -329,9 +489,15 @@ describe('Several features from the survey reader on one side', () => {
     expect(where('neighbour')).toHaveLength(1);
     expect(where('road')[0]).not.toBe(topCard);
     expect(where('road')[0]).not.toBe(where('neighbour')[0]);
-    expect(text(el.querySelector(`[data-testid="feature-${where('road')[0]}-road"]`))).toContain('This does not show legal access');
-    expect(text(el.querySelector(`[data-testid="feature-${where('neighbour')[0]}-neighbour"]`))).toContain('not verified ownership');
-    expect(text(el.querySelector(`[data-testid="feature-${where('road')[0]}-road"]`))).toContain('Low confidence');
+    expect(text(el.querySelector(`[data-testid="feature-${where('road')[0]}-road"]`))).toContain(
+      'This does not show legal access',
+    );
+    expect(
+      text(el.querySelector(`[data-testid="feature-${where('neighbour')[0]}-neighbour"]`)),
+    ).toContain('not verified ownership');
+    expect(text(el.querySelector(`[data-testid="feature-${where('road')[0]}-road"]`))).toContain(
+      'Low confidence',
+    );
   });
 
   it('reads the features in preference to the older lettering fields and shows no re-read note', async () => {
@@ -341,7 +507,9 @@ describe('Several features from the survey reader on one side', () => {
 
   it('with an older reading, offers to read the same plan again without changing anything', async () => {
     const { el, setLandEdgeRole } = await render();
-    expect(text(el.querySelector('[data-testid="evidence-reread"]'))).toContain('Read the same plan again');
+    expect(text(el.querySelector('[data-testid="evidence-reread"]'))).toContain(
+      'Read the same plan again',
+    );
     expect(setLandEdgeRole).not.toHaveBeenCalled();
   });
 
@@ -369,7 +537,12 @@ describe('Symbols for the new feature kinds and for several features on one side
   });
 
   it('a road, a wall, a gate and a neighbour on one side are stacked outward and never overlap', () => {
-    const ctx = sideContext(shape, id, [f('ROAD'), f('WALL'), f('GATE', 0.4), f('NEIGHBOUR')], true)!;
+    const ctx = sideContext(
+      shape,
+      id,
+      [f('ROAD'), f('WALL'), f('GATE', 0.4), f('NEIGHBOUR')],
+      true,
+    )!;
     expect(ctx.strip?.kind).toBe('ROAD');
     expect(ctx.wall).not.toBeNull();
     expect(ctx.gates).toHaveLength(1);
@@ -380,7 +553,8 @@ describe('Symbols for the new feature kinds and for several features on one side
       const dy = s.y2 - s.y1;
       return Math.abs(dx * (s.y1 - y) - (s.x1 - x) * dy) / Math.hypot(dx, dy);
     };
-    const first = (points: string) => points.split(' ').map((p) => p.split(',').map(Number) as [number, number]);
+    const first = (points: string) =>
+      points.split(' ').map((p) => p.split(',').map(Number) as [number, number]);
     const stripNear = Math.min(...first(ctx.strip!.points).map(([x, y]) => dist(x, y)));
     const stripFar = Math.max(...first(ctx.strip!.points).map(([x, y]) => dist(x, y)));
     const neighbourNear = Math.min(...first(ctx.neighbour!).map(([x, y]) => dist(x, y)));
@@ -395,8 +569,13 @@ describe('Presentation: canvas symbols, compact cards and collapsed evidence', (
     feature('f1', 'LANE', 'Lane', [0.37264, 0.21858, 0.40351, 0.23124]),
     feature('f2', 'GATE', 'Gate', [0.353, 0.24, 0.377, 0.247]),
     feature('f3', 'WALL', 'W', [0.43, 0.246, 0.438, 0.253]),
-    feature('f5', 'ROAD', 'Road(RDA)', [0.5447, 0.3317, 0.5791, 0.3768], { rotation_deg: -69.7, confidence: 'LOW' }),
-    feature('f6', 'NEIGHBOUR', 'Firstname Placeholder', [0.165, 0.269, 0.26, 0.289], { confidence: 'LOW' }),
+    feature('f5', 'ROAD', 'Road(RDA)', [0.5447, 0.3317, 0.5791, 0.3768], {
+      rotation_deg: -69.7,
+      confidence: 'LOW',
+    }),
+    feature('f6', 'NEIGHBOUR', 'Firstname Placeholder', [0.165, 0.269, 0.26, 0.289], {
+      confidence: 'LOW',
+    }),
   ];
 
   it('draws what the plan shows on the main canvas, beside the sides it was matched to, with a key', async () => {
@@ -425,7 +604,9 @@ describe('Presentation: canvas symbols, compact cards and collapsed evidence', (
   it('keeps warnings visible and puts the long wording and crops in a collapsed section', async () => {
     const { el, topCard } = await render({ features: FEATURES });
     const card = el.querySelector(`[data-testid="edge-card-${topCard}"]`)!;
-    const details = card.querySelector(`[data-testid="evidence-details-${topCard}"]`) as HTMLDetailsElement;
+    const details = card.querySelector(
+      `[data-testid="evidence-details-${topCard}"]`,
+    ) as HTMLDetailsElement;
     expect(details.open).toBe(false);
     expect(text(details.querySelector('summary'))).toContain('View survey evidence');
     // The warnings are outside the collapsed section.
@@ -442,7 +623,11 @@ describe('Presentation: canvas symbols, compact cards and collapsed evidence', (
 
   it('marks the canvas column to stay in view on a desktop-size window', async () => {
     const { el } = await render({ features: FEATURES });
-    expect(el.querySelector('[data-testid="land-canvas-column"]')?.classList.contains('bm-canvas-column')).toBe(true);
+    expect(
+      el
+        .querySelector('[data-testid="land-canvas-column"]')
+        ?.classList.contains('bm-canvas-column'),
+    ).toBe(true);
   });
 });
 
@@ -452,9 +637,13 @@ describe('Land Intelligence card', () => {
     feature('f2', 'GATE', 'Gate', [0.353, 0.24, 0.377, 0.247]),
     feature('f2b', 'GATE', 'Gate', [0.36, 0.25, 0.38, 0.257]),
     feature('f3', 'WALL', 'W', [0.43, 0.246, 0.438, 0.253]),
-    feature('f5', 'ROAD', 'Road(RDA)', [0.5447, 0.3317, 0.5791, 0.3768], { rotation_deg: -69.7, confidence: 'LOW' }),
+    feature('f5', 'ROAD', 'Road(RDA)', [0.5447, 0.3317, 0.5791, 0.3768], {
+      rotation_deg: -69.7,
+      confidence: 'LOW',
+    }),
   ];
-  const stat = (el: HTMLElement, key: string) => el.querySelector(`[data-testid="land-stat-${key}"]`)?.textContent?.trim();
+  const stat = (el: HTMLElement, key: string) =>
+    el.querySelector(`[data-testid="land-stat-${key}"]`)?.textContent?.trim();
 
   it('counts what this project’s own survey reading found, and the sides of its own land', async () => {
     const { el } = await render({ features: FEATURES });
@@ -480,6 +669,8 @@ describe('Land Intelligence card', () => {
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('src')).toContain('/media/workspace/');
     expect(text(card)).toContain('Illustration');
-    expect(text(card.querySelector('[data-testid="land-intelligence-note"]'))).toContain('decorative, not a design generated');
+    expect(text(card.querySelector('[data-testid="land-intelligence-note"]'))).toContain(
+      'decorative, not a design generated',
+    );
   });
 });

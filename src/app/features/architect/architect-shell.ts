@@ -1,19 +1,30 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { AUTH_API } from '../../core/auth/auth-api';
-import { BrandLogo } from '../../layouts/parts/brand-logo';
-import { SkipLink } from '../../layouts/parts/skip-link';
-import { Button } from '../../shared/ui/button/button';
+import { SessionStore } from '../../core/auth/session.store';
+import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
+import { NavGroup } from '../../layouts/parts/nav.model';
 
 @Component({
   selector: 'bm-architect-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, BrandLogo, SkipLink, Button],
+  imports: [AdminLayout],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './architect-shell.html',
   styleUrl: './architect-shell.css',
 })
 export class ArchitectShell {
+  protected readonly session = inject(SessionStore);
+  protected readonly nav: readonly NavGroup[] = [
+    {
+      label: 'Architect portal',
+      items: [
+        { label: 'Dashboard', link: '/architect', icon: 'grid', exact: true },
+        { label: 'Review requests', link: '/architect/requests', icon: 'file-text' },
+        { label: 'Plan revision reviews', link: '/architect/plan-reviews', icon: 'layers' },
+      ],
+    },
+  ];
   private readonly auth = inject(AUTH_API);
   private readonly router = inject(Router);
   protected signOut() {

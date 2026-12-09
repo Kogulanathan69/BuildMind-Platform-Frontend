@@ -331,6 +331,7 @@ const handler: MockHandler = ({ path, method, body }) => {
   if (!m || m[2] !== SAMPLE.planId) return null;
   const [, projectId, planId, rest] = m;
   if (!rest && method === 'GET') return ok(plan);
+  if (rest === 'currency' && method === 'GET') return ok({ current: true, reasons: [] });
   if (rest === 'versions' && method === 'GET')
     return ok({
       nextCursor: null,

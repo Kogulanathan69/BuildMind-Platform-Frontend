@@ -1,3 +1,5 @@
+import { formatWhen } from './admin-format';
+import { AdminHeader } from './ui/admin-header';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
@@ -19,6 +21,7 @@ import { reviewTone } from './regulation-status';
 @Component({
   selector: 'bm-admin-regulation-job',
   imports: [
+    AdminHeader,
     RouterLink,
     AdminFailure,
     Badge,
@@ -33,6 +36,8 @@ import { reviewTone } from './regulation-status';
   styleUrl: './regulation-job-page.css',
 })
 export class AdminRegulationJobPage implements OnInit {
+  protected readonly when = formatWhen;
+
   /** Route parameter `:jobId`. */
   readonly jobId = input.required<string>();
   private readonly api = inject(RegulationApi);

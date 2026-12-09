@@ -25,7 +25,10 @@ const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFi
  * Map Y points up while SVG Y points down, so Y is flipped; nothing is rotated, so the shape matches the main canvas.
  * Returns null when the edges cannot form an outline, in which case no thumbnail is drawn instead of a guessed one.
  */
-export function thumbnailShape(edges: readonly EdgeGeometry[], padFactor = 0.12): ThumbnailShape | null {
+export function thumbnailShape(
+  edges: readonly EdgeGeometry[],
+  padFactor = 0.12,
+): ThumbnailShape | null {
   if (edges.length < 3) return null;
   const segments: ThumbnailSegment[] = [];
   for (const e of edges) {
@@ -55,10 +58,19 @@ export function thumbnailShape(edges: readonly EdgeGeometry[], padFactor = 0.12)
 }
 
 /** What is drawn beside the highlighted edge, outside the land. All coordinates are in the thumbnail's own space. */
-type Line4 = { x1: number; y1: number; x2: number; y2: number };
+interface Line4 {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
 export interface SideContext {
   /** Road or lane strip, with centre-line marking for a road. */
-  readonly strip: { readonly points: string; readonly mark: Line4 | null; readonly kind: 'ROAD' | 'LANE' } | null;
+  readonly strip: {
+    readonly points: string;
+    readonly mark: Line4 | null;
+    readonly kind: 'ROAD' | 'LANE' | 'PATH';
+  } | null;
   /** A road reservation: an open strip outline, never a solid road. */
   readonly reservation: string | null;
   readonly wall: Line4 | null;
@@ -69,7 +81,10 @@ export interface SideContext {
   readonly undefinedMark: Line4 | null;
   readonly neighbour: string | null;
   /** A gate: two posts and an entrance mark, at the place it was found along the side. */
-  readonly gates: readonly { readonly posts: readonly [number, number, number, number]; readonly arrow: readonly [number, number, number, number] }[];
+  readonly gates: readonly {
+    readonly posts: readonly [number, number, number, number];
+    readonly arrow: readonly [number, number, number, number];
+  }[];
   /** The "identify this side" mark, drawn only when the plan was read and showed nothing for this side. */
   readonly unknown: { x: number; y: number; size: number } | null;
 }
@@ -107,7 +122,10 @@ export function sideContext(
     nx = -nx;
     ny = -ny;
   }
-  const at = (t: number, off: number) => ({ x: seg.x1 + ux * len * t + nx * off, y: seg.y1 + uy * len * t + ny * off });
+  const at = (t: number, off: number) => ({
+    x: seg.x1 + ux * len * t + nx * off,
+    y: seg.y1 + uy * len * t + ny * off,
+  });
   const kinds = new Set<FeatureKind>(features.map((f) => f.kind));
   // Clear of the gold edge, which is drawn about 4 px wide.
   const gap = size * 0.07;
@@ -117,7 +135,9 @@ export function sideContext(
     return { x1: pt(a.x), y1: pt(a.y), x2: pt(b.x), y2: pt(b.y) };
   };
   const quad = (from: number, to: number, t0 = 0, t1 = 1) =>
-    [at(t0, from), at(t1, from), at(t1, to), at(t0, to)].map((p) => `${pt(p.x)},${pt(p.y)}`).join(' ');
+    [at(t0, from), at(t1, from), at(t1, to), at(t0, to)]
+      .map((p) => `${pt(p.x)},${pt(p.y)}`)
+      .join(' ');
 
   // Tier 1: lines hugging the boundary.
   let cursor = gap;
@@ -129,13 +149,13 @@ export function sideContext(
   // Tier 2: a road or lane strip, or a reservation outline.
   let strip: SideContext['strip'] = null;
   let reservation: string | null = null;
-  if (kinds.has('ROAD') || kinds.has('LANE')) {
+  if (kinds.has('ROAD') || kinds.has('LANE') || kinds.has('PATH')) {
     const road = kinds.has('ROAD');
-    const w = size * (road ? 0.17 : 0.085);
+    const w = size * (road ? 0.17 : kinds.has('LANE') ? 0.085 : 0.055);
     const m1 = at(0.04, cursor + w / 2);
     const m2 = at(0.96, cursor + w / 2);
     strip = {
-      kind: road ? 'ROAD' : 'LANE',
+      kind: road ? 'ROAD' : kinds.has('LANE') ? 'LANE' : 'PATH',
       points: quad(cursor, cursor + w),
       mark: road ? { x1: pt(m1.x), y1: pt(m1.y), x2: pt(m2.x), y2: pt(m2.y) } : null,
     };
@@ -166,7 +186,8 @@ export function sideContext(
       };
     });
   const mid = at(0.5, size * 0.16);
-  const unknown = !analysed || features.length > 0 ? null : { x: pt(mid.x), y: pt(mid.y), size: pt(size * 0.28) };
+  const unknown =
+    !analysed || features.length > 0 ? null : { x: pt(mid.x), y: pt(mid.y), size: pt(size * 0.28) };
   return { strip, reservation, wall, fence, streetLine, undefinedMark, neighbour, gates, unknown };
 }
 
@@ -198,33 +219,91 @@ export function sideContext(
                 [attr.data-testid]="'thumb-' + strip.kind.toLowerCase()"
               />
               @if (strip.mark; as m) {
-                <line class="lane-mark" data-testid="thumb-lane-marking" [attr.x1]="m.x1" [attr.y1]="m.y1" [attr.x2]="m.x2" [attr.y2]="m.y2" />
+                <line
+                  class="lane-mark"
+                  data-testid="thumb-lane-marking"
+                  [attr.x1]="m.x1"
+                  [attr.y1]="m.y1"
+                  [attr.x2]="m.x2"
+                  [attr.y2]="m.y2"
+                />
               }
             }
             @if (c.wall; as w) {
-              <line class="wall" data-testid="thumb-wall" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+              <line
+                class="wall"
+                data-testid="thumb-wall"
+                [attr.x1]="w.x1"
+                [attr.y1]="w.y1"
+                [attr.x2]="w.x2"
+                [attr.y2]="w.y2"
+              />
             }
             @if (c.fence; as w) {
-              <line class="fence" data-testid="thumb-fence" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+              <line
+                class="fence"
+                data-testid="thumb-fence"
+                [attr.x1]="w.x1"
+                [attr.y1]="w.y1"
+                [attr.x2]="w.x2"
+                [attr.y2]="w.y2"
+              />
             }
             @if (c.reservation; as r) {
               <polygon class="reservation" data-testid="thumb-reservation" [attr.points]="r" />
             }
             @if (c.streetLine; as w) {
-              <line class="street-line" data-testid="thumb-street-line" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+              <line
+                class="street-line"
+                data-testid="thumb-street-line"
+                [attr.x1]="w.x1"
+                [attr.y1]="w.y1"
+                [attr.x2]="w.x2"
+                [attr.y2]="w.y2"
+              />
             }
             @if (c.undefinedMark; as w) {
-              <line class="undefined-mark" data-testid="thumb-undefined" [attr.x1]="w.x1" [attr.y1]="w.y1" [attr.x2]="w.x2" [attr.y2]="w.y2" />
+              <line
+                class="undefined-mark"
+                data-testid="thumb-undefined"
+                [attr.x1]="w.x1"
+                [attr.y1]="w.y1"
+                [attr.x2]="w.x2"
+                [attr.y2]="w.y2"
+              />
             }
             @if (c.neighbour; as n) {
               <polygon class="neighbour" data-testid="thumb-neighbour" [attr.points]="n" />
             }
             @for (g of c.gates; track $index) {
-              <line class="gate-arrow" [attr.x1]="g.arrow[0]" [attr.y1]="g.arrow[1]" [attr.x2]="g.arrow[2]" [attr.y2]="g.arrow[3]" />
-              <line class="gate-post" data-testid="thumb-gate" [attr.x1]="g.posts[0]" [attr.y1]="g.posts[1]" [attr.x2]="g.posts[2]" [attr.y2]="g.posts[3]" />
+              <line
+                class="gate-arrow"
+                [attr.x1]="g.arrow[0]"
+                [attr.y1]="g.arrow[1]"
+                [attr.x2]="g.arrow[2]"
+                [attr.y2]="g.arrow[3]"
+              />
+              <line
+                class="gate-post"
+                data-testid="thumb-gate"
+                [attr.x1]="g.posts[0]"
+                [attr.y1]="g.posts[1]"
+                [attr.x2]="g.posts[2]"
+                [attr.y2]="g.posts[3]"
+              />
             }
             @if (c.unknown; as u) {
-              <text class="unknown" data-testid="thumb-unknown" text-anchor="middle" dominant-baseline="central" [attr.x]="u.x" [attr.y]="u.y" [attr.font-size]="u.size">?</text>
+              <text
+                class="unknown"
+                data-testid="thumb-unknown"
+                text-anchor="middle"
+                dominant-baseline="central"
+                [attr.x]="u.x"
+                [attr.y]="u.y"
+                [attr.font-size]="u.size"
+              >
+                ?
+              </text>
             }
           }
           @for (seg of s.segments; track seg.edgeId) {
@@ -334,7 +413,7 @@ export function sideContext(
       vector-effect: non-scaling-stroke;
     }
     .street-line {
-      stroke: #c0392b;
+      stroke: var(--color-evidence-road);
       stroke-width: 2;
       stroke-dasharray: 4 3;
       vector-effect: non-scaling-stroke;

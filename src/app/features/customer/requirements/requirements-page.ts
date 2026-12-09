@@ -73,9 +73,12 @@ interface SpaceDraft {
   maximumLength: number | null;
 }
 
+import { LayoutCheck } from '../generation/layout-check';
+
 @Component({
   selector: 'bm-requirements-page',
   imports: [
+    LayoutCheck,
     FormsModule,
     Button,
     Icon,
@@ -154,6 +157,18 @@ export class RequirementsPage {
   private readonly floorCaps = computed(
     () => new Map((this.capacity()?.floors ?? []).map((f) => [f.floorCount, f])),
   );
+  /** The unsaved selection, offered to the layout dry run once its area is enough. */
+  protected readonly layoutSelection = computed(() => {
+    const policy = this.catalogue();
+    if (!policy || this.capacityState() !== 'ready' || this.capacity()?.status !== 'FEASIBLE')
+      return null;
+    return {
+      floorCount: this.floorCount(),
+      catalogueVersion: policy.version,
+      rooms: this.rooms().map(({ roomType, count }) => ({ roomType, count })),
+      additionalSpaces: this.selectedSpaces(),
+    };
+  });
   /** Layout generation needs a selection that fits; saving a draft never does. */
   protected readonly generationBlocked = computed(() => {
     const c = this.capacity();

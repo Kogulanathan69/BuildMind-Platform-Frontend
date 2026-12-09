@@ -59,7 +59,9 @@ describe('SurveyEvidencePage', () => {
     expect(fixture.nativeElement.textContent).toContain('Extraction could not be completed.');
     expect(fixture.nativeElement.textContent).not.toContain('0 m');
     // Nothing was read, so the alternative land methods stay available and no survey editor is offered.
-    expect(fixture.nativeElement.querySelector('[data-testid="continue-survey-boundary"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="continue-survey-boundary"]'),
+    ).toBeNull();
   });
 
   it('renders nullable extraction evidence without inventing a value or page reference', async () => {

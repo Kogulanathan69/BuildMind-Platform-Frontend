@@ -85,7 +85,7 @@
               class="mt-4"
               bmButton
               type="button"
-              [disabled]="column.candidate.validation.hasBlockingIssues"
+              [disabled]="column.candidate.validation.hasBlockingIssues || outdated()"
               [loading]="selecting() === column.candidate.candidateId"
               (click)="choose.emit(column.candidate)"
             >

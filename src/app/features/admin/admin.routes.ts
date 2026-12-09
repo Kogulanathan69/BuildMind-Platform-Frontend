@@ -86,12 +86,42 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: page,
     data: { section: 'monitoring' },
   },
-  // Earlier URLs keep working.
+  {
+    path: 'roles',
+    title: 'Roles and permissions',
+    loadComponent: () => import('./roles-page').then((m) => m.AdminRolesPage),
+  },
+  {
+    path: 'system-health',
+    title: 'System health',
+    loadComponent: () => import('./system-health-page').then((m) => m.AdminSystemHealthPage),
+  },
+  {
+    path: 'ai-monitoring',
+    title: 'AI and RAG monitoring',
+    loadComponent: () => import('./ai-monitoring-page').then((m) => m.AdminAiMonitoringPage),
+  },
+  {
+    path: 'profile',
+    title: 'Profile and security',
+    loadComponent: () => import('../customer/profile/profile-page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'notifications',
+    title: 'Notifications',
+    loadComponent: () =>
+      import('../customer/notifications/notifications-page').then((m) => m.NotificationsPage),
+  },
+  // Earlier URLs and Admin prototype route aliases keep working.
+  { path: 'dashboard', pathMatch: 'full', redirectTo: '' },
   { path: 'users', pathMatch: 'full', redirectTo: 'accounts' },
-  { path: 'system', pathMatch: 'full', redirectTo: 'audit' },
-  { path: 'settings', pathMatch: 'full', redirectTo: 'audit' },
+  { path: 'system', pathMatch: 'full', redirectTo: 'system-health' },
+  { path: 'audit-logs', pathMatch: 'full', redirectTo: 'audit' },
+  { path: 'settings', pathMatch: 'full', redirectTo: 'policies' },
+  { path: 'rule-approvals', pathMatch: 'full', redirectTo: 'regulations/rules-v3' },
   { path: 'projects', pathMatch: 'full', redirectTo: 'monitoring/projects' },
   { path: 'surveys', pathMatch: 'full', redirectTo: 'monitoring/surveys' },
   { path: 'jobs', pathMatch: 'full', redirectTo: 'monitoring/generation-jobs' },
   { path: 'exports', pathMatch: 'full', redirectTo: 'monitoring/reports' },
+  { path: 'reports', pathMatch: 'full', redirectTo: 'monitoring/reports' },
 ];

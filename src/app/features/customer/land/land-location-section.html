@@ -32,7 +32,7 @@
     class="mt-3"
     [class]="mapToken() ? 'grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-2xl space-y-4'"
   >
-    <div>
+    <div #mapBox>
       @if (mapToken(); as token) {
         <div class="mb-2 flex justify-end">
           <div
@@ -46,6 +46,10 @@
               [class.bg-accent]="mapView() === 'satellite'"
               [class.text-on-accent]="mapView() === 'satellite'"
               [attr.aria-pressed]="mapView() === 'satellite'"
+              [disabled]="satelliteBlocked()"
+              [attr.title]="
+                satelliteBlocked() ? 'Satellite imagery is unavailable right now.' : null
+              "
               (click)="mapView.set('satellite')"
             >
               Satellite
@@ -68,14 +72,17 @@
             [token]="token"
             [mapId]="googleMapId()"
             [centre]="lookAt()"
+            [preview]="preview()?.point ?? null"
             [pin]="pin()"
             (pinChange)="setPin($event)"
           />
         } @else {
           <bm-land-map
             [view]="mapView()"
+            (satelliteUnavailable)="onSatelliteUnavailable()"
             [token]="token"
             [centre]="lookAt()"
+            [preview]="preview()?.point ?? null"
             [pin]="pin()"
             (pinChange)="setPin($event)"
           />
@@ -137,6 +144,18 @@
                 Google Maps
               </p>
             }
+          }
+          @if (preview(); as found) {
+            <div class="mt-2 rounded-lg border border-border p-3" data-testid="search-preview">
+              <p class="text-sm font-semibold text-text">{{ found.name }}</p>
+              @if (found.address && found.address !== found.name) {
+                <p class="text-xs text-muted">{{ found.address }}</p>
+              }
+              <p class="mt-1 text-xs text-muted">Search result · not your saved property pin</p>
+              @if (googleMode()) {
+                <p class="mt-1 text-right text-xs text-muted" translate="no">Google Maps</p>
+              }
+            </div>
           }
           @if (searchMessage(); as m) {
             <p class="mt-2 text-sm text-muted" role="status">{{ m }}</p>

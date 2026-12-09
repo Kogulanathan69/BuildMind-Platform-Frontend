@@ -139,7 +139,9 @@ test('has no automatically detectable WCAG A/AA violations: regulation candidate
   expect(list.violations).toEqual([]);
   await page.getByRole('link', { name: 'rule.1' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'rule.1' })).toBeVisible();
-  await expect(page.getByText('Synthetic data only until STEP 8B is approved')).toBeVisible();
+  await expect(
+    page.getByText('Unreviewed drafts only: nothing here is an approved regulation'),
+  ).toBeVisible();
   const detail = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(detail.violations).toEqual([]);
   await page.getByRole('button', { name: 'Verify', exact: true }).click();
@@ -386,7 +388,7 @@ test('has no automatically detectable WCAG A/AA violations: plans and credits, p
   await openCustomerPath(page, `${DEMO_PROJECT}/generation`);
   await page.getByText(/^\s*Advanced Details/).click();
   await page.getByRole('button', { name: 'Check area feasibility' }).click();
-  await expect(page.getByText('Looks large enough')).toBeVisible();
+  await expect(page.getByText('Enough area (layout not checked)')).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
   await openCustomerPath(page, `${DEMO_PROJECT}/survey`);
@@ -434,7 +436,8 @@ test('has no automatically detectable WCAG A/AA violations: register step 2 with
   await page.locator('bm-password-input input').nth(1).fill('DemoPass-12345');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Account created' })).toBeVisible();
+  await expect(page).toHaveURL(/\/auth\/verify-code$/);
+  await expect(page.getByText('Your account was created')).toBeVisible();
   await expect(page.getByLabel('Verification code')).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   await page.getByLabel('Verification code').fill('000000');
@@ -532,7 +535,9 @@ test('has no automatically detectable WCAG A/AA violations: land workspace tasks
   await page.getByRole('button', { name: 'BuildMind AI Agent' }).click();
   await expect(page.getByRole('dialog', { name: 'BuildMind AI' })).toBeVisible();
   await page.locator('[aria-label="Suggested questions"] button').first().click();
-  await expect(page.getByText('Live AI chat is not enabled')).toBeVisible();
+  await expect(
+    page.getByRole('log', { name: 'Conversation with BuildMind AI' }).getByText(/^Assistant:/),
+  ).toBeVisible();
   await axe('assistant');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'BuildMind AI' })).toHaveCount(0);

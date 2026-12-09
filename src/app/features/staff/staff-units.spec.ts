@@ -87,7 +87,7 @@ describe('StaffShell', () => {
     const el = await render(['SYSTEM_POLICIES']);
     const sidebar = [...el.querySelectorAll('aside nav a')].map((a) => a.textContent?.trim());
     expect(sidebar).toEqual(['Dashboard', 'Tasks', 'Proposals', 'Policies']);
-    expect(el.querySelector('aside')?.textContent).toContain('Staff');
+    expect(el.querySelector('header')?.textContent).toContain('Staff');
     expect(el.querySelector('aside')?.textContent).not.toContain('Accounts');
     expect(el.querySelector('bm-admin-layout')?.getAttribute('role')).toBeNull();
   });

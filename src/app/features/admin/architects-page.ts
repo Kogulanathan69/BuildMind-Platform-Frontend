@@ -1,5 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, firstValueFrom, take } from 'rxjs';
 import { AppError } from '../../core/api/app-error';
@@ -23,6 +30,8 @@ import {
   VerificationResult,
 } from './architect-dialogs';
 import { createLoader } from './loader';
+import { AdminHeader } from './ui/admin-header';
+import { AdminStat, AdminStats } from './ui/admin-stats';
 
 const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 const TONE: Record<string, BadgeTone> = {
@@ -35,6 +44,8 @@ const TONE: Record<string, BadgeTone> = {
 @Component({
   selector: 'bm-admin-architects',
   imports: [
+    AdminHeader,
+    AdminStats,
     ReactiveFormsModule,
     AdminFailure,
     Badge,
@@ -52,6 +63,32 @@ const TONE: Record<string, BadgeTone> = {
   styleUrl: './architects-page.css',
 })
 export class AdminArchitectsPage implements OnInit {
+  // Active accounts the admin may pick from. Choosing one does not grant any role: the directory
+  // entry only points at the account, and the server still decides what it may do.
+  private readonly accountLoader = createLoader(() =>
+    this.admin.accounts({ page: 1, pageSize: 100, status: 'ACTIVE' }),
+  );
+  protected readonly accountOptions = computed(() => this.accountLoader.data()?.items ?? []);
+
+  protected architectStats(
+    list: readonly { verificationStatus: string; isListed: boolean; acceptingRequests: boolean }[],
+  ): AdminStat[] {
+    return [
+      { label: 'Architects', value: list.length, tint: 'purple' },
+      {
+        label: 'Verified by an admin',
+        value: list.filter((a) => a.verificationStatus === 'VERIFIED').length,
+        tint: 'emerald',
+      },
+      { label: 'Listed to customers', value: list.filter((a) => a.isListed).length, tint: 'blue' },
+      {
+        label: 'Accepting requests',
+        value: list.filter((a) => a.acceptingRequests).length,
+        tint: 'copper',
+      },
+    ];
+  }
+
   private readonly admin = inject(AdminApi);
   private readonly dialog = inject(Dialog);
   private readonly toast = inject(ToastService);
@@ -77,6 +114,7 @@ export class AdminArchitectsPage implements OnInit {
 
   ngOnInit(): void {
     this.view.load();
+    this.accountLoader.load();
   }
 
   protected tone(status: string): BadgeTone {

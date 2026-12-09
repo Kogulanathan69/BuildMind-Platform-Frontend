@@ -21,6 +21,13 @@ const appError = (kind: AppError['kind'], code?: string, status?: number) =>
 function fakeApi(over: Partial<FakeApi> = {}): FakeApi {
   return {
     dashboard: vi.fn(() => of(dashboard)),
+    systemDependencies: vi.fn(() =>
+      of({
+        status: 'Healthy',
+        totalDurationMs: 1,
+        checks: [{ name: 'mysql', status: 'Healthy', description: null, durationMs: 1 }],
+      }),
+    ),
     modules: vi.fn(() => of({ roles: ['ADMIN'], modules: ['PROJECTS', 'REPORTS', 'SURVEYS'] })),
     accounts: vi.fn(() => of(page([account()]))),
     account: vi.fn(() => of(detail())),
@@ -95,7 +102,8 @@ describe('Admin dashboard', () => {
     expect(el.textContent).toContain('Customers');
     expect(el.textContent).toContain('Pending proposals');
     expect(el.textContent).toContain('ACCEPTED');
-    expect(el.textContent).toContain('SURVEYS');
+    expect(el.textContent).toContain('Surveys');
+    expect(el.textContent).toContain('Service & job activity');
   });
 
   it('shows a loading state, then an error with a working retry', async () => {
@@ -109,7 +117,7 @@ describe('Admin dashboard', () => {
     api.dashboard.mockReturnValue(of(dashboard));
     f.nativeElement.querySelector('bm-error-state button')?.click();
     await settle();
-    expect(el.textContent).toContain('Admin modules');
+    expect(el.textContent).toContain('Permitted staff modules');
   });
 
   it('shows the forbidden error state for a 403', async () => {
@@ -286,7 +294,7 @@ describe('Admin staff', () => {
     const api = fakeApi();
     const { el } = await open(api);
     expect(el.textContent).toContain('sam@example.invalid');
-    expect(el.textContent).toContain('PROJECTS');
+    expect(el.textContent).toContain('Projects');
     expect(api.modules).toHaveBeenCalled();
     expect(el.querySelectorAll('fieldset input[type=checkbox]')).toHaveLength(3);
   });

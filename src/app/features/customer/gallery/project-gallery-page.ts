@@ -25,6 +25,7 @@ import {
   Parcel,
   parcelOf,
   planSheetsPdf,
+  siteDxfOf,
   savedDrawingSheets,
   savedPlanOf,
   sheetFileName,
@@ -105,9 +106,17 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
   },
 ];
 
+import {
+  OutdatedNotice,
+  PlanCurrency,
+  currentPlanRefusal,
+  planCurrency,
+} from '../plans/plan-currency';
+
 @Component({
   selector: 'bm-project-gallery-page',
   imports: [
+    OutdatedNotice,
     Building3d,
     MeasurePipe,
     RouterLink,
@@ -133,6 +142,9 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
     } @else if (error(); as failure) {
       <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
     } @else {
+      @if (outdated() && currency(); as state) {
+        <bm-outdated-notice class="mt-4 block" [currency]="state" (recheck)="checkCurrency()" />
+      }
       <div class="mt-4 flex flex-wrap items-center gap-2">
         @for (cat of categories(); track cat.key) {
           <button
@@ -195,7 +207,12 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
             }
           }
         </span>
-        @if (planInfo() && drawingStatus() !== 'ready' && drawingStatus() !== 'generating') {
+        @if (
+          planInfo() &&
+          !outdated() &&
+          drawingStatus() !== 'ready' &&
+          drawingStatus() !== 'generating'
+        ) {
           <button
             bmButton
             size="sm"
@@ -208,7 +225,7 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
             }}
           </button>
         }
-        @if (local()) {
+        @if (local() && !outdated()) {
           <button
             type="button"
             class="rounded-pill border border-border px-2.5 py-0.5 text-text hover:border-accent"
@@ -236,7 +253,7 @@ const REFERENCE_ASSETS: readonly GalleryAsset[] = [
           }
         }
         @for (k of kinds; track k.kind) {
-          @if (hasKind(k.kind)) {
+          @if (hasKind(k.kind) && !outdated()) {
             <button
               type="button"
               class="rounded-pill border border-border px-2.5 py-0.5 text-text hover:border-accent"
@@ -441,6 +458,8 @@ export class ProjectGalleryPage {
   protected readonly drawings = signal<readonly GalleryAsset[]>([]);
   protected readonly drawingMessage = signal('');
   /** The customer's current saved plan: its floor count and revision decide which references and drawings apply. */
+  protected readonly currency = signal<PlanCurrency | null>(null);
+  protected readonly outdated = computed(() => this.currency()?.current === false);
   protected readonly planInfo = signal<{
     planId: string;
     revision: number;
@@ -626,6 +645,7 @@ export class ProjectGalleryPage {
   /** The saved plan whose floors and revision this gallery describes. */
   private async loadPlan(projectId: string): Promise<void> {
     this.planInfo.set(null);
+    this.currency.set(null);
     this.floors.set([]);
     this.savedPlan = null;
     this.parcel = null;
@@ -633,7 +653,7 @@ export class ProjectGalleryPage {
       const wanted = this.route.snapshot.queryParamMap.get('plan');
       const plan = await savedPlanOf(this.api, projectId, wanted);
       if (!plan || this.id() !== projectId) return;
-      const parcel = await parcelOf(this.api, plan);
+      const parcel = await parcelOf(this.api, plan, this.v3);
       if (this.id() !== projectId) return;
       this.savedPlan = plan;
       this.parcel = parcel;
@@ -643,6 +663,7 @@ export class ProjectGalleryPage {
         revision: plan.versionNumber,
         floors: plan.geometry.floors.length,
       });
+      this.checkCurrency();
     } catch {
       // Without a readable plan no reference is shown as matching: the gallery says so honestly.
     }
@@ -667,15 +688,33 @@ export class ProjectGalleryPage {
     this.drawingMessage.set('');
   }
 
-  protected downloadDxf(): void {
-    const plan = this.planInfo();
-    if (plan)
-      downloadFile(`plan-rev${plan.revision}.dxf`, 'application/dxf', plansDxf(this.floors()));
+  private async allowedToExport(planId: string): Promise<boolean> {
+    const refusal = await currentPlanRefusal(this.api, this.id(), planId);
+    if (refusal) this.drawingMessage.set(refusal);
+    return !refusal;
   }
 
-  protected downloadPdf(): void {
-    const plan = this.savedPlan;
+  protected checkCurrency(): void {
+    const plan = this.planInfo();
     if (!plan) return;
+    planCurrency(this.api, this.id(), plan.planId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((answer) => this.currency.set(answer));
+  }
+
+  protected async downloadDxf(): Promise<void> {
+    const plan = this.planInfo();
+    if (plan && (await this.allowedToExport(plan.planId)))
+      downloadFile(
+        `plan-rev${plan.revision}.dxf`,
+        'application/dxf',
+        plansDxf(this.floors(), siteDxfOf(this.floors(), this.parcel)),
+      );
+  }
+
+  protected async downloadPdf(): Promise<void> {
+    const plan = this.savedPlan;
+    if (!plan || !(await this.allowedToExport(plan.planId))) return;
     const bytes = planSheetsPdf(plan, this.project()?.name ?? 'Project', this.parcel);
     downloadFile(
       `plan-rev${plan.versionNumber}-drawings.pdf`,

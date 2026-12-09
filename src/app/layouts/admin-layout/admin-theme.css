@@ -1,0 +1,193 @@
+/*
+ * Admin design system. Everything here is scoped to the admin shell; colours come from tokens.css.
+ * Pages keep their own markup: tables, forms, dialogs and status chips follow the remapped tokens,
+ * and this file standardises the parts that differ between pages.
+ */
+[data-portal='admin'] {
+  font-family: var(--font-sans);
+}
+
+[data-portal='admin'] main {
+  background: radial-gradient(
+    60rem 24rem at 85% -6rem,
+    color-mix(in srgb, var(--color-accent) 9%, transparent),
+    transparent 70%
+  );
+}
+
+/* Page header: every admin page opens with a bordered title block. */
+[data-portal='admin'] main header:first-child h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+[data-portal='admin'] main header:first-child {
+  border-color: var(--color-border);
+}
+
+[data-portal='admin'] .surface-card {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface-raised) 55%, var(--color-surface)),
+    var(--color-surface)
+  );
+  border-color: var(--color-border);
+  border-radius: 0.875rem;
+}
+
+/* Tables and lists. */
+[data-portal='admin'] table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+[data-portal='admin'] th {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-portal='admin'] tbody tr:hover {
+  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+
+[data-portal='admin'] :is(input, select, textarea):not([type='checkbox'], [type='radio']) {
+  background-color: var(--color-bg-deep);
+  border-color: var(--color-border);
+  border-radius: 0.625rem;
+}
+
+[data-portal='admin'] :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* Sidebar entries carry an icon; the active page is lavender. */
+[data-portal='admin'] .bm-admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Dashboard metric cards: one tint each, through --tint. */
+.bm-metric {
+  --tint: var(--admin-blue);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 5.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--tint) 38%, var(--color-border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tint) 14%, var(--color-surface)),
+    var(--color-surface)
+  );
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.bm-metric:hover {
+  border-color: var(--tint);
+  transform: translateY(-1px);
+}
+
+.bm-metric:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.bm-metric-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 0.75rem;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 16%, transparent);
+}
+
+.bm-metric-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bm-metric-label {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+.bm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.bm-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-subtle);
+}
+
+.bm-status-dot[data-tone='ok'] {
+  background: var(--color-success);
+}
+
+.bm-status-dot[data-tone='warn'] {
+  background: var(--color-warning);
+}
+
+.bm-status-dot[data-tone='bad'] {
+  background: var(--color-danger);
+}
+
+/* Header banner: the shared architectural photograph, tinted to the admin palette. */
+[data-portal='admin'] .bm-workspace-banner::before {
+  opacity: 0.55;
+  filter: saturate(0.7) hue-rotate(205deg);
+}
+
+/* Shared admin form controls. */
+[data-portal='admin'] .bm-input {
+  min-height: 2.75rem;
+  min-width: 12rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  padding: 0 0.875rem;
+  color: var(--color-text);
+}
+[data-portal='admin'] .bm-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* Compact summary card used by bm-admin-stats. */
+[data-portal='admin'] .bm-stat {
+  border: 1px solid color-mix(in srgb, var(--tint) 35%, var(--color-border));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--tint) 8%, var(--color-surface));
+  padding: 0.875rem 1rem;
+}
+
+/* A wide table must scroll inside its own container, never widen the page. */
+[data-portal='admin'] main {
+  min-width: 0;
+  max-width: 100%;
+}

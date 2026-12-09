@@ -140,9 +140,35 @@ describe('LandLocationSection', () => {
     const s = (c['suggestions'] as () => { id: string }[])()[0]!;
     await call('choose', s);
     expect((c['lookAt'] as () => unknown)()).toEqual({ lng: 80.6337, lat: 7.2906 });
+    expect((c['query'] as () => string)()).toBe('Kandy, Kandy District, Central Province (demo)');
+    expect((c['suggestions'] as () => unknown[])()).toEqual([]);
+    fixture.detectChanges();
+    const preview = () => fixture.nativeElement.querySelector('[data-testid="search-preview"]');
+    expect(preview()?.textContent).toContain('not your saved property pin');
     expect((c['pin'] as () => unknown)()).toBeNull();
     expect((c['locality'] as () => string)()).toBe('Kandy');
     expect((c['canSave'] as () => boolean)()).toBe(false);
+    expect(replaceLand).not.toHaveBeenCalled();
+  });
+
+  it('removes the search marker once the customer places their own pin', async () => {
+    setup(google);
+    const gis = (c as unknown as { gis: { retrieve: unknown } }).gis;
+    gis.retrieve = async () => ({
+      name: 'Peradeniya',
+      address: 'Peradeniya, Sri Lanka',
+      point: { lat: 7.27, lng: 80.59 },
+      zoom: 15,
+    });
+    await call('choose', { id: 'a', name: 'Peradeniya', detail: 'Kandy' });
+    expect((c['preview'] as () => { point: unknown })().point).toEqual({ lat: 7.27, lng: 80.59 });
+    expect((c['pin'] as () => unknown)()).toBeNull();
+    expect((c['confirmed'] as () => boolean)()).toBe(false);
+    call('setPin', { lat: 7.271, lng: 80.591 });
+    expect((c['preview'] as () => unknown)()).toBeNull();
+    expect((c['latText'] as () => string)()).toBe('7.271');
+    expect((c['lngText'] as () => string)()).toBe('80.591');
+    expect((c['confirmed'] as () => boolean)()).toBe(false);
     expect(replaceLand).not.toHaveBeenCalled();
   });
 

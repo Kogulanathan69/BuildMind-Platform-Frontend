@@ -71,6 +71,10 @@ export interface PlaceSuggestion {
 export interface PlaceResult {
   readonly name: string;
   readonly point: LngLat;
+  /** The provider's formatted address, for display only. */
+  readonly address?: string;
+  /** How close the map should look: a district is wider than a road or a building. */
+  readonly zoom?: number;
 }
 
 export interface GisRequestOptions {
@@ -106,6 +110,36 @@ export interface GisProvider {
   reverseGeocode(point: LngLat, options: GisRequestOptions): Promise<PlaceResult | null>;
   /** Ends a billing session after a place is chosen or the search is abandoned. */
   endSession(): void;
+}
+
+const ABBREVIATIONS: Readonly<Record<string, string>> = {
+  rd: 'Road',
+  mw: 'Mawatha',
+  mwt: 'Mawatha',
+  jn: 'Junction',
+  jct: 'Junction',
+  ln: 'Lane',
+  gdns: 'Gardens',
+};
+
+/** Spells out the road abbreviations used in Sri Lankan addresses. "St" is left alone: it is also "Saint". */
+export function expandAbbreviations(query: string): string {
+  return query.replace(
+    /\b(rd|mwt|mw|jn|jct|ln|gdns)\b\.?/gi,
+    (_all, short: string) => ABBREVIATIONS[short.toLowerCase()]!,
+  );
+}
+
+/** A map zoom that suits the kind of place, from Google's `types` or Mapbox's `feature_type`. */
+export function zoomForPlace(types: readonly string[]): number | undefined {
+  if (!types.length) return undefined;
+  const any = (...names: string[]) => types.some((t) => names.includes(t));
+  if (any('administrative_area_level_1', 'administrative_area_level_2', 'region', 'district'))
+    return 11;
+  if (any('route', 'street')) return 17;
+  if (any('premise', 'street_address', 'address', 'establishment', 'point_of_interest', 'poi'))
+    return 18;
+  return 15;
 }
 
 export const SEARCH_MIN_CHARS = 3;

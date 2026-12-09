@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  ViewEncapsulation,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -38,6 +39,17 @@ export interface StudioProjectContext {
       Record<'overview' | 'land' | 'requirements' | 'generation' | 'studio' | 'reports', boolean>
     >
   >;
+}
+
+/** Whether the customer left Project Tools open. It starts collapsed. */
+const TOOLS_OPEN_KEY = 'buildmind.projectToolsOpen';
+
+function readToolsOpen(): boolean {
+  try {
+    return localStorage.getItem(TOOLS_OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 /** `/app/projects/:id/...` → `:id`; anything else → null. */
@@ -74,7 +86,9 @@ export function planIdFromUrl(url: string): string | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   templateUrl: './customer-layout.html',
-  styleUrl: './customer-layout.css',
+  styleUrls: ['./customer-layout.css', '../parts/workspace-images.css'],
+  // The workspace photography selectors reach into the page components, so they cannot be emulated.
+  encapsulation: ViewEncapsulation.None,
 })
 export class CustomerLayout {
   readonly userName = input<string | null>(null);
@@ -90,6 +104,17 @@ export class CustomerLayout {
   protected readonly primary = CUSTOMER_PRIMARY_ACTION;
   protected readonly accountNav = CUSTOMER_ACCOUNT_NAV;
   protected readonly menuOpen = signal(false);
+  protected readonly toolsOpen = signal(readToolsOpen());
+
+  protected toggleTools(): void {
+    const open = !this.toolsOpen();
+    this.toolsOpen.set(open);
+    try {
+      localStorage.setItem(TOOLS_OPEN_KEY, open ? '1' : '0');
+    } catch {
+      // Without storage the choice lasts until the page is reloaded.
+    }
+  }
 
   protected isStepDone(
     key?: 'overview' | 'land' | 'requirements' | 'generation' | 'studio' | 'reports',

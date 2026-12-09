@@ -22,7 +22,7 @@
       <a
         routerLink="/auth/sign-in"
         class="inline-flex h-10 items-center rounded-pill border border-mk-white/35 px-5 text-sm font-medium text-mk-white no-underline transition-colors hover:border-mk-gold"
-        >Login</a
+        >{{ signedIn() ? 'My workspace' : 'Login' }}</a
       >
       <a
         routerLink="/"
@@ -64,7 +64,7 @@
       routerLink="/auth/sign-in"
       class="inline-flex h-11 items-center justify-center rounded-pill border border-border-strong font-medium text-text no-underline"
       (click)="menuOpen.set(false)"
-      >Login</a
+      >{{ signedIn() ? 'My workspace' : 'Login' }}</a
     >
     <a
       routerLink="/"

@@ -1,9 +1,8 @@
-<header class="border-b border-border pb-6">
-  <h1 class="text-3xl leading-tight font-semibold text-text">Staff</h1>
-  <p class="mt-2 text-muted">
+<bm-admin-header eyebrow="People" title="Staff">
+  <p bmDescription>
     Only an admin creates staff. A new staff member receives an email invitation to set a password.
   </p>
-</header>
+</bm-admin-header>
 
 <section class="mt-6 surface-card p-5" aria-labelledby="create-staff-heading">
   <h2 id="create-staff-heading" class="text-lg font-semibold text-text">Add a staff member</h2>
@@ -40,7 +39,7 @@
                   [checked]="picked().includes(m)"
                   (change)="togglePicked(m)"
                 />
-                {{ m }}
+                {{ readable(m) }}
               </label>
             </li>
           }
@@ -93,7 +92,7 @@
           }}</bm-badge>
         </ng-template>
         <ng-template bmCell="modules" let-row>{{
-          row.modules.length ? row.modules.join(', ') : 'None'
+          row.modules.length ? readableList(row.modules) : 'None'
         }}</ng-template>
         <ng-template bmCell="actions" let-row>
           <div class="flex flex-wrap justify-end gap-2">

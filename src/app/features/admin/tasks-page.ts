@@ -23,6 +23,8 @@ import { AdminApi } from './admin-api';
 import { AdminFailure } from './admin-failure';
 import { createLoader } from './loader';
 import { TASK_LABELS, TASK_STATUSES, taskLabel, taskTone } from './task-status';
+import { AdminHeader } from './ui/admin-header';
+import { AdminStat, AdminStats } from './ui/admin-stats';
 
 const PAGE_SIZE = 25;
 const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -31,6 +33,8 @@ const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a
 @Component({
   selector: 'bm-admin-tasks',
   imports: [
+    AdminHeader,
+    AdminStats,
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
@@ -51,6 +55,16 @@ const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a
   styleUrl: './tasks-page.css',
 })
 export class AdminTasksPage implements OnInit {
+  protected taskStats(items: readonly { status: string }[], total: number): AdminStat[] {
+    const n = (s: string) => items.filter((t) => t.status === s).length;
+    return [
+      { label: 'Tasks matching', value: total, tint: 'pink' },
+      { label: 'Open (this page)', value: n('OPEN'), tint: 'blue' },
+      { label: 'In progress (this page)', value: n('IN_PROGRESS'), tint: 'amber' },
+      { label: 'Done (this page)', value: n('DONE'), tint: 'emerald' },
+    ];
+  }
+
   private readonly admin = inject(AdminApi);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -71,6 +85,16 @@ export class AdminTasksPage implements OnInit {
 
   protected readonly view = createLoader(() =>
     this.admin.tasks({ page: this.pageNumber(), pageSize: PAGE_SIZE, status: this.status() }),
+  );
+  // Authorised, metadata-only project references (the monitoring list); an id can still be pasted.
+  private readonly projectLoader = createLoader(() =>
+    this.admin.monitor('projects', { page: 1, pageSize: 100 }),
+  );
+  protected readonly projectOptions = computed(() =>
+    (this.projectLoader.data()?.items ?? []).map((p) => ({
+      id: p.projectId,
+      label: `Project ${p.projectId.slice(0, 8)} · ${p.status.toLowerCase()}`,
+    })),
   );
   private readonly staffLoader = createLoader(() => this.admin.staff({ page: 1, pageSize: 100 }));
   protected readonly staff = computed(() => this.staffLoader.data()?.items ?? []);
@@ -96,6 +120,7 @@ export class AdminTasksPage implements OnInit {
   ngOnInit(): void {
     this.view.load();
     this.staffLoader.load();
+    this.projectLoader.load();
   }
 
   protected assigneeName(userId: string): string {

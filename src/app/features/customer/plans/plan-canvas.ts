@@ -1,3 +1,4 @@
+import { levelFloor } from '../../../shared/plan/planning-frame';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -85,7 +86,10 @@ const CORNERS: readonly Corner[] = ['sw', 'se', 'ne', 'nw'];
   styleUrl: './plan-canvas.css',
 })
 export class PlanCanvas {
-  readonly floor = input<PlanFloor | undefined>(undefined);
+  /** Always shown square to its walls, whatever angle the building stands at on the land. */
+  readonly floor = input<PlanFloor | undefined, PlanFloor | undefined>(undefined, {
+    transform: levelFloor,
+  });
   readonly label = input('Floor plan');
   readonly selection = input<PlanSelection | null>(null);
   /** When false the drawing is a read-only picture (the candidate, or while a preview is open). */

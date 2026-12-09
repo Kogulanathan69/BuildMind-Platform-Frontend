@@ -1,3 +1,5 @@
+import { gateEdgeIdsOf } from './gate-sides';
+import { LandNorth } from './land-north';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,10 +14,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EnvelopeViewer } from '../envelope/envelope-viewer';
 import { EnvelopeView, V3Api } from '../plans/v3/v3-api';
-import { catchError, concatMap, forkJoin, from, last, of } from 'rxjs';
+import { catchError, concatMap, forkJoin, from, last, of, tap, toArray } from 'rxjs';
 import { AppError } from '../../../core/api/app-error';
 import { Button } from '../../../shared/ui/button/button';
 import { FormAlert } from '../../../shared/ui/form-alert/form-alert';
@@ -103,9 +105,14 @@ export function edgeRoleLabel(role: string): string {
 import { LngLat, carryOver, userSelectedLocation } from './land-location';
 import { EdgeThumbnail, sideContext, thumbnailShape } from './edge-thumbnail';
 import { parseDraft } from '../boundary/boundary-draft';
+import { suggestionsFrom } from '../boundary/boundary-suggestions';
+import { extraFrontageNote, isSavedAtAnAngle } from './land-checks';
 import {
   EdgeEvidence,
   EvidenceResult,
+  RolePlan,
+  RoleSuggestion,
+  planRoles,
   FeatureKind,
   FEATURE_LABEL,
   FieldLike,
@@ -194,6 +201,7 @@ export function rectangle(width: number, length: number): { x: number; y: number
 @Component({
   selector: 'bm-land-page',
   imports: [
+    LandNorth,
     NgTemplateOutlet,
     EdgeThumbnail,
     FormsModule,
@@ -246,6 +254,7 @@ export class LandPage {
   });
   private readonly api = inject(CustomerApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   private readonly config = inject(RuntimeConfigService);
   protected readonly land = signal<LandGeometry | null>(null);
   protected readonly task = signal<LandTask>('locate');
@@ -319,7 +328,10 @@ export class LandPage {
     readonly corners: readonly PagePoint[];
     readonly page: number;
     readonly pageSize: { readonly width: number; readonly height: number };
-    readonly marks: readonly { segment: number; kind: 'MAIN_ROAD' | 'ACCESS_LANE' | 'OTHER_ROAD' | 'UNKNOWN' }[];
+    readonly marks: readonly {
+      segment: number;
+      kind: 'MAIN_ROAD' | 'ACCESS_LANE' | 'OTHER_ROAD' | 'UNKNOWN';
+    }[];
   } | null>(null);
   protected readonly evidence = computed<EvidenceResult | null>(() => {
     const src = this.planEvidence();
@@ -331,12 +343,103 @@ export class LandPage {
   /** The survey page, for showing where on the plan a suggestion came from. */
   protected readonly planPageUrl = signal<string | null>(null);
   protected readonly planPage = computed(() => this.planEvidence()?.pageSize ?? null);
+  /** Suggested roles from the plan. Only for land tied to a survey; manual land keeps the manual choice. */
+  protected readonly rolePlan = computed<RolePlan | null>(() => {
+    const evidence = this.evidence();
+    return evidence ? planRoles(this.edges(), evidence) : null;
+  });
+  protected suggestionFor(edge: LandEdge): RoleSuggestion | null {
+    if (edge.role && edge.role !== 'UNASSIGNED') return null;
+    return this.rolePlan()?.suggestions.get(edge.edgeId) ?? null;
+  }
+  /** Every side has a role or a suggestion, and one of them faces the road. */
+  protected readonly allRolesSuggested = computed(() => {
+    const plan = this.rolePlan();
+    if (!plan) return false;
+    const roles = this.edges().map((e) =>
+      e.role && e.role !== 'UNASSIGNED' ? e.role : plan.suggestions.get(e.edgeId)?.role,
+    );
+    return roles.every(Boolean) && roles.includes('ROAD_FRONTAGE');
+  });
+  protected readonly pendingSuggestions = computed(
+    () => this.edges().filter((e) => this.suggestionFor(e)).length,
+  );
+  protected readonly confirmingAll = signal(false);
+  protected readonly noAccessRead = computed(() => {
+    const evidence = this.evidence();
+    return (
+      !!evidence &&
+      ![...evidence.byEdge.values()].some((e) =>
+        e.features.some((f) => f.kind === 'ROAD' || f.kind === 'LANE' || f.kind === 'PATH'),
+      )
+    );
+  });
+  protected sideName(edgeId: string): string {
+    return `Side ${this.edges().findIndex((e) => e.edgeId === edgeId) + 1}`;
+  }
+  protected chooseFrontage(edgeId: string): void {
+    const edge = this.edges().find((e) => e.edgeId === edgeId);
+    if (edge) this.setEdgeRole(edge, 'ROAD_FRONTAGE');
+  }
+  /** One explicit action: save the suggested roles, confirm the land and move on to the requirements. */
+  protected confirmAll(land: LandGeometry): void {
+    if (!this.allRolesSuggested() || this.confirmingAll() || this.confirming()) return;
+    const pending = this.edges().flatMap((edge) => {
+      const suggestion = this.suggestionFor(edge);
+      return suggestion ? [{ edge, role: suggestion.role }] : [];
+    });
+    const onward = () => void this.router.navigate(['/app/projects', this.id(), 'requirements']);
+    this.confirmingAll.set(true);
+    this.edgeError.set(null);
+    this.confirmError.set(null);
+    from(pending)
+      .pipe(
+        concatMap((p) =>
+          this.api.setLandEdgeRole(this.id(), p.edge.edgeId, land.landRevisionId, p.role),
+        ),
+        tap((edges) => this.edges.set(edges)),
+        toArray(),
+        concatMap(() =>
+          this.confirmed() ? of(null) : this.api.validateLand(this.id(), land.exterior),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (result) => {
+          this.confirmingAll.set(false);
+          if (!result) {
+            onward();
+          } else if (result.valid) {
+            this.valid.set(true);
+            this.confirm(land, onward);
+          } else {
+            this.valid.set(false);
+            this.validationMessage.set(`Boundary invalid: ${result.code}`);
+          }
+        },
+        error: (e: AppError) => {
+          this.confirmingAll.set(false);
+          this.edgeError.set(e.message);
+          this.loadEdges();
+        },
+      });
+  }
   protected evidenceFor(edge: LandEdge): EdgeEvidence | null {
     return this.evidence()?.byEdge.get(edge.edgeId) ?? null;
   }
   /** The features of one side grouped by kind, so four wall marks read as one wall with a count. */
-  protected groupedFeatures(edge: LandEdge): { kind: FeatureKind; source: SideFeature['source']; first: SideFeature; items: SideFeature[] }[] {
-    const groups: { kind: FeatureKind; source: SideFeature['source']; first: SideFeature; items: SideFeature[] }[] = [];
+  protected groupedFeatures(edge: LandEdge): {
+    kind: FeatureKind;
+    source: SideFeature['source'];
+    first: SideFeature;
+    items: SideFeature[];
+  }[] {
+    const groups: {
+      kind: FeatureKind;
+      source: SideFeature['source'];
+      first: SideFeature;
+      items: SideFeature[];
+    }[] = [];
     for (const f of this.evidenceFor(edge)?.features ?? []) {
       const g = groups.find((x) => x.kind === f.kind && x.source === f.source);
       if (g) g.items.push(f);
@@ -347,19 +450,18 @@ export class LandPage {
   protected featureName(f: SideFeature): string {
     return FEATURE_LABEL[f.kind];
   }
-  /** The suggestion is open while the customer has not given the edge a role. */
-  protected suggestionOpen(edge: LandEdge): boolean {
-    const ev = this.evidenceFor(edge);
-    return !!ev?.suggestedRole && (!edge.role || edge.role === 'UNASSIGNED');
-  }
-  /** Customer-confirmed: the saved role is the one the plan evidence supported, and the customer chose it. */
+  /** A road frontage the customer chose on a side where the plan writes a road, lane or path. */
   protected suggestionConfirmed(edge: LandEdge): boolean {
-    const ev = this.evidenceFor(edge);
-    return !!ev?.suggestedRole && edge.role === ev.suggestedRole;
+    return (
+      edge.role === 'ROAD_FRONTAGE' &&
+      !!this.evidenceFor(edge)?.features.some(
+        (f) => f.kind === 'ROAD' || f.kind === 'LANE' || f.kind === 'PATH',
+      )
+    );
   }
   protected confirmSuggestion(edge: LandEdge): void {
-    const role = this.evidenceFor(edge)?.suggestedRole;
-    if (role) this.setEdgeRole(edge, role);
+    const suggestion = this.suggestionFor(edge);
+    if (suggestion) this.setEdgeRole(edge, suggestion.role);
   }
   protected changeSuggestion(edge: LandEdge, index: number): void {
     this.selectedEdgeId.set(edge.edgeId);
@@ -379,7 +481,9 @@ export class LandPage {
     return `${x} ${y} ${w} ${h}`;
   }
   /** True when the plan was read for boundary features; false for a reading made before they existed. */
-  protected readonly evidenceHasFeatures = computed(() => this.planEvidence()?.features !== undefined);
+  protected readonly evidenceHasFeatures = computed(
+    () => this.planEvidence()?.features !== undefined,
+  );
   /** The survey page where the customer can have the same uploaded plan read again, without uploading it twice. */
   protected readonly surveyPageLink = computed(() => {
     const surveyId = this.land()?.surveyId;
@@ -398,13 +502,21 @@ export class LandPage {
       return;
     }
     if (this.planEvidence()?.surveyId === surveyId) return;
-    if (typeof this.api.getSurveyExtraction !== 'function' || typeof this.api.getSurveyBoundaryDraft !== 'function')
+    if (
+      typeof this.api.getSurveyExtraction !== 'function' ||
+      typeof this.api.getSurveyBoundaryDraft !== 'function'
+    )
       return;
     const list = this.surveyList();
     const hash = list.find((s) => s.surveyId === surveyId)?.sha256Hash;
     const sameFile = hash
       ? list
-          .filter((s) => s.sha256Hash === hash && (s.status ?? '').toLowerCase() === 'completed' && !!s.surveyId)
+          .filter(
+            (s) =>
+              s.sha256Hash === hash &&
+              (s.status ?? '').toLowerCase() === 'completed' &&
+              !!s.surveyId,
+          )
           .sort((m, n) => (n.uploadedAtUtc ?? '').localeCompare(m.uploadedAtUtc ?? ''))
           .map((s) => s.surveyId as string)
       : [];
@@ -412,7 +524,9 @@ export class LandPage {
     forkJoin({
       draft: this.api.getSurveyBoundaryDraft(projectId, surveyId),
       readings: forkJoin(
-        readIds.map((id) => this.api.getSurveyExtraction(projectId, id).pipe(catchError(() => of(null)))),
+        readIds.map((id) =>
+          this.api.getSurveyExtraction(projectId, id).pipe(catchError(() => of(null))),
+        ),
       ),
     })
       .pipe(
@@ -427,8 +541,19 @@ export class LandPage {
         const newest = evidences.find((e) => e?.drawing?.features !== undefined) ?? null;
         const evidence = newest ?? own;
         const draft = got?.draft.draft ? parseDraft(got.draft.draft.content) : null;
-        const pageInfo = evidence?.pages?.find((p) => p.page_number === draft?.page);
-        if (!evidence || !draft || !draft.closed || draft.points.length < 3 || !pageInfo) {
+        // Land confirmed before the traced corners were saved with it still has the outline the reader detected. Either
+        // way the shape has to match the saved sides before anything is attached to one (matchEdgesToSides).
+        const traced = draft?.closed && draft.points.length >= 3 ? draft : null;
+        const page = traced?.page ?? 1;
+        const pageInfo = evidence?.pages?.find((p) => p.page_number === page);
+        const drawing = (own?.drawing?.outline ? own : evidence)?.drawing;
+        const corners = !pageInfo
+          ? null
+          : (traced?.points ??
+            ((drawing?.page_number ?? 1) === 1
+              ? suggestionsFrom(drawing ?? null, pageInfo.width, pageInfo.height).outline
+              : null));
+        if (!evidence || !pageInfo || !corners) {
           this.planEvidence.set(null);
           return;
         }
@@ -437,14 +562,14 @@ export class LandPage {
           surveyId,
           fields: evidence.fields ?? [],
           features: evidence.drawing?.features,
-          corners: draft.points.map((p) => ({ x: p.x, y: p.y })),
-          page: draft.page,
+          corners: corners.map((p) => ({ x: p.x, y: p.y })),
+          page,
           pageSize: { width: pageInfo.width, height: pageInfo.height },
-          marks: draft.frontage.map((m) => ({ segment: m.segment, kind: m.kind })),
+          marks: (traced?.frontage ?? []).map((m) => ({ segment: m.segment, kind: m.kind })),
         });
         if (typeof this.api.getSurveyPageImage !== 'function' || !readFrom) return;
         this.api
-          .getSurveyPageImage(projectId, readFrom, draft.page)
+          .getSurveyPageImage(projectId, readFrom, page)
           .pipe(
             catchError(() => of(null)),
             takeUntilDestroyed(this.destroyRef),
@@ -477,6 +602,8 @@ export class LandPage {
   protected readonly hasRoadFrontage = computed(() =>
     this.edges().some((e) => e.role === 'ROAD_FRONTAGE'),
   );
+  protected readonly frontageNote = computed(() => extraFrontageNote(this.edges()));
+  protected readonly savedAtAnAngle = computed(() => isSavedAtAnAngle(this.land()?.exterior ?? []));
   protected readonly edgeRolesReady = computed(
     () => this.edges().length > 0 && this.unresolvedEdgeCount() === 0 && this.hasRoadFrontage(),
   );
@@ -554,7 +681,10 @@ export class LandPage {
     if (!shape) return [];
     const centre = (points: string) => {
       const p = points.split(' ').map((q) => q.split(',').map(Number));
-      return { x: p.reduce((a, q) => a + (q[0] ?? 0), 0) / p.length, y: p.reduce((a, q) => a + (q[1] ?? 0), 0) / p.length };
+      return {
+        x: p.reduce((a, q) => a + (q[0] ?? 0), 0) / p.length,
+        y: p.reduce((a, q) => a + (q[1] ?? 0), 0) / p.length,
+      };
     };
     return edges.flatMap((e) => {
       const features = ev.byEdge.get(e.edgeId)?.features ?? [];
@@ -562,7 +692,7 @@ export class LandPage {
       const c = sideContext(shape, e.edgeId, features, true);
       if (!c) return [];
       const tags: { text: string; x: number; y: number }[] = [];
-      if (c.strip) tags.push({ text: c.strip.kind === 'ROAD' ? 'Road' : 'Lane', ...centre(c.strip.points) });
+      if (c.strip) tags.push({ text: FEATURE_LABEL[c.strip.kind], ...centre(c.strip.points) });
       if (c.reservation) tags.push({ text: 'Reservation', ...centre(c.reservation) });
       if (c.neighbour) tags.push({ text: 'Neighbour', ...centre(c.neighbour) });
       for (const g of c.gates) tags.push({ text: 'Gate', x: g.arrow[2], y: g.arrow[3] });
@@ -592,6 +722,7 @@ export class LandPage {
       const more: [string, string, FeatureKind][] = [
         ['roads', 'Roads', 'ROAD'],
         ['lanes', 'Lanes', 'LANE'],
+        ['paths', 'Paths', 'PATH'],
         ['gates', 'Gates', 'GATE'],
         ['walls', 'Walls', 'WALL'],
         ['neighbours', 'Neighbours', 'NEIGHBOUR'],
@@ -605,28 +736,47 @@ export class LandPage {
   });
   /** The kinds drawn on the canvas, for its key. */
   protected readonly canvasKey = computed(() => {
-    const kinds = new Set(this.canvasSymbols().flatMap((s) => [
-      ...(s.c.strip ? [s.c.strip.kind] : []), ...(s.c.reservation ? ['RESERVATION'] : []), ...(s.c.wall ? ['WALL'] : []),
-      ...(s.c.fence ? ['FENCE'] : []), ...(s.c.streetLine ? ['STREET_LINE'] : []), ...(s.c.neighbour ? ['NEIGHBOUR'] : []),
-      ...(s.c.gates.length ? ['GATE'] : []), ...(s.c.undefinedMark ? ['UNKNOWN'] : []),
-    ]));
+    const kinds = new Set(
+      this.canvasSymbols().flatMap((s) => [
+        ...(s.c.strip ? [s.c.strip.kind] : []),
+        ...(s.c.reservation ? ['RESERVATION'] : []),
+        ...(s.c.wall ? ['WALL'] : []),
+        ...(s.c.fence ? ['FENCE'] : []),
+        ...(s.c.streetLine ? ['STREET_LINE'] : []),
+        ...(s.c.neighbour ? ['NEIGHBOUR'] : []),
+        ...(s.c.gates.length ? ['GATE'] : []),
+        ...(s.c.undefinedMark ? ['UNKNOWN'] : []),
+      ]),
+    );
     return [...kinds] as FeatureKind[];
   });
   protected keyName(kind: FeatureKind): string {
-    return kind === 'WALL' ? 'Wall' : kind === 'NEIGHBOUR' ? 'Neighbour' : kind === 'UNKNOWN' ? 'Undefined mark' : FEATURE_LABEL[kind];
+    return kind === 'WALL'
+      ? 'Wall'
+      : kind === 'NEIGHBOUR'
+        ? 'Neighbour'
+        : kind === 'UNKNOWN'
+          ? 'Undefined mark'
+          : FEATURE_LABEL[kind];
   }
   /** One or two words for a side's summary line. */
   protected shortName(kind: FeatureKind): string {
     return this.keyName(kind);
   }
   /** The short warning that stays visible beside a feature; the full wording is under "View survey evidence". */
-  protected featureWarning(g: { kind: FeatureKind; source: SideFeature['source']; first: SideFeature }): string[] {
+  protected featureWarning(g: {
+    kind: FeatureKind;
+    source: SideFeature['source'];
+    first: SideFeature;
+  }): string[] {
     if (g.source !== 'DETECTED') return [];
     const out: string[] = [];
-    if (g.first.confidence === 'LOW') out.push('Low confidence: please check it against your plan.');
+    if (g.first.confidence === 'LOW')
+      out.push('Low confidence: please check it against your plan.');
     if (g.kind === 'GATE') out.push('A gate is an entrance, not a boundary role.');
     if (g.kind === 'NEIGHBOUR') out.push('A name on the plan, not verified ownership.');
-    if (g.kind === 'ROAD' || g.kind === 'LANE' || g.kind === 'RESERVATION') out.push('This does not show legal access.');
+    if (['ROAD', 'LANE', 'PATH', 'RESERVATION'].includes(g.kind))
+      out.push('This does not show legal access.');
     return out;
   }
   protected readonly draftPolygon = computed(() => {
@@ -712,6 +862,8 @@ export class LandPage {
       });
   }
 
+  private gatesSentFor: string | null = null;
+
   constructor() {
     effect(() => {
       const id = this.id();
@@ -726,11 +878,10 @@ export class LandPage {
     effect(() => {
       const edgeId = this.selectedEdgeId();
       if (!edgeId) return;
-      setTimeout(
-        () =>
-          document
-            .getElementById('edge-card-' + edgeId)
-            ?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
+      setTimeout(() =>
+        document
+          .getElementById('edge-card-' + edgeId)
+          ?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
       );
     });
     effect(() => {
@@ -750,6 +901,23 @@ export class LandPage {
           this.envelopeFor = key;
           this.loadEnvelope(id);
         }
+      });
+    });
+    // Tell the planner which sides the survey shows a gate on (evidence only), once per land revision and set of sides.
+    effect(() => {
+      const evidence = this.evidence();
+      const revision = this.land()?.landRevisionId;
+      const id = this.id();
+      if (!evidence || !revision || !this.confirmed()) return;
+      const gates = gateEdgeIdsOf(this.edges(), evidence.byEdge);
+      const key = `${id}|${revision}|${gates.join(',')}`;
+      untracked(() => {
+        if (this.gatesSentFor === key || typeof this.api.setLandGates !== 'function') return;
+        this.gatesSentFor = key;
+        this.api
+          .setLandGates(id, revision, gates)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({ error: () => (this.gatesSentFor = null) });
       });
     });
     // Load again when the route switches to another project on the same page.
@@ -1080,6 +1248,8 @@ export class LandPage {
   }
 
   private boundarySaved(value: LandGeometry): void {
+    // New corners: what the plan shows beside each side is matched again.
+    this.planEvidence.set(null);
     this.land.set(value);
     this.missing.set(false);
     this.editing.set(false);
@@ -1206,7 +1376,7 @@ export class LandPage {
         },
       });
   }
-  protected confirm(land: LandGeometry): void {
+  protected confirm(land: LandGeometry, done?: () => void): void {
     if (!this.valid()) return;
     this.confirming.set(true);
     this.confirmError.set(null);
@@ -1230,6 +1400,7 @@ export class LandPage {
           if (!hadAssignedRoles) {
             this.confirming.set(false);
             this.loadEdges();
+            done?.();
             return;
           }
           this.api
@@ -1267,6 +1438,7 @@ export class LandPage {
                   `Boundary configuration confirmed and saved on revision ${value.revisionNumber}.`,
                 );
                 this.confirming.set(false);
+                done?.();
               },
               error: (e: AppError) => {
                 this.edgeError.set(e.message);

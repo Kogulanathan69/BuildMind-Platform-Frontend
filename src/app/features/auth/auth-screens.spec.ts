@@ -198,7 +198,7 @@ describe('Register', () => {
     expect(el.textContent).toContain('You need to accept the terms');
   });
 
-  it('submits the verified registration fields, then offers sign in', async () => {
+  it('submits the verified registration fields, then continues to the verification page', async () => {
     const api = fakeApi();
     const { el, f, type, submit } = await render(Register, '/auth/register', api);
     await type('input[type=email]', 'nimal@example.lk ');
@@ -217,7 +217,7 @@ describe('Register', () => {
       password: 'eight-chars-01',
       acceptedTerms: true,
     });
-    expect(el.querySelector('h1')?.textContent).toBe('Account created');
+    expect(TestBed.inject(Router).url).toBe('/auth/verify-code');
   });
 });
 

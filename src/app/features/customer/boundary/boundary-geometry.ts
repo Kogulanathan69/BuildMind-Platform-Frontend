@@ -200,17 +200,75 @@ export function calibrate(allReferences: readonly CalibrationReference[]): Calib
  * The local metric frame handed to the backend: x east of the leftmost corner, y above the lowest corner (the page's
  * y axis is flipped), anticlockwise. It is document-relative: north is not implied.
  */
+interface Xy {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** How far side `i` leans from the nearest axis, in radians (between -45 and +45 degrees). */
+export function sideLean(ring: readonly Xy[], i: number): number {
+  const a = at(ring, i);
+  const b = at(ring, (i + 1) % ring.length);
+  const quarter = Math.PI / 2;
+  const angle = Math.atan2(b.y - a.y, b.x - a.x);
+  return angle - Math.round(angle / quarter) * quarter;
+}
+
+/** Turns a ring by `-lean` and puts its lowest corner values at zero. Lengths, angles and area are unchanged. */
+export function turnedSquare(ring: readonly Xy[], lean: number): { x: number; y: number }[] {
+  const cos = Math.cos(lean);
+  const sin = Math.sin(lean);
+  const turned = ring.map((p) => ({ x: p.x * cos + p.y * sin, y: p.y * cos - p.x * sin }));
+  const minX = Math.min(...turned.map((p) => p.x));
+  const minY = Math.min(...turned.map((p) => p.y));
+  return turned.map((p) => ({ x: p.x - minX, y: p.y - minY }));
+}
+
+function longestSide(ring: readonly Xy[]): number {
+  let best = 0;
+  for (let i = 1; i < ring.length; i++)
+    if (
+      dist(at(ring, i), at(ring, (i + 1) % ring.length)) >
+      dist(at(ring, best), at(ring, (best + 1) % ring.length))
+    )
+      best = i;
+  return best;
+}
+
+/** The corners in metres with Y upwards, before turning or re-ordering. */
+function flipped(points: readonly DocPoint[], metresPerUnit: number): { x: number; y: number }[] {
+  const minX = Math.min(...points.map((p) => p.x));
+  const maxY = Math.max(...points.map((p) => p.y));
+  return points.map((p) => ({ x: (p.x - minX) * metresPerUnit, y: (maxY - p.y) * metresPerUnit }));
+}
+
+/**
+ * Page corners to the land's local metres. The angle a parcel is drawn at on the sheet means nothing (the land has no
+ * surveyed north), and layouts are placed along the axes, so the ring is turned until its longest side lies on an axis.
+ */
 export function toMetricExterior(
   points: readonly DocPoint[],
   metresPerUnit: number,
 ): { x: number; y: number }[] {
-  const minX = Math.min(...points.map((p) => p.x));
-  const maxY = Math.max(...points.map((p) => p.y));
-  const out = points.map((p) => ({
-    x: round((p.x - minX) * metresPerUnit, 4),
-    y: round((maxY - p.y) * metresPerUnit, 4),
+  const flat = flipped(points, metresPerUnit);
+  const out = turnedSquare(flat, sideLean(flat, longestSide(flat))).map((p) => ({
+    x: round(p.x, 4),
+    y: round(p.y, 4),
   }));
   return signedArea(out) < 0 ? out.reverse() : out;
+}
+
+/** North as a bearing on the saved land: the page direction, turned by the same angle the ring was squared by. */
+export function landNorthBearing(points: readonly DocPoint[], pageAngleDeg: number): number {
+  const flat = flipped(points, 1);
+  const lean = (sideLean(flat, longestSide(flat)) * 180) / Math.PI;
+  return round((((pageAngleDeg + lean) % 360) + 360) % 360, 4) % 360;
+}
+
+/** Which side of the saved ring is page side `segment` (corner `segment` to the next): the ring may run the other way. */
+export function exteriorSideOf(points: readonly DocPoint[], segment: number): number {
+  const n = points.length;
+  return signedArea(flipped(points, 1)) < 0 ? (n - 2 - segment + n) % n : segment;
 }
 
 export interface MetricSummary {

@@ -1,5 +1,8 @@
-<bm-admin-layout
-  [userName]="session.user()?.displayName ?? null"
-  [role]="roleLabel"
-  (signOut)="signOut()"
-/>
+<div data-portal="admin" class="bm-studio-theme">
+  <bm-admin-layout
+    [userName]="session.user()?.displayName ?? null"
+    [role]="roleLabel"
+    [accountItems]="accountItems"
+    (signOut)="signOut()"
+  />
+</div>

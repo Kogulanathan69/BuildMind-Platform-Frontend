@@ -111,12 +111,8 @@ test.describe('INT-001–INT-015 live integration repairs', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/app\/dashboard$/);
 
-    // Tokens are intentionally memory-only until the backend offers an HttpOnly-cookie restoration contract.
+    // A reload keeps the customer signed in: the session is renewed before the first navigation.
     await page.reload();
-    await expect(page).toHaveURL(/\/auth\/sign-in(?:\?|$)/);
-    await page.getByLabel('Email').fill(email);
-    await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/app\/dashboard$/);
 
     await page.getByRole('button', { name: /Account menu/ }).click();

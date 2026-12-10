@@ -1,16 +1,19 @@
 <#
   Starts (or confirms) the BuildMind frontend on http://localhost:4310.
 
+  - Installs dependencies when node_modules is missing.
+  - When no API address is configured, the served copy of the settings points at -ApiUrl (public\ is not changed).
   - Idempotent: if 4310 already answers, nothing is started.
   - Builds the production bundle only when dist is missing (use -Rebuild to force).
   - Runs the static server detached, so closing the terminal does not stop it.
   - Verifies the page and the runtime config answer before reporting READY.
 
-  Usage:  powershell -ExecutionPolicy Bypass -File tools\start-frontend.ps1 [-Rebuild] [-Port 4310]
+  Usage:  powershell -ExecutionPolicy Bypass -File tools\start-frontend.ps1 [-Rebuild] [-Port 4310] [-ApiUrl http://127.0.0.1:5382]
   Stop:   powershell -ExecutionPolicy Bypass -File tools\start-frontend.ps1 -Stop
 #>
 param(
   [int]$Port = 4310,
+  [string]$ApiUrl = 'http://127.0.0.1:5382',
   [switch]$Rebuild,
   [switch]$Stop
 )
@@ -42,11 +45,21 @@ function Show-ShadowWarning {
   }
 }
 
-# The local map settings file is git-ignored and not part of the build output; copy it next to the served bundle.
+# The local settings file is git-ignored and not part of the build output; write it next to the served bundle.
+# The repository's config.json has no API address, so add -ApiUrl to the served copy when neither file names one.
 function Sync-LocalConfig {
+  $folder = Join-Path $root 'dist\buildmind-frontend\browser'
+  if (-not (Test-Path $folder)) { return }
   $local = Join-Path $root 'public\config.local.json'
-  $target = Join-Path $root 'dist\buildmind-frontend\browser\config.local.json'
-  if ((Test-Path $local) -and (Test-Path (Split-Path $target))) { Copy-Item $local $target -Force }
+  $config = New-Object psobject
+  if (Test-Path $local) { $config = [IO.File]::ReadAllText($local) | ConvertFrom-Json }
+  $base = [IO.File]::ReadAllText((Join-Path $folder 'config.json')) | ConvertFrom-Json
+  if (-not $config.api.mainBaseUrl -and -not $base.api.mainBaseUrl) {
+    if (-not $config.api) { $config | Add-Member -NotePropertyName api -NotePropertyValue (New-Object psobject) -Force }
+    $config.api | Add-Member -NotePropertyName mainBaseUrl -NotePropertyValue $ApiUrl -Force
+  }
+  $json = $config | ConvertTo-Json -Depth 8
+  [IO.File]::WriteAllText((Join-Path $folder 'config.local.json'), $json, (New-Object Text.UTF8Encoding $false))
 }
 
 if ($Stop) {
@@ -56,6 +69,10 @@ if ($Stop) {
 }
 
 if ($Rebuild -or -not (Test-Path $dist)) {
+  if (-not (Test-Path (Join-Path $root 'node_modules'))) {
+    npm ci
+    if ($LASTEXITCODE -ne 0) { throw 'INSTALL_FAILED' }
+  }
   Write-Output 'Building production bundle...'
   npm run build
   if ($LASTEXITCODE -ne 0) { throw 'BUILD_FAILED' }

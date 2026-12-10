@@ -1,0 +1,73 @@
+@if (mounted()) {
+  <section
+    class="bm-assistant-panel fixed z-50 flex flex-col overflow-hidden text-text"
+    [class.bm-expanded]="size() === 'expanded'"
+    [class.bm-fullscreen]="size() === 'fullscreen'"
+    [class.bm-minimised]="!store.open()"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="bm-assistant-title"
+  >
+    <header class="flex items-center gap-3 px-4 pt-4 pb-2">
+      <span class="flex size-11 shrink-0 items-center justify-center text-accent">
+        <bm-icon name="cube" [size]="40" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <h2 id="bm-assistant-title" class="bm-display text-2xl leading-tight font-bold">
+          BuildMind AI
+        </h2>
+        <p class="text-xs text-muted">Your architectural planning assistant</p>
+      </div>
+      <button
+        type="button"
+        class="bm-head-button bm-wide-only"
+        [attr.aria-pressed]="size() === 'expanded'"
+        (click)="toggleSize('expanded')"
+      >
+        <bm-icon name="expand" [size]="18" label="Expand assistant" />
+      </button>
+      <button
+        type="button"
+        class="bm-head-button bm-wide-only"
+        [attr.aria-pressed]="size() === 'fullscreen'"
+        (click)="toggleSize('fullscreen')"
+      >
+        <bm-icon name="fullscreen" [size]="18" label="Full screen" />
+      </button>
+      <button type="button" class="bm-head-button" (click)="close()">
+        <bm-icon name="minus" [size]="18" label="Minimise assistant" />
+      </button>
+    </header>
+
+    <div class="bm-tabs" role="tablist" aria-label="Assistant mode">
+      @for (t of tabs; track t.id) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="store.tab() === t.id"
+          (click)="store.tab.set(t.id)"
+        >
+          <bm-icon [name]="t.icon" [size]="18" />{{ t.label }}
+        </button>
+      }
+    </div>
+
+    @for (key of [contextKey()]; track key) {
+      <bm-design-assistant
+        [projectId]="projectId()"
+        [plan]="plan()"
+        [editable]="planHost() !== null"
+        [page]="context().key"
+        [guide]="context()"
+        [selection]="planHost()?.selection() ?? null"
+        [view]="store.tab()"
+        [visible]="store.open()"
+        [area]="store.effectiveArea()"
+        (vivaClosed)="store.tab.set('chat')"
+        (candidateChange)="planHost()?.candidate($event)"
+        (levelRequested)="planHost()?.level($event)"
+        (planChanged)="planHost()?.applied()"
+      />
+    }
+  </section>
+}

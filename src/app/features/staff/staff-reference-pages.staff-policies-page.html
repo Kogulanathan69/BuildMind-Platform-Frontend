@@ -1,0 +1,62 @@
+<header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-text">Policies</h1>
+    <p class="mt-2 max-w-2xl text-muted">
+      Read-only. To change anything, propose it and an admin approves it.
+    </p>
+  </div>
+  <button bmButton type="button" [disabled]="busy()" (click)="propose()">
+    Propose a new policy
+  </button>
+</header>
+
+@if (submitted()) {
+  <p class="mt-6 text-success" role="status">Proposal submitted for admin approval.</p>
+}
+<bm-admin-failure
+  class="mt-6 block"
+  heading="The proposal was not submitted"
+  [error]="failure()"
+  (reload)="reload()"
+/>
+
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as policies) {
+    @if (policies.length === 0) {
+      <bm-empty-state title="No policies yet" icon="settings" />
+    } @else {
+      <ul class="flex flex-col gap-4">
+        @for (p of policies; track p.key) {
+          <li class="surface-card p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold text-text">{{ p.key }}</h2>
+                <p class="text-xs text-muted">
+                  Version {{ p.version }} · updated {{ p.updatedAtUtc.slice(0, 10) }}
+                </p>
+              </div>
+              <button
+                bmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'Propose a change to ' + p.key"
+                (click)="propose(p)"
+              >
+                Propose a change
+              </button>
+            </div>
+            <pre
+              class="mt-3 max-h-40 overflow-auto rounded-md bg-surface-raised p-3 text-xs text-text"
+              >{{ pretty(p.valueJson) }}</pre>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

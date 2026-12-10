@@ -1,0 +1,239 @@
+:host {
+  display: block;
+}
+.editor {
+  display: grid;
+  gap: 1rem;
+}
+.editor-head h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.lede,
+.muted {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.back {
+  font-size: 0.875rem;
+}
+.layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.canvas-frame {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  min-width: 0;
+}
+.canvas-frame.is-fullscreen {
+  height: 100vh;
+  border-radius: 0;
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+  padding: 0.375rem 0.625rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 0.8125rem;
+}
+.group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.toolbar button {
+  min-height: 1.875rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  color: var(--color-text);
+}
+.toolbar button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.toolbar button:disabled {
+  opacity: 0.45;
+}
+.toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-muted);
+}
+.zoom {
+  min-width: 3rem;
+  text-align: center;
+  color: var(--color-muted);
+}
+.hint {
+  margin: 0;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.surface {
+  flex: 1;
+  height: clamp(20rem, calc(100vh - 20rem), 60rem);
+  min-height: 20rem;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+  touch-action: none;
+}
+.is-fullscreen .surface {
+  height: auto;
+}
+.plan {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.plan.cursor-draw {
+  cursor: crosshair;
+}
+.plan.cursor-pan {
+  cursor: grab;
+}
+.blank {
+  fill: var(--color-paper);
+}
+.area {
+  fill: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  stroke: var(--color-accent-strong);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.path {
+  fill: none;
+  stroke: var(--color-accent-strong);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.suggest {
+  stroke: var(--color-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.8;
+}
+.reference {
+  stroke: var(--color-success);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.pick {
+  fill: var(--color-success);
+}
+.corner {
+  fill: var(--color-accent);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+}
+.corner.detected {
+  fill: var(--color-success);
+}
+.corner.selected,
+.corner:focus-visible {
+  stroke: var(--color-text);
+  stroke-width: 3;
+  outline: none;
+}
+.corner-no {
+  font-size: 12px;
+  fill: var(--color-accent-strong);
+  paint-order: stroke;
+  stroke: var(--color-paper);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.calibrate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+.calibrate label,
+.panel label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+}
+.panel h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.panel h3 {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.panel input[type='number'],
+.panel select,
+.calibrate input,
+.calibrate select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.facts {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+}
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.facts dt {
+  color: var(--color-muted);
+}
+.facts dd {
+  text-align: right;
+  color: var(--color-text);
+}
+.plain {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}

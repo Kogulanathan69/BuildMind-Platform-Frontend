@@ -1,0 +1,52 @@
+Test run for /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/bin/Release/net10.0/BuildMind.Persistence.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.26]   Discovering: BuildMind.Persistence.IntegrationTests
+[xUnit.net 00:00:00.53]   Discovered:  BuildMind.Persistence.IntegrationTests
+[xUnit.net 00:00:00.60]   Starting:    BuildMind.Persistence.IntegrationTests
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head [21 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T03_migration_operations_and_sql_are_generated_from_the_model [128 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T15_stale_revision_raises_a_concurrency_conflict [528 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T04_migration_applies_to_an_empty_database [251 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.LP_runtime_identity_has_no_schema_or_grant_privileges [60 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T01_connects_to_a_mysql_8_4_server [66 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T23_plaintext_connections_are_refused_for_the_test_identity [23 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T16_conditional_revision_update_has_exactly_one_winner [380 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T08_updates_persist_with_revision_increment [263 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T25_ranged_migration_script_applies_once_and_history_prevents_reapplication [410 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T20_json_round_trips_semantically [299 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T19_utc_timestamps_round_trip_to_the_microsecond [264 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T14_transaction_helper_rolls_back_partial_writes [213 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T06_migrations_reapply_and_raw_idempotent_script_is_a_known_provider_limitation [1 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T07_entities_are_inserted_and_read_back [298 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T05_migration_rolls_back_to_an_empty_schema [301 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T18_decimal_precision_round_trips_exactly [244 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T24_lock_wait_timeout_keeps_the_transaction_open_and_the_runner_rolls_back_all_of_it [1 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly [449 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T17_guid_round_trips_and_storage_type_is_recorded [304 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T11_unique_constraint_rejects_duplicates [247 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.SQL_owner_scoped_query_uses_its_index [253 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T19D_timestamp_precision_is_traced_through_each_layer [427 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T10_foreign_key_rejects_orphans_and_is_classified [178 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T09_deletes_remove_rows [245 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T12_duplicate_translation_keeps_constraint_and_drops_values [211 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T02_context_initialises_and_reaches_the_database [68 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T22_connections_are_encrypted_with_tls [72 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T13_transaction_helper_commits_multi_row_writes [233 ms]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M01_migrations_exist_in_order_and_match_the_model [141 ms]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M08_v3_migration_preserves_existing_user_and_project_data [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M04_reviewed_ranged_script_deploys_the_schema_once [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies [10 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M02_migrations_create_the_reviewed_schema_and_history [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M03_each_migration_rolls_back_only_its_own_changes_and_reapplies [14 s]
+[xUnit.net 00:01:19.19]   Finished:    BuildMind.Persistence.IntegrationTests
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M05_incremental_ranged_script_upgrades_an_initial_schema_database [722 ms]
+WARNING: Overwriting results file: /home/buildmind/bmdisp/logs/trx/affected.trx
+Results File: /home/buildmind/bmdisp/logs/trx/affected.trx
+
+Test Run Successful.
+Total tests: 37
+     Passed: 37
+ Total time: 1.3341 Minutes
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.

@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+/* Connector from this step's centre to the next one; gold once the step is done. */
+.bm-journey-line {
+  position: absolute;
+  top: 1.375rem;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-border);
+}
+
+.bm-journey-compact .bm-journey-line {
+  top: 0.875rem;
+}
+
+.bm-journey-line.is-done {
+  background: var(--color-accent);
+}
+
+.bm-journey-dot.is-completed {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-on-accent);
+}
+
+.bm-journey-dot.is-current {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.bm-journey-dot.is-available {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+.bm-journey-dot.is-blocked {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.bm-journey-dot.is-optional {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Below md the grid wraps every three steps; no connector runs off the row end. */
+@media (width < 48rem) {
+  .bm-journey-step:nth-child(3n) .bm-journey-line {
+    display: none;
+  }
+}

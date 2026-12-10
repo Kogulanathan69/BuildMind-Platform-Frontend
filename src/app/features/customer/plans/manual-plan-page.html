@@ -1,0 +1,398 @@
+<bm-studio-hero-header
+  eyebrow="Step 05 / 06"
+  lead="Design Studio –"
+  accent="Manual Plan Editor"
+  subtitle="Customize your layout, arrange spaces inside your land boundary, and open the full editor for doors, windows and exports."
+  [backLink]="['/app/projects', id(), 'generation']"
+  backLabel="AI Layouts"
+/>
+
+@if (loading()) {
+  <div class="mt-6"><bm-skeleton height="24rem" /></div>
+} @else if (error(); as failure) {
+  <div class="mt-6"><bm-error-state [error]="failure" (retry)="load()" /></div>
+} @else if (!land() || !requirements()) {
+  <section class="mt-6 rounded-xl border border-border/80 bg-surface p-6">
+    <h2 class="text-lg font-semibold text-text">Planning prerequisites are incomplete</h2>
+    <p class="mt-1.5 max-w-2xl text-sm text-muted">
+      A manual plan needs a confirmed land boundary and saved requirements.
+    </p>
+    <ul class="mt-4 space-y-2.5 text-sm">
+      <li>
+        {{ land() ? '✓ Complete' : '• Required' }} · Confirmed land
+        @if (!land()) {
+          <a class="ml-3 text-accent underline" [routerLink]="['/app/projects', id(), 'land']"
+            >Complete land boundary</a
+          >
+        }
+      </li>
+      <li>
+        {{ requirements() ? '✓ Complete' : '• Required' }} · Requirements
+        @if (!requirements()) {
+          <a
+            class="ml-3 text-accent underline"
+            [routerLink]="['/app/projects', id(), 'requirements']"
+            >Create home requirements</a
+          >
+        }
+      </li>
+    </ul>
+  </section>
+} @else {
+  <div
+    class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-surface px-3.5 py-2.5"
+  >
+    <div class="flex flex-wrap items-center gap-1.5">
+      @if (seeded()) {
+        @for (floor of seedFloors(); track floor.id) {
+          <button
+            bmButton
+            type="button"
+            size="sm"
+            [variant]="seedLevel() === floor.level ? 'primary' : 'secondary'"
+            [attr.aria-pressed]="seedLevel() === floor.level"
+            (click)="seedLevel.set(floor.level)"
+          >
+            {{ levelName(floor.level) }}
+          </button>
+        }
+        <button bmButton type="button" variant="ghost" size="sm" (click)="useGrid.set(true)">
+          <bm-icon name="grid" [size]="14" />Use a simple room grid instead
+        </button>
+      } @else {
+        @if (seed()) {
+          <button bmButton type="button" size="sm" (click)="useGrid.set(false)">
+            <bm-icon name="home" [size]="14" />Use the generated layout
+          </button>
+        }
+        <button bmButton type="button" size="sm" (click)="autoArrange()">
+          <bm-icon name="grid" [size]="14" />Auto-arrange 2D
+        </button>
+        @if (selectedRoom(); as sel) {
+          <button bmButton type="button" variant="secondary" size="sm" (click)="rotateSelected()">
+            <bm-icon name="compass" [size]="14" />Rotate 90°
+          </button>
+        }
+        <button
+          bmButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          (click)="showGrid.set(!showGrid())"
+        >
+          <bm-icon name="grid" [size]="14" />Grid: {{ showGrid() ? 'On' : 'Off' }}
+        </button>
+        <button
+          bmButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          (click)="snapStep.set(snapStep() > 0 ? 0 : 0.25)"
+        >
+          <bm-icon name="ruler" [size]="14" />Snap: {{ snapStep() > 0 ? snapStep() + 'm' : 'Off' }}
+        </button>
+      }
+      <button
+        bmButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        (click)="inspectorTab.set(inspectorTab() === 'layers' ? 'properties' : 'layers')"
+      >
+        <bm-icon name="layers" [size]="14" />Layers
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button
+        bmButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        [disabled]="!canUndo()"
+        (click)="undo()"
+      >
+        <bm-icon name="arrow-left" [size]="14" />Undo
+      </button>
+      <button
+        bmButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        [disabled]="!canRedo()"
+        (click)="redo()"
+      >
+        Redo<bm-icon name="arrow-right" [size]="14" />
+      </button>
+      <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+      <button bmButton type="button" variant="ghost" size="sm" (click)="zoomOut()">−</button>
+      <button bmButton type="button" variant="ghost" size="sm" (click)="resetZoom()">
+        {{ zoom() }}%
+      </button>
+      <button bmButton type="button" variant="ghost" size="sm" (click)="zoomIn()">+</button>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_21rem]">
+    <section
+      class="rounded-xl border border-border/80 bg-surface p-3.5 sm:p-4"
+      aria-labelledby="studio-canvas-heading"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+        <h2 id="studio-canvas-heading" class="text-sm font-semibold text-text">
+          {{
+            seeded()
+              ? 'Generated architectural layout · not yet opened for editing'
+              : 'Interactive 2D floor plan · not saved'
+          }}
+        </h2>
+        <p class="text-xs text-muted tabular-nums">
+          Plot: {{ land()!.areaM2 | measure }} m² · Rooms total:
+          {{ (seeded() ? seedGross() : totalFloorArea()).toFixed(1) }} m²
+        </p>
+      </div>
+      @if (!seeded() && !seed()) {
+        <p
+          class="mb-2.5 rounded-lg border border-border bg-bg-deep/50 px-3 py-2 text-xs text-muted"
+          data-testid="grid-notice"
+        >
+          No generated layout exists for your current land and requirements, so these rooms are only
+          placed side by side. Generate AI layouts for a connected plan with corridors, doors and
+          windows.
+          <a class="text-accent underline" [routerLink]="['/app/projects', id(), 'generation']"
+            >Generate AI layouts</a
+          >
+        </p>
+      }
+
+      @if (draftFloor(); as floor) {
+        <bm-plan-canvas
+          [floor]="floor"
+          [style.--bm-plan-preview-height]="zoom() <= 100 ? 'max(22rem, 51dvh)' : null"
+          [landBoundary]="showBoundary() ? land()!.exterior : null"
+          [label]="seeded() ? 'Generated layout' : 'Draft of your layout'"
+          [selection]="seeded() ? null : canvasSelection()"
+          [editable]="!seeded()"
+          [zoom]="zoom()"
+          [schedule]="true"
+          (selectionChange)="onCanvasSelect($event)"
+          (intent)="onCanvasIntent($event)"
+        />
+      }
+    </section>
+
+    <aside class="bm-studio-card flex flex-col gap-5 p-5">
+      @if (seeded()) {
+        <div>
+          <h2 class="text-base font-semibold text-text">
+            {{ levelName(seedLevel()) }} · {{ seedRows().length }} rooms
+          </h2>
+          <ul class="mt-2.5 divide-y divide-border border-y border-border" data-testid="seed-rooms">
+            @for (row of seedRows(); track row.id) {
+              <li class="flex items-center justify-between gap-2 py-2 text-xs">
+                <span class="font-medium text-text">{{ row.name }}</span>
+                <span class="text-muted tabular-nums">
+                  {{ row.widthM.toFixed(2) }} × {{ row.depthM.toFixed(2) }} m ·
+                  {{ row.areaM2.toFixed(1) }} m²
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+        <p
+          class="rounded-lg border border-success/50 bg-success/10 p-3 text-xs text-text"
+          data-testid="seed-valid"
+        >
+          ✓ Generated by the architectural engine and validated against your land and requirements.
+          Concept layout only, not an approval.
+        </p>
+        @if (failure(); as problem) {
+          <bm-form-alert tone="error" [heading]="problem.heading" [message]="problem.message" />
+        }
+        <button
+          bmButton
+          type="button"
+          [block]="true"
+          [loading]="saving()"
+          (click)="openGenerated()"
+        >
+          Open this layout in the editor
+        </button>
+        <p class="text-xs text-muted">
+          The full editor keeps the walls, doors, windows and furniture of this layout consistent
+          while you move or resize rooms, and exports PDF, DXF and SVG drawings.
+        </p>
+      } @else {
+        <div>
+          <h2 class="text-base font-semibold text-text">Rooms ({{ rooms().length }})</h2>
+          <ul class="mt-2.5 divide-y divide-border border-y border-border">
+            @for (room of rooms(); track room.key; let i = $index) {
+              <li class="py-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <button
+                    type="button"
+                    class="text-left font-medium transition-colors"
+                    [class.text-danger]="invalidKeys().has(room.key)"
+                    [class.text-accent]="
+                      !invalidKeys().has(room.key) && selectedRoom()?.key === room.key
+                    "
+                    [class.text-text]="
+                      !invalidKeys().has(room.key) && selectedRoom()?.key !== room.key
+                    "
+                    (click)="selectedKey.set(room.key)"
+                  >
+                    {{ room.name }} width (m)
+                  </button>
+                  <input
+                    class="h-8 w-20 rounded-md border border-border-strong bg-surface px-2 text-right text-sm text-text tabular-nums"
+                    type="number"
+                    min="0.5"
+                    step="0.25"
+                    [attr.aria-label]="room.name + ' width (m)'"
+                    [ngModel]="room.width"
+                    (ngModelChange)="setRoomWidth(i, $event)"
+                    (focus)="selectedKey.set(room.key)"
+                  />
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        @if (selectedRoom(); as active) {
+          <div class="rounded-xl border border-border bg-bg-deep/50 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-text">{{ active.name }}</h3>
+              <button
+                bmButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                (click)="rotateSelected()"
+              >
+                Rotate 90°
+              </button>
+            </div>
+            <p class="mt-1 text-xs text-muted">
+              Area: {{ (active.width * active.depth).toFixed(2) }} m²
+            </p>
+            <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
+              <label class="text-muted">
+                Width (m)
+                <input
+                  class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-sm text-text tabular-nums"
+                  type="number"
+                  min="0.8"
+                  step="0.25"
+                  [ngModel]="active.width"
+                  (ngModelChange)="updateSelected({ width: $event })"
+                />
+              </label>
+              <label class="text-muted">
+                Depth (m)
+                <input
+                  class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-sm text-text tabular-nums"
+                  type="number"
+                  min="0.8"
+                  step="0.25"
+                  [ngModel]="active.depth"
+                  (ngModelChange)="updateSelected({ depth: $event })"
+                />
+              </label>
+              <label class="text-muted">
+                Position X (m)
+                <input
+                  class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-sm text-text tabular-nums"
+                  type="number"
+                  step="0.25"
+                  [ngModel]="active.x"
+                  (ngModelChange)="updateSelected({ x: $event })"
+                />
+              </label>
+              <label class="text-muted">
+                Position Y (m)
+                <input
+                  class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-sm text-text tabular-nums"
+                  type="number"
+                  step="0.25"
+                  [ngModel]="active.y"
+                  (ngModelChange)="updateSelected({ y: $event })"
+                />
+              </label>
+            </div>
+          </div>
+        }
+
+        <label class="flex items-center justify-between gap-4 text-sm text-text">
+          <span>Wall thickness (m)</span>
+          <input
+            class="h-10 w-24 rounded-lg border border-border-strong bg-surface px-3 text-right text-text tabular-nums"
+            type="number"
+            min="0.05"
+            step="0.01"
+            [ngModel]="thickness()"
+            (ngModelChange)="thickness.set(+$event)"
+          />
+        </label>
+
+        @if (problems().length) {
+          <ul
+            class="space-y-1 rounded-lg border border-danger/50 bg-danger/10 p-3 text-xs text-text"
+            role="alert"
+          >
+            @for (problem of problems(); track problem) {
+              <li>• {{ problem }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="rounded-lg border border-success/50 bg-success/10 p-3 text-xs text-text">
+            ✓ All rooms sit inside the land boundary with no overlaps.
+          </p>
+        }
+
+        @if (failure(); as problem) {
+          <div>
+            <bm-form-alert tone="error" [heading]="problem.heading" [message]="problem.message" />
+            @if (problem.detail) {
+              <details
+                class="mt-2 rounded-lg border border-border bg-bg-deep/50 px-3 py-2 text-xs text-muted"
+              >
+                <summary class="cursor-pointer font-medium text-text">
+                  Technical rejection details
+                </summary>
+                <p class="mt-1 font-mono break-all">{{ problem.detail }}</p>
+              </details>
+            }
+            @if (problem.reload) {
+              <button
+                class="mt-3"
+                bmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                (click)="load()"
+              >
+                Reload land and requirements
+              </button>
+            }
+          </div>
+        }
+
+        <button
+          bmButton
+          type="button"
+          [block]="true"
+          [disabled]="problems().length > 0"
+          [loading]="saving()"
+          (click)="save()"
+        >
+          Check and open in the editor
+        </button>
+        <p class="text-xs text-muted">
+          The server checks this draft against your land and requirements, then opens the full V3
+          editor for doors, windows, furniture, revisions, and PDF/DXF/SVG exports.
+        </p>
+      }
+    </aside>
+  </div>
+}

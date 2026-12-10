@@ -1,0 +1,20 @@
+<bm-dialog-shell [heading]="'Publish ' + data.version + '?'" titleId="catalogue-publish-title">
+  <p>
+    Publishing makes this version available to planning. It stays a preference list, never a
+    regulation.
+  </p>
+  <label class="mt-4 block text-sm font-medium text-text" for="cat-effective"
+    >Effective from (optional, your local time)</label
+  >
+  <input
+    id="cat-effective"
+    type="datetime-local"
+    class="mt-1.5 min-h-11 w-full rounded-md border border-border-strong bg-surface-raised px-3.5 text-text"
+    (input)="effective.set($any($event.target).value)"
+  />
+  <p class="mt-1 text-xs text-subtle">Leave empty to publish now.</p>
+  <ng-container dialogActions>
+    <button bmButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+    <button bmButton type="button" (click)="publish()">Publish</button>
+  </ng-container>
+</bm-dialog-shell>

@@ -1,0 +1,129 @@
+:host {
+  display: contents;
+}
+
+/* Full-screen sheet on small screens. */
+.bm-assistant-panel {
+  inset: 0;
+  background: linear-gradient(180deg, var(--color-panel-top) 0%, var(--color-panel-bottom) 100%);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 65%, transparent);
+  box-shadow:
+    0 0 28px color-mix(in srgb, var(--color-accent) 28%, transparent),
+    0 24px 60px color-mix(in srgb, var(--color-black) 55%, transparent);
+  animation: bm-panel-in 180ms ease-out;
+}
+
+.bm-assistant-panel.bm-minimised {
+  display: none;
+}
+
+.bm-wide-only {
+  display: none;
+}
+
+@media (width >= 40rem) {
+  .bm-assistant-panel {
+    inset: 4.75rem 0.85rem auto auto;
+    width: min(36rem, calc(100vw - 1.7rem));
+    height: min(52rem, calc(100dvh - 5.6rem));
+    border-radius: 1.5rem;
+  }
+
+  .bm-assistant-panel.bm-expanded {
+    width: min(48rem, calc(100vw - 1.7rem));
+    height: calc(100dvh - 5.6rem);
+  }
+
+  .bm-assistant-panel.bm-fullscreen {
+    width: calc(100vw - 1.7rem);
+    height: calc(100dvh - 5.6rem);
+  }
+
+  .bm-wide-only {
+    display: flex;
+  }
+}
+
+/* A 1366×768 laptop leaves about 600–650px for the page: use the height the header would take. */
+@media (width >= 40rem) and (height <= 46rem) {
+  .bm-assistant-panel,
+  .bm-assistant-panel.bm-expanded,
+  .bm-assistant-panel.bm-fullscreen {
+    inset-block-start: 0.5rem;
+    height: calc(100dvh - 1rem);
+  }
+
+  .bm-assistant-panel header {
+    padding-block: 0.4rem 0.1rem;
+  }
+
+  .bm-tabs button {
+    min-height: 2.2rem;
+  }
+}
+
+.bm-head-button {
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  color: var(--color-text);
+}
+
+.bm-head-button:not(.bm-wide-only) {
+  display: flex;
+}
+
+.bm-head-button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.bm-head-button:disabled {
+  opacity: 0.4;
+}
+
+.bm-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 0;
+}
+
+.bm-tabs button {
+  display: flex;
+  min-height: 2.6rem;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.bm-tabs button[aria-selected='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@keyframes bm-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-assistant-panel {
+    animation: none;
+  }
+}

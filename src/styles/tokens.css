@@ -1,0 +1,249 @@
+/*
+ * BuildMind design tokens — Dark Navy + Gold.
+ * Owner: F — Foundation. This is the ONLY file allowed to contain raw colour values
+ * (enforced by `npm run check:tokens`). Everything else uses these tokens through
+ * Tailwind utilities (e.g. `bg-surface`, `text-muted`, `border-border`) or `var(--color-…)`.
+ *
+ * Colours were sampled from the 28 reference screens (see docs/design-tokens.md) and
+ * adjusted only where needed to meet WCAG 2.2 AA contrast (verified by `npm run check:contrast`).
+ */
+@theme {
+  /* Remove Tailwind's default palette so only BuildMind tokens can be used. */
+  --color-*: initial;
+
+  /* Brand scale */
+  --color-navy-975: #030c1c;
+  --color-navy-950: #04142c;
+  --color-navy-900: #0a1e38;
+  --color-navy-800: #102843;
+  --color-navy-700: #1e3858;
+  --color-navy-500: #647c9f;
+  --color-gold-300: #fdd86a;
+  --color-gold-400: #fdcb3a;
+  --color-gold-500: #fcbc04;
+  --color-gold-600: #d99f00;
+  --color-ivory-50: #f5f5f2;
+  --color-slate-300: #bcc0cb;
+  --color-slate-400: #97a0b2;
+
+  /* Semantic roles — use these in components */
+  --color-bg: var(--color-navy-950);
+  --color-bg-deep: var(--color-navy-975);
+  --color-surface: var(--color-navy-900);
+  --color-surface-raised: var(--color-navy-800);
+  --color-border: var(--color-navy-700);
+  --color-border-strong: var(--color-navy-500);
+  --color-accent: var(--color-gold-500);
+  --color-accent-hover: var(--color-gold-400);
+  --color-accent-soft: var(--color-gold-300);
+  --color-accent-strong: var(--color-gold-600);
+  --color-on-accent: var(--color-navy-950);
+  --color-text: var(--color-ivory-50);
+  --color-muted: var(--color-slate-300);
+  --color-subtle: var(--color-slate-400);
+  --color-focus: var(--color-gold-300);
+
+  /* Status */
+  --color-success: #22c17a;
+  --color-warning: #f59a3c;
+  --color-danger: #f26b61;
+  --color-info: #7ea8f0;
+
+  /* 2D drawing surface (plan paper) */
+  --color-paper: #f7f4ee;
+  --color-ink: #0b1626;
+  /* Architectural drawing (CAD-style, readability first) */
+  --color-plan-sheet: #fdfbf6;
+  --color-plan-room: #ffffff;
+  --color-plan-circulation: #f1ede4;
+  --color-plan-wall-interior: #4b4f57;
+  --color-plan-line: #5d6168;
+  --color-plan-furniture: #8a8d93;
+
+  /* Utility */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  /* Assistant panel surfaces and survey-evidence strokes */
+  --color-panel-top: #121314;
+  --color-panel-bottom: #08090a;
+  --color-panel-glow: #1d1a12;
+  --color-panel-deep: #0b0c0d;
+  --color-evidence-road: #c0392b;
+  --color-evidence-gold: #c8a24a;
+  /* BuildMind AI Agent button, sampled from its approved reference. */
+  --color-agent-gold: #ffcf7a;
+  --color-agent-gold-light: #ffdd8b;
+  --color-agent-peach: #f8b48b;
+  --color-agent-pink: #ef8ab8;
+  --color-agent-orchid: #dc6bd3;
+  --color-agent-violet: #b06fe7;
+  --color-agent-violet-deep: #8765d2;
+  --color-agent-bg-warm: #241b17;
+  --color-agent-bg: #18141c;
+  --color-agent-bg-cool: #151134;
+
+  /* Typography */
+  --font-sans:
+    'Poppins', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Georgia', 'Iowan Old Style', 'Baskerville', 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Elevation (colour derived from tokens, no raw values) */
+  --shadow-card:
+    0 1px 2px color-mix(in srgb, var(--color-black) 40%, transparent),
+    0 8px 24px color-mix(in srgb, var(--color-black) 35%, transparent);
+  --shadow-glow:
+    0 0 0 1px color-mix(in srgb, var(--color-gold-500) 55%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-gold-500) 22%, transparent);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+
+  /* Breakpoints (mobile-first) */
+  --breakpoint-sm: 40rem; /* 640px */
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 80rem; /* 1280px */
+}
+
+/*
+ * Cinematic marketing theme — PUBLIC HOME PAGE ONLY (scoped via the `mk-` prefix).
+ * The authenticated portals keep the Dark Navy + Gold roles above.
+ * `static` makes Tailwind always emit these variables, because the Three.js scene reads them
+ * at runtime with getComputedStyle (so no colour values are hard-coded in TypeScript).
+ */
+@theme static {
+  /* Cinematic V2: Survey Nocturne */
+  --color-mk-cinema: #071015;
+  --color-mk-mineral: #10232a;
+  --color-mk-blueprint: #83c5e5;
+  --color-mk-limestone: #d9d2c5;
+  --color-mk-aperture: #e8b66a;
+
+  /* Cinematic V2: Tropical Material Journal */
+  --color-mk-paper: #f3eee7;
+  --color-mk-paper-raised: #fbf8f1;
+  --color-mk-ink: #222321;
+  --color-mk-ink-muted: #62645f;
+  --color-mk-paper-line: #c8c1b5;
+  --color-mk-charcoal: #101719;
+  --color-mk-charcoal-2: #151d1f;
+  --color-mk-charcoal-surface: #1c2426;
+  --color-mk-champagne: #e8b66a;
+  --color-mk-chalk: #f5f1e8;
+  --color-mk-silver: #b5bcbc;
+  --color-mk-charcoal-line: #303a3c;
+  --color-mk-sage: #79a88b;
+  --color-mk-clay: #d87570;
+
+  /* Existing public utility aliases. These can be remapped inside an editorial section. */
+  --color-mk-navy: var(--color-mk-cinema);
+  --color-mk-surface: var(--color-mk-mineral);
+  --color-mk-surface-2: #0d1e24;
+  --color-mk-line: color-mix(in srgb, var(--color-mk-blueprint) 24%, var(--color-mk-mineral));
+  --color-mk-cyan: var(--color-mk-blueprint);
+  --color-mk-white: var(--color-ivory-50);
+  --color-mk-muted: var(--color-slate-300);
+  --color-mk-gold: var(--color-mk-aperture);
+
+  /* Marketing type: an editorial serif for the public story, Poppins for controls and copy. */
+  --font-mk-display: 'Iowan Old Style', 'Baskerville', 'Times New Roman', serif;
+  --font-mk-body: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --spacing-mk-gutter: clamp(1.25rem, 4vw, 4rem);
+  --spacing-mk-section: clamp(5rem, 10vw, 9rem);
+  --container-mk-copy: 42rem;
+  --container-mk-content: 80rem;
+  --container-mk-wide: 96rem;
+
+  /* 3D scene materials (illustrative house model) */
+  --color-scene-ground: #26362c;
+  --color-scene-platform: #1a2530;
+  --color-scene-concrete: #d4d0c8;
+  --color-scene-concrete-dark: #8f8b85;
+  --color-scene-wood: #a38b72;
+  --color-scene-glass: #8fb8c8;
+  --color-scene-foliage: #3f6e4b;
+  --color-scene-foliage-light: #5c8f62;
+  --color-scene-trunk: #5a4030;
+  --color-scene-water: #3c8ea6;
+  --color-scene-warm-light: #ffd9a0;
+  --color-scene-stone: #b9b2a5;
+}
+
+/*
+ * Locked BuildMind V3 Unified Design System tokens across all authenticated portals.
+ * Palette Lock: #0B1419 bg, #15252C sidebar, #1D2D34 surface, #E8B76B champagne gold,
+ * #F4F1E9 primary text, #94A3AB secondary text, #FAF7F0 ivory CAD paper.
+ */
+[data-portal='admin'],
+[data-portal='staff'],
+[data-portal='architect'],
+[data-portal='customer'] {
+  --color-bg: #0b1419;
+  --color-bg-deep: #15252c;
+  --color-surface: #1d2d34;
+  --color-surface-raised: #243841;
+  --color-border: #2d444e;
+  --color-border-strong: #6e8b98;
+  --color-accent: #e8b76b;
+  --color-accent-hover: #f1c988;
+  --color-accent-soft: #f6dab0;
+  --color-accent-strong: #d4a152;
+  --color-on-accent: #0b1419;
+  --color-text: #f4f1e9;
+  --color-muted: #94a3ab;
+  --color-subtle: #94a3ab;
+  --color-focus: #f6dab0;
+  --color-success: #22c17a;
+  --color-warning: #f59a3c;
+  --color-danger: #fa827a;
+  --color-info: #7ea8f0;
+  --color-paper: #faf7f0;
+  --color-plan-sheet: #faf7f0;
+  /* The locked portal screens set headings in the same sans family as the interface. */
+  --font-display: var(--font-sans);
+  --font-mk-display: var(--font-sans);
+}
+
+/*
+ * Admin portal: premium graphite and lavender. Scoped to the admin shell only, so Customer, Staff and
+ * Architect portals keep their own palettes. The metric tints are the six dashboard card colours.
+ */
+[data-portal='admin'].bm-studio-theme {
+  --color-bg: #101216;
+  --color-bg-deep: #14171e;
+  --color-surface: #1b1f28;
+  --color-surface-raised: #222735;
+  --color-border: #303440;
+  --color-border-strong: #737d94;
+  --color-accent: #a78bfa;
+  --color-accent-hover: #b9a3fb;
+  --color-accent-soft: #c4b5fd;
+  --color-accent-strong: #8b6cf0;
+  --color-on-accent: #101216;
+  --color-text: #f1f5f9;
+  --color-muted: #9ca3af;
+  --color-subtle: #9ca3af;
+  --color-focus: #c4b5fd;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+  --admin-blue: #60a5fa;
+  --admin-purple: #a78bfa;
+  --admin-copper: #d98c5f;
+  --admin-emerald: #34d399;
+  --admin-amber: #fbbf24;
+  --admin-pink: #f472b6;
+}

@@ -1,0 +1,259 @@
+/* Continuation of design-assistant.css: kept in a second file so each stays under the component style budget. */
+.bm-switch::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.2rem - 4px);
+  height: calc(1.2rem - 4px);
+  border-radius: 9999px;
+  background: var(--color-white);
+  content: '';
+  transition: transform 150ms ease;
+}
+
+.bm-switch:checked {
+  background: var(--color-accent);
+}
+
+.bm-switch:checked::before {
+  transform: translateX(1rem);
+}
+
+.bm-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0.25rem 1rem 0.5rem;
+}
+
+.bm-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-text);
+  font-size: 0.7rem;
+}
+
+.bm-control span {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--color-surface);
+}
+
+.bm-control:hover:not(:disabled) span {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.bm-control:disabled {
+  opacity: 0.45;
+}
+
+.bm-playbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.35rem 1rem;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+}
+
+.bm-composer {
+  flex: none;
+  padding: 0.5rem 1rem 0.65rem;
+}
+
+.bm-inputbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  padding: 0.3rem 0.35rem 0.3rem 0.9rem;
+}
+
+.bm-inputbar:focus-within {
+  border-color: var(--color-accent);
+}
+
+.bm-inputbar textarea {
+  min-height: 2.4rem;
+  max-height: 7rem;
+  flex: 1;
+  resize: none;
+  background: transparent;
+  padding: 0.6rem 0;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  outline: none;
+  field-sizing: content;
+}
+
+.bm-mic,
+.bm-send {
+  display: flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--color-text);
+}
+
+.bm-send {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.bm-send:disabled {
+  opacity: 0.55;
+}
+
+.bm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.bm-quick button {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  border-radius: 9999px;
+  padding: 0.35rem 0.7rem;
+  color: var(--color-text);
+  font-size: 0.72rem;
+}
+
+.bm-quick button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-orb::after {
+    animation: none !important;
+  }
+  .bm-wave i,
+  .bm-switch::before {
+    transition: none;
+  }
+}
+
+/* With a conversation on screen the voice controls shrink so replies and proposals have room. */
+.bm-da-talking .bm-stage {
+  padding-block: 0.5rem 0;
+}
+
+.bm-da-talking .bm-orb {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.bm-da-talking .bm-wave {
+  height: 2.25rem;
+}
+
+.bm-da-talking .bm-state {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.bm-da-talking .bm-selectors {
+  padding-block: 0.35rem;
+}
+
+.bm-da-talking .bm-control span {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* The microphone and controls stay put; only the conversation scrolls. */
+@media (min-width: 40rem) {
+  .bm-da-voice {
+    .bm-stage,
+    .bm-selectors,
+    .bm-controls {
+      flex-shrink: 0;
+    }
+    &.bm-da-talking .bm-da-log {
+      min-height: 0;
+    }
+  }
+}
+
+/* Short laptop screens: the same controls, drawn smaller. */
+@media (min-width: 40rem) and (max-height: 52rem) {
+  .bm-da.bm-da-voice {
+    .bm-stage {
+      padding-block: 0.6rem 0;
+    }
+    .bm-orb {
+      width: 4.25rem;
+      height: 4.25rem;
+    }
+    .bm-orb::after {
+      inset: -0.5rem;
+    }
+    .bm-wave {
+      height: 2.25rem;
+    }
+    .bm-state {
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
+    }
+    .bm-hint {
+      font-size: 0.68rem;
+    }
+    .bm-selectors {
+      gap: 0.25rem;
+      padding-block: 0.3rem;
+    }
+    .bm-pill {
+      min-height: 2.1rem;
+      gap: 0.25rem;
+      padding-inline: 0.45rem;
+    }
+    .bm-switch {
+      width: 1.9rem;
+    }
+    .bm-switch:checked::before {
+      transform: translateX(0.7rem);
+    }
+    .bm-controls {
+      padding-block: 0 0.2rem;
+    }
+    .bm-control {
+      gap: 0.15rem;
+    }
+    .bm-control span {
+      width: 2.15rem;
+      height: 2.15rem;
+    }
+    .bm-composer {
+      padding-block: 0.3rem 0.35rem;
+    }
+    .bm-quick {
+      margin-top: 0.35rem;
+    }
+  }
+}
+
+/* Under about 700px there is not room for everything: the reply wins over the model cards and shortcuts. */
+@media (min-width: 40rem) and (max-height: 44rem) {
+  .bm-da.bm-da-voice.bm-da-talking {
+    bm-ai-status-cards,
+    .bm-quick {
+      display: none;
+    }
+  }
+}

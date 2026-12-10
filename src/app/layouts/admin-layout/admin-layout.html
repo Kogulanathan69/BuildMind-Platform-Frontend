@@ -1,0 +1,72 @@
+<bm-skip-link />
+<ng-template #navList>
+  <nav [attr.aria-label]="portal()" [class.bm-admin-nav]="portal() === 'Admin'">
+    @for (group of nav(); track group.label) {
+      <p
+        class="mt-4 mb-1 px-2.5 text-[0.65rem] font-semibold tracking-[0.16em] text-subtle uppercase first:mt-0"
+      >
+        {{ group.label }}
+      </p>
+      <ul class="flex flex-col gap-0.5">
+        @for (item of group.items; track item.link) {
+          <li>
+            <a
+              [routerLink]="item.link"
+              routerLinkActive="border-accent/50! bg-accent/10! text-accent! font-semibold"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              ariaCurrentWhenActive="page"
+              class="block rounded-lg border border-transparent px-2.5 py-1.5 text-[0.82rem] text-muted no-underline hover:bg-surface hover:text-text"
+              (click)="menuOpen.set(false)"
+            >
+              @if (portal() === 'Admin') {
+                <bm-icon [name]="item.icon" [size]="17" />
+              }
+              {{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+</ng-template>
+
+<header class="sticky top-0 z-30 border-b border-border/80 bg-bg-deep">
+  <div class="flex h-14 items-center gap-3 px-4 sm:px-6">
+    <button
+      type="button"
+      class="-ml-2 flex size-11 items-center justify-center rounded-md text-text lg:hidden"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(true)"
+    >
+      <bm-icon name="menu" [size]="22" [label]="'Open ' + portal().toLowerCase() + ' navigation'" />
+    </button>
+    <bm-brand-logo [link]="homeLink()" [badge]="portal()" />
+    <div class="ml-auto flex items-center gap-3">
+      <bm-account-menu
+        [userName]="userName()"
+        [role]="role()"
+        [items]="accountItems()"
+        (signOut)="signOut.emit()"
+      />
+    </div>
+  </div>
+</header>
+
+<bm-drawer [(open)]="menuOpen" [label]="portal() + ' navigation'">
+  <ng-container *ngTemplateOutlet="navList" />
+</bm-drawer>
+
+<div class="flex flex-1">
+  <aside
+    class="bm-sidebar sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-61 shrink-0 overflow-y-auto border-r border-border/80 bg-bg-deep px-3 py-4 lg:block"
+  >
+    <ng-container *ngTemplateOutlet="navList" />
+  </aside>
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="min-w-0 flex-1 px-4 py-5 focus:outline-none sm:px-6 xl:px-7"
+  >
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,432 @@
+<div class="flex items-center justify-between gap-3">
+  <a [routerLink]="['/app/projects', id(), 'survey']" class="text-sm">Back to survey plans</a>
+  <bm-ai-agent />
+</div>
+<header class="mt-4 border-b border-border pb-4">
+  <h1 class="bm-display bm-display-lg">Survey plan analysis</h1>
+  <p class="mt-2 max-w-3xl text-muted">
+    Everything shown comes from your uploaded document, with the page and the words it was read
+    from. Check each value, correct it, or enter what is missing.
+  </p>
+</header>
+@if (loading()) {
+  <div class="mt-6"><bm-skeleton height="18rem" /></div>
+} @else if (error(); as failure) {
+  <div class="mt-8"><bm-error-state [error]="failure" (retry)="load()" /></div>
+} @else if (result(); as data) {
+  <section class="mt-8">
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4 text-sm"
+    >
+      <span class="text-muted">Processing status</span
+      ><strong class="font-medium text-accent">{{ data.processingStatus }}</strong>
+    </div>
+    @if (!data.extraction) {
+      <div class="mt-8 border border-border bg-surface p-6">
+        <h2 class="bm-display bm-display-md">Extraction evidence unavailable</h2>
+        <p class="mt-3 max-w-2xl text-muted">{{ data.notice }}</p>
+        @if (data.failureCode) {
+          <p class="mt-3 text-sm text-muted">Failure code: {{ data.failureCode }}</p>
+        }
+      </div>
+    } @else {
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start">
+        <section class="min-w-0 lg:sticky lg:top-4" aria-label="Source document">
+          <h2 class="mb-3 text-base font-medium text-text">Source document</h2>
+          <bm-survey-document-preview
+            [projectId]="id()"
+            [surveyId]="surveyId()"
+            [pageCount]="pageCount()"
+            [(page)]="page"
+            [highlight]="highlight()"
+          />
+        </section>
+        <div class="min-w-0 space-y-4">
+          <div class="tabbar" role="tablist" aria-label="Survey sections">
+            @for (item of tabs; track item.id; let i = $index) {
+              <button
+                type="button"
+                role="tab"
+                class="tab"
+                [id]="'tab-' + item.id"
+                [attr.aria-selected]="tab() === item.id"
+                [attr.aria-controls]="'panel-' + item.id"
+                [attr.tabindex]="tab() === item.id ? 0 : -1"
+                (click)="selectTab(item.id)"
+                (keydown)="onTabKey($event, i)"
+              >
+                {{ item.label }}
+              </button>
+            }
+          </div>
+          <div
+            role="tabpanel"
+            id="panel-overview"
+            [attr.aria-labelledby]="'tab-overview'"
+            class="space-y-4"
+            [hidden]="tab() !== 'overview'"
+          >
+            <section class="card" aria-labelledby="overview-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="overview-heading" class="card-title">Your survey at a glance</h2>
+                <span class="text-xs text-accent">{{ state() }}</span>
+              </div>
+              <dl class="mt-3 grid gap-2 sm:grid-cols-2">
+                @for (row of overview(); track row.label) {
+                  <div class="min-w-0 rounded-lg border border-border/60 bg-bg-deep/60 px-3 py-2">
+                    <dt class="text-xs text-muted">{{ row.label }}</dt>
+                    <dd class="mt-0.5 text-sm font-semibold break-words text-text">
+                      {{ row.value ?? 'Not found' }}
+                    </dd>
+                    <dd class="text-xs text-muted">{{ row.state }}</dd>
+                  </div>
+                }
+              </dl>
+              @if (attention().conflicts.length || attention().review.length) {
+                <div class="mt-4" role="region" aria-label="What needs your attention">
+                  @if (attention().conflicts.length) {
+                    <p class="text-sm font-medium text-danger">
+                      {{ attention().conflicts.length }} value(s) conflict and need your decision:
+                      {{ attention().conflicts.slice(0, 4).map(labelOf).join(', ') }}
+                    </p>
+                  }
+                  @if (attention().review.length) {
+                    <p class="mt-1 text-sm text-warning">
+                      {{ attention().review.length }} more value(s) should be checked.
+                      <button type="button" class="underline" (click)="selectTab('evidence')">
+                        Open evidence
+                      </button>
+                    </p>
+                  }
+                </div>
+              }
+              @if (canDraw()) {
+                <p class="mt-4 text-sm text-muted">
+                  @if (outlineRead()) {
+                    A boundary shape was read from the drawing. Review it next and confirm or
+                    correct it.
+                  } @else {
+                    The boundary shape could not be read reliably from this drawing, so nothing was
+                    guessed. The next step opens the boundary editor and asks only for the sides you
+                    can confirm. Your saved map location is compared with the survey on the Location
+                    tab.
+                  }
+                </p>
+              }
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                @if (canDraw()) {
+                  <a
+                    bmButton
+                    [routerLink]="['/app/projects', id(), 'survey', surveyId(), 'boundary']"
+                    >Review &amp; Continue to Boundary</a
+                  >
+                }
+                <button
+                  type="button"
+                  bmButton
+                  variant="secondary"
+                  [loading]="reprocessing()"
+                  (click)="reprocess()"
+                >
+                  Reprocess survey
+                </button>
+              </div>
+              <p class="mt-2 text-xs text-muted">
+                Reprocessing reads your original document again as a new survey. This survey, your
+                decisions and any confirmed land stay as they are, and the new reading needs its own
+                review.
+              </p>
+              @if (reprocessError(); as message) {
+                <bm-form-alert
+                  class="mt-3"
+                  tone="error"
+                  heading="Reprocessing did not start"
+                  [message]="message"
+                />
+              }
+            </section>
+            <section class="card" aria-labelledby="summary-heading">
+              <h2 id="summary-heading" class="card-title">Summary</h2>
+              <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+                <dt class="text-muted">Status</dt>
+                <dd class="font-medium text-accent">{{ state() }}</dd>
+                <dt class="text-muted">Read by</dt>
+                <dd class="text-text">{{ data.extraction.method }}</dd>
+                @if (facts().length) {
+                  <dt class="text-muted">Values</dt>
+                  <dd class="text-text tabular-nums">
+                    {{ counts()['Reliable'] }} reliable · {{ counts()['Needs review'] }} to review ·
+                    {{ counts()['Conflicting'] }} conflicting · {{ counts()['Not detected'] }} not
+                    found
+                  </dd>
+                }
+              </dl>
+              <p class="mt-3 text-xs text-muted">
+                Everything below was read from your document by software. Nothing counts until you
+                confirm it. The reading is a guide for where to look, not a measure of accuracy.
+              </p>
+            </section>
+            <section class="card" aria-labelledby="next-heading">
+              <h2 id="next-heading" class="card-title">Continue</h2>
+              @if (canDraw()) {
+                <p class="mt-2 text-sm text-muted">
+                  Your uploaded survey is used directly: the boundary editor opens with what was
+                  read from it, and asks only for sides or dimensions it could not read reliably.
+                  You review, correct and confirm the boundary. Your pin is not moved.
+                </p>
+                <a
+                  class="mt-3 inline-block"
+                  bmButton
+                  data-testid="continue-survey-boundary"
+                  [routerLink]="['/app/projects', id(), 'survey', surveyId(), 'boundary']"
+                  >Continue to survey boundary</a
+                >
+              } @else {
+                <p class="mt-2 text-sm text-muted">
+                  Nothing could be read from this survey, so the boundary is supplied in the land
+                  step instead. Your pin is not moved, and nothing here replaces a boundary you
+                  confirm.
+                </p>
+                <a
+                  class="mt-3 inline-block"
+                  bmButton
+                  [routerLink]="['/app/projects', id(), 'land']"
+                  [queryParams]="{ survey: surveyId() }"
+                  >Continue to land boundary</a
+                >
+              }
+            </section>
+          </div>
+          <div
+            role="tabpanel"
+            id="panel-measurements"
+            [attr.aria-labelledby]="'tab-measurements'"
+            class="space-y-4"
+            [hidden]="tab() !== 'measurements'"
+          >
+            <section class="card" aria-labelledby="drawing-heading">
+              <h2 id="drawing-heading" class="card-title">Drawing and boundary candidates</h2>
+              <bm-survey-drawing-panel
+                class="mt-3"
+                [drawing]="evidence()?.drawing ?? null"
+                (show)="showRegion($event)"
+              />
+            </section>
+            <section class="card" aria-labelledby="measurements-heading">
+              <h2 id="measurements-heading" class="card-title">Boundary measurements</h2>
+
+              @if (data.extraction.evidence.measurements.length === 0) {
+                <div class="mt-5 border-y border-border py-5">
+                  <p class="max-w-2xl text-sm text-muted">
+                    Processing completed, but no reliable measurements were extracted. Please review
+                    the original survey or enter the boundary manually.
+                  </p>
+                  <a
+                    class="mt-3 inline-block text-sm"
+                    [routerLink]="['/app/projects', id(), 'land']"
+                    >Enter boundary manually</a
+                  >
+                </div>
+              } @else {
+                <div class="mt-5 overflow-x-auto border-y border-border">
+                  <table class="w-full text-left text-sm">
+                    <thead class="text-muted">
+                      <tr>
+                        <th class="py-3 pr-4 font-medium">Field</th>
+                        <th class="py-3 pr-4 font-medium">Value</th>
+                        <th class="py-3 pr-4 font-medium">Review</th>
+                        <th class="py-3 font-medium">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                      @for (measurement of data.extraction.evidence.measurements; track $index) {
+                        <tr>
+                          <td class="py-4 pr-4 text-text">{{ measurement.measurement_name }}</td>
+                          <td class="py-4 pr-4 text-text tabular-nums">
+                            {{
+                              measurement.value === null
+                                ? 'Not extracted'
+                                : measurement.value + ' ' + measurement.unit
+                            }}
+                          </td>
+                          <td class="py-4 pr-4 text-muted">{{ measurement.review_status }}</td>
+                          <td class="py-4 text-muted">
+                            {{
+                              measurement.source.page_number === null
+                                ? 'Page unavailable'
+                                : 'Page ' + measurement.source.page_number
+                            }}
+                            · {{ measurement.source.reference_text ?? 'No source text returned' }}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="4" class="pb-4">
+                            <label class="text-sm text-muted"
+                              >Review decision
+                              <select
+                                class="ml-3 rounded-md border border-border bg-surface px-3 py-2 text-text"
+                                [ngModel]="decisionAt($index).action"
+                                (ngModelChange)="setAction($index, $event)"
+                              >
+                                <option value="CONFIRM">Confirm extracted value</option>
+                                <option value="CORRECT">Correct value</option>
+                                <option value="REJECT">Reject value</option>
+                              </select></label
+                            >
+                            @if (decisionAt($index).action === 'CORRECT') {
+                              <input
+                                aria-label="Corrected value"
+                                type="number"
+                                min="0.0001"
+                                class="ml-3 w-32 rounded-md border border-border bg-surface px-3 py-2 text-text"
+                                [ngModel]="decisionAt($index).correctedValue"
+                                (ngModelChange)="setCorrectedValue($index, $event)"
+                              />
+                              <select
+                                aria-label="Corrected unit"
+                                class="ml-2 rounded-md border border-border bg-surface px-3 py-2 text-text"
+                                [ngModel]="decisionAt($index).correctedUnit ?? 'm'"
+                                (ngModelChange)="setCorrectedUnit($index, $event)"
+                              >
+                                <option value="m">metres</option>
+                                <option value="ft">feet</option>
+                              </select>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (reviewError(); as message) {
+                <bm-form-alert
+                  class="mt-5"
+                  tone="error"
+                  heading="Review not recorded"
+                  [message]="message"
+                />
+              }
+              @if (reviewDone()) {
+                <bm-form-alert
+                  class="mt-5"
+                  tone="success"
+                  message="Review recorded as a new immutable revision."
+                />
+              }
+              @if (data.extraction.evidence.measurements.length) {
+                <label class="mt-6 block text-sm text-muted"
+                  >Review note<textarea
+                    class="mt-2 min-h-24 w-full rounded-md border border-border bg-surface p-3 text-text"
+                    maxlength="1000"
+                    [ngModel]="reviewNote()"
+                    (ngModelChange)="reviewNote.set($event)"
+                  ></textarea>
+                </label>
+                <button
+                  class="mt-4"
+                  bmButton
+                  type="button"
+                  [loading]="reviewing()"
+                  [disabled]="reviewVersion() === null"
+                  (click)="submitReview(data)"
+                >
+                  Record review
+                </button>
+              }
+            </section>
+          </div>
+          <div
+            role="tabpanel"
+            id="panel-location"
+            [attr.aria-labelledby]="'tab-location'"
+            class="space-y-4"
+            [hidden]="tab() !== 'location'"
+          >
+            <section class="card" aria-labelledby="location-heading">
+              <h2 id="location-heading" class="card-title">Location check</h2>
+              <bm-survey-location-panel
+                class="mt-3"
+                [projectId]="id()"
+                [surveyId]="surveyId()"
+                [check]="locationCheck()"
+                [loading]="locationLoading()"
+                [error]="locationError()"
+                [explanation]="explanation()"
+                (explanationChange)="explanation.set($event)"
+              />
+            </section>
+          </div>
+          <div
+            role="tabpanel"
+            id="panel-roads"
+            [attr.aria-labelledby]="'tab-roads'"
+            class="space-y-4"
+            [hidden]="tab() !== 'roads'"
+          >
+            <section class="card" aria-labelledby="roads-heading">
+              <h2 id="roads-heading" class="card-title">Roads and access</h2>
+              @if (roadFacts().length) {
+                <ul class="mt-3 divide-y divide-border text-sm">
+                  @for (fact of roadFacts(); track $index) {
+                    <li class="py-2">
+                      <p class="text-xs text-muted">{{ fact.label }}</p>
+                      <p class="font-medium break-words text-text">
+                        {{ fact.value ?? 'Not found in the document' }}
+                      </p>
+                      <p class="text-xs text-muted">
+                        {{ fact.confirmed ? 'Confirmed by you' : fact.reading }}
+                      </p>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="mt-3 text-sm text-muted">
+                  No road or access lane was read from this survey.
+                </p>
+              }
+              <p class="mt-3 text-xs text-muted">
+                Which side of your boundary faces a road is your choice when you draw the boundary.
+                A road named on the plan does not give you any right of access.
+              </p>
+              <button type="button" class="mt-2 text-sm underline" (click)="selectTab('evidence')">
+                Confirm or correct these values in Evidence
+              </button>
+            </section>
+          </div>
+          <div
+            role="tabpanel"
+            id="panel-evidence"
+            [attr.aria-labelledby]="'tab-evidence'"
+            class="space-y-4"
+            [hidden]="tab() !== 'evidence'"
+          >
+            <section class="card" aria-labelledby="details-heading">
+              <h2 id="details-heading" class="card-title">What the survey says</h2>
+              @if (groups().length) {
+                <bm-survey-fields-panel
+                  class="mt-3"
+                  [groups]="groups()"
+                  [busy]="savingFields()"
+                  [error]="fieldError()"
+                  (show)="showRegion($event)"
+                  (save)="saveFields($event)"
+                />
+                @if (fieldNotice(); as notice) {
+                  <bm-form-alert class="mt-4" tone="success" [message]="notice" />
+                }
+              } @else {
+                <p class="mt-3 text-sm text-muted">
+                  This document was read before field-by-field review existed, or nothing could be
+                  read from it. Check the measurements below, or enter the details yourself in the
+                  land step.
+                </p>
+              }
+            </section>
+          </div>
+        </div>
+      </div>
+      <p class="mt-8 border-t border-border pt-5 text-sm text-muted">{{ data.notice }}</p>
+    }
+  </section>
+}

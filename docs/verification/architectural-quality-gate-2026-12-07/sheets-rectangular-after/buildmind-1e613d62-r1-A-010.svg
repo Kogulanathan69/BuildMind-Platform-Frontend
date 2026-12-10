@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif" data-drawingsVersion="bm-drawings/3" data-geometryHash="sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a" data-planId="1e613d62-97b6-5751-923d-b584b6712ebd" data-projectId="21b9917b-779d-43e8-89d7-1be904653b56" data-revision="1" data-schemaVersion="bm-geometry/3.1" data-sheet="A-010" data-units="mm">
+<title>A-010 Regulation evidence, assumptions and review notes</title>
+<metadata>drawingsVersion=bm-drawings/3 geometryHash=sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a planId=1e613d62-97b6-5751-923d-b584b6712ebd projectId=21b9917b-779d-43e8-89d7-1be904653b56 revision=1 schemaVersion=bm-geometry/3.1</metadata>
+<rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT">
+<text x="26" y="18.3" font-size="2.3" text-anchor="start" dominant-baseline="hanging">No per-rule regulation validation report was supplied with this drawing package. Regulatory compliance is NOT established.</text>
+<line x1="26" y1="22.785" x2="176" y2="22.785" stroke="#000" stroke-width="0"/>
+<text x="26" y="46.085" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Design defaults used: doorHeightM, floorToFloorM, highWindowHeightM, highWindowSillM, parapetM, plinthM, windowHeightM,</text>
+<text x="26" y="49.42" font-size="2.3" text-anchor="start" dominant-baseline="hanging">windowSillM. Defaults are concept-design values, not statutory requirements.</text>
+<text x="26" y="53.905" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Wall thicknesses, opening sizes, furniture and stair dimensions are concept-design defaults (bm-architectural-engine/3).</text>
+<text x="26" y="58.39" font-size="2.3" text-anchor="start" dominant-baseline="hanging">No structural, foundation, reinforcement, drainage, services or material specification is provided.</text>
+<text x="26" y="62.875" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Boundary provenance: USER_ESTIMATED.</text>
+<text x="26" y="67.36" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Geometry warnings: STAIR_APPROACH_COMPACT.</text>
+<text x="26" y="71.845" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Riser 167 mm from floor-to-floor 3.00 m and a 175 mm design maximum; going 250 mm; width 1064 mm (design defaults, not legal</text>
+<text x="26" y="75.18" font-size="2.3" text-anchor="start" dominant-baseline="hanging">minimums).</text>
+<line x1="26" y1="79.665" x2="176" y2="79.665" stroke="#000" stroke-width="0"/>
+<text x="26" y="102.965" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Professional review required. Regulatory checks use the evidence listed; no architect, engineer or council approval is given or implied.</text>
+<text x="26" y="107.45" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Drawings are generated from geometry revision 1 (sha256:6a2ec2d7ca173c4a73e423f6569d6133fbd1120ddacef8099cc0363872e7513a).</text>
+<text x="26" y="111.935" font-size="2.3" text-anchor="start" dominant-baseline="hanging">Dimensions are millimetres unless stated; levels are metres above an assumed ground datum.</text>
+<line x1="26" y1="116.42" x2="176" y2="116.42" stroke="#000" stroke-width="0"/>
+<text x="26" y="26.785" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Regulation evidence summary</text>
+<line x1="26" y1="28.985" x2="78.606" y2="28.985" stroke="#000" stroke-width="0.35"/>
+<text x="26" y="83.665" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Design assumptions</text>
+<line x1="26" y1="85.865" x2="64.596" y2="85.865" stroke="#000" stroke-width="0.35"/>
+<text x="26" y="120.42" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">Professional review notes</text>
+<line x1="26" y1="122.62" x2="71.847" y2="122.62" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ANNO-TTLB" data-layer="A-ANNO-TTLB">
+<polygon points="20,287 410,287 410,10 20,10" fill="none" stroke="#000" stroke-width="0.7"/>
+<line x1="328" y1="287" x2="328" y2="10" stroke="#000" stroke-width="0.5"/>
+<line x1="328" y1="189.5" x2="410" y2="189.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="191.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT</text>
+<text x="330" y="195.65" font-size="3" text-anchor="start" dominant-baseline="central">Verification rectangular</text>
+<line x1="328" y1="198" x2="410" y2="198" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="200.4" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING</text>
+<text x="330" y="204.15" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">Regulation evidence, assumptions and review notes</text>
+<line x1="328" y1="206.5" x2="410" y2="206.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="208.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING NO.</text>
+<text x="330" y="212.65" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">A-010</text>
+<line x1="328" y1="215" x2="410" y2="215" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="217.4" font-size="1.6" text-anchor="start" dominant-baseline="central">REVISION</text>
+<text x="330" y="221.15" font-size="3" text-anchor="start" dominant-baseline="central">R1</text>
+<line x1="328" y1="223.5" x2="410" y2="223.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="225.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DATE</text>
+<text x="330" y="229.65" font-size="3" text-anchor="start" dominant-baseline="central">2026-12-07</text>
+<line x1="328" y1="232" x2="410" y2="232" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="234.4" font-size="1.6" text-anchor="start" dominant-baseline="central">SCALE</text>
+<text x="330" y="238.15" font-size="3" text-anchor="start" dominant-baseline="central">NTS</text>
+<line x1="328" y1="240.5" x2="410" y2="240.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="242.9" font-size="1.6" text-anchor="start" dominant-baseline="central">SHEET</text>
+<text x="330" y="246.65" font-size="3" text-anchor="start" dominant-baseline="central">A3 420 × 297 mm</text>
+<line x1="328" y1="249" x2="410" y2="249" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="251.4" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT REF.</text>
+<text x="330" y="255.15" font-size="3" text-anchor="start" dominant-baseline="central">21B9917B</text>
+<line x1="328" y1="257.5" x2="410" y2="257.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="259.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PLAN</text>
+<text x="330" y="263.65" font-size="2" text-anchor="start" dominant-baseline="central">1e613d62-97b6-5751</text>
+<line x1="328" y1="266" x2="410" y2="266" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="268.4" font-size="1.6" text-anchor="start" dominant-baseline="central">GEOMETRY REV.</text>
+<text x="330" y="272.15" font-size="2" text-anchor="start" dominant-baseline="central">1 · sha256:6a2ec2d7ca173c4a</text>
+<line x1="328" y1="274.5" x2="410" y2="274.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="276.9" font-size="1.6" text-anchor="start" dominant-baseline="central">STATUS</text>
+<text x="330" y="280.65" font-size="2" text-anchor="start" dominant-baseline="central">PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION</text>
+<text x="330" y="16" font-size="2" text-anchor="start" dominant-baseline="central" font-weight="700">PROFESSIONAL REVIEW (UNSIGNED)</text>
+<text x="330" y="20.4" font-size="2" text-anchor="start" dominant-baseline="central">Architect: ____________________  Date: ________</text>
+<text x="330" y="24.8" font-size="2" text-anchor="start" dominant-baseline="central">Engineer: ____________________  Date: ________</text>
+<text x="330" y="29.2" font-size="2" text-anchor="start" dominant-baseline="central">Local authority approval: NOT GIVEN</text>
+<text x="330" y="35.6" font-size="2" text-anchor="start" dominant-baseline="central">Professional review required. Regulatory checks use the evidence listed; no</text>
+<text x="330" y="38.4" font-size="2" text-anchor="start" dominant-baseline="central">architect, engineer or council approval is given or implied. Regulatory evidence is</text>
+<text x="330" y="41.2" font-size="2" text-anchor="start" dominant-baseline="central">SYNTHETIC test data.</text>
+</g>
+</svg>

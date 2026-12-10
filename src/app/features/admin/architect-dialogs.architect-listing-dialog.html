@@ -1,0 +1,39 @@
+<bm-dialog-shell heading="Directory listing" titleId="architect-listing-title">
+  <p>
+    For <span class="text-text">{{ data.architect.displayName }}</span>. Customers see only listed
+    architects.
+  </p>
+  @if (data.architect.verificationStatus !== 'VERIFIED') {
+    <p class="mt-3 text-sm text-warning" role="status">
+      This architect is not verified, so they cannot be listed yet.
+    </p>
+  }
+  <label class="mt-4 flex min-h-11 items-center gap-3 text-text">
+    <input
+      type="checkbox"
+      class="size-4 accent-accent"
+      [checked]="listed()"
+      (change)="listed.set($any($event.target).checked)"
+    />
+    Listed in the directory
+  </label>
+  <label class="flex min-h-11 items-center gap-3 text-text">
+    <input
+      type="checkbox"
+      class="size-4 accent-accent"
+      [checked]="accepting()"
+      (change)="accepting.set($any($event.target).checked)"
+    />
+    Accepting requests
+  </label>
+  <ng-container dialogActions>
+    <button bmButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+    <button
+      bmButton
+      type="button"
+      (click)="ref.close({ isListed: listed(), acceptingRequests: accepting() })"
+    >
+      Save listing
+    </button>
+  </ng-container>
+</bm-dialog-shell>

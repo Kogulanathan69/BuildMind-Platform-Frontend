@@ -1,0 +1,615 @@
+<section
+  class="bm-da"
+  [class.bm-da-voice]="view() === 'voice'"
+  [class.bm-da-talking]="hasConversation()"
+  aria-label="Plan assistant"
+  data-testid="design-assistant"
+>
+  <bm-ai-status-cards class="shrink-0 px-4 pt-3" [cards]="cards()" />
+
+  <div class="bm-da-body">
+    @if (view() === 'voice') {
+      <div class="bm-stage">
+        <div class="bm-stage-row">
+          <span class="bm-wave bm-wave-left" aria-hidden="true">
+            @for (h of wave(); track $index) {
+              <i [style.height.%]="h"></i>
+            }
+          </span>
+          <button
+            type="button"
+            class="bm-orb"
+            [class.bm-orb-live]="voice.recording() || voice.playback() === 'playing'"
+            [class.bm-orb-wait]="voice.transcribing() || busy()"
+            data-testid="assistant-orb"
+            [attr.aria-pressed]="voice.recording()"
+            [attr.aria-label]="voice.recording() ? 'Stop recording' : 'Speak your message'"
+            [disabled]="busy() || voice.transcribing()"
+            (click)="toggleMic()"
+          >
+            <bm-icon name="mic" [size]="44" />
+          </button>
+          <span class="bm-wave" aria-hidden="true">
+            @for (h of wave(); track $index) {
+              <i [style.height.%]="h"></i>
+            }
+          </span>
+        </div>
+        <p class="bm-state" role="status" data-testid="voice-state">{{ voiceState() }}</p>
+        <p class="bm-hint">
+          @if (conversing()) {
+            Hands-free: speak, then pause. Press Stop to end.
+          } @else if (handsFree()) {
+            Press the microphone to talk. Your words are sent when you pause.
+          } @else {
+            Speak in English, Tamil or Tanglish<br />(e.g. “Bedroom size increase pannanum”)
+          }
+        </p>
+        @if (voice.recording() && !conversing()) {
+          <button type="button" class="bm-link" (click)="voice.cancelRecording()">
+            Cancel recording
+          </button>
+        }
+        @if (voice.playback() !== 'idle') {
+          <p class="bm-hint">
+            {{ voice.source() === 'browser' ? 'Browser voice (fallback)' : 'AI-generated voice' }}
+          </p>
+        }
+      </div>
+
+      <div class="bm-selectors">
+        <label class="bm-pill">
+          <bm-icon class="text-accent" name="globe" [size]="16" />
+          <span class="sr-only">Language</span>
+          <select
+            data-testid="assistant-language"
+            [value]="voice.language()"
+            (change)="setLanguage($any($event.target).value)"
+          >
+            <option value="auto">Auto language</option>
+            <option value="en">English</option>
+            <option value="ta">Tamil</option>
+            <option value="tanglish">Tanglish</option>
+          </select>
+        </label>
+        <label class="bm-pill">
+          <bm-icon class="text-accent" name="user" [size]="16" />
+          <span class="sr-only">Voice</span>
+          <select
+            data-testid="assistant-voice"
+            [disabled]="!voice.status()"
+            [value]="voice.voice()"
+            (change)="voice.voice.set($any($event.target).value)"
+          >
+            @for (v of voice.status()?.speech?.voices ?? []; track v) {
+              <option [value]="v" [selected]="v === voice.voice()">
+                {{
+                  v === voice.status()!.speech.defaultVoice ? 'BuildMind Voice' : (v | titlecase)
+                }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="bm-pill">
+          <span>Auto-read</span>
+          <input
+            type="checkbox"
+            role="switch"
+            class="bm-switch"
+            data-testid="assistant-autoread"
+            [checked]="voice.autoRead()"
+            (change)="setAutoRead($any($event.target).checked)"
+          />
+        </label>
+        <label class="bm-pill">
+          <span>Hands-free</span>
+          <input
+            type="checkbox"
+            role="switch"
+            class="bm-switch"
+            data-testid="assistant-handsfree"
+            [checked]="handsFree()"
+            (change)="setHandsFree($any($event.target).checked)"
+          />
+        </label>
+      </div>
+
+      <div class="bm-controls">
+        <button
+          type="button"
+          class="bm-control"
+          [disabled]="voice.playback() === 'idle' || voice.playback() === 'loading'"
+          (click)="voice.playback() === 'paused' ? voice.resume() : voice.pause()"
+        >
+          <span
+            ><bm-icon [name]="voice.playback() === 'paused' ? 'play' : 'pause'" [size]="20"
+          /></span>
+          {{ voice.playback() === 'paused' ? 'Resume' : 'Pause' }}
+        </button>
+        <button
+          type="button"
+          class="bm-control"
+          [disabled]="voice.playback() === 'idle' && !voice.recording() && !conversing()"
+          (click)="stopVoice()"
+        >
+          <span><bm-icon name="stop" [size]="20" /></span>
+          Stop
+        </button>
+        <button
+          type="button"
+          class="bm-control"
+          [disabled]="(!voice.spoken() && !lastReply()) || voice.recording()"
+          (click)="replay()"
+        >
+          <span><bm-icon name="refresh" [size]="20" /></span>
+          Replay
+        </button>
+        <button
+          type="button"
+          class="bm-control"
+          [disabled]="!lastReply() || voice.recording()"
+          (click)="speakMessage(lastReply())"
+        >
+          <span><bm-icon name="volume" [size]="20" /></span>
+          Read Aloud
+        </button>
+      </div>
+    } @else if (voice.playback() !== 'idle' || voice.recording() || voice.transcribing()) {
+      <div class="bm-playbar" role="status" data-testid="assistant-voice-status">
+        <span class="flex-1">{{ voiceState() }}</span>
+        @if (voice.playback() === 'playing') {
+          <button type="button" class="bm-da-chip" (click)="voice.pause()">Pause</button>
+        }
+        @if (voice.playback() === 'paused') {
+          <button type="button" class="bm-da-chip" (click)="voice.resume()">Resume</button>
+        }
+        @if (voice.recording()) {
+          <button type="button" class="bm-da-chip" (click)="voice.cancelRecording()">Cancel</button>
+        } @else if (voice.playback() !== 'idle') {
+          <button type="button" class="bm-da-chip" (click)="voice.stop()">Stop</button>
+        }
+      </div>
+    }
+    @if (voice.notice()) {
+      <p
+        class="shrink-0 px-4 py-1 text-center text-[0.72rem]"
+        [class.text-muted]="!voice.problem()"
+        [class.text-warning]="voice.problem()"
+        [attr.role]="voice.problem() ? 'alert' : 'status'"
+        data-testid="voice-notice"
+      >
+        {{ voice.notice() }}
+      </p>
+    }
+
+    <div
+      #log
+      class="bm-da-log space-y-2.5 px-4 py-3"
+      role="log"
+      aria-live="polite"
+      aria-label="Conversation with BuildMind AI"
+      data-testid="assistant-log"
+    >
+      @if (view() === 'viva' && !plan()) {
+        <p
+          class="rounded-xl border border-warning/60 bg-warning/10 px-3 py-2 text-xs"
+          role="status"
+        >
+          The Viva Presentation needs a saved floor plan.
+          {{
+            projectId()
+              ? 'Generate a layout and save it for this project first.'
+              : 'Open a project that has a saved plan.'
+          }}
+        </p>
+      }
+      @if (!editable() && view() === 'chat' && guide(); as g) {
+        <div class="rounded-xl border border-border bg-bg-deep p-3 text-xs">
+          <p class="font-semibold tracking-[0.18em] text-accent uppercase">
+            Guide · {{ g.screen }}
+          </p>
+          <p class="mt-1 leading-relaxed text-text">{{ g.guide }}</p>
+          <p class="mt-1 text-[0.65rem] text-muted">
+            Written by BuildMind for this screen. Not an AI answer.
+          </p>
+          @if (!hasConversation()) {
+            <ul class="mt-2 flex flex-wrap gap-1.5" aria-label="Suggested questions">
+              @for (q of g.suggestions; track q) {
+                <li>
+                  <button
+                    type="button"
+                    class="rounded-pill border border-border-strong px-2.5 py-1 text-left text-[0.72rem] text-text hover:border-accent"
+                    [disabled]="busy()"
+                    (click)="send(q)"
+                  >
+                    {{ q }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <label for="bm-assistant-area" class="sr-only">Planning area (optional)</label>
+          <input
+            id="bm-assistant-area"
+            type="text"
+            class="mt-2 w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[0.7rem] text-text placeholder:text-muted focus:border-accent"
+            [attr.maxlength]="maxArea"
+            [placeholder]="
+              projectArea()
+                ? 'Regulation area: ' + projectArea() + ' (type to change)'
+                : 'Planning area for regulation questions (optional)'
+            "
+            [value]="typedArea()"
+            (input)="setArea($any($event.target).value)"
+          />
+        </div>
+      }
+      @for (m of shown(); track m.id) {
+        @if (m.role === 'user') {
+          <div class="flex justify-end">
+            <p
+              class="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-3 py-1.5 text-xs leading-relaxed text-on-accent"
+              data-testid="assistant-user-message"
+            >
+              <span class="sr-only">You: </span>{{ m.text }}
+            </p>
+          </div>
+        } @else if (m.kind === 'text') {
+          <div class="flex items-start gap-2" data-testid="assistant-message">
+            <span
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-pill bg-accent/15 text-accent"
+              aria-hidden="true"
+            >
+              <bm-icon name="sparkles" [size]="13" />
+            </span>
+            <div class="max-w-[88%] min-w-0">
+              <p
+                class="rounded-2xl rounded-tl-md border px-3 py-1.5 text-xs leading-relaxed break-words whitespace-pre-line text-text"
+                [class.border-border]="m.tone !== 'warn'"
+                [class.bg-bg-deep]="m.tone !== 'warn'"
+                [class.border-warning/60]="m.tone === 'warn'"
+                [class.bg-warning/10]="m.tone === 'warn'"
+              >
+                <span class="sr-only">Assistant: </span>{{ m.text }}
+              </p>
+              <button
+                type="button"
+                class="mt-0.5 mr-2 inline-flex items-center gap-1 pl-1 text-[0.62rem] text-muted hover:text-accent"
+                aria-label="Listen to this reply"
+                (click)="speakMessage(m.text)"
+              >
+                <bm-icon name="volume" [size]="11" />Listen
+              </button>
+              @if (m.citations?.length) {
+                <details class="mt-1 pl-1 text-[0.65rem] text-muted">
+                  <summary class="cursor-pointer">Sources ({{ m.citations!.length }})</summary>
+                  <ul class="mt-1 space-y-1.5">
+                    @for (c of m.citations; track c.passageId) {
+                      <li>
+                        <span class="text-text">{{ c.sourceTitle }}, page {{ c.page }}</span>
+                        ·
+                        {{
+                          c.evidenceStatus === 'AMBIGUOUS_EVIDENCE'
+                            ? 'wording is unclear'
+                            : 'not yet verified'
+                        }}
+                        @if (excerpt(c.excerpt); as quote) {
+                          <span class="mt-0.5 block border-l border-border-strong pl-2">{{
+                            quote
+                          }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
+              @if (m.disclaimer) {
+                <p class="mt-0.5 pl-1 text-[0.65rem] text-muted">{{ m.disclaimer }}</p>
+              }
+              @if (m.source) {
+                <p class="mt-0.5 pl-1 text-[0.62rem] text-muted" data-testid="assistant-source">
+                  {{
+                    m.source === 'llm'
+                      ? 'Source: AI language model (' +
+                        modelName() +
+                        '), grounded in ' +
+                        (m.grounding === 'page' ? 'this page and your saved data' : 'your plan')
+                      : editable()
+                        ? 'Source: rule-based parser (not an AI model)'
+                        : 'Source: BuildMind guide (not an AI model)'
+                  }}
+                </p>
+              }
+              @if (m.options?.length) {
+                <div
+                  class="mt-1.5 flex flex-wrap gap-1.5"
+                  role="group"
+                  aria-label="Suggested replies"
+                >
+                  @for (o of m.options; track o.send) {
+                    <button
+                      type="button"
+                      class="rounded-pill border border-border-strong px-2.5 py-1 text-[0.72rem] text-text transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+                      [disabled]="busy()"
+                      (click)="choose(o)"
+                    >
+                      {{ o.label }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        } @else if (m.kind === 'alternatives') {
+          <div
+            class="ml-8 flex flex-wrap gap-1.5"
+            role="group"
+            aria-label="Changes the planner accepts"
+          >
+            @for (item of m.items; track item.label) {
+              <button
+                type="button"
+                class="rounded-pill border border-accent/70 px-2.5 py-1 text-[0.72rem] text-accent transition-colors hover:bg-accent hover:text-on-accent disabled:opacity-50"
+                [disabled]="busy()"
+                (click)="previewAlternative(item)"
+              >
+                {{ item.label }}
+              </button>
+            }
+          </div>
+        } @else if (card(m); as c) {
+          <article
+            class="ml-8 rounded-xl border bg-bg-deep p-3 text-xs"
+            [class.border-accent/70]="c.state === 'pending' || c.state === 'applying'"
+            [class.border-border]="c.state !== 'pending' && c.state !== 'applying'"
+            [class.opacity-70]="
+              c.state === 'rejected' || c.state === 'superseded' || c.state === 'stale'
+            "
+            data-testid="assistant-proposal"
+            [attr.data-state]="c.state"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <p class="font-semibold text-accent">Proposed change · preview, not saved</p>
+              @if (stateLabel(c.state); as label) {
+                <span class="rounded-pill bg-surface px-2 py-0.5 text-[0.68rem] text-muted">{{
+                  label
+                }}</span>
+              }
+            </div>
+            <p class="mt-1 text-muted">
+              Compare it with your saved plan in “Before and after preview”.
+            </p>
+
+            @if (c.summary.rooms.length) {
+              <ul
+                class="mt-2 space-y-1.5"
+                aria-label="Rooms that change"
+                data-testid="assistant-affected"
+              >
+                @for (r of c.summary.rooms; track r.id) {
+                  <li class="rounded-lg border border-border/60 bg-surface px-2.5 py-1.5">
+                    <p class="flex items-baseline justify-between gap-2">
+                      <span class="font-medium text-text">
+                        {{ r.name }}
+                        @if (!r.requested) {
+                          <span class="font-normal text-muted"> · adjusted to fit</span>
+                        }
+                      </span>
+                      <span class="text-muted tabular-nums">{{
+                        areaDelta(r.beforeAreaM2, r.afterAreaM2)
+                      }}</span>
+                    </p>
+                    <p class="mt-0.5 text-muted tabular-nums">
+                      {{ r.beforeWidthM.toFixed(2) }} × {{ r.beforeDepthM.toFixed(2) }} m →
+                      <span class="text-text"
+                        >{{ r.afterWidthM.toFixed(2) }} × {{ r.afterDepthM.toFixed(2) }} m</span
+                      >
+                    </p>
+                  </li>
+                }
+              </ul>
+              @if (
+                c.summary.grossAfterM2 - c.summary.grossBeforeM2 > 0.05 ||
+                c.summary.grossBeforeM2 - c.summary.grossAfterM2 > 0.05
+              ) {
+                <p class="mt-1.5 text-muted tabular-nums">
+                  Total floor area {{ c.summary.grossBeforeM2.toFixed(1) }} →
+                  {{ c.summary.grossAfterM2.toFixed(1) }} m²
+                </p>
+              }
+            } @else {
+              <p class="mt-2 text-muted">The planner reports no change in any room size.</p>
+            }
+
+            <ul class="mt-2 space-y-0.5" aria-label="Checks" data-testid="assistant-checks">
+              <li
+                [class.text-success]="c.candidate.validation.geometryValid"
+                [class.text-danger]="!c.candidate.validation.geometryValid"
+              >
+                {{
+                  c.candidate.validation.geometryValid ? '✓ Geometry valid' : '✕ Geometry invalid'
+                }}
+              </li>
+              <li
+                [class.text-success]="c.candidate.validation.requirementsMatch"
+                [class.text-warning]="!c.candidate.validation.requirementsMatch"
+              >
+                {{
+                  c.candidate.validation.requirementsMatch
+                    ? '✓ Requirements still match'
+                    : '! Requirements no longer match'
+                }}
+              </li>
+              <li class="text-muted">
+                Regulatory evidence:
+                {{
+                  c.candidate.validation.regulatoryEvidenceStatus.toLowerCase().replaceAll('_', ' ')
+                }}
+              </li>
+            </ul>
+            <p class="mt-1 text-[0.68rem] text-muted">Source: {{ c.source }}.</p>
+
+            @if (c.candidate.validation.hasBlockingIssues) {
+              <p class="mt-1.5 text-danger">
+                The planner found blocking problems, so this change cannot be applied.
+              </p>
+            }
+            @if (c.state === 'pending' && !canDecide(c)) {
+              <p class="mt-1.5 text-warning">
+                Open this plan in Design Studio to apply or reject this preview.
+              </p>
+            }
+            @if (c.state === 'pending' && canDecide(c) && needsAcknowledgement(c)) {
+              <label class="mt-2 flex items-start gap-2 text-muted">
+                <input
+                  class="mt-0.5"
+                  type="checkbox"
+                  [checked]="c.acknowledged"
+                  (change)="setAcknowledged(m.id, $any($event.target).checked)"
+                />
+                <span
+                  >I understand this change is preliminary and uses unverified regulatory
+                  evidence.</span
+                >
+              </label>
+            }
+            @if (c.error) {
+              <p class="mt-1.5 text-danger" role="alert">{{ c.error }}</p>
+            }
+            @if ((c.state === 'pending' || c.state === 'applying') && canDecide(c)) {
+              <div class="mt-2.5 flex flex-wrap gap-2">
+                <button
+                  bmButton
+                  size="sm"
+                  type="button"
+                  [disabled]="!canApply(c)"
+                  [loading]="c.state === 'applying'"
+                  (click)="apply(m.id, c)"
+                >
+                  Apply change
+                </button>
+                <button
+                  bmButton
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                  [disabled]="c.state === 'applying'"
+                  (click)="reject(m.id, c)"
+                >
+                  Reject
+                </button>
+              </div>
+            }
+          </article>
+        }
+      }
+
+      @if (busy()) {
+        <div class="flex items-start gap-2" role="status" data-testid="assistant-typing">
+          <span
+            class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-pill bg-accent/15 text-accent"
+            aria-hidden="true"
+          >
+            <bm-icon name="sparkles" [size]="13" />
+          </span>
+          <p
+            class="rounded-2xl rounded-tl-md border border-border bg-bg-deep px-3 py-2 text-xs text-muted"
+          >
+            <span class="bm-da-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="ml-2">{{ busyText() || 'Working…' }}</span>
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="bm-composer">
+    @if (selectedRoom(); as room) {
+      <p class="mb-1 text-[0.68rem] text-muted">
+        Selected room:
+        <span class="text-accent" data-testid="assistant-selected-room" [title]="describe(room)">{{
+          room.name
+        }}</span>
+      </p>
+    }
+    <form class="bm-inputbar" (ngSubmit)="send()">
+      <bm-icon class="mb-2.5 shrink-0 text-muted" name="keyboard" [size]="18" />
+      <label for="bm-da-input" class="sr-only">{{
+        editable() ? 'Describe a change or ask about this plan' : 'Ask BuildMind AI'
+      }}</label>
+      <textarea
+        id="bm-da-input"
+        name="message"
+        rows="1"
+        maxlength="500"
+        placeholder="Type a message or use voice..."
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+        (keydown.enter)="onEnter($event)"
+        [disabled]="busy()"
+      ></textarea>
+      @if (view() !== 'voice') {
+        <button
+          type="button"
+          class="bm-mic"
+          [class.text-warning]="voice.recording()"
+          [attr.aria-pressed]="voice.recording()"
+          [attr.aria-label]="voice.recording() ? 'Stop recording' : 'Speak your message'"
+          data-testid="assistant-mic"
+          [disabled]="busy() || voice.transcribing()"
+          (click)="toggleMic()"
+        >
+          <bm-icon name="mic" [size]="18" />
+        </button>
+      }
+      <button type="submit" class="bm-send" [disabled]="busy() || !draft().trim()">
+        <bm-icon name="send" [size]="18" label="Send" />
+      </button>
+    </form>
+
+    <div
+      class="bm-quick"
+      role="group"
+      aria-label="Quick actions"
+      data-testid="assistant-quick-actions"
+    >
+      <button type="button" [disabled]="busy()" (click)="explainPlan()">
+        {{ plan() ? 'Explain this plan' : 'Explain this page' }}
+      </button>
+      <button type="button" [disabled]="busy()" (click)="checkRegulations()">
+        Check regulations
+      </button>
+      <button type="button" [disabled]="busy()" (click)="modifyRoom()">Modify a room</button>
+      <button type="button" [disabled]="busy()" (click)="projectSummary()">
+        {{ projectId() ? 'Project summary' : 'How BuildMind works' }}
+      </button>
+    </div>
+
+    <p class="mt-1.5 text-center text-[0.62rem] leading-snug text-muted">
+      @if (editable() && plan()) {
+        Revision {{ plan()!.versionNumber }} · nothing is saved until you apply a preview.
+      } @else if (plan()) {
+        Revision {{ plan()!.versionNumber }} · read-only here. Change it in Design Studio.
+      } @else {
+        Read-only · the assistant cannot change your project.
+      }
+      @if (voice.status()) {
+        <details class="inline">
+          <summary class="bm-link inline cursor-pointer">Voice &amp; privacy</summary>
+          <span class="block">{{ voice.status()!.disclosure }}</span>
+        </details>
+        ·
+      }
+      <button type="button" class="bm-link" (click)="voice.toggleMute()">
+        {{ voice.muted() ? 'Unmute' : 'Mute' }}
+      </button>
+      ·
+      <button type="button" class="bm-link" [disabled]="busy()" (click)="clearConversation()">
+        Clear
+      </button>
+    </p>
+  </div>
+</section>
+@if (view() === 'viva' && plan()) {
+  <bm-viva-presentation [projectId]="projectId()" [plan]="plan()!" (closed)="vivaClosed.emit()" />
+}

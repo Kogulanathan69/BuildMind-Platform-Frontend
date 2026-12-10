@@ -1,0 +1,119 @@
+<bm-admin-header eyebrow="People" title="Architects">
+  <p bmDescription>
+    The directory customers can contact. Verification records what an admin checked.
+    <strong class="text-text">BuildMind does not certify professional registration.</strong>
+  </p>
+</bm-admin-header>
+
+<section class="mt-6 surface-card p-5" aria-labelledby="create-architect-heading">
+  <h2 id="create-architect-heading" class="text-lg font-semibold text-text">
+    Add a directory entry
+  </h2>
+  <p class="mt-1 text-sm text-muted">
+    The account must already have the Architect role (Accounts, then the account).
+  </p>
+  @if (createdName(); as n) {
+    <p class="mt-3 text-sm text-success" role="status">{{ n }} added to the directory.</p>
+  }
+  <bm-admin-failure
+    class="mt-4 block"
+    heading="The entry was not created"
+    [error]="submit$.error()"
+    (reload)="submit$.reset()"
+  />
+  <form [formGroup]="form" (ngSubmit)="create()" novalidate class="mt-4 grid gap-5 md:grid-cols-2">
+    <bm-form-field label="Account id" [control]="form.controls.userId" [required]="true">
+      <input
+        bmInput
+        type="text"
+        formControlName="userId"
+        autocomplete="off"
+        list="architect-account-options"
+        placeholder="Choose an account or paste an id"
+      />
+      <datalist id="architect-account-options">
+        @for (a of accountOptions(); track a.userId) {
+          <option [value]="a.userId">{{ a.fullName || a.email }} · {{ a.email }}</option>
+        }
+      </datalist>
+    </bm-form-field>
+    <bm-form-field label="Display name" [control]="form.controls.displayName" [required]="true">
+      <input bmInput type="text" formControlName="displayName" autocomplete="off" />
+    </bm-form-field>
+    <bm-form-field label="Registration number" [control]="form.controls.registrationNumber">
+      <input bmInput type="text" formControlName="registrationNumber" autocomplete="off" />
+    </bm-form-field>
+    <div class="flex items-end">
+      <button bmButton type="submit" [loading]="submit$.pending()">Add to directory</button>
+    </div>
+  </form>
+</section>
+
+<bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+<div class="mt-8">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as architects) {
+    <bm-admin-stats class="mb-4 block" [stats]="architectStats(architects)" />
+    @if (architects.length === 0) {
+      <bm-empty-state
+        title="No architects yet"
+        message="Add a directory entry above."
+        icon="compass"
+      />
+    } @else {
+      <bm-data-table
+        caption="Architect directory"
+        rowKey="recipientId"
+        [columns]="columns"
+        [rows]="architects"
+      >
+        <ng-template bmCell="displayName" let-row>
+          <p class="text-text">{{ row.displayName }}</p>
+          @if (row.registrationNumber) {
+            <p class="text-xs text-muted">Reg. {{ row.registrationNumber }}</p>
+          }
+        </ng-template>
+        <ng-template bmCell="verificationStatus" let-row>
+          <bm-badge [tone]="tone(row.verificationStatus)">{{ row.verificationStatus }}</bm-badge>
+          @if (row.verificationReference) {
+            <p class="mt-1 text-xs text-muted">{{ row.verificationReference }}</p>
+          }
+        </ng-template>
+        <ng-template bmCell="isListed" let-row>
+          {{ row.isListed ? 'Listed' : 'Not listed'
+          }}{{ row.isListed && !row.acceptingRequests ? ', not accepting' : '' }}
+        </ng-template>
+        <ng-template bmCell="actions" let-row>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Set verification for ' + row.displayName"
+              (click)="verification(row)"
+            >
+              Verification
+            </button>
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Set listing for ' + row.displayName"
+              (click)="listing(row)"
+            >
+              Listing
+            </button>
+          </div>
+        </ng-template>
+      </bm-data-table>
+    }
+  }
+</div>

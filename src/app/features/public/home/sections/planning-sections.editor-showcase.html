@@ -1,0 +1,130 @@
+<section aria-labelledby="editor-heading" class="border-t border-mk-line py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <bm-section-heading
+      headingId="editor-heading"
+      eyebrow="Interactive 2D editor"
+      heading="Refine the plan yourself, with every change checked"
+      intro="This local demonstration lets you inspect rooms and drawing detail. Protected project editing remains inside the authenticated application."
+    />
+    <div class="mt-10 grid border border-mk-line bg-mk-surface-2 lg:grid-cols-[1fr_17rem]">
+      <div class="min-w-0 p-4">
+        <div class="bm-demo-toolbar">
+          <button type="button" class="bm-demo-tool" (click)="zoomOut()" aria-label="Zoom out">
+            −
+          </button>
+          <span class="px-2 text-xs text-mk-muted">{{ (zoom() * 100).toFixed(0) }}%</span>
+          <button type="button" class="bm-demo-tool" (click)="zoomIn()" aria-label="Zoom in">
+            +
+          </button>
+          <span class="mx-1 h-5 w-px bg-mk-line"></span>
+          <button type="button" class="bm-demo-tool" (click)="selected.set(null)">
+            <bm-icon name="refresh" [size]="15" /> Reset selection
+          </button>
+          <span class="ml-auto"><bm-illustrative-tag /></span>
+        </div>
+        <bm-plan-drawing
+          [selectable]="true"
+          [showDimensions]="true"
+          [selected]="selected()"
+          [zoom]="zoom()"
+          (selectedChange)="selected.set($event)"
+          label="Illustrative plan. Select a room to see its size."
+        />
+      </div>
+      <aside
+        class="border-t border-mk-line p-5 lg:border-t-0 lg:border-l"
+        aria-label="Room properties"
+      >
+        <p class="text-xs font-semibold tracking-widest text-mk-gold uppercase">
+          Room properties
+        </p>
+        <p class="mt-3 font-semibold text-mk-white" aria-live="polite">
+          {{ selectionTitle() }}
+        </p>
+        <p class="sr-only" aria-live="polite">{{ selectionText() }}</p>
+        <dl class="mt-5 space-y-4 text-sm">
+          <div>
+            <dt class="text-mk-muted">Internal size</dt>
+            <dd class="mt-1 text-mk-white">{{ selectionSize() }}</dd>
+          </div>
+          <div>
+            <dt class="text-mk-muted">Drawing layer</dt>
+            <dd class="mt-1 text-mk-white">Architecture / rooms</dd>
+          </div>
+          <div>
+            <dt class="text-mk-muted">Review state</dt>
+            <dd class="mt-1 text-mk-gold">Illustrative selection</dd>
+          </div>
+        </dl>
+        <p class="mt-6 border-t border-mk-line pt-4 text-xs leading-5 text-mk-muted">
+          Select a room directly on the drawing. Zoom and reset operate locally in this
+          demonstration.
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="ai-heading" class="border-t border-mk-line py-20 sm:py-28">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2">
+    <div>
+      <bm-section-heading
+        headingId="ai-heading"
+        eyebrow="Natural-language editing"
+        heading="Ask for a change. Approve it before it happens."
+        intro="Describe what you want in your own words. BuildMind turns it into a proposed edit, previews it on your plan and checks it. Nothing changes until you accept, and rejected proposals leave your plan exactly as it was."
+      />
+    </div>
+    <div
+      class="border border-mk-line bg-mk-surface-2 p-5"
+      aria-label="Illustrative AI editing conversation"
+    >
+      <div class="mb-4 flex justify-end"><bm-illustrative-tag /></div>
+      <div
+        class="ml-auto max-w-xs rounded-2xl rounded-br-sm bg-mk-cyan px-4 py-3 text-sm text-mk-navy"
+      >
+        Make the living room a little wider.
+      </div>
+      <div
+        class="mt-5 grid gap-3 sm:grid-cols-2"
+        aria-label="Illustrative before and after plans"
+      >
+        <figure>
+          <figcaption class="mb-2 text-xs font-semibold text-mk-muted">
+            Before · revision 04
+          </figcaption>
+          <bm-plan-drawing [variant]="'a'" label="Plan before proposed change" />
+        </figure>
+        <figure>
+          <figcaption class="mb-2 text-xs font-semibold text-mk-gold">
+            After · proposed only
+          </figcaption>
+          <bm-plan-drawing [variant]="'c'" label="Plan after proposed change" />
+        </figure>
+      </div>
+      <div
+        class="mt-4 max-w-sm rounded-2xl rounded-bl-sm border border-mk-line bg-mk-navy px-4 py-3 text-sm text-mk-white"
+      >
+        <p class="font-semibold">Proposed change</p>
+        <p class="mt-1 text-mk-muted">
+          Move the wall between the living room and kitchen. Preview shown on the plan;
+          validation runs before you decide.
+        </p>
+        <div class="mt-3 flex gap-2">
+          <span
+            class="inline-flex items-center gap-1 rounded-pill bg-mk-cyan/15 px-3 py-1 text-xs text-mk-cyan"
+            ><bm-icon name="check" [size]="14" /> Accept</span
+          >
+          <span
+            class="inline-flex items-center gap-1 rounded-pill border border-mk-line px-3 py-1 text-xs text-mk-muted"
+            ><bm-icon name="x" [size]="14" /> Reject</span
+          >
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-mk-muted">
+        Which instructions are supported depends on the AI service in use; unsupported requests
+        are explained, not guessed.
+      </p>
+    </div>
+  </div>
+</section>

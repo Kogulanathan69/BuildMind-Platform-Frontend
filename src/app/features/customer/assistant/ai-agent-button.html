@@ -1,0 +1,18 @@
+@if (store) {
+  <button
+    #button
+    type="button"
+    class="bm-ai-agent"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="store.open()"
+    (click)="toggle()"
+  >
+    <img src="/media/workspace/ai-agent-robot.webp" alt="" width="48" height="41" />
+    <span class="bm-ai-agent-name"><span>BuildMind</span>&ngsp;<span>AI Agent</span></span>
+    <svg class="bm-ai-agent-spark" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M9 1.5 11.2 7.8 17.5 10 11.2 12.2 9 18.5 6.8 12.2.5 10 6.8 7.8Z" />
+      <circle cx="17" cy="3" r="1.3" />
+      <circle cx="16.5" cy="16" r="1" />
+    </svg>
+  </button>
+}

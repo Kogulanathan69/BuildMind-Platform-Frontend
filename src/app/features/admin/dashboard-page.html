@@ -1,0 +1,128 @@
+<header
+  class="bm-workspace-banner flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5"
+>
+  <div>
+    <p class="bm-eyebrow">Operations &amp; governance</p>
+    <h1 class="mt-0.5 text-2xl font-bold text-text">Admin dashboard</h1>
+    <p class="mt-2 text-sm text-muted">Accounts, projects and operational work at a glance.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a bmButton size="sm" variant="secondary" routerLink="/admin/system-health">System health</a>
+    <button bmButton size="sm" type="button" [loading]="view.loading()" (click)="view.load()">
+      Refresh
+    </button>
+  </div>
+</header>
+
+@if (view.error(); as failure) {
+  <bm-error-state class="mt-8" [error]="failure" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-8 block" [lines]="6" />
+} @else if (view.data(); as v) {
+  <ul class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6" data-testid="metrics">
+    @for (stat of stats(v.d); track stat.label) {
+      <li class="contents">
+        <a
+          class="bm-metric"
+          [routerLink]="stat.link"
+          [style.--tint]="'var(--admin-' + stat.tint + ')'"
+        >
+          <span class="bm-metric-icon"><bm-icon [name]="stat.icon" [size]="22" /></span>
+          <span>
+            <span class="bm-metric-value block">{{ stat.value }}</span>
+            <span class="bm-metric-label block">{{ stat.label }}</span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <div class="mt-4 grid items-start gap-4 xl:grid-cols-2">
+    <section class="surface-card p-4" aria-labelledby="services-heading">
+      <h2 id="services-heading" class="text-sm font-semibold text-text">
+        Service &amp; job activity
+      </h2>
+      <ul class="mt-3 grid gap-2">
+        @for (check of v.health?.checks ?? []; track check.name) {
+          <li
+            class="flex items-center justify-between gap-3 rounded-lg border border-border bg-bg-deep px-3 py-2 text-sm"
+          >
+            <span class="flex items-center gap-2 text-text"
+              ><span class="bm-status-dot" [attr.data-tone]="tone(check.status)"></span
+              >{{ label(check.name) }}</span
+            >
+            <span class="rounded-pill border border-border px-2.5 py-0.5 text-xs text-muted">{{
+              label(check.status)
+            }}</span>
+          </li>
+        }
+        @for (group of groups(v.d); track group.title) {
+          <li
+            class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-bg-deep px-3 py-2 text-sm"
+          >
+            <span class="text-text">{{ group.title }}</span>
+            <span class="flex flex-wrap justify-end gap-1.5">
+              @for (row of group.rows; track row.status) {
+                <span class="rounded-pill border border-border px-2.5 py-0.5 text-xs text-muted"
+                  >{{ row.status }} · {{ row.count }}</span
+                >
+              } @empty {
+                <span class="text-xs text-muted">Nothing recorded yet</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+      @if (!v.health) {
+        <p class="mt-2 text-xs text-muted">Service checks could not be read.</p>
+      }
+    </section>
+
+    <section class="surface-card p-4" aria-labelledby="modules-heading">
+      <h2 id="modules-heading" class="text-sm font-semibold text-text">Permitted staff modules</h2>
+      <p class="mt-1 text-xs text-muted">
+        Staff can be given view access to these modules. Every staff change is a proposal that an
+        admin approves.
+      </p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        @for (m of v.m.modules; track m) {
+          <li class="bm-chip"><bm-icon [name]="moduleIcon(m)" [size]="14" />{{ label(m) }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="surface-card p-4" aria-labelledby="activity-heading">
+      <h2 id="activity-heading" class="text-sm font-semibold text-text">Recent activity</h2>
+      @if (v.activity; as a) {
+        <ul class="mt-3 grid gap-2">
+          @for (e of a.items; track e.sequence) {
+            <li class="rounded-lg border border-border bg-bg-deep px-3 py-2 text-sm">
+              <span class="text-text">{{ label(e.action) }}</span>
+              <span class="block text-xs text-muted"
+                >{{ label(e.targetType) }} · {{ e.occurredAtUtc }}</span
+              >
+            </li>
+          } @empty {
+            <li class="text-xs text-muted">No activity has been recorded yet.</li>
+          }
+        </ul>
+        <a class="mt-3 inline-block text-xs text-accent" routerLink="/admin/audit"
+          >Open audit log</a
+        >
+      } @else {
+        <p class="mt-3 text-xs text-muted">Activity is unavailable right now.</p>
+      }
+    </section>
+
+    <section class="surface-card p-4" aria-labelledby="overview-heading">
+      <h2 id="overview-heading" class="text-sm font-semibold text-text">System overview</h2>
+      <p class="mt-3 text-xs text-muted">
+        CPU, memory and disk usage are not reported by the backend, so they are not shown. Service
+        status is listed under Service &amp; job activity.
+      </p>
+      <a class="mt-3 inline-block text-xs text-accent" routerLink="/admin/system-health"
+        >Open system health</a
+      >
+    </section>
+  </div>
+}

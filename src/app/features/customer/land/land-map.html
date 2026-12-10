@@ -1,0 +1,16 @@
+<div
+  #host
+  class="w-full overflow-hidden rounded-xl border border-border bg-bg-deep"
+  [class]="tall() ? 'h-[26rem] sm:h-[34rem]' : 'h-[22rem] sm:h-[max(22rem,48dvh)]'"
+  role="region"
+  aria-label="Satellite map. Click the map or drag the pin to mark your land."
+></div>
+@if (failed(); as message) {
+  <p class="mt-2 text-sm text-danger" role="alert">{{ message }}</p>
+} @else if (partial()) {
+  <p class="mt-2 text-sm text-warning" role="status">
+    Some map imagery could not be loaded. Switch the map view, or type the latitude and longitude.
+  </p>
+} @else if (!ready()) {
+  <p class="mt-2 text-sm text-muted" role="status">Loading the map…</p>
+}

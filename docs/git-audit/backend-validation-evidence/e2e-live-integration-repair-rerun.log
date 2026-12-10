@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 [desktop-1280] › e2e\integration-repair-live.spec.ts:79:3 › INT-001–INT-015 live integration repairs › registers, verifies email, exposes notifications and changes password (16.4s)
+  ok 2 [desktop-1280] › e2e\integration-repair-live.spec.ts:183:3 › INT-001–INT-015 live integration repairs › returns nullable survey status and genuine extracted measurements from the worker (1.1m)
+  ok 3 [desktop-1280] › e2e\integration-repair-live.spec.ts:286:3 › INT-001–INT-015 live integration repairs › creates, validates and reloads a first customer-entered land revision (3.3s)
+
+  3 passed (1.5m)

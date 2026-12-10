@@ -1,0 +1,86 @@
+@if (sendAlert(); as a) {
+  <bm-form-alert
+    class="mt-5"
+    [tone]="a.tone"
+    [heading]="a.heading"
+    [message]="a.message"
+    [reference]="a.reference"
+  />
+}
+@if (sending.pending() && !challengeId()) {
+  <p class="mt-5 text-sm text-muted" role="status">Sending your code…</p>
+}
+@if (challengeId()) {
+  <bm-form-alert
+    class="mt-5"
+    tone="success"
+    heading="Check your email"
+    [message]="
+      'If an eligible account exists, we have sent a ' +
+      length +
+      '-digit code to that email. It expires after ' +
+      expiry +
+      ' minutes.'
+    "
+  />
+  @if (verifyAlert(); as a) {
+    <bm-form-alert
+      class="mt-5"
+      [tone]="a.tone"
+      [heading]="a.heading"
+      [message]="a.message"
+      [reference]="a.reference"
+    />
+  }
+  @if (wrongCode()) {
+    <bm-form-alert
+      class="mt-5"
+      tone="error"
+      heading="That code did not work"
+      [message]="
+        'Check the code and try again. A code allows ' +
+        maxAttempts +
+        ' tries and expires after ' +
+        expiry +
+        ' minutes. You can ask for a new one below.'
+      "
+    />
+  }
+  <form [formGroup]="codeForm" (ngSubmit)="verify()" novalidate class="mt-6 flex flex-col gap-5">
+    <bm-form-field
+      label="Verification code"
+      [control]="codeForm.controls.code"
+      [required]="true"
+      [hint]="'The ' + length + ' digits from the email.'"
+    >
+      <input
+        bmInput
+        type="text"
+        formControlName="code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        [attr.maxlength]="length"
+        spellcheck="false"
+      />
+    </bm-form-field>
+    <button bmButton type="submit" [block]="true" [loading]="verifying.pending()">
+      Verify email
+    </button>
+  </form>
+}
+@if (challengeId() || sendAlert()) {
+  <p class="mt-5 text-center text-sm text-muted">
+    @if (cooldown() > 0) {
+      You can ask for a new code in <span class="tabular-nums">{{ cooldown() }}</span> seconds.
+    } @else {
+      <button
+        type="button"
+        class="text-accent underline"
+        [disabled]="sending.pending()"
+        (click)="send(true)"
+      >
+        Send {{ challengeId() ? 'a new' : 'a' }} code
+      </button>
+    }
+  </p>
+}

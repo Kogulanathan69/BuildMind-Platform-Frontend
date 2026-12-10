@@ -1,0 +1,65 @@
+<h1 class="bm-auth-title">Verify your <span class="bm-auth-accent">email</span></h1>
+@switch (step()) {
+  @case ('credentials') {
+    <p class="mt-1 text-sm text-muted">
+      Enter the email and password of your account and we will send a {{ length }}-digit code.
+    </p>
+    <form
+      [formGroup]="credentials"
+      (ngSubmit)="start()"
+      novalidate
+      class="mt-6 flex flex-col gap-5"
+    >
+      <bm-form-field label="Email" [control]="credentials.controls.email" [required]="true">
+        <div class="bm-auth-input-icon">
+          <bm-icon name="mail" [size]="20" />
+          <input
+            bmInput
+            placeholder="Enter your email"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            inputmode="email"
+          />
+        </div>
+      </bm-form-field>
+      <bm-form-field label="Password" [control]="credentials.controls.password" [required]="true">
+        <div class="bm-auth-input-icon">
+          <bm-icon name="lock" [size]="20" />
+          <bm-password-input formControlName="password" autocomplete="current-password" />
+        </div>
+      </bm-form-field>
+      <button bmButton type="submit" [block]="true">Send code</button>
+    </form>
+  }
+  @case ('code') {
+    @if (fromRegistration()) {
+      <p class="mt-1 text-sm text-muted">
+        Your account was created. Confirm your email with the code we send to
+        <span class="text-text">{{ credentials.controls.email.value }}</span>, then sign in.
+      </p>
+    }
+    <bm-email-code-step
+      [email]="credentials.controls.email.value.trim()"
+      [password]="credentials.controls.password.value"
+      (verified)="step.set('done')"
+    />
+    <p class="mt-4 text-center text-sm">
+      <button type="button" class="text-accent underline" (click)="step.set('credentials')">
+        Change email or password
+      </button>
+    </p>
+  }
+  @case ('done') {
+    <bm-form-alert
+      class="mt-5"
+      tone="success"
+      heading="Email verified"
+      message="Thank you. You can now sign in."
+    />
+    <a class="mt-6 inline-block" bmButton routerLink="/auth/sign-in">Go to sign in</a>
+  }
+}
+@if (step() !== 'done') {
+  <p class="mt-6 text-center text-sm"><a routerLink="/auth/sign-in">Back to sign in</a></p>
+}

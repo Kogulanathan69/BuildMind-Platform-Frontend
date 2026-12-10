@@ -1,0 +1,72 @@
+<section aria-labelledby="rag-heading" class="border-t border-mk-line py-20 sm:py-28">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2">
+    <div>
+      <bm-section-heading
+        headingId="rag-heading"
+        eyebrow="Regulation evidence"
+        heading="Planning rules with their sources, not guesses"
+        intro="BuildMind retrieves passages from planning documents that may apply to your site and shows where each one comes from. Retrieved text stays separate from constraints a person has reviewed, and nothing is presented as legal approval."
+      />
+      <p class="mt-6 flex items-start gap-2 text-sm text-mk-muted">
+        <bm-icon name="info" [size]="18" class="mt-0.5 text-mk-gold" />
+        Plans are preliminary. Approval comes only from your local authority.
+      </p>
+    </div>
+    <div class="border border-mk-line bg-mk-surface-2">
+      <div class="flex items-center justify-between">
+        <div class="p-5">
+          <p class="text-sm font-semibold text-mk-white">Evidence review workspace</p>
+          <p class="mt-1 text-xs text-mk-muted">
+            Corpus connection not configured · demonstration structure only
+          </p>
+        </div>
+        <bm-illustrative-tag />
+      </div>
+      <article class="border-t border-mk-line bg-mk-navy p-5">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-pill border border-mk-cyan/60 px-2 py-0.5 text-mk-cyan"
+            >Retrieved passage</span
+          >
+          <span class="rounded-pill border border-mk-gold/60 px-2 py-0.5 text-mk-gold"
+            >Awaiting review</span
+          >
+        </div>
+        <p class="mt-3 text-sm text-mk-white">
+          Example requirement title: road-facing building line
+        </p>
+        <p class="mt-2 text-xs text-mk-muted">
+          Source: unavailable in this demonstration · applicability: unconfirmed · review
+          required
+        </p>
+        <dl class="mt-4 grid gap-3 text-xs sm:grid-cols-3">
+          <div>
+            <dt class="text-mk-muted">Evidence state</dt>
+            <dd class="mt-1 text-mk-gold">Awaiting source</dd>
+          </div>
+          <div>
+            <dt class="text-mk-muted">Site applicability</dt>
+            <dd class="mt-1 text-mk-white">Not assessed</dd>
+          </div>
+          <div>
+            <dt class="text-mk-muted">Reviewer</dt>
+            <dd class="mt-1 text-mk-white">Not assigned</dd>
+          </div>
+        </dl>
+      </article>
+      <article class="border-t border-mk-line bg-mk-navy p-5">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-pill border border-mk-white/40 px-2 py-0.5 text-mk-white"
+            >Reviewed constraint</span
+          >
+        </div>
+        <p class="mt-3 text-sm text-mk-white">
+          Illustrative constraint preview: a setback may be drawn only after the applicable
+          source and site context are confirmed.
+        </p>
+        <p class="mt-2 text-xs text-mk-muted">
+          No statutory value, citation or compliance result is asserted here.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>

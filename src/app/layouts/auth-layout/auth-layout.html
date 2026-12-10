@@ -1,0 +1,65 @@
+<bm-skip-link />
+<div class="bm-auth-theme relative min-h-dvh overflow-hidden bg-bg-deep text-text">
+  <img
+    src="assets/marketing/buildmind-villa-pexels-28915352-1600.jpg"
+    alt=""
+    width="1600"
+    height="1067"
+    class="absolute inset-0 size-full object-cover"
+  />
+  <div
+    class="absolute inset-0 bg-linear-to-b from-mk-cinema/80 via-mk-cinema/70 to-mk-cinema/95 lg:bg-linear-to-r lg:from-mk-cinema/90 lg:via-mk-cinema/45 lg:to-mk-cinema/80"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="relative mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-5 py-6 sm:px-10 lg:py-10"
+  >
+    <header class="flex items-center justify-between">
+      <bm-brand-logo [showTagline]="true" />
+    </header>
+
+    <div
+      class="flex flex-1 flex-col items-center gap-12 py-8 lg:flex-row lg:justify-between lg:py-10"
+    >
+      @if (hero(); as h) {
+        <section class="hidden max-w-xl lg:block" aria-label="About BuildMind">
+          <p class="text-xs font-medium tracking-[0.35em] text-muted">
+            PLAN · DESIGN · REGULATION · <span class="text-text">BUILD</span>
+          </p>
+          <p class="bm-auth-hero-title mt-8" aria-hidden="true">
+            {{ h.title }} <span class="bm-auth-accent">{{ h.accent }}</span>
+          </p>
+          <p class="mt-6 max-w-md text-lg leading-relaxed text-text">{{ h.lead }}</p>
+          <span class="mt-7 block h-0.5 w-24 rounded-pill bg-accent" aria-hidden="true"></span>
+          <ul class="mt-14 flex gap-8">
+            @for (f of features; track f.label) {
+              <li class="flex max-w-28 flex-col gap-3 text-sm leading-snug font-medium text-text">
+                <span
+                  class="flex size-12 items-center justify-center rounded-lg border border-border bg-surface/70 text-accent"
+                >
+                  <bm-icon [name]="f.icon" [size]="22" />
+                </span>
+                {{ f.label }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <main
+        id="main-content"
+        tabindex="-1"
+        class="w-full max-w-[30rem] focus:outline-none lg:shrink-0"
+      >
+        <div class="bm-auth-card px-6 py-8 sm:px-11 sm:py-11">
+          <router-outlet />
+        </div>
+      </main>
+    </div>
+
+    <p class="text-xs text-muted">
+      Preliminary plans only — not approved building drawings. Photograph via Pexels.
+    </p>
+  </div>
+</div>

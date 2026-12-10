@@ -1,0 +1,49 @@
+<section aria-labelledby="architect-heading" class="border-t border-mk-line py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <bm-section-heading
+      headingId="architect-heading"
+      eyebrow="Professional review"
+      heading="Share your plan with an architect — only when you choose"
+      intro="When your plan is ready, you can ask an architect on BuildMind to review it. They see exactly the plan and report you shared, and you can withdraw access at any time."
+    />
+    <div class="mt-12 grid border border-mk-line bg-mk-surface-2 lg:grid-cols-[1.2fr_.8fr]">
+      <div class="border-b border-mk-line p-4 lg:border-r lg:border-b-0">
+        <div class="mb-3 flex items-center justify-between">
+          <p class="text-sm font-semibold text-mk-white">Plan revision 04</p>
+          <span class="text-xs text-mk-gold">Consent granted · illustrative</span>
+        </div>
+        <bm-plan-drawing [variant]="'a'" label="Illustrative plan under professional review" />
+      </div>
+      <div class="p-5">
+        <p class="text-xs font-semibold tracking-widest text-mk-gold uppercase">
+          Review activity
+        </p>
+        <ol class="mt-5 space-y-5">
+          @for (s of steps; track s.title; let index = $index) {
+            <li
+              class="grid grid-cols-[2rem_1fr] gap-3 border-b border-mk-line pb-4 last:border-0"
+            >
+              <span class="grid size-8 place-items-center border border-mk-line text-mk-gold"
+                ><bm-icon [name]="s.icon" [size]="16"
+              /></span>
+              <div>
+                <p class="text-xs text-mk-muted">Stage 0{{ index + 1 }}</p>
+                <h3 class="font-semibold text-mk-white">{{ s.title }}</h3>
+                <p class="mt-1 text-xs leading-5 text-mk-muted">{{ s.text }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+        <div class="mt-5 border-l-2 border-mk-gold bg-mk-navy p-4">
+          <p class="text-xs text-mk-muted">Illustrative review note</p>
+          <p class="mt-1 text-sm text-mk-white">
+            Clarify the kitchen-to-dining circulation before the next revision.
+          </p>
+          <p class="mt-2 text-xs text-mk-muted">
+            No real architect identity, approval or certification is represented.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

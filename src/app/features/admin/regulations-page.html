@@ -1,0 +1,105 @@
+<bm-admin-header eyebrow="Governance" title="Regulations review">
+  <p bmDescription>
+    Extract candidate rules from a source document, review each one against its source page, and
+    propose publication. Nothing here is an approved regulation.
+  </p>
+</bm-admin-header>
+
+<bm-regulation-banner class="mt-6 block" />
+<p class="mt-4 text-sm">
+  <a routerLink="/admin/regulations/candidates">All rule candidates</a> ·
+  <a routerLink="/admin/regulations/rules-v3">Rule versions (V3)</a>
+</p>
+
+<bm-admin-failure
+  class="mt-4 block"
+  heading="The extraction did not start"
+  [error]="failure()"
+  (reload)="reload()"
+/>
+
+<section class="mt-8" aria-labelledby="documents-heading">
+  <h2 id="documents-heading" class="text-xl font-semibold text-text">Source documents</h2>
+  @if (documents.error(); as loadError) {
+    <bm-error-state class="mt-3" [error]="loadError" (retry)="documents.load()" />
+  } @else if (documents.loading() && !documents.data()) {
+    <bm-skeleton class="mt-3 block" [lines]="3" />
+  } @else if (documents.data(); as d) {
+    @if (d.documents.length === 0) {
+      <bm-empty-state
+        class="mt-3 block"
+        title="No source documents"
+        message="The regulation service has no documents to extract from."
+        icon="file-text"
+      />
+    } @else {
+      <ul class="mt-3 flex flex-col gap-3">
+        @for (doc of d.documents; track doc.documentId) {
+          <li class="flex flex-wrap items-center justify-between gap-3 surface-card p-4">
+            <div>
+              <p class="text-text">{{ doc.documentName }}</p>
+              <p class="text-xs text-muted">
+                {{ doc.authority || 'Authority not stated' }} ·
+                {{ doc.jurisdiction || 'Jurisdiction not stated' }} · {{ doc.chunkCount }}
+                passages
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              @if (doc.synthetic) {
+                <bm-badge tone="warning">Synthetic</bm-badge>
+              }
+              <button
+                bmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'Start extraction for ' + doc.documentName"
+                (click)="start(doc)"
+              >
+                Start extraction
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+<section class="mt-10" aria-labelledby="jobs-heading">
+  <h2 id="jobs-heading" class="text-xl font-semibold text-text">Extraction jobs</h2>
+  @if (jobs.error(); as loadError) {
+    <bm-error-state class="mt-3" [error]="loadError" (retry)="jobs.load()" />
+  } @else if (jobs.loading() && !jobs.data()) {
+    <bm-skeleton class="mt-3 block" [lines]="3" />
+  } @else if (jobs.data(); as list) {
+    @if (list.length === 0) {
+      <bm-empty-state
+        class="mt-3 block"
+        title="No extraction jobs yet"
+        message="Start an extraction from a source document above."
+        icon="activity"
+      />
+    } @else {
+      <ul class="mt-3 divide-y divide-border border-y border-border">
+        @for (job of list; track job.id) {
+          <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <a [routerLink]="['/admin/regulations/extractions', job.id]">{{
+                job.documentName
+              }}</a>
+              <p class="text-xs text-muted">
+                {{ job.createdAtUtc.slice(0, 10) }} · {{ job.candidateCount }} candidates ·
+                {{ job.conflictCount }} conflicts · {{ job.quarantinedCount }} quarantined
+              </p>
+            </div>
+            @if (job.synthetic) {
+              <bm-badge tone="warning">Synthetic</bm-badge>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

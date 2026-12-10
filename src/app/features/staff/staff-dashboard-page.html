@@ -1,0 +1,53 @@
+<header class="border-b border-border pb-6">
+  <h1 class="text-2xl font-bold text-text">Dashboard</h1>
+  <p class="mt-2 text-muted">Your work and your proposals at a glance.</p>
+</header>
+
+@if (view.error(); as loadError) {
+  <bm-error-state class="mt-8" [error]="loadError" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-8 block" [lines]="6" />
+} @else if (view.data(); as d) {
+  <dl class="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
+    <div class="surface-card p-5">
+      <dt class="text-sm text-muted">Open tasks</dt>
+      <dd class="mt-1 text-4xl font-semibold text-accent">{{ d.tasks.open }}</dd>
+    </div>
+    <div class="surface-card p-5">
+      <dt class="text-sm text-muted">In progress</dt>
+      <dd class="mt-1 text-4xl font-semibold text-accent">{{ d.tasks.inProgress }}</dd>
+    </div>
+    <div class="surface-card p-5">
+      <dt class="text-sm text-muted">Escalated</dt>
+      <dd class="mt-1 text-4xl font-semibold text-accent">{{ d.tasks.escalated }}</dd>
+    </div>
+    <div class="surface-card p-5">
+      <dt class="text-sm text-muted">Pending proposals</dt>
+      <dd class="mt-1 text-4xl font-semibold text-accent">{{ d.pendingProposals }}</dd>
+    </div>
+  </dl>
+
+  <p class="mt-6 text-sm">
+    <a routerLink="/staff/tasks">Open your tasks</a> ·
+    <a routerLink="/staff/proposals">Your proposals</a>
+  </p>
+
+  <section class="mt-10" aria-labelledby="modules-heading">
+    <h2 id="modules-heading" class="text-lg font-semibold text-text">Your modules</h2>
+    @if (d.modules.length === 0) {
+      <p class="mt-2 text-sm text-muted">
+        No modules are assigned to you yet. Ask an admin to assign the modules you need.
+      </p>
+    } @else {
+      <p class="mt-2 text-sm text-muted">
+        You can view these modules. Any change you want to make is a proposal that an admin
+        approves.
+      </p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        @for (m of d.modules; track m) {
+          <li class="rounded-pill bg-surface-raised px-3 py-1 text-xs text-text">{{ m }}</li>
+        }
+      </ul>
+    }
+  </section>
+}

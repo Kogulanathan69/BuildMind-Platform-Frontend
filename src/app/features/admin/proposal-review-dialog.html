@@ -1,0 +1,31 @@
+<bm-dialog-shell heading="Review proposal" titleId="proposal-review-title">
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+    <dt class="text-muted">Module</dt>
+    <dd class="text-text">{{ data.proposal.module }}</dd>
+    <dt class="text-muted">Target</dt>
+    <dd class="text-text">{{ data.proposal.targetType }} · {{ data.proposal.targetKey }}</dd>
+    <dt class="text-muted">Change</dt>
+    <dd class="text-text">{{ data.proposal.changeType }}</dd>
+    <dt class="text-muted">Based on version</dt>
+    <dd class="text-text">{{ data.proposal.baseVersion ?? 'none' }}</dd>
+  </dl>
+  <p class="mt-4 text-sm font-medium text-text">Proposed value</p>
+  <pre class="mt-1 max-h-48 overflow-auto rounded-md bg-surface-raised p-3 text-xs text-text">{{
+    payload()
+  }}</pre>
+  <label class="mt-4 block text-sm font-medium text-text" for="proposal-note"
+    >Note (optional, recorded in the audit log)</label
+  >
+  <textarea
+    id="proposal-note"
+    rows="3"
+    maxlength="1000"
+    class="mt-1.5 w-full rounded-md border border-border-strong bg-surface-raised p-3 text-text"
+    (input)="note.set($any($event.target).value)"
+  ></textarea>
+  <ng-container dialogActions>
+    <button bmButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+    <button bmButton variant="danger" type="button" (click)="decide(false)">Reject</button>
+    <button bmButton type="button" (click)="decide(true)">Approve</button>
+  </ng-container>
+</bm-dialog-shell>

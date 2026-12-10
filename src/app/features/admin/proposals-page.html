@@ -1,0 +1,86 @@
+<bm-admin-header eyebrow="Governance" title="Proposals">
+  <p bmDescription>
+    Every staff change is a proposal. Nothing is applied until an admin approves it.
+  </p>
+</bm-admin-header>
+
+<div class="mt-6">
+  <label for="proposal-status" class="mb-1.5 block text-sm font-medium text-text">Status</label>
+  <select
+    id="proposal-status"
+    class="min-h-11 rounded-md border border-border-strong bg-surface-raised px-3.5 text-text focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-focus"
+    [ngModel]="status()"
+    (ngModelChange)="setStatus($event)"
+  >
+    <option value="PENDING">Pending</option>
+    <option value="APPLIED">Applied</option>
+    <option value="REJECTED">Rejected</option>
+    <option value="STALE">Stale</option>
+    <option value="WITHDRAWN">Withdrawn</option>
+    <option value="">All</option>
+  </select>
+</div>
+
+<bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as result) {
+    <bm-admin-stats class="mb-4 block" [stats]="proposalStats(result.total, result.items.length)" />
+    @if (result.items.length === 0) {
+      <bm-empty-state
+        title="No proposals"
+        message="Nothing matches this status."
+        icon="file-text"
+      />
+    } @else {
+      <bm-data-table
+        caption="Proposals"
+        rowKey="proposalId"
+        [columns]="columns"
+        [rows]="result.items"
+      >
+        <ng-template bmCell="target" let-row>
+          <p class="text-text">{{ row.targetKey }}</p>
+          <p class="text-xs text-muted">
+            {{ readable(row.targetType) }} · {{ readable(row.changeType) }}
+          </p>
+        </ng-template>
+        <ng-template bmCell="status" let-row>
+          <bm-badge [tone]="tone(row.status)">{{ row.status }}</bm-badge>
+        </ng-template>
+        <ng-template bmCell="proposedAtUtc" let-row>{{
+          row.proposedAtUtc.slice(0, 10)
+        }}</ng-template>
+        <ng-template bmCell="actions" let-row>
+          @if (row.status === 'PENDING') {
+            <button
+              bmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Review proposal for ' + row.targetKey"
+              (click)="review(row)"
+            >
+              Review
+            </button>
+          } @else if (row.reviewNote) {
+            <span class="text-xs text-muted">{{ row.reviewNote }}</span>
+          }
+        </ng-template>
+      </bm-data-table>
+      <bm-paginator
+        class="mt-4 block"
+        label="Proposal pages"
+        [page]="result.page"
+        [pageSize]="result.pageSize"
+        [total]="result.total"
+        (pageChange)="setPage($event)"
+      />
+    }
+  }
+</div>

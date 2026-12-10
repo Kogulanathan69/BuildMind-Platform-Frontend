@@ -1,0 +1,18 @@
+N0	077b293 fix(infrastructure): qualify V3RunOutcome so BuildMind.Infrastructure compiles on HEAD	1 files	1 hunks
+N8	b6b4fa8 feat(persistence): V3 and survey-intelligence tables, land measurement basis, date columns, indexes; migrations 20261203..20261207 with model snapshot	17 files	72 hunks
+N1	02e7bba fix(envelope): match reviewed edge roles to ring edges by geometry; ring-ordered capacity setbacks (Application)	3 files	5 hunks
+N2	e096763 fix(envelope): use geometry-matched roles in the V3 envelope request and capacity resolver (Infrastructure)	3 files	6 hunks
+N3	62328ea fix(notice): preliminary concept-layout notice and disclaimer wording	2 files	4 hunks
+N4	7c452de feat(architect): resolve directory recipient ids to eligible architect accounts	4 files	9 hunks
+N5	578b222 feat(v3): list a project's completed drawing packages	4 files	5 hunks
+N6	2b0e9cf fix(plan-editor): distinct 422 response for a rejected edit candidate	2 files	3 hunks
+N7	26aeaa1 fix(generation): strip the v3 block before parsing the V2 generation body	1 files	3 hunks
+N9	166b7bd fix(account): sign-up code verification counts as a verified address	2 files	2 hunks
+N10	716da1c feat(land): record the land measurement basis and mark estimated scales	4 files	9 hunks
+N11	3893e04 feat(requirements): capacity what-if, feasibility preview and the generation capacity guard	4 files	16 hunks
+N12	fe42a83 feat(survey): survey intelligence (location pin, field reviews, boundary drafts, page images, location check)	12 files	17 hunks
+N13	c2a6b5b feat(regulation): carry v0 draft, effective-date and unresolved-condition fields from the extraction service	1 files	5 hunks
+N14	33a522f chore(deploy): portable deployment scripts and compose configuration	12 files	35 hunks
+P1	f38da7e fix(planner): close sub-0.3 m residual steps between bands	1 files	1 hunks
+P2	a900bcc fix(generation): stamp the V3 algorithm version on every alternative	1 files	1 hunks
+P3	300dbda feat(survey): survey intelligence service (fields, OCR image preparation, drawing reconstruction, location check, page image)	28 files	64 hunks

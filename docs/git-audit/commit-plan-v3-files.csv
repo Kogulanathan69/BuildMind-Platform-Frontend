@@ -1,0 +1,1900 @@
+commit,status,path
+C1, M,.gitignore
+C1, M,.prettierrc
+C1, M,angular.json
+C1, M,playwright.config.ts
+C1,??,tools/set-map-provider.ps1
+C2,??,docs/requirements-capacity-locking.md
+C2,??,docs/survey-audit/SURVEY-INTELLIGENCE-AUDIT-2026-12-06.md
+C2,??,docs/survey-boundary-completion/DB-AND-API-CHANGES.md
+C2,??,docs/survey-boundary-completion/FINAL-EVIDENCE-REPORT.md
+C2,??,docs/survey-boundary-completion/GEOCODING-AUTHORIZATION.md
+C2,??,docs/survey-boundary-completion/MODIFIED-FILES.md
+C2,??,docs/survey-boundary-completion/STARTUP.md
+C2,??,docs/survey-intelligence/API-AND-SCHEMA.md
+C2,??,docs/survey-intelligence/EXECUTION-REGISTER.md
+C2,??,docs/survey-intelligence/FINAL-INTEGRATION-2026-12-06.md
+C2,??,docs/survey-intelligence/LIMITATIONS-AND-SECURITY.md
+C2,??,docs/survey-intelligence/README.md
+C2,??,docs/survey-intelligence/TEST-EVIDENCE.md
+C2,??,e2e/survey-boundary-live.spec.ts
+C2,??,e2e/survey-intelligence.spec.ts
+C2,??,e2e/survey-pdf-fixture.ts
+C2, M,src/app/core/config/runtime-config.schema.ts
+C2, M,src/app/core/config/runtime-config.service.spec.ts
+C2, M,src/app/core/config/runtime-config.service.ts
+C2, M,src/app/core/gis/gis-provider.ts
+C2, M,src/app/core/gis/gis.service.ts
+C2, M,src/app/core/gis/gis.spec.ts
+C2,??,src/app/core/gis/google-loader.spec.ts
+C2,??,src/app/core/gis/google-loader.ts
+C2,??,src/app/core/gis/google-provider.spec.ts
+C2,??,src/app/core/gis/google-provider.ts
+C2, M,src/app/core/gis/index.ts
+C2, M,src/app/core/gis/other-providers.ts
+C2,??,src/app/core/mock/mock-survey.ts
+C2,??,src/app/features/customer/assistant/ai-agent-button.css
+C2,??,src/app/features/customer/assistant/ai-agent-button.html
+C2,??,src/app/features/customer/assistant/ai-agent-button.ts
+C2, M,src/app/features/customer/assistant/assistant-api.ts
+C2, M,src/app/features/customer/assistant/assistant-context.ts
+C2, M,src/app/features/customer/assistant/assistant-store.ts
+C2, M,src/app/features/customer/assistant/assistant-widget.css
+C2, M,src/app/features/customer/assistant/assistant-widget.html
+C2, M,src/app/features/customer/assistant/assistant-widget.ts
+C2, M,src/app/features/customer/assistant/assistant.spec.ts
+C2,??,src/app/features/customer/boundary/boundary-draft.spec.ts
+C2,??,src/app/features/customer/boundary/boundary-draft.ts
+C2,??,src/app/features/customer/boundary/boundary-geometry.spec.ts
+C2,??,src/app/features/customer/boundary/boundary-geometry.ts
+C2,??,src/app/features/customer/boundary/boundary-suggestions.ts
+C2,??,src/app/features/customer/boundary/boundary-view.spec.ts
+C2,??,src/app/features/customer/boundary/boundary-view.ts
+C2,??,src/app/features/customer/boundary/survey-boundary-editor.css
+C2,??,src/app/features/customer/boundary/survey-boundary-editor.html
+C2,??,src/app/features/customer/boundary/survey-boundary-editor.spec.ts
+C2,??,src/app/features/customer/boundary/survey-boundary-editor.ts
+C2,??,src/app/features/customer/completion/project-completion-page.ts
+C2, M,src/app/features/customer/customer-api.ts
+C2, M,src/app/features/customer/customer-shell.html
+C2,??,src/app/features/customer/customer-shell.spec.ts
+C2, M,src/app/features/customer/customer-shell.ts
+C2, M,src/app/features/customer/customer.contracts.ts
+C2, M,src/app/features/customer/customer.routes.ts
+C2, M,src/app/features/customer/dashboard/dashboard-page.html
+C2, M,src/app/features/customer/dashboard/dashboard-page.spec.ts
+C2, M,src/app/features/customer/dashboard/dashboard-page.ts
+C2, M,src/app/features/customer/envelope/envelope-viewer.css
+C2, M,src/app/features/customer/envelope/envelope-viewer.html
+C2, M,src/app/features/customer/envelope/envelope-viewer.spec.ts
+C2, M,src/app/features/customer/envelope/envelope-viewer.ts
+C2,??,src/app/features/customer/gallery/project-gallery-page.ts
+C2, M,src/app/features/customer/generation/compare-alternatives.html
+C2, M,src/app/features/customer/generation/compare-alternatives.ts
+C2, M,src/app/features/customer/generation/feasibility-card.ts
+C2, M,src/app/features/customer/generation/generation-page.html
+C2, M,src/app/features/customer/generation/generation-page.ts
+C2, M,src/app/features/customer/generation/v3-alternatives.css
+C2, M,src/app/features/customer/generation/v3-alternatives.html
+C2, M,src/app/features/customer/generation/v3-alternatives.spec.ts
+C2, M,src/app/features/customer/generation/v3-alternatives.ts
+C2,??,src/app/features/customer/land/google-land-map.spec.ts
+C2,??,src/app/features/customer/land/google-land-map.ts
+C2,??,src/app/features/customer/land/land-edge-roles-uat.spec.ts
+C2, M,src/app/features/customer/land/land-location-section.html
+C2, M,src/app/features/customer/land/land-location-section.spec.ts
+C2, M,src/app/features/customer/land/land-location-section.ts
+C2, M,src/app/features/customer/land/land-location.ts
+C2, M,src/app/features/customer/land/land-map.html
+C2, M,src/app/features/customer/land/land-map.spec.ts
+C2, M,src/app/features/customer/land/land-map.ts
+C2, M,src/app/features/customer/land/land-page.html
+C2, M,src/app/features/customer/land/land-page.spec.ts
+C2, M,src/app/features/customer/land/land-page.ts
+C2,??,src/app/features/customer/land/project-pin-drafts.ts
+C2,??,src/app/features/customer/land/survey-source.spec.ts
+C2,??,src/app/features/customer/land/survey-source.ts
+C2, M,src/app/features/customer/notifications/notifications-page.html
+C2, M,src/app/features/customer/notifications/notifications-page.ts
+C2, M,src/app/features/customer/planning-prerequisite-states.spec.ts
+C2,??,src/app/features/customer/plans/export-edge-roles.spec.ts
+C2,??,src/app/features/customer/plans/export-edge-roles.ts
+C2,??,src/app/features/customer/plans/manual-plan-2d.spec.ts
+C2, M,src/app/features/customer/plans/manual-plan-messages.ts
+C2, M,src/app/features/customer/plans/manual-plan-page.html
+C2, M,src/app/features/customer/plans/manual-plan-page.ts
+C2,??,src/app/features/customer/plans/manual-plan-seed.spec.ts
+C2,??,src/app/features/customer/plans/manual-plan-seed.ts
+C2,??,src/app/features/customer/plans/manual-plan-seeded.spec.ts
+C2, M,src/app/features/customer/plans/manual-plan.ts
+C2, M,src/app/features/customer/plans/plan-canvas.html
+C2, M,src/app/features/customer/plans/plan-canvas.ts
+C2, M,src/app/features/customer/plans/plan-edit-messages.ts
+C2, M,src/app/features/customer/plans/plan-exports.ts
+C2,??,src/app/features/customer/plans/plan-page-floors.spec.ts
+C2, M,src/app/features/customer/plans/plan-page.html
+C2, M,src/app/features/customer/plans/plan-page.ts
+C2, M,src/app/features/customer/plans/plans-credits-page.html
+C2, M,src/app/features/customer/plans/plans-credits-page.ts
+C2,??,src/app/features/customer/plans/v3/drawing-preview.ts
+C2, M,src/app/features/customer/plans/v3/svg-sheet.spec.ts
+C2, M,src/app/features/customer/plans/v3/svg-sheet.ts
+C2, M,src/app/features/customer/plans/v3/v3-api.spec.ts
+C2, M,src/app/features/customer/plans/v3/v3-api.ts
+C2, M,src/app/features/customer/plans/v3/v3-studio.css
+C2, M,src/app/features/customer/plans/v3/v3-studio.html
+C2, M,src/app/features/customer/plans/v3/v3-studio.spec.ts
+C2, M,src/app/features/customer/plans/v3/v3-studio.ts
+C2, M,src/app/features/customer/profile/profile-page.html
+C2, M,src/app/features/customer/profile/profile-page.ts
+C2, M,src/app/features/customer/projects/create-project-page.html
+C2, M,src/app/features/customer/projects/create-project-page.ts
+C2, M,src/app/features/customer/projects/edit-project-page.html
+C2, M,src/app/features/customer/projects/edit-project-page.ts
+C2,??,src/app/features/customer/projects/plot-preview.ts
+C2,??,src/app/features/customer/projects/preview-tile.ts
+C2, M,src/app/features/customer/projects/project-detail-page.html
+C2, M,src/app/features/customer/projects/project-detail-page.spec.ts
+C2, M,src/app/features/customer/projects/project-detail-page.ts
+C2,??,src/app/features/customer/projects/project-preview.ts
+C2, M,src/app/features/customer/projects/projects-page.html
+C2, M,src/app/features/customer/projects/projects-page.spec.ts
+C2, M,src/app/features/customer/projects/projects-page.ts
+C2,??,src/app/features/customer/regulations/regulation-retrieval-api.ts
+C2, M,src/app/features/customer/regulations/regulations-page.html
+C2,??,src/app/features/customer/regulations/regulations-page.spec.ts
+C2, M,src/app/features/customer/regulations/regulations-page.ts
+C2, M,src/app/features/customer/reports/reports-page.html
+C2, M,src/app/features/customer/reports/reports-page.spec.ts
+C2, M,src/app/features/customer/reports/reports-page.ts
+C2, M,src/app/features/customer/requirements/advanced-requirements.html
+C2, M,src/app/features/customer/requirements/advanced-requirements.ts
+C2,??,src/app/features/customer/requirements/requirement-fit.spec.ts
+C2,??,src/app/features/customer/requirements/requirement-fit.ts
+C2,??,src/app/features/customer/requirements/requirements-locking.spec.ts
+C2, M,src/app/features/customer/requirements/requirements-page.html
+C2, M,src/app/features/customer/requirements/requirements-page.ts
+C2, M,src/app/features/customer/review/review-page.html
+C2, M,src/app/features/customer/review/review-page.spec.ts
+C2, M,src/app/features/customer/review/review-page.ts
+C2,??,src/app/features/customer/studio/customer-redesign.spec.ts
+C2, M,src/app/features/customer/studio/journey.ts
+C2,??,src/app/features/customer/studio/studio-hero-header.ts
+C2,??,src/app/features/customer/survey/survey-document-preview.ts
+C2,??,src/app/features/customer/survey/survey-drawing-panel.ts
+C2, M,src/app/features/customer/survey/survey-evidence-page.css
+C2, M,src/app/features/customer/survey/survey-evidence-page.html
+C2, M,src/app/features/customer/survey/survey-evidence-page.spec.ts
+C2, M,src/app/features/customer/survey/survey-evidence-page.ts
+C2,??,src/app/features/customer/survey/survey-facts.spec.ts
+C2,??,src/app/features/customer/survey/survey-facts.ts
+C2,??,src/app/features/customer/survey/survey-fields-panel.ts
+C2, M,src/app/features/customer/survey/survey-formats.spec.ts
+C2,??,src/app/features/customer/survey/survey-location-panel.spec.ts
+C2,??,src/app/features/customer/survey/survey-location-panel.ts
+C2, M,src/app/features/customer/survey/survey-page.html
+C2,??,src/app/features/customer/survey/survey-page.spec.ts
+C2, M,src/app/features/customer/survey/survey-page.ts
+C2,??,src/app/features/customer/survey/survey-workspace.spec.ts
+C2, M,src/app/features/portal-failure-states.spec.ts
+C2, M,src/app/layouts/customer-layout/customer-layout.css
+C2, M,src/app/layouts/customer-layout/customer-layout.html
+C2, M,src/app/layouts/customer-layout/customer-layout.ts
+C2, M,src/app/layouts/layouts.spec.ts
+C2, M,src/app/layouts/parts/nav.model.ts
+C2,??,src/app/shared/format/area.pipe.spec.ts
+C2,??,src/app/shared/format/area.pipe.ts
+C2, M,src/app/shared/forms/forms.spec.ts
+C2, M,src/app/shared/forms/validators.ts
+C2, M,src/app/shared/plan/architectural-drawing.spec.ts
+C2, M,src/app/shared/plan/architectural-drawing.ts
+C2, M,src/app/shared/plan/fixtures/architectural-engine-sample.json
+C2, M,src/app/shared/plan/plan-command-fixtures.json
+C2,??,src/app/shared/plan/zip-builder.ts
+C2,??,src/app/shared/review-label.ts
+C2, M,src/app/shared/ui/button/button.ts
+C2, M,src/app/shared/ui/file-drop/file-drop.ts
+C2, M,src/styles.css
+C2, M,src/styles/components.css
+C2, M,src/styles/tokens.css
+C2,??,src/styles/workspace-images.css
+C3, M,e2e/README.md
+C4, M,e2e/accessibility.spec.ts
+C4, M,e2e/customer-live.spec.ts
+C4, M,e2e/golden-rules.spec.ts
+C4,??,e2e/google-maps-live.spec.ts
+C4, M,e2e/integration-repair-live.spec.ts
+C4,??,e2e/mapbox-live.spec.ts
+C4, M,e2e/planning-journey-live.spec.ts
+C4,??,e2e/privileged-customer-review-live.spec.ts
+C4,??,e2e/privileged-customer-screens-live.spec.ts
+C4,??,e2e/privileged-fixture.ts
+C4,??,e2e/privileged-live.spec.ts
+C4,??,e2e/privileged-recovery-live.spec.ts
+C4,??,e2e/privileged-security-live.spec.ts
+C4,??,e2e/privileged-workflows-live.spec.ts
+C4,??,e2e/reset-link-live.spec.ts
+C4, M,e2e/screenshots/v3-demo-screens.spec.ts
+C5, M,src/app/shared/plan/drawing-export.spec.ts
+C5, M,src/app/shared/plan/drawing-export.ts
+C6,??,CODEX-2026-12-04-EXECUTION-REGISTER.md
+C6,??,KNOWN-LIMITATIONS-2026-12-04.md
+C6,??,docs/application-completion/ACCEPTANCE-MATRIX-2026-12-05.md
+C6,??,docs/application-completion/CODEX-2026-12-04-EXECUTION-REGISTER.md
+C6,??,docs/application-completion/KNOWN-LIMITATIONS-2026-12-04.md
+C6,??,docs/application-completion/KNOWN-LIMITATIONS-2026-12-05.md
+C6,??,docs/application-completion/LOCKED-SCREEN-COMPARISONS.md
+C6,??,docs/application-completion/STARTUP-2026-12-05.md
+C6,??,docs/git-audit/commit-plan-2026-12-07-v2.md
+C6,??,docs/git-audit/commit-plan-v3-files.csv
+C6,??,docs/git-audit/working-tree-audit-2026-12-07.md
+C6,??,docs/git-audit/working-tree-inventory-2026-12-07.csv
+C6,??,docs/google-maps/README.md
+C6,??,docs/regulation-integration-status.md
+C6,??,docs/regulation-review/candidate-validation-and-conflicts.md
+C6,??,docs/regulation-review/candidates-validation.csv
+C6,??,docs/regulation-review/conflicts-review.csv
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/README.md
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c10.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c18.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c22.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c23.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c27.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c35.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c5.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/c6.json
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-input/capture-index.txt
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-output/backend-tests-2026-12-07.log
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/analysis-output/e2e-planning-journey-live-r2.log
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/dxf_furn.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/envcheck.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/furn_dbg.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/furn_engine.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/furn_proof.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/furncheck.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/p1cmp.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/plancheck.py
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/checkers/setback.py
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/after-A-002.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/after-A-006.png
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-000.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-001.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-002.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-003.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-004.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-005.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-006.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-007.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-008.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-009.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A-010.svg
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A1.pdf
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1-A3.pdf
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/buildmind-9887b082-r1.dxf
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular-after/sheet-1.png
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-000.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-001.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-002.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-003.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-004.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-005.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-006.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-007.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-008.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-009.svg
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A-010.svg
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A1.pdf
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1-A3.pdf
+C6,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/buildmind-1e613d62-r1.dxf
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular-after/sheet-1.png
+DECIDE,??,docs/application-completion/evidence/DR-01-generated-drawing-previews-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-01-generated-drawing-previews-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-01-generated-drawing-previews-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-01-generated-drawing-previews-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-01-generated-drawing-previews-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-01-ready-report-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-01-ready-report-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-01-ready-report-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-01-ready-report-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-01-ready-report-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-01-reports-and-drawings-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-01-reports-and-drawings-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-01-reports-and-drawings-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-01-reports-and-drawings-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-01-reports-and-drawings-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-02-architect-review-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-02-architect-review-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-02-architect-review-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-02-architect-review-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-02-architect-review-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-02-populated-history-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-02-populated-history-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-02-populated-history-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-02-populated-history-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-02-populated-history-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-03-regulation-evidence-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-03-regulation-evidence-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-03-regulation-evidence-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-03-regulation-evidence-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-03-regulation-evidence-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-04-extracted-survey-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-04-extracted-survey-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-04-extracted-survey-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-04-extracted-survey-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-04-extracted-survey-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-04-survey-plan-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-04-survey-plan-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-04-survey-plan-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-04-survey-plan-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-04-survey-plan-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-04-uploaded-survey-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-04-uploaded-survey-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-04-uploaded-survey-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-04-uploaded-survey-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-04-uploaded-survey-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-05-plans-and-credits-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-05-plans-and-credits-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-05-plans-and-credits-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-05-plans-and-credits-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-05-plans-and-credits-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-06-saved-profile-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-06-saved-profile-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-06-saved-profile-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-06-saved-profile-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-06-saved-profile-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-06-settings-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-06-settings-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-06-settings-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-06-settings-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-06-settings-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-07-manual-plan-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-07-manual-plan-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-07-manual-plan-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-07-manual-plan-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-07-manual-plan-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-08-confirmed-plan-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-08-confirmed-plan-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-08-confirmed-plan-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-08-confirmed-plan-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-08-confirmed-plan-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-08-project-summary-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-08-project-summary-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-08-project-summary-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-08-project-summary-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-08-project-summary-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-09-architect-plan-reviews-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-09-architect-plan-reviews-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-09-architect-plan-reviews-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-09-architect-plan-reviews-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-09-architect-plan-reviews-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-10-admin-dashboard-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-10-admin-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-10-admin-dashboard-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-10-admin-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-10-admin-dashboard-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-11-notifications-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-11-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-11-notifications-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-11-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-11-notifications-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-11-populated-notifications-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-11-populated-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-11-populated-notifications-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-11-populated-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-11-populated-notifications-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-11-saved-preference-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-11-saved-preference-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-11-saved-preference-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-11-saved-preference-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-11-saved-preference-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-12-gallery-drawings-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-12-gallery-drawings-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-12-gallery-drawings-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-12-gallery-drawings-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-12-gallery-drawings-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-12-project-gallery-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-12-project-gallery-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-12-project-gallery-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-12-project-gallery-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-12-project-gallery-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-13-architect-dashboard-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-13-architect-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-13-architect-dashboard-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-13-architect-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-13-architect-dashboard-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-14-staff-projects-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-14-staff-projects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-14-staff-projects-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-14-staff-projects-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-14-staff-projects-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-15-dashboard-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-15-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-15-dashboard-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-15-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-15-dashboard-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-16-confirmed-project-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-16-confirmed-project-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-16-confirmed-project-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-16-confirmed-project-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-16-confirmed-project-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-16-my-projects-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-16-my-projects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-16-my-projects-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-16-my-projects-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-16-my-projects-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-17-create-project-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-17-create-project-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-17-create-project-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-17-create-project-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-17-create-project-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-18-populated-metrics-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-18-populated-metrics-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-18-populated-metrics-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-18-populated-metrics-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-18-populated-metrics-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-18-project-overview-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-18-project-overview-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-18-project-overview-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-18-project-overview-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-18-project-overview-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-19-land-location-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-19-land-location-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-19-land-location-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-19-land-location-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-19-land-location-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-19-map-boundary-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-19-satellite-view-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-measurements-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-measurements-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-measurements-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-measurements-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-measurements-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-review-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-review-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-review-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-review-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-20-boundary-review-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-21-home-requirements-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-21-home-requirements-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-21-home-requirements-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-21-home-requirements-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-21-home-requirements-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-22-ai-layout-generation-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-22-ai-layout-generation-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-22-ai-layout-generation-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-22-ai-layout-generation-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-22-ai-layout-generation-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-23-layout-comparison-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-23-layout-comparison-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-23-layout-comparison-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-23-layout-comparison-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-23-layout-comparison-768x1024.png
+DECIDE,??,docs/application-completion/evidence/DR-24-design-studio-1366x768.png
+DECIDE,??,docs/application-completion/evidence/DR-24-design-studio-1440x900.png
+DECIDE,??,docs/application-completion/evidence/DR-24-design-studio-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/DR-24-design-studio-390x844.png
+DECIDE,??,docs/application-completion/evidence/DR-24-design-studio-768x1024.png
+DECIDE,??,docs/application-completion/evidence/artifact-expiry-download.log
+DECIDE,??,docs/application-completion/evidence/artifact-expiry-probe.py
+DECIDE,??,docs/application-completion/evidence/backend-workflows-regression.log
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-generated-drawing-previews-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-generated-drawing-previews-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-generated-drawing-previews-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-generated-drawing-previews-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-generated-drawing-previews-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-reports-and-drawings-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-reports-and-drawings-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-reports-and-drawings-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-reports-and-drawings-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-01-reports-and-drawings-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-architect-review-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-architect-review-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-architect-review-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-architect-review-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-architect-review-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-populated-history-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-populated-history-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-populated-history-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-populated-history-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-02-populated-history-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-03-regulation-evidence-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-03-regulation-evidence-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-03-regulation-evidence-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-03-regulation-evidence-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-03-regulation-evidence-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-extracted-survey-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-extracted-survey-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-extracted-survey-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-extracted-survey-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-extracted-survey-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-survey-plan-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-survey-plan-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-survey-plan-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-survey-plan-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-survey-plan-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-uploaded-survey-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-uploaded-survey-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-uploaded-survey-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-uploaded-survey-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-04-uploaded-survey-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-05-plans-and-credits-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-05-plans-and-credits-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-05-plans-and-credits-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-05-plans-and-credits-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-05-plans-and-credits-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-saved-profile-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-saved-profile-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-saved-profile-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-saved-profile-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-saved-profile-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-settings-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-settings-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-settings-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-settings-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-06-settings-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-07-manual-plan-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-07-manual-plan-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-07-manual-plan-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-07-manual-plan-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-07-manual-plan-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-confirmed-plan-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-confirmed-plan-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-confirmed-plan-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-confirmed-plan-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-confirmed-plan-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-project-summary-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-project-summary-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-project-summary-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-project-summary-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-08-project-summary-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-09-architect-plan-reviews-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-09-architect-plan-reviews-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-09-architect-plan-reviews-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-09-architect-plan-reviews-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-09-architect-plan-reviews-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-10-admin-dashboard-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-10-admin-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-10-admin-dashboard-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-10-admin-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-10-admin-dashboard-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-notifications-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-notifications-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-notifications-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-populated-notifications-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-populated-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-populated-notifications-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-populated-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-populated-notifications-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-saved-preference-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-saved-preference-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-saved-preference-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-saved-preference-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-11-saved-preference-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-12-project-gallery-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-12-project-gallery-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-12-project-gallery-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-12-project-gallery-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-12-project-gallery-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-13-architect-dashboard-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-13-architect-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-13-architect-dashboard-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-13-architect-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-13-architect-dashboard-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-14-staff-projects-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-14-staff-projects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-14-staff-projects-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-14-staff-projects-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-14-staff-projects-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-15-dashboard-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-15-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-15-dashboard-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-15-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-15-dashboard-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-confirmed-project-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-confirmed-project-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-confirmed-project-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-confirmed-project-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-confirmed-project-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-my-projects-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-my-projects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-my-projects-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-my-projects-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-16-my-projects-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-17-create-project-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-17-create-project-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-17-create-project-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-17-create-project-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-17-create-project-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-populated-metrics-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-populated-metrics-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-populated-metrics-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-populated-metrics-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-populated-metrics-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-project-overview-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-project-overview-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-project-overview-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-project-overview-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-18-project-overview-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-19-land-location-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-19-land-location-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-19-land-location-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-19-land-location-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-19-land-location-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-measurements-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-measurements-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-measurements-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-measurements-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-measurements-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-review-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-review-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-review-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-review-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-20-boundary-review-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-21-home-requirements-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-21-home-requirements-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-21-home-requirements-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-21-home-requirements-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-21-home-requirements-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-22-ai-layout-generation-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-22-ai-layout-generation-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-22-ai-layout-generation-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-22-ai-layout-generation-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-22-ai-layout-generation-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-23-layout-comparison-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-23-layout-comparison-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-23-layout-comparison-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-23-layout-comparison-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-23-layout-comparison-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-24-design-studio-1366x768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-24-design-studio-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-24-design-studio-1920x1080.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-24-design-studio-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/DR-24-design-studio-768x1024.png
+DECIDE,??,docs/application-completion/evidence/before-closure/customer-dashboard-live.png
+DECIDE,??,docs/application-completion/evidence/before-closure/customer-project-lifecycle-live.png
+DECIDE,??,docs/application-completion/evidence/before-closure/customer-project-live.png
+DECIDE,??,docs/application-completion/evidence/before-closure/customer-project-search-live.png
+DECIDE,??,docs/application-completion/evidence/before-closure/customer-security-live.png
+DECIDE,??,docs/application-completion/evidence/before-closure/customer-survey-live.png
+DECIDE,??,docs/application-completion/evidence/before-closure/planning-report-live-desktop-1280.png
+DECIDE,??,docs/application-completion/evidence/before-closure/planning-report-live-mobile-360.png
+DECIDE,??,docs/application-completion/evidence/before-closure/planning-report-live-tablet-768.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-account-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-account-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-accounts-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-accounts-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-ai-monitoring-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-ai-monitoring-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-architects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-architects-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-audit-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-audit-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-candidates-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-candidates-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-catalogue-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-catalogue-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-customers-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-customers-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-jobs-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-jobs-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-projects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-projects-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-reports-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-reports-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-surveys-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-monitoring-surveys-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-policies-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-policies-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-profile-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-profile-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-proposals-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-proposals-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-regulations-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-regulations-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-roles-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-roles-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-rules-v3-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-rules-v3-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-staff-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-staff-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-system-health-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-system-health-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-task-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-task-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-tasks-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/admin-tasks-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/architect-plan-reviews-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/architect-plan-reviews-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/architect-request-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/architect-request-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/architect-requests-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/architect-requests-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/customer-architect-share-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/customer-architect-share-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-candidates-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-candidates-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-constraints-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-constraints-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-monitoring-reports-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-monitoring-reports-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-monitoring-surveys-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-monitoring-surveys-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-profile-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-profile-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-project-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-project-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-proposals-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-proposals-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-task-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-task-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-tasks-1440x900.png
+DECIDE,??,docs/application-completion/evidence/before-closure/privileged/staff-tasks-390x844.png
+DECIDE,??,docs/application-completion/evidence/closure-account.log
+DECIDE,??,docs/application-completion/evidence/closure-batch.log
+DECIDE,??,docs/application-completion/evidence/closure-browser-mock.log
+DECIDE,??,docs/application-completion/evidence/closure-custlive-map.log
+DECIDE,??,docs/application-completion/evidence/closure-custlive.log
+DECIDE,??,docs/application-completion/evidence/closure-custlive3-map.log
+DECIDE,??,docs/application-completion/evidence/closure-custlive3.log
+DECIDE,??,docs/application-completion/evidence/closure-frontend-verify.log
+DECIDE,??,docs/application-completion/evidence/closure-gallery.log
+DECIDE,??,docs/application-completion/evidence/closure-journey.log
+DECIDE,??,docs/application-completion/evidence/closure-metrics.log
+DECIDE,??,docs/application-completion/evidence/closure-multistorey.log
+DECIDE,??,docs/application-completion/evidence/closure-notif.log
+DECIDE,??,docs/application-completion/evidence/closure-pflows.log
+DECIDE,??,docs/application-completion/evidence/closure-precovery.log
+DECIDE,??,docs/application-completion/evidence/closure-preview.log
+DECIDE,??,docs/application-completion/evidence/closure-profile.log
+DECIDE,??,docs/application-completion/evidence/closure-proutes.log
+DECIDE,??,docs/application-completion/evidence/closure-pscreens.log
+DECIDE,??,docs/application-completion/evidence/closure-psecurity.log
+DECIDE,??,docs/application-completion/evidence/closure-repair.log
+DECIDE,??,docs/application-completion/evidence/closure-repair2.log
+DECIDE,??,docs/application-completion/evidence/closure-reports.log
+DECIDE,??,docs/application-completion/evidence/closure-survey.log
+DECIDE,??,docs/application-completion/evidence/closure-tile.log
+DECIDE,??,docs/application-completion/evidence/confirmed-project-tile.log
+DECIDE,??,docs/application-completion/evidence/contract-and-jc01.log
+DECIDE,??,docs/application-completion/evidence/create-project-locked-focused.log
+DECIDE,??,docs/application-completion/evidence/create-project-locked-live.log
+DECIDE, M,docs/application-completion/evidence/customer-dashboard-live.png
+DECIDE,??,docs/application-completion/evidence/customer-locked-batch-retry.log
+DECIDE,??,docs/application-completion/evidence/customer-locked-batch.log
+DECIDE,??,docs/application-completion/evidence/customer-locked-populated.log
+DECIDE, M,docs/application-completion/evidence/customer-project-lifecycle-live.png
+DECIDE, M,docs/application-completion/evidence/customer-project-live.png
+DECIDE, M,docs/application-completion/evidence/customer-project-search-live.png
+DECIDE,??,docs/application-completion/evidence/customer-review-focused.log
+DECIDE, M,docs/application-completion/evidence/customer-security-live.png
+DECIDE, M,docs/application-completion/evidence/customer-survey-live.png
+DECIDE,??,docs/application-completion/evidence/dashboard-locked-focused.log
+DECIDE,??,docs/application-completion/evidence/dashboard-locked-live.log
+DECIDE,??,docs/application-completion/evidence/email-status-fix-tests.log
+DECIDE,??,docs/application-completion/evidence/existing-privileged-accounts.log
+DECIDE,??,docs/application-completion/evidence/final-backend-infrastructure-after-fix.log
+DECIDE,??,docs/application-completion/evidence/final-backend-regression.log
+DECIDE,??,docs/application-completion/evidence/final-browser-mock.log
+DECIDE,??,docs/application-completion/evidence/final-frontend-verify.log
+DECIDE,??,docs/application-completion/evidence/final-live-customer-rerun.log
+DECIDE,??,docs/application-completion/evidence/final-live-customer.log
+DECIDE,??,docs/application-completion/evidence/final-persistence-regression.log
+DECIDE,??,docs/application-completion/evidence/final-persistence-remaining.log
+DECIDE,??,docs/application-completion/evidence/final-python-regression.log
+DECIDE,??,docs/application-completion/evidence/frontend-regression-fixtures.log
+DECIDE,??,docs/application-completion/evidence/frontend-regression-followup.log
+DECIDE,??,docs/application-completion/evidence/frontend-regression-resumed.log
+DECIDE,??,docs/application-completion/evidence/frontend-regression.log
+DECIDE,??,docs/application-completion/evidence/gallery-expiry-live.log
+DECIDE,??,docs/application-completion/evidence/isolated-role-assignment-counts.txt
+DECIDE,??,docs/application-completion/evidence/layout-comparison-focused-rerun.log
+DECIDE,??,docs/application-completion/evidence/layout-comparison-focused.log
+DECIDE,??,docs/application-completion/evidence/layout-comparison-foreground.log
+DECIDE,??,docs/application-completion/evidence/layout-comparison-live.log
+DECIDE,??,docs/application-completion/evidence/manual-canvas-focused.log
+DECIDE,??,docs/application-completion/evidence/manual-canvas-framing.log
+DECIDE,??,docs/application-completion/evidence/mapbox-live.log
+DECIDE,??,docs/application-completion/evidence/my-projects-locked-focused-rerun.log
+DECIDE,??,docs/application-completion/evidence/my-projects-locked-focused.log
+DECIDE,??,docs/application-completion/evidence/my-projects-locked-live.log
+DECIDE,??,docs/application-completion/evidence/notification-preference-live.log
+DECIDE,??,docs/application-completion/evidence/p02-live-planning-2026-12-04.log
+DECIDE, M,docs/application-completion/evidence/planning-report-live-desktop-1280.png
+DECIDE,??,docs/application-completion/evidence/privileged-customer-review.log
+DECIDE,??,docs/application-completion/evidence/privileged-customer-screens.log
+DECIDE,??,docs/application-completion/evidence/privileged-recovery.log
+DECIDE,??,docs/application-completion/evidence/privileged-role-boundaries.log
+DECIDE,??,docs/application-completion/evidence/privileged-routes.log
+DECIDE,??,docs/application-completion/evidence/privileged-security.log
+DECIDE,??,docs/application-completion/evidence/privileged-workflows-architect.log
+DECIDE,??,docs/application-completion/evidence/privileged-workflows.log
+DECIDE,??,docs/application-completion/evidence/privileged/admin-account-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-account-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-accounts-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-accounts-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-ai-monitoring-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-ai-monitoring-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-architects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-architects-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-audit-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-audit-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-candidates-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-candidates-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-catalogue-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-catalogue-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-customers-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-customers-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-jobs-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-jobs-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-projects-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-projects-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-reports-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-reports-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-surveys-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-monitoring-surveys-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-policies-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-policies-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-profile-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-profile-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-proposals-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-proposals-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-regulations-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-regulations-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-roles-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-roles-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-rules-v3-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-rules-v3-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-staff-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-staff-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-system-health-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-system-health-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-task-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-task-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-tasks-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/admin-tasks-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/architect-plan-reviews-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/architect-plan-reviews-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/architect-request-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/architect-request-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/architect-requests-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/architect-requests-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/customer-architect-share-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/customer-architect-share-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-candidates-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-candidates-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-constraints-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-constraints-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-dashboard-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-dashboard-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-monitoring-reports-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-monitoring-reports-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-monitoring-surveys-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-monitoring-surveys-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-notifications-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-notifications-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-profile-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-profile-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-project-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-project-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-proposals-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-proposals-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-task-detail-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-task-detail-390x844.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-tasks-1440x900.png
+DECIDE,??,docs/application-completion/evidence/privileged/staff-tasks-390x844.png
+DECIDE,??,docs/application-completion/evidence/profile-save-live.log
+DECIDE,??,docs/application-completion/evidence/project-overview-metrics.log
+DECIDE,??,docs/application-completion/evidence/project-overview-parcel.log
+DECIDE,??,docs/application-completion/evidence/project-parcel-preview.log
+DECIDE,??,docs/application-completion/evidence/recovery-PROJECT_LIST.log
+DECIDE,??,docs/application-completion/evidence/recovery-PROJECT_TOOLS.log
+DECIDE,??,docs/application-completion/evidence/recovery-REMAINING_CUSTOMER.log
+DECIDE,??,docs/application-completion/evidence/reports-actual-previews.log
+DECIDE,??,docs/application-completion/evidence/reports-exports-live.log
+DECIDE,??,docs/application-completion/evidence/reports-gallery-preview-resumed.log
+DECIDE,??,docs/application-completion/evidence/reports-gallery-preview.log
+DECIDE,??,docs/application-completion/evidence/reset-link-live.log
+DECIDE,??,docs/application-completion/evidence/survey-review-live.log
+DECIDE,??,docs/application-completion/evidence/survey-review-persistence.log
+DECIDE,??,docs/application-completion/evidence/survey-upload-live-completed.log
+DECIDE,??,docs/application-completion/evidence/survey-upload-live.log
+DECIDE, M,docs/cinematic-v2/evidence/product-floor-plan-expanded.png
+DECIDE, M,docs/cinematic-v2/evidence/static-home-1024.png
+DECIDE, M,docs/cinematic-v2/evidence/static-home-1440.png
+DECIDE, M,docs/cinematic-v2/evidence/static-home-1920.png
+DECIDE, M,docs/cinematic-v2/evidence/static-home-390.png
+DECIDE, M,docs/cinematic-v2/evidence/static-home-768.png
+DECIDE, M,docs/cinematic-v2/evidence/static-home-contact-sheet.png
+DECIDE,??,docs/google-maps/evidence/google-boundary-methods-1440.png
+DECIDE,??,docs/google-maps/evidence/google-location-1024.png
+DECIDE,??,docs/google-maps/evidence/google-location-1440.png
+DECIDE,??,docs/google-maps/evidence/google-location-360.png
+DECIDE,??,docs/google-maps/evidence/google-location-390.png
+DECIDE,??,docs/google-maps/evidence/google-location-768.png
+DECIDE,??,docs/google-maps/evidence/google-pin-satellite-1440.png
+DECIDE,??,docs/google-maps/evidence/google-satellite-1440.png
+DECIDE,??,docs/google-maps/evidence/google-search-1440.png
+DECIDE,??,docs/google-maps/evidence/google-streets-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-04-calibrated-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-06-review-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-07-land-after-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-editor-1366x768.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-editor-1920x1080.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-editor-360x780.png
+DECIDE,??,docs/survey-boundary-completion/evidence-integration/int-editor-390x844.png
+DECIDE,??,docs/survey-boundary-completion/evidence/01-land-entry.png
+DECIDE,??,docs/survey-boundary-completion/evidence/02-editor-empty-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence/03-closed-no-scale-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence/04-calibrated-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence/05-zoom-rotate-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence/06-review-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence/07-land-after-1440.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-1024x768.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-1366x768.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-1440x900.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-1920x1080.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-360x780.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-390x844.png
+DECIDE,??,docs/survey-boundary-completion/evidence/editor-768x1024.png
+DECIDE,??,docs/survey-boundary-completion/evidence/synthetic-journey.json
+DECIDE,??,docs/survey-intelligence/evidence/http-verification-disposable-stack.json
+DECIDE,??,docs/survey-intelligence/evidence/http_verify.py
+DECIDE,??,docs/survey-intelligence/screenshots/upload-1024x768.png
+DECIDE,??,docs/survey-intelligence/screenshots/upload-1366x768.png
+DECIDE,??,docs/survey-intelligence/screenshots/upload-1440x900.png
+DECIDE,??,docs/survey-intelligence/screenshots/upload-1920x1080.png
+DECIDE,??,docs/survey-intelligence/screenshots/upload-360x780.png
+DECIDE,??,docs/survey-intelligence/screenshots/upload-390x844.png
+DECIDE,??,docs/survey-intelligence/screenshots/upload-768x1024.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-1024x768.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-1366x768.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-1440x900.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-1920x1080.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-360x780.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-390x844.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-768x1024.png
+DECIDE,??,docs/survey-intelligence/screenshots/workspace-confirm-pending-1440x900.png
+DECIDE,??,docs/ui-ai-agent/01-all-screens-closed-1672.png
+DECIDE,??,docs/ui-ai-agent/02-project-overview-closed.png
+DECIDE,??,docs/ui-ai-agent/03-project-overview-open.png
+DECIDE,??,docs/ui-ai-agent/04-live-answer-open.png
+DECIDE,??,docs/ui-ai-agent/05-tablet-overview-closed.png
+DECIDE,??,docs/ui-ai-agent/06-tablet-overview-open.png
+DECIDE,??,docs/ui-ai-agent/07-mobile-overview-closed.png
+DECIDE,??,docs/ui-ai-agent/08-mobile-overview-open.png
+DECIDE,??,docs/ui-ai-agent/09-all-screens-closed-390.png
+DECIDE,??,docs/ui-image-enhancement/01-dashboard.png
+DECIDE,??,docs/ui-image-enhancement/02-my-projects.png
+DECIDE,??,docs/ui-image-enhancement/03-plans-credits.png
+DECIDE,??,docs/ui-image-enhancement/04-settings.png
+DECIDE,??,docs/ui-image-enhancement/05-notifications.png
+DECIDE,??,docs/ui-image-enhancement/06-create-project.png
+DECIDE,??,docs/ui-workspace-branding/01-overview.png
+DECIDE,??,docs/ui-workspace-branding/02-land-location.png
+DECIDE,??,docs/ui-workspace-branding/03-land-boundary.png
+DECIDE,??,docs/ui-workspace-branding/04-requirements.png
+DECIDE,??,docs/ui-workspace-branding/05-ai-layouts.png
+DECIDE,??,docs/ui-workspace-branding/06-comparison.png
+DECIDE,??,docs/ui-workspace-branding/07-design-studio.png
+DECIDE,??,docs/ui-workspace-branding/08-reports.png
+DECIDE,??,docs/ui-workspace-branding/09-survey.png
+DECIDE,??,docs/ui-workspace-branding/10-summary.png
+DECIDE,??,docs/ui-workspace-branding/11-gallery.png
+DECIDE,??,docs/ui-workspace-branding/12-regulations.png
+DECIDE,??,docs/ui-workspace-branding/13-review.png
+DECIDE,??,docs/ui-workspace-branding/14-manual.png
+DECIDE,??,docs/ui-workspace-branding/assistant-answer-edge.png
+DECIDE,??,docs/ui-workspace-branding/assistant-guide-gallery.png
+DECIDE,??,docs/ui-workspace-branding/assistant-guide-summary.png
+DECIDE,??,docs/ui-workspace-branding/assistant-open-390.png
+DECIDE,??,docs/ui-workspace-branding/assistant-open-dashboard.png
+DECIDE,??,docs/ui-workspace-branding/assistant-open-design-studio.png
+DECIDE,??,docs/ui-workspace-branding/logo-all-portals.png
+DECIDE,??,docs/ui-workspace-branding/logo-customer-dashboard.png
+DECIDE,??,docs/ui-workspace-branding/requirements-390.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-dxf-render.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-export.dxf
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-export.pdf
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-export.svg
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-1-after.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-1.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-2.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-3.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-4.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-5.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-6.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-7.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/exports/rect-pdf-8.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-after-manual-first.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-after-manual-ground.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-after-studio-first.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-after-studio-ground.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-before-gen.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-before-manual-plan.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/irregular-before-plan1.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/mid-before-gen.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/mid-before-manual-plan.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/mid-before-plan1.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-after-manual-first.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-after-manual-ground.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-after-studio-first.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-after-studio-ground.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-compare.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-drawings.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/screenshots/rect-exports.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-000.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-001.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-002.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-003.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-004.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-005.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-006.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-007.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-008.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-009.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-irregular/9887b082-r1-A-010.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-000.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-001.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-002.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-003.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-004.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-005.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-006.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-007.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-008.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-009.png
+DECIDE,??,docs/verification/architectural-quality-gate-2026-12-07/sheets-rectangular/1e613d62-r1-A-010.png
+EXCLUDE,??,.angular/pre-survey-backup/.gitignore
+EXCLUDE,??,.angular/pre-survey-backup/angular.json
+EXCLUDE,??,.angular/pre-survey-backup/e2e/README.md
+EXCLUDE,??,.angular/pre-survey-backup/e2e/accessibility.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/cinematic-v2.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/customer-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/golden-rules.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/google-maps-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/integration-repair-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/mapbox-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/planning-journey-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-customer-review-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-customer-screens-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-fixture.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-recovery-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-security-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/privileged-workflows-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/reset-link-live.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/screenshots/v3-demo-screens.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/e2e/survey-pdf-fixture.ts
+EXCLUDE,??,.angular/pre-survey-backup/package.json
+EXCLUDE,??,.angular/pre-survey-backup/playwright.config.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/app.config.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/app.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/app.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/app.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/app.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/app.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/api-client.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/api-client.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/app-error.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/blocked-operation.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/contract-status.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/contract-status.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/http-context.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/index.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/problem-details.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/api/user-messages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/access.service.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/access.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/account-security-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth-refresh.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth-token.store.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth-token.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth.contracts.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth.guards.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/auth.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/live-auth-api.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/live-auth-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/permission.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/return-url.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/session-events.service.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/session-events.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/auth/session.store.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/config/build-env.token.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/config/index.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/config/runtime-config.schema.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/config/runtime-config.service.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/config/runtime-config.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/errors/global-error-handler.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/errors/global-error-handler.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/errors/redact.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/errors/redact.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/feedback/loading.service.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/feedback/loading.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/feedback/toast.service.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/feedback/toast.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/gis-fetch.token.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/gis-provider.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/gis.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/gis.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/google-loader.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/google-loader.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/google-provider.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/google-provider.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/index.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/mapbox-provider.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/gis/other-providers.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/auth-refresh.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/auth.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/base-url.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/correlation-id.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/error-mapping.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/error-mapping.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/error.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/index.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/interceptors.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/loading.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/mock-backend.interceptor.prod.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/mock-backend.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/password-change-redirect.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/http/timeout.interceptor.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-admin-ops.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-admin-ops.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-admin-reference.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-admin-reference.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-admin.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-admin.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-auth.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-auth.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-backend.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-customer-account.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-customer-plan.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-customer-planning.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-email-otp.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-email-otp.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-staff.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-staff.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-v3-requirements.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/mock/mock-v3.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/network/online-status.service.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/network/online-status.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/routing/title-strategy.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/routing/title-strategy.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/units/units.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/core/units/units.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/dev-routes.entry.prod.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/dev-routes.entry.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/dev.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/auth-preview.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/auth-preview.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/auth-preview.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/layout-index.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/layout-index.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/layout-index.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/preview-content.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/preview-content.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/preview-content.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/wizard-preview.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/wizard-preview.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/layout-preview/wizard-preview.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/ui-gallery/ui-gallery.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/ui-gallery/ui-gallery.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/dev/ui-gallery/ui-gallery.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/account-detail-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/account-detail-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/account-detail-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/accounts-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/accounts-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/accounts-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-api.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-failure.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-failure.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-failure.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-health-roles-ai.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-ops-pages.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-ops-units.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-pages.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-reference-pages.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-reference-units.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-shell.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-shell.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-shell.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin-test-data.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin.contracts.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/admin.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/ai-monitoring-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architect-dialogs.architect-listing-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architect-dialogs.architect-listing-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architect-dialogs.architect-verification-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architect-dialogs.architect-verification-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architect-dialogs.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architects-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architects-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/architects-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.catalogue-draft-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.catalogue-draft-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.catalogue-publish-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.catalogue-publish-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.catalogue-view-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.catalogue-view-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-dialogs.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/catalogue-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/dashboard-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/dashboard-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/dashboard-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/entitlement-grant.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/entitlement-grant.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/entitlement-grant.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/loader.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/policies-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/policies-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/policies-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/policy-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/policy-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/policy-dialog.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/proposal-review-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/proposal-review-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/proposal-review-dialog.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/proposals-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/proposals-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/proposals-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-banner.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-banner.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-banner.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-candidate-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-candidate-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-candidate-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-candidates-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-candidates-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-candidates-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-dialogs.publish-candidate-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-dialogs.publish-candidate-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-dialogs.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-dialogs.verify-candidate-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-dialogs.verify-candidate-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-job-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-job-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-job-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulation-status.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulations-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulations-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/regulations-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/roles-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rule-form.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rule-form.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rule-form.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rule-form.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rule-v3-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rules-v3-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rules-v3-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/rules-v3-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-dialogs.staff-modules-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-dialogs.staff-modules-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-dialogs.temporary-password-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-dialogs.temporary-password-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-dialogs.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/staff-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/system-health-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/task-detail-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/task-detail-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/task-detail-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/task-status.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/tasks-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/tasks-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/admin/tasks-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/architect-api.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/architect-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/architect-shell.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/architect-shell.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/architect-shell.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/architect.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/dashboard-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/dashboard-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/dashboard-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/request-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/request-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/request-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/requests-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/requests-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/requests-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/v3-reviews-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/v3-reviews-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/architect/v3-reviews-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/auth-messages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/auth-screens.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/auth.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/change-password.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/change-password.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/change-password.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/change-password.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/email-code-step.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/email-code-step.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/email-code-step.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/email-otp-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/forgot-password.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/forgot-password.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/forgot-password.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/link-token.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/register-code-step.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/register.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/register.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/register.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/reset-password.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/reset-password.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/reset-password.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/sign-in.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/sign-in.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/sign-in.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-code.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-code.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-code.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-code.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-email.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-email.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/auth/verify-email.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/ai-agent-button.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/ai-agent-button.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/ai-agent-button.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant-context.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant-store.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant-widget.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant-widget.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant-widget.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/assistant/assistant.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/completion/project-completion-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer-api.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer-extras-mock.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer-shell.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer-shell.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer-shell.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer.contracts.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/customer.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/dashboard/dashboard-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/dashboard/dashboard-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/dashboard/dashboard-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/dashboard/dashboard-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/envelope/envelope-viewer.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/envelope/envelope-viewer.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/envelope/envelope-viewer.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/envelope/envelope-viewer.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/gallery/project-gallery-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/compare-alternatives.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/compare-alternatives.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/compare-alternatives.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/compare-alternatives.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/feasibility-card.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/feasibility-card.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/feasibility-card.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/feasibility-card.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/generation-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/generation-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/generation-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/v3-alternatives.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/v3-alternatives.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/v3-alternatives.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/generation/v3-alternatives.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/google-land-map.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/google-land-map.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-edge-roles-uat.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-location-section.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-location-section.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-location-section.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-location-section.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-location.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-location.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-map.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-map.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-map.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-map.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/land/land-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/notifications/notifications-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/notifications/notifications-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/notifications/notifications-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/notifications/notifications-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/planning-prerequisite-states.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/building-3d.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/building-3d.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/building-3d.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan-2d.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan-messages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/manual-plan.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-canvas.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-canvas.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-canvas.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-canvas.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-command-panel.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-command-panel.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-command-panel.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-drag.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-drag.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-edit-api.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-edit-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-edit-messages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-exports.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-exports.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-exports.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-exports.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-intents.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-intents.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-mock-backend.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-mock-planning.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plan-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plans-credits-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plans-credits-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plans-credits-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/plans-credits-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/drawing-preview.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/evidence-panel.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/evidence-panel.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/evidence-panel.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/evidence-panel.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/svg-sheet.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/svg-sheet.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/v3-api.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/v3-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/v3-studio.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/v3-studio.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/v3-studio.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/plans/v3/v3-studio.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/profile/profile-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/profile/profile-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/profile/profile-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/create-project-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/create-project-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/create-project-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/create-project-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/edit-project-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/edit-project-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/edit-project-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/plot-preview.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/preview-tile.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-actions.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-actions.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-actions.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-actions.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-detail-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-detail-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-detail-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-detail-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/project-preview.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/projects-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/projects-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/projects-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/projects/projects-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/regulations/regulations-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/regulations/regulations-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/regulations/regulations-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/reports/reports-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/reports/reports-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/reports/reports-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/reports/reports-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/advanced-requirements.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/advanced-requirements.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/advanced-requirements.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/design-method-card.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/design-method-card.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/design-method-card.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/design-method-card.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/design-method.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/requirements-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/requirements-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/requirements/requirements-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/review/review-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/review/review-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/review/review-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/review/review-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/customer-redesign.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/journey-stepper.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/journey-stepper.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/journey-stepper.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/journey.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/journey.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/project-progress.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/studio/studio-hero-header.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-document-preview.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-evidence-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-evidence-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-evidence-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-evidence-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-formats.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-formats.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/customer/survey/survey-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/portal-failure-states.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/capability.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/capability.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/cinematic-story.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/cinematic-story.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/cinematic-story.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/eight-scene-timeline.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/eight-scene-timeline.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/engine/cinematic-engine.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/house-model-data.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/house-model.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/registered-camera.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/registered-camera.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/static-house-illustration.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/static-house-illustration.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/static-house-illustration.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/timeline.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/cinematic/timeline.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/home-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/home-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/home-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/home-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/closing-sections.architect-showcase.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/closing-sections.architect-showcase.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/closing-sections.closing-sections.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/closing-sections.closing-sections.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/closing-sections.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/plan-drawing.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/plan-drawing.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/plan-drawing.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.editor-showcase.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.editor-showcase.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.generation-showcase.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.generation-showcase.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.regulation-showcase.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.regulation-showcase.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/planning-sections.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/section-heading.illustrative-tag.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/section-heading.illustrative-tag.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/section-heading.section-heading.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/section-heading.section-heading.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/section-heading.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/workflow-sections.how-it-works.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/workflow-sections.how-it-works.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/workflow-sections.land-showcases.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/workflow-sections.land-showcases.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/sections/workflow-sections.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/static-home-hero.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/static-home-hero.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/home/static-home-hero.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/about-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/about-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/about-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/contact-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/contact-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/contact-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/info-page.draft-notice.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/info-page.draft-notice.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/info-page.info-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/info-page.info-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/info-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/pages.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/policy-pages.privacy-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/policy-pages.privacy-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/policy-pages.terms-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/policy-pages.terms-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/public/pages/policy-pages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/proposal-submit-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/proposal-submit-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/proposal-submit-dialog.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-api.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-dashboard-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-dashboard-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-dashboard-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-pages.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-project-detail-page.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-project-detail-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-proposals-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-proposals-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-proposals-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-candidates-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-candidates-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-constraints-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-constraints-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-monitoring-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-monitoring-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-policies-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.staff-policies-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-reference-pages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-shell.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-shell.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-shell.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-task-detail-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-task-detail-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-task-detail-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-tasks-page.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-tasks-page.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-tasks-page.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff-units.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff.contracts.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/staff/staff.routes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/not-found/not-found.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/not-found/not-found.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/not-found/not-found.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/status-pages.forbidden.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/status-pages.forbidden.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/status-pages.session-ended.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/status-pages.session-ended.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/features/system/status-pages.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/admin-layout/admin-layout.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/admin-layout/admin-layout.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/admin-layout/admin-layout.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/auth-layout/auth-layout.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/auth-layout/auth-layout.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/auth-layout/auth-layout.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/customer-layout/customer-layout.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/customer-layout/customer-layout.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/customer-layout/customer-layout.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/layouts.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/account-menu.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/account-menu.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/account-menu.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/brand-logo.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/brand-logo.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/brand-logo.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/nav.model.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/skip-link.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/skip-link.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/parts/skip-link.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/public-layout/public-layout.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/public-layout/public-layout.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/public-layout/public-layout.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/wizard-layout/wizard-layout.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/wizard-layout/wizard-layout.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/layouts/wizard-layout/wizard-layout.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/directives/has-permission.directive.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/directives/has-permission.directive.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/forms/control-state.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/forms/form-errors.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/forms/forms.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/forms/submit-state.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/forms/validators.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/pipes/pipes.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/pipes/relative-time.pipe.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/pipes/units.pipes.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/architectural-drawing.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/architectural-drawing.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/building-drawings.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/building-model.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/building-model.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/drawing-conventions.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/drawing-conventions.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/drawing-export.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/drawing-export.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/fixtures/architectural-engine-sample.json
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/pdf-writer.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/plan-command-fixtures.json
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/plan-command.schema.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/plan-command.schema.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/plan-geometry.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/plan-sample.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/plan/zip-builder.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/review-label.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/badge/badge.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/badge/badge.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/badge/badge.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/badge/status-chip.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/badge/status-chip.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/badge/status-chip.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/breadcrumb/breadcrumb.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/breadcrumb/breadcrumb.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/breadcrumb/breadcrumb.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/button/button.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/button/button.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/button/button.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/card/card.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/card/card.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/card/card.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/data-table/data-table.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/data-table/data-table.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/data-table/data-table.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/confirm-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/confirm-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/confirm-dialog.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/confirm.service.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/dialog-shell.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/dialog-shell.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/dialog-shell.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/session-expired-dialog.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/session-expired-dialog.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/dialog/session-expired-dialog.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/drawer/drawer.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/drawer/drawer.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/drawer/drawer.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/demo-data-banner.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/demo-data-banner.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/demo-data-banner.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/global-progress.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/global-progress.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/global-progress.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/offline-banner.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/offline-banner.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/offline-banner.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/toast-host.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/toast-host.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/feedback/toast-host.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/file-drop/file-drop.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/file-drop/file-drop.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/file-drop/file-drop.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-alert/form-alert.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-alert/form-alert.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-alert/form-alert.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/field-error.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/field-error.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/field-error.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/form-field.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/form-field.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/form-field.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/form-field/input.directive.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/icon/icon-paths.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/icon/icon.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/icon/icon.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/icon/icon.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/index.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/interactive.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/paginator/paginator.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/paginator/paginator.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/paginator/paginator.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/password-input/password-input.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/password-input/password-input.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/password-input/password-input.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/primitives.spec.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/skeleton/skeleton.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/skeleton/skeleton.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/skeleton/skeleton.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/spinner/spinner.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/spinner/spinner.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/spinner/spinner.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/config-missing.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/config-missing.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/config-missing.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/empty-state.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/empty-state.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/empty-state.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/error-state.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/error-state.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/states/error-state.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/stepper/stepper.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/stepper/stepper.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/stepper/stepper.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/tabs/tabs.css
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/tabs/tabs.html
+EXCLUDE,??,.angular/pre-survey-backup/src/app/shared/ui/tabs/tabs.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/environments/environment.development.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/environments/environment.mock.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/environments/environment.model.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/environments/environment.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/index.html
+EXCLUDE,??,.angular/pre-survey-backup/src/main.ts
+EXCLUDE,??,.angular/pre-survey-backup/src/styles.css
+EXCLUDE,??,.angular/pre-survey-backup/src/styles/base.css
+EXCLUDE,??,.angular/pre-survey-backup/src/styles/components.css
+EXCLUDE,??,.angular/pre-survey-backup/src/styles/tokens.css
+EXCLUDE,??,.angular/pre-survey-backup/src/styles/workspace-images.css
+EXCLUDE,??,.angular/pre-survey-backup/src/testing/core-test-providers.ts
+EXCLUDE,??,.angular/pre-survey-backup/status.txt
+EXCLUDE,??,.angular/pre-survey-backup/tools/calibrate-shot04.mjs
+EXCLUDE,??,.angular/pre-survey-backup/tools/capture-screens.mjs
+EXCLUDE,??,.angular/pre-survey-backup/tools/check-contrast.mjs
+EXCLUDE,??,.angular/pre-survey-backup/tools/check-plan-command-parity.py
+EXCLUDE,??,.angular/pre-survey-backup/tools/check-tokens.mjs
+EXCLUDE,??,.angular/pre-survey-backup/tools/check-tokens.test.mjs
+EXCLUDE,??,.angular/pre-survey-backup/tools/serve-dist.mjs
+EXCLUDE,??,.angular/pre-survey-backup/tools/set-map-provider.ps1
+EXCLUDE,??,.impeccable/config.json
+EXCLUDE,??,0
+EXCLUDE,??,buildmind-v3-backend-source-2026-12-04.tar.gz
+EXCLUDE,??,buildmind-v3-frontend-source-2026-12-04.zip
+EXCLUDE,??,public/media/workspace/ai-agent-robot.webp
+EXCLUDE,??,public/media/workspace/header-villa-sunset.webp
+EXCLUDE,??,public/media/workspace/land-illustration.webp
+EXCLUDE,??,public/media/workspace/sidebar-house-model.webp
+HOLD, M,public/config.json
+LATER, M,src/app/core/mock/mock-auth.ts
+LATER, M,src/app/core/mock/mock-customer-account.ts
+LATER, M,src/app/core/mock/mock-customer-planning.ts
+LATER,??,src/app/core/mock/mock-email-otp.spec.ts
+LATER, M,src/app/core/mock/mock-email-otp.ts
+LATER,??,src/app/core/mock/mock-v3-requirements.spec.ts
+LATER, M,src/app/core/mock/mock-v3.ts
+LATER, M,src/app/features/admin/account-detail-page.html
+LATER, M,src/app/features/admin/accounts-page.html
+LATER, M,src/app/features/admin/admin-api.spec.ts
+LATER, M,src/app/features/admin/admin-api.ts
+LATER,??,src/app/features/admin/admin-health-roles-ai.spec.ts
+LATER, M,src/app/features/admin/admin-page.html
+LATER, M,src/app/features/admin/admin-pages.spec.ts
+LATER, M,src/app/features/admin/admin-reference-pages.spec.ts
+LATER, M,src/app/features/admin/admin-shell.html
+LATER, M,src/app/features/admin/admin-shell.ts
+LATER, M,src/app/features/admin/admin.contracts.ts
+LATER, M,src/app/features/admin/admin.routes.ts
+LATER,??,src/app/features/admin/ai-monitoring-page.ts
+LATER, M,src/app/features/admin/architects-page.html
+LATER, M,src/app/features/admin/catalogue-page.html
+LATER, M,src/app/features/admin/dashboard-page.html
+LATER, M,src/app/features/admin/dashboard-page.ts
+LATER, M,src/app/features/admin/policies-page.html
+LATER, M,src/app/features/admin/proposals-page.html
+LATER, M,src/app/features/admin/regulation-banner.html
+LATER, M,src/app/features/admin/regulation-candidate-page.html
+LATER, M,src/app/features/admin/regulation-candidates-page.html
+LATER, M,src/app/features/admin/regulation-job-page.html
+LATER, M,src/app/features/admin/regulations-page.html
+LATER,??,src/app/features/admin/roles-page.ts
+LATER, M,src/app/features/admin/rules-v3-page.html
+LATER, M,src/app/features/admin/staff-page.html
+LATER,??,src/app/features/admin/system-health-page.ts
+LATER, M,src/app/features/admin/task-detail-page.html
+LATER, M,src/app/features/admin/tasks-page.html
+LATER, M,src/app/features/architect/architect-api.spec.ts
+LATER, M,src/app/features/architect/architect-api.ts
+LATER, M,src/app/features/architect/architect-shell.html
+LATER, M,src/app/features/architect/architect-shell.ts
+LATER, M,src/app/features/architect/architect.routes.ts
+LATER, M,src/app/features/architect/dashboard-page.html
+LATER, M,src/app/features/architect/dashboard-page.ts
+LATER, M,src/app/features/architect/request-page.html
+LATER, M,src/app/features/architect/request-page.ts
+LATER, M,src/app/features/architect/requests-page.html
+LATER, M,src/app/features/architect/requests-page.ts
+LATER, M,src/app/features/architect/v3-reviews-page.html
+LATER, M,src/app/features/architect/v3-reviews-page.spec.ts
+LATER, M,src/app/features/architect/v3-reviews-page.ts
+LATER, M,src/app/features/auth/change-password.html
+LATER, M,src/app/features/auth/change-password.spec.ts
+LATER, M,src/app/features/auth/register.html
+LATER, M,src/app/features/auth/reset-password.html
+LATER, M,src/app/features/staff/staff-api.ts
+LATER, M,src/app/features/staff/staff-dashboard-page.html
+LATER, M,src/app/features/staff/staff-pages.spec.ts
+LATER,??,src/app/features/staff/staff-project-detail-page.spec.ts
+LATER,??,src/app/features/staff/staff-project-detail-page.ts
+LATER, M,src/app/features/staff/staff-proposals-page.html
+LATER, M,src/app/features/staff/staff-reference-pages.staff-candidates-page.html
+LATER, M,src/app/features/staff/staff-reference-pages.staff-constraints-page.html
+LATER, M,src/app/features/staff/staff-reference-pages.staff-monitoring-page.html
+LATER, M,src/app/features/staff/staff-reference-pages.staff-policies-page.html
+LATER, M,src/app/features/staff/staff-reference-pages.ts
+LATER, M,src/app/features/staff/staff-shell.html
+LATER, M,src/app/features/staff/staff-shell.ts
+LATER, M,src/app/features/staff/staff-task-detail-page.html
+LATER, M,src/app/features/staff/staff-tasks-page.html
+LATER, M,src/app/features/staff/staff-units.spec.ts
+LATER, M,src/app/features/staff/staff.routes.ts
+LATER, M,src/app/layouts/admin-layout/admin-layout.html
+LATER, M,src/app/layouts/admin-layout/admin-layout.ts
+LATER, M,src/app/layouts/parts/account-menu.html
+LATER, M,src/app/layouts/parts/brand-logo.html
+LATER, M,src/app/layouts/parts/brand-logo.ts
+C6, ??,docs/git-audit/commit-plan-2026-12-07-v3.md
+C6, ??,docs/git-audit/pre-commit-readiness-2026-12-07.md
+C6, ??,docs/git-audit/continuation-handover-2026-12-07.md
+C6, ??,docs/git-audit/backend-b1-b2-blocker-audit-2026-12-07.md

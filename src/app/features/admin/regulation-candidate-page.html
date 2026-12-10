@@ -1,0 +1,108 @@
+<p class="text-sm"><a routerLink="/admin/regulations/candidates">← Rule candidates</a></p>
+
+@if (view.error(); as loadError) {
+  <bm-error-state class="mt-6" [error]="loadError" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-6 block" [lines]="6" />
+} @else if (view.data(); as c) {
+  <bm-admin-header class="mt-4" eyebrow="Governance · Rule candidate" [title]="c.ruleKey">
+    <span bmDescription
+      >{{ readable(c.category) }} · {{ readable(c.ruleType) }} · extracted by
+      {{ readable(c.extractionMethod) }}</span
+    >
+    <bm-badge bmActions [tone]="tone(c.reviewStatus)">{{ readable(c.reviewStatus) }}</bm-badge>
+  </bm-admin-header>
+
+  <bm-regulation-banner class="mt-6 block" />
+
+  <bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+  @if (proposalId(); as id) {
+    <p class="mt-6 text-success" role="status">
+      Publication proposal created. Another admin approves it on the
+      <a routerLink="/admin/proposals">Proposals page</a>; you cannot review a proposal you
+      submitted. Reference {{ id }}.
+    </p>
+  }
+
+  <section class="mt-8" aria-labelledby="rule-heading">
+    <h2 id="rule-heading" class="text-lg font-semibold text-text">The rule</h2>
+    <p class="mt-2 text-text">{{ c.description }}</p>
+    <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+      <dt class="text-muted">Requirement</dt>
+      <dd class="text-text">{{ c.comparator }} {{ c.normalizedValue }} {{ c.normalizedUnit }}</dd>
+      <dt class="text-muted">As written</dt>
+      <dd class="text-text">{{ c.originalValue }} {{ c.originalUnit }}</dd>
+      <dt class="text-muted">Jurisdiction</dt>
+      <dd class="text-text">
+        {{ c.jurisdictionId || 'Not resolved' }} ({{ readable(c.jurisdictionStatus) }})
+      </dd>
+      <dt class="text-muted">Zone</dt>
+      <dd class="text-text">{{ c.zone || 'Not stated' }}</dd>
+      <dt class="text-muted">Legally verified</dt>
+      <dd class="text-text">{{ c.legalStatusVerified ? 'Yes' : 'No' }}</dd>
+    </dl>
+    @if (conflicts(c)) {
+      <p class="mt-3 text-sm text-warning" role="status">
+        This rule conflicts with other extracted rules. Resolve the conflict before verifying.
+      </p>
+    }
+    @if (c.jurisdictionStatus !== 'DOCUMENT_SUPPORTED') {
+      <p class="mt-3 text-sm text-warning" role="status">
+        The document does not support a jurisdiction for this rule, so it cannot be verified yet.
+      </p>
+    }
+  </section>
+
+  <section class="mt-8" aria-labelledby="source-heading">
+    <h2 id="source-heading" class="text-lg font-semibold text-text">Source</h2>
+    <p class="mt-2 text-sm text-muted">
+      {{ c.sourceDocumentName }} · page
+      <span class="text-text">{{ c.sourcePdfPage ?? 'not stated' }}</span>
+      @if (c.sourceClause) {
+        · clause <span class="text-text">{{ c.sourceClause }}</span>
+      }
+    </p>
+    <blockquote class="mt-3 rounded-md bg-surface-raised p-4 text-text">
+      {{ c.sourceExcerpt }}
+    </blockquote>
+  </section>
+
+  @if (c.reviewReference || c.reviewNote) {
+    <section class="mt-8" aria-labelledby="review-heading">
+      <h2 id="review-heading" class="text-lg font-semibold text-text">Review</h2>
+      <p class="mt-2 text-sm text-muted">
+        @if (c.reviewReference) {
+          Reference <span class="text-text">{{ c.reviewReference }}</span>.
+        }
+        @if (c.reviewNote) {
+          {{ c.reviewNote }}
+        }
+      </p>
+    </section>
+  }
+
+  <section class="mt-8" aria-labelledby="actions-heading">
+    <h2 id="actions-heading" class="text-lg font-semibold text-text">Decide</h2>
+    <div class="mt-3 flex flex-wrap gap-3">
+      @if (canVerify(c)) {
+        <button bmButton type="button" [disabled]="busy()" (click)="verify(c)">Verify</button>
+      }
+      @if (reviewable(c)) {
+        <button bmButton variant="danger" type="button" [disabled]="busy()" (click)="reject(c)">
+          Reject
+        </button>
+      }
+      @if (proposable(c)) {
+        <button bmButton variant="secondary" type="button" [disabled]="busy()" (click)="propose(c)">
+          Propose publication
+        </button>
+      }
+      @if (!reviewable(c) && !proposable(c)) {
+        <p class="text-sm text-muted">
+          No decision is possible for a {{ c.reviewStatus }} candidate.
+        </p>
+      }
+    </div>
+  </section>
+}

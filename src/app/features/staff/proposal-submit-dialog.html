@@ -1,0 +1,98 @@
+<bm-dialog-shell heading="Propose a change" titleId="proposal-submit-title">
+  <p>
+    This sends a proposal for admin approval. Nothing changes until an admin approves it, and it can
+    be withdrawn while it is pending.
+  </p>
+
+  @if (targets().length === 0) {
+    <p class="mt-4 text-warning" role="status">
+      None of your assigned modules lets you propose changes.
+    </p>
+  } @else {
+    <label class="mt-4 block text-sm font-medium text-text" for="proposal-target"
+      >What do you want to change?</label
+    >
+    <select
+      id="proposal-target"
+      class="mt-1.5 min-h-11 w-full rounded-md border border-border-strong bg-surface-raised px-3.5 text-text"
+      [value]="targetType()"
+      (change)="setTarget($any($event.target).value)"
+    >
+      @for (t of targets(); track t.targetType) {
+        <option [value]="t.targetType">{{ t.label }}</option>
+      }
+    </select>
+
+    <label class="mt-4 block text-sm font-medium text-text" for="proposal-change"
+      >Kind of change</label
+    >
+    <select
+      id="proposal-change"
+      class="mt-1.5 min-h-11 w-full rounded-md border border-border-strong bg-surface-raised px-3.5 text-text"
+      [value]="changeType()"
+      (change)="changeType.set($any($event.target).value)"
+    >
+      @for (c of target()?.changes ?? []; track c) {
+        <option [value]="c">{{ changeLabel(c) }}</option>
+      }
+    </select>
+
+    <label class="mt-4 block text-sm font-medium text-text" for="proposal-key">Key</label>
+    <input
+      id="proposal-key"
+      type="text"
+      autocomplete="off"
+      aria-describedby="proposal-key-hint"
+      class="mt-1.5 min-h-11 w-full rounded-md border border-border-strong bg-surface-raised px-3.5 text-text"
+      [value]="key()"
+      (input)="key.set($any($event.target).value)"
+    />
+    <p id="proposal-key-hint" class="mt-1 text-xs text-subtle">{{ target()?.keyHint }}</p>
+
+    @if (changeType() !== 'CREATE') {
+      <label class="mt-4 block text-sm font-medium text-text" for="proposal-base"
+        >Based on version</label
+      >
+      <input
+        id="proposal-base"
+        type="number"
+        min="0"
+        step="1"
+        class="mt-1.5 min-h-11 w-full rounded-md border border-border-strong bg-surface-raised px-3.5 text-text"
+        [value]="baseVersion()"
+        (input)="baseVersion.set($any($event.target).value)"
+      />
+      <p class="mt-1 text-xs text-subtle">
+        The version you looked at. If the record changes first, the proposal becomes stale.
+      </p>
+    }
+
+    @if (changeType() !== 'DELETE') {
+      <label class="mt-4 block text-sm font-medium text-text" for="proposal-payload"
+        >Proposed value (JSON)</label
+      >
+      <textarea
+        id="proposal-payload"
+        rows="6"
+        spellcheck="false"
+        aria-describedby="proposal-payload-error"
+        class="mt-1.5 w-full rounded-md border bg-surface-raised p-3 font-mono text-sm text-text"
+        [class.border-danger]="payloadError()"
+        [class.border-border-strong]="!payloadError()"
+        [attr.aria-invalid]="payloadError() ? 'true' : null"
+        [value]="payload()"
+        (input)="payload.set($any($event.target).value)"
+      ></textarea>
+      <p id="proposal-payload-error" class="mt-1 min-h-5 text-sm text-danger" role="alert">
+        {{ payloadError() }}
+      </p>
+    }
+  }
+
+  <ng-container dialogActions>
+    <button bmButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+    <button bmButton type="button" [disabled]="!valid()" (click)="submit()">
+      Submit for admin approval
+    </button>
+  </ng-container>
+</bm-dialog-shell>

@@ -1,0 +1,139 @@
+<header class="bm-page-head border-b border-border pb-5">
+  <p class="text-xs font-semibold tracking-widest text-accent uppercase">
+    {{ section() === 'audit' ? 'Governance' : 'Operations' }}
+  </p>
+  <h1 class="mt-1 text-2xl font-bold text-text">{{ title() }}</h1>
+  <p class="mt-1 text-sm text-muted">
+    {{
+      section() === 'audit'
+        ? 'Append-only record of administrative actions. Entries cannot be edited or deleted.'
+        : 'Metadata only. No customer documents, drawings or survey files are shown here.'
+    }}
+  </p>
+</header>
+
+@if (view.error(); as failure) {
+  <bm-error-state class="mt-8" [error]="failure" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-8 block" [lines]="6" />
+} @else if (view.data(); as d) {
+  @if (section() === 'audit' && d.integrity; as i) {
+    <div class="mt-6 flex items-center gap-3 surface-card p-4" data-testid="integrity">
+      <span class="bm-status-dot" [attr.data-tone]="i.intact ? 'ok' : 'bad'"></span>
+      <div>
+        <strong class="text-text">{{
+          i.intact ? 'Audit chain intact' : 'Audit chain damaged'
+        }}</strong>
+        <p class="text-sm text-muted">{{ i.eventsChecked }} events verified</p>
+      </div>
+    </div>
+  }
+
+  <form
+    class="mt-6 flex flex-wrap items-end gap-3"
+    role="search"
+    (submit)="$event.preventDefault(); apply(q.value)"
+  >
+    <label class="grid gap-1 text-xs text-muted">
+      Search
+      <input #q type="search" class="bm-input" [value]="search()" placeholder="Reference or text" />
+    </label>
+    @if (statusOptions().length) {
+      <label class="grid gap-1 text-xs text-muted">
+        Status
+        <select
+          class="bm-input"
+          [value]="status()"
+          (change)="status.set($any($event.target).value)"
+        >
+          <option value="">All statuses</option>
+          @for (o of statusOptions(); track o) {
+            <option [value]="o">{{ format.readable(o) }}</option>
+          }
+        </select>
+      </label>
+    }
+    <button bmButton type="submit">Apply</button>
+    <button bmButton variant="secondary" type="button" (click)="view.load()">Refresh</button>
+  </form>
+
+  <p class="mt-4 text-sm text-muted" data-testid="count">
+    {{ d.total }} {{ d.total === 1 ? 'record' : 'records' }} in total · showing
+    {{ section() === 'audit' ? d.audit.length : d.monitoring.length }} on this page
+  </p>
+
+  @if (section() === 'audit') {
+    @if (d.audit.length) {
+      <bm-data-table
+        class="mt-3"
+        caption="Audit events"
+        [columns]="columns()"
+        [rows]="d.audit"
+        rowKey="sequence"
+      >
+        <ng-template bmCell="sequence" let-e>#{{ e.sequence }}</ng-template>
+        <ng-template bmCell="action" let-e>
+          <details>
+            <summary class="cursor-pointer text-text">{{ format.readable(e.action) }}</summary>
+            <p class="mt-1 text-xs break-all text-muted">Event code: {{ e.action }}</p>
+            <p class="text-xs break-all text-muted">Target: {{ e.targetId || '—' }}</p>
+            <pre class="mt-1 text-xs break-all whitespace-pre-wrap text-muted">{{
+              e.detailsJson
+            }}</pre>
+          </details>
+        </ng-template>
+        <ng-template bmCell="targetType" let-e>{{ format.readable(e.targetType) }}</ng-template>
+        <ng-template bmCell="actorId" let-e
+          ><span [title]="e.actorId || ''">{{ format.shortId(e.actorId) }}</span></ng-template
+        >
+        <ng-template bmCell="occurredAtUtc" let-e
+          ><time [title]="e.occurredAtUtc">{{ format.when(e.occurredAtUtc) }}</time></ng-template
+        >
+      </bm-data-table>
+    } @else {
+      <bm-empty-state class="mt-6" title="No audit events" icon="shield" />
+    }
+  } @else if (d.monitoring.length) {
+    <bm-data-table
+      class="mt-3"
+      [caption]="title()"
+      [columns]="columns()"
+      [rows]="d.monitoring"
+      rowKey="id"
+    >
+      <ng-template bmCell="id" let-r
+        ><span class="font-mono text-xs" [title]="r.id">{{
+          format.shortId(r.id)
+        }}</span></ng-template
+      >
+      <ng-template bmCell="projectId" let-r
+        ><span class="font-mono text-xs" [title]="r.projectId">{{
+          format.shortId(r.projectId)
+        }}</span></ng-template
+      >
+      <ng-template bmCell="status" let-r
+        ><bm-badge [tone]="format.tone(r.status)" [dot]="true">{{
+          format.readable(r.status)
+        }}</bm-badge></ng-template
+      >
+      <ng-template bmCell="detail" let-r
+        ><span class="break-words text-muted">{{ r.detail || '—' }}</span></ng-template
+      >
+      <ng-template bmCell="atUtc" let-r
+        ><time [title]="r.atUtc">{{ format.when(r.atUtc) }}</time></ng-template
+      >
+    </bm-data-table>
+  } @else {
+    <bm-empty-state class="mt-6" title="No matching operational records" icon="activity" />
+  }
+
+  @if (d.total > pageSize) {
+    <bm-paginator
+      class="mt-4 block"
+      [page]="pageNumber()"
+      [pageSize]="pageSize"
+      [total]="d.total"
+      (pageChange)="goTo($event)"
+    />
+  }
+}

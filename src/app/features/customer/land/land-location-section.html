@@ -1,0 +1,277 @@
+<section aria-labelledby="land-location-title">
+  <h2 id="land-location-title" class="text-base font-semibold text-text">Locate your property</h2>
+  <p class="mt-1 text-xs text-muted">
+    Search for the village, town or road, then place the pin on your land yourself. A search result
+    only moves the map; it is never saved as your location. This location is not verified by
+    BuildMind.
+  </p>
+
+  @if (current(); as loc) {
+    <p class="mt-2 flex items-center gap-2 text-sm text-text" data-testid="saved-location">
+      <bm-icon name="check-circle" [size]="16" class="text-success" />
+      Saved: {{ loc.localityName }} · {{ loc.latitude }}, {{ loc.longitude }}
+      <span class="text-muted">(you placed this pin · not verified)</span>
+    </p>
+  } @else if (staged(); as kept) {
+    <p class="mt-2 flex items-center gap-2 text-sm text-text" data-testid="saved-location">
+      <bm-icon name="clock" [size]="16" class="text-accent" />
+      Kept for this visit: {{ kept.localityName }} · {{ kept.point.lat }}, {{ kept.point.lng }}
+      <span class="text-muted">(saved together with your boundary)</span>
+    </p>
+  } @else {
+    <p class="mt-2 text-sm text-muted" data-testid="saved-location">No location saved yet.</p>
+    @if (suggested()) {
+      <p class="mt-2 text-sm text-text" role="status">
+        The pin is placed at a place suggested from your survey's address. That is a search result,
+        not a verified parcel. Check it, move it if it is wrong, then confirm it below.
+      </p>
+    }
+  }
+
+  <div
+    class="mt-3"
+    [class]="mapToken() ? 'grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-2xl space-y-4'"
+  >
+    <div #mapBox>
+      @if (mapToken(); as token) {
+        <div class="mb-2 flex justify-end">
+          <div
+            class="flex rounded-pill border border-border bg-surface p-1 text-sm"
+            role="group"
+            aria-label="Map view"
+          >
+            <button
+              type="button"
+              class="rounded-pill px-3 py-0.5 text-xs"
+              [class.bg-accent]="mapView() === 'satellite'"
+              [class.text-on-accent]="mapView() === 'satellite'"
+              [attr.aria-pressed]="mapView() === 'satellite'"
+              [disabled]="satelliteBlocked()"
+              [attr.title]="
+                satelliteBlocked() ? 'Satellite imagery is unavailable right now.' : null
+              "
+              (click)="mapView.set('satellite')"
+            >
+              Satellite
+            </button>
+            <button
+              type="button"
+              class="rounded-pill px-3 py-0.5 text-xs"
+              [class.bg-accent]="mapView() === 'streets'"
+              [class.text-on-accent]="mapView() === 'streets'"
+              [attr.aria-pressed]="mapView() === 'streets'"
+              (click)="mapView.set('streets')"
+            >
+              Map
+            </button>
+          </div>
+        </div>
+        @if (googleMode()) {
+          <bm-google-land-map
+            [view]="mapView()"
+            [token]="token"
+            [mapId]="googleMapId()"
+            [centre]="lookAt()"
+            [preview]="preview()?.point ?? null"
+            [pin]="pin()"
+            (pinChange)="setPin($event)"
+          />
+        } @else {
+          <bm-land-map
+            [view]="mapView()"
+            (satelliteUnavailable)="onSatelliteUnavailable()"
+            [token]="token"
+            [centre]="lookAt()"
+            [preview]="preview()?.point ?? null"
+            [pin]="pin()"
+            (pinChange)="setPin($event)"
+          />
+        }
+      } @else {
+        <div
+          class="rounded-xl border border-dashed border-border p-5 text-sm text-muted"
+          data-testid="map-off"
+        >
+          The map is not configured for this site. Enter the latitude and longitude of your land
+          below, for example from your phone's map app.
+        </div>
+      }
+    </div>
+
+    <div class="space-y-3">
+      @if (searchAvailable()) {
+        <div>
+          <label for="land-place-search" class="block text-sm text-text">Find the area</label>
+          <input
+            id="land-place-search"
+            class="mt-1 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text"
+            type="search"
+            autocomplete="off"
+            [ngModel]="query()"
+            (ngModelChange)="onQuery($event)"
+            placeholder="Village, town or road"
+            aria-describedby="land-place-search-hint"
+          />
+          <p id="land-place-search-hint" class="mt-1 text-xs text-muted">
+            Type at least {{ minChars }} letters. Choosing a result only moves the map.
+          </p>
+          @if (suggestions().length) {
+            <ul
+              class="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border"
+              aria-label="Search results"
+            >
+              @for (s of suggestions(); track s.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="block w-full px-3 py-2 text-left text-sm hover:bg-surface"
+                    (click)="choose(s)"
+                  >
+                    <span class="text-text">{{ s.name }}</span>
+                    @if (s.detail) {
+                      <span class="block text-xs text-muted">{{ s.detail }}</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+            @if (googleMode()) {
+              <p
+                class="mt-1 text-right text-xs text-muted"
+                translate="no"
+                data-testid="search-attribution"
+              >
+                Google Maps
+              </p>
+            }
+          }
+          @if (preview(); as found) {
+            <div class="mt-2 rounded-lg border border-border p-3" data-testid="search-preview">
+              <p class="text-sm font-semibold text-text">{{ found.name }}</p>
+              @if (found.address && found.address !== found.name) {
+                <p class="text-xs text-muted">{{ found.address }}</p>
+              }
+              <p class="mt-1 text-xs text-muted">Search result · not your saved property pin</p>
+              @if (googleMode()) {
+                <p class="mt-1 text-right text-xs text-muted" translate="no">Google Maps</p>
+              }
+            </div>
+          }
+          @if (searchMessage(); as m) {
+            <p class="mt-2 text-sm text-muted" role="status">{{ m }}</p>
+          }
+        </div>
+      }
+
+      <div>
+        <button
+          bmButton
+          size="sm"
+          [block]="true"
+          type="button"
+          variant="secondary"
+          [loading]="locating()"
+          (click)="useMyLocation()"
+        >
+          Use my current location
+        </button>
+        @if (locateMessage(); as m) {
+          <p class="mt-2 text-sm text-muted" role="status">{{ m }}</p>
+        }
+      </div>
+
+      <fieldset class="grid grid-cols-2 gap-3">
+        <legend class="mb-1 text-sm text-text">Pin position</legend>
+        <label class="text-xs text-muted"
+          >Latitude
+          <input
+            class="mt-1 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text"
+            type="number"
+            step="any"
+            name="lat"
+            [ngModel]="latText()"
+            (ngModelChange)="setCoordinate('lat', $event)"
+        /></label>
+        <label class="text-xs text-muted"
+          >Longitude
+          <input
+            class="mt-1 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text"
+            type="number"
+            step="any"
+            name="lng"
+            [ngModel]="lngText()"
+            (ngModelChange)="setCoordinate('lng', $event)"
+        /></label>
+      </fieldset>
+      @if (outsideSriLanka()) {
+        <p class="text-sm text-warning" role="status" data-testid="outside-lk">
+          This pin is outside Sri Lanka. Check it before saving.
+        </p>
+      }
+
+      <div>
+        <label for="land-locality" class="block text-sm text-text"
+          >Village, town or area name</label
+        >
+        <input
+          id="land-locality"
+          class="mt-1 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text"
+          type="text"
+          [attr.maxlength]="localityMax"
+          [ngModel]="locality()"
+          (ngModelChange)="locality.set($event); confirmed.set(false)"
+        />
+      </div>
+
+      <label class="flex items-start gap-2 text-sm text-text">
+        <input
+          type="checkbox"
+          class="mt-1"
+          [ngModel]="confirmed()"
+          (ngModelChange)="confirmed.set($event)"
+        />
+        <span
+          >I placed this pin on my land myself. I understand BuildMind has not verified it.</span
+        >
+      </label>
+
+      @if (confirmed() && problems().length) {
+        <ul class="list-disc pl-5 text-sm text-danger" data-testid="location-problems">
+          @for (p of problems(); track p) {
+            <li>{{ p }}</li>
+          }
+        </ul>
+      }
+      @if (saveError(); as message) {
+        <bm-form-alert tone="error" [message]="message" />
+        @if (conflict()) {
+          <button type="button" class="text-sm" (click)="reload.emit()">
+            Reload the latest land
+          </button>
+        }
+      }
+      @if (savedNote(); as note) {
+        <bm-form-alert tone="success" [message]="note" />
+      }
+
+      <button
+        bmButton
+        size="sm"
+        [block]="true"
+        type="button"
+        [disabled]="!canSave()"
+        [loading]="saving()"
+        (click)="save()"
+      >
+        {{ land() ? 'Save land location' : 'Use this location' }}
+      </button>
+      <p class="text-xs text-muted">
+        @if (land()) {
+          Saving creates a new land revision. Confirm the land again before planning.
+        } @else {
+          BuildMind saves the location with your first boundary, in the next step.
+        }
+      </p>
+    </div>
+  </div>
+</section>

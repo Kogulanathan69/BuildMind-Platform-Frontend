@@ -1,0 +1,78 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Locked design: 152 x 56, gold-to-violet ring and matching glow. Same size on every screen. */
+.bm-ai-agent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 9.5rem;
+  height: 3.5rem;
+  padding: 0 0 0 0.4375rem;
+  border: 2px solid var(--color-transparent);
+  border-radius: var(--radius-pill);
+  background:
+    linear-gradient(
+        90deg,
+        var(--color-agent-bg-warm),
+        var(--color-agent-bg) 40%,
+        var(--color-agent-bg-cool) 78%,
+        var(--color-bg-deep)
+      )
+      padding-box,
+    linear-gradient(
+        100deg,
+        var(--color-agent-gold),
+        var(--color-agent-gold-light) 16%,
+        var(--color-agent-peach) 37%,
+        var(--color-agent-pink) 49%,
+        var(--color-agent-orchid) 61%,
+        var(--color-agent-violet) 74%,
+        var(--color-agent-violet-deep)
+      )
+      border-box;
+  box-shadow:
+    -3px 0 8px 0 color-mix(in srgb, var(--color-agent-gold) 75%, transparent),
+    3px 0 8px 0 color-mix(in srgb, var(--color-agent-violet) 85%, transparent),
+    -8px 0 20px -3px color-mix(in srgb, var(--color-agent-gold) 55%, transparent),
+    8px 0 20px -3px color-mix(in srgb, var(--color-agent-violet) 65%, transparent),
+    0 0 10px color-mix(in srgb, var(--color-agent-orchid) 55%, transparent),
+    inset 0 0 9px color-mix(in srgb, var(--color-agent-orchid) 24%, transparent);
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.bm-ai-agent:hover {
+  filter: brightness(1.12);
+}
+
+.bm-ai-agent img {
+  width: 3rem;
+  height: auto;
+  flex: none;
+}
+
+.bm-ai-agent-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding-right: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.03rem;
+  white-space: nowrap;
+}
+
+.bm-ai-agent-spark {
+  position: absolute;
+  top: -0.4375rem;
+  right: 0.1875rem;
+  width: 1.3125rem;
+  height: 1.3125rem;
+  fill: var(--color-agent-gold-light);
+  filter: drop-shadow(0 0 3px var(--color-agent-gold));
+  pointer-events: none;
+}

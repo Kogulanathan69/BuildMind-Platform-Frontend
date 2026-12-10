@@ -1,0 +1,749 @@
+Test run for /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/bin/Release/net10.0/BuildMind.Persistence.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.32]   Discovering: BuildMind.Persistence.IntegrationTests
+[xUnit.net 00:00:00.64]   Discovered:  BuildMind.Persistence.IntegrationTests
+[xUnit.net 00:00:00.92]   Starting:    BuildMind.Persistence.IntegrationTests
+  Passed BuildMind.Persistence.IntegrationTests.M5ConcurrentRequirementsWriterTests.CW01_two_authorized_writers_using_same_head_have_one_winner [16 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConcurrentRequirementsWriterTests.CW02_real_writer_waits_for_reader_lock_then_old_revision_is_stale [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "snapshot") [14 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "revision-number") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "schema") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "revision") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "project") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "authorization-version") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "geometry") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "candidate") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "catalogue-identity") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "catalogue-version") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB02_changed_binding_is_rejected(field: "plan") [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB03_content_tampering_changes_snapshot_digest [3 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB04_invalid_context_is_rejected [2 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceBindingCandidateTests.EB01_identical_inputs_match_deterministically [1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_15_post_commit_fault_reconciles_to_real_durable_receipt [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.Receipt_path_rollback_after_revision_insert_removes_every_row [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_06_regenerated_metadata_conflicts_under_existing_draft_profile [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.Receipt_path_two_distinct_operations_on_same_head_have_one_winner [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.Receipt_path_stale_authorization_version_blocks_reconciliation_and_write [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_05_conflicting_operation_payload_does_not_write [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_14_real_project_lock_timeout_does_not_mutate [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_04_matching_duplicate_returns_original_revision_after_context_restart [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_18_concurrent_replay_and_cross_actor_reconciliation_are_isolated [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_10_cross_project_operation_reuse_is_denied [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_17_revocation_before_reconciliation_denies_old_actor_and_new_owner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5C01DurableReceiptLiveTests.C01_16_missing_or_uncommitted_operation_never_fabricates_saved_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.PersistenceConcurrencyLiveTests.CC02_parallel_project_updates_have_exactly_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.PersistenceConcurrencyLiveTests.CC03_real_duplicate_key_maps_to_conflict_without_the_value [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.PersistenceConcurrencyLiveTests.CC04_unreachable_database_maps_to_503 [46 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PersistenceConcurrencyLiveTests.CC01_stale_project_revision_is_rejected_and_maps_to_revision_conflict [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A10_regulation_rule_candidate_review_and_publication_proposal_lifecycle [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A01_bootstrap_grants_admin_once_and_only_to_an_existing_active_account [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A12_project_lifecycle_archive_restore_and_ownership_transfer_in_mysql [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A11_regulation_extraction_retry_list_and_retire_lifecycle [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A03_concurrent_mutual_admin_revocation_never_leaves_zero_admins [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A02_role_changes_revoke_sessions_and_protect_the_last_admin [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A06_staff_proposals_never_change_live_state_until_admin_approval_and_stale_ones_are_refused [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A07_tasks_enforce_assignment_transitions_versions_and_purpose_bound_audited_review [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A09_customer_listing_excludes_privileged_accounts_and_supports_search_and_paging [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A04_suspension_revokes_sessions_and_removes_privileges_immediately [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A08_audit_chain_verifies_and_detects_tampering [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.AdministrationLiveTests.A05_staff_scope_changes_are_versioned_and_revoke_sessions [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3AtomicFoundationMySqlTests.Database_clock_returns_authoritative_utc_microseconds [92 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M3AtomicFoundationMySqlTests.Revision_guards_and_candidate_reader_enforce_exact_scope [9 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S11_disabled_account_cannot_create_refresh_token [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S03_concurrent_use_of_one_refresh_token_has_exactly_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S09_rotation_racing_logout_all_and_password_reset_never_deadlocks [39 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S02_rotation_then_replay_revokes_the_family_and_the_access_tokens [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S08_rotation_racing_revocation_leaves_no_live_token(action: "logout-all") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S08_rotation_racing_revocation_leaves_no_live_token(action: "family") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S08_rotation_racing_revocation_leaves_no_live_token(action: "disable") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S09_rotation_racing_password_reset_leaves_no_live_token [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S01_concurrent_revocations_never_lose_a_token_version_increment [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.AUTH_G06_Create_and_revoke_respect_both_commit_orders(revokeFirst: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.AUTH_G06_Create_and_revoke_respect_both_commit_orders(revokeFirst: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S10_matching_family_ids_remain_isolated(replay: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S10_matching_family_ids_remain_isolated(replay: True) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S12_stale_login_after_revocation_cannot_create_a_session(resetPassword: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S12_stale_login_after_revocation_cannot_create_a_session(resetPassword: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.AUTH_G01_Password_change_rejects_previously_verified_login [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S05_password_reset_is_single_use_and_revokes_every_session [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S08_mixed_same_family_rotation_replay_logout_and_logout_all_never_deadlock [41 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S13_rotation_returns_locked_account_version [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.AUTH_G04_Captain_individual_revocation_is_owner_scoped [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S04_expiry_and_absolute_lifetime_are_enforced [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S07_disable_and_family_revocation_are_scoped [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S10_family_revocation_cannot_cross_account_even_with_shared_family_id [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S06_expired_wrong_or_inactive_resets_change_nothing [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.SessionSecurityLiveTests.S11_disabled_account_cannot_create_or_rotate [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 4) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 6) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 14) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 0) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 2) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 5) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 3) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 10) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 13) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 9) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 12) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 11) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 7) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 1) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5PersistedRequirementsAuthorityCandidateTests.PA01_persisted_authority_scenarios(scenario: 8) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M1MutationSessionGuardLiveTests.D07_disabled_account_and_revoked_version_are_denied [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M1MutationSessionGuardLiveTests.D07_project_mutation_authorization_denies_revoked_token_version_in_transaction [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M1MutationSessionGuardLiveTests.D07_account_and_session_version_are_checked_under_lock [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.PlanRevisionSchemaTests.Schema_preserves_exact_geometry_and_rejects_invalid_scope_and_versions [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyRepositoryLiveTests.S04_state_updates_are_compare_and_set [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyRepositoryLiveTests.S02_non_owner_insert_is_denied_and_writes_nothing [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyRepositoryLiveTests.S03_authorization_change_between_read_and_write_denies_the_insert [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyRepositoryLiveTests.S01_owner_insert_round_trips_and_reads_are_project_scoped [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.PlanRevisionHistoryMySqlTests.Isolated_http_reads_use_real_jwt_session_and_mysql_ports [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.PlanRevisionHistoryMySqlTests.Corruption_and_version_changes_withhold_protected_data [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.PlanRevisionHistoryMySqlTests.History_preserves_scope_payload_and_original_head_across_an_append [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.PlanRevisionHistoryMySqlTests.Project_lock_requires_transaction_and_checks_current_owner_and_version [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ApplicableRequirementsRecoveryTests.AR05_project_and_head_remain_locked_until_caller_transaction_ends [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ApplicableRequirementsRecoveryTests.AR06_cancellation_is_not_converted_to_absence_or_denial [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ApplicableRequirementsRecoveryTests.AR02_current_snapshot_then_historical_revision_is_stale [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ApplicableRequirementsRecoveryTests.AR04_transfer_revokes_prior_owner_and_version [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ApplicableRequirementsRecoveryTests.AR03_missing_and_unauthorized_never_disclose_snapshot [9 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ApplicableRequirementsRecoveryTests.AR01_requires_caller_owned_transaction [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Actor_session_and_authorization_mismatches_fail_closed(outsider: False, sessionVersion: 2, authorizationVersion: 1) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Actor_session_and_authorization_mismatches_fail_closed(outsider: False, sessionVersion: 1, authorizationVersion: 2) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Actor_session_and_authorization_mismatches_fail_closed(outsider: True, sessionVersion: 1, authorizationVersion: 1) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Postsave_failure_rolls_back_expiration_and_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Ineligible_time_or_terminal_state_fails_without_receipt(offsetSeconds: 60, state: Pending) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Ineligible_time_or_terminal_state_fails_without_receipt(offsetSeconds: -1, state: Expired) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Ineligible_time_or_terminal_state_fails_without_receipt(offsetSeconds: -1, state: Applied) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Ineligible_time_or_terminal_state_fails_without_receipt(offsetSeconds: -1, state: Rejected) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Lost_commit_acknowledgement_reconciles_committed_expiration_without_retry [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Concurrent_identical_or_conflicting_expiration_is_deterministic(conflict: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Concurrent_identical_or_conflicting_expiration_is_deterministic(conflict: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Precommit_unknown_outcome_reconciles_as_confirmed_absent [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Unknown_outcome_reconciliation_confirms_matching_expiration [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Exact_database_expiry_boundary_is_eligible [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Conflicting_replay_is_rejected_without_second_write [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Eligible_expiration_commits_state_and_receipt_and_exact_replay [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Missing_wrong_scope_or_invalid_persisted_candidate_fails_closed(kind: "missing") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Missing_wrong_scope_or_invalid_persisted_candidate_fails_closed(kind: "plan") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Missing_wrong_scope_or_invalid_persisted_candidate_fails_closed(kind: "project") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Missing_wrong_scope_or_invalid_persisted_candidate_fails_closed(kind: "tampered") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Concurrent_expire_and_reject_produce_one_terminal_state_and_one_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Canonical_session_revocation_or_disable_denies_expiration(disable: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateExpireMySqlTests.Canonical_session_revocation_or_disable_denies_expiration(disable: False) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.DurableQueueAndEntitlementLiveTests.Staff_temporary_password_sets_MustChangePassword_and_ChangePassword_clears_it [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.DurableQueueAndEntitlementLiveTests.G11_durable_generation_job_claims_atomically_and_recovers_only_stale_running_jobs [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.DurableQueueAndEntitlementLiveTests.D314_entitlement_checkout_idempotency_and_download_credit_consumption_work_in_mysql [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 28) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 0) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 11) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 13) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 2) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 6) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 22) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 23) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 3) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 1) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 30) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 9) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 16) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 21) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 18) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 4) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 27) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 17) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 29) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 5) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 10) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 15) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 8) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 19) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 24) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 14) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 20) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 26) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 7) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 12) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5JointRequirementsAuthorityCandidateTests.JA01_joint_authority_scenarios(scenario: 25) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Authorized_reconciliation_confirms_exact_durable_receipt_without_retry [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Canonical_project_version_writer_blocks_stale_replay [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Failure_after_database_writes_rolls_back_candidate_and_receipt [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Concurrent_session_revocation_or_account_disable_blocks_mutation_inside_transaction(disableAccount: False) [8 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Concurrent_session_revocation_or_account_disable_blocks_mutation_inside_transaction(disableAccount: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Kestrel_JWT_session_and_live_MySQL_execute_reject_replay_and_revocation [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Stale_authorization_version_is_denied_before_candidate_mutation [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Receipt_duplicate_recovery_requires_exact_table_and_primary_key(key: "atomic_plan_mutation_receipts.PRIMARY", expected: True) [4 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Receipt_duplicate_recovery_requires_exact_table_and_primary_key(key: "PRIMARY", expected: False) [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Receipt_duplicate_recovery_requires_exact_table_and_primary_key(key: "atomic_plan_mutation_receipts.other_index", expected: False) [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Receipt_duplicate_recovery_requires_exact_table_and_primary_key(key: "plan_edit_candidates.PRIMARY", expected: False) [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Receipt_duplicate_recovery_requires_exact_table_and_primary_key(key: "users.PRIMARY", expected: False) [< 1 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Reject_commits_candidate_and_receipt_then_replays_exact_outcome [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Ownership_transfer_and_version_advance_block_unauthorized_receipt_replay [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Reconciliation_requires_current_owner_and_authorization_version [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Database_UTC_expiry_boundary_blocks_reject_and_writes_no_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Canonical_session_writer_revocation_blocks_old_session_replay(disableAccount: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Canonical_session_writer_revocation_blocks_old_session_replay(disableAccount: False) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Concurrent_same_operation_has_one_commit_and_one_matching_replay [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Concurrent_conflicting_fingerprints_have_one_commit_and_one_conflict [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Same_operation_with_conflicting_fingerprint_is_rejected_without_mutation [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Post_commit_fault_reconciles_real_durable_reject_without_retry [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Reconciliation_confirms_absence_without_retrying_unknown_mutation [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Persisted_integrity_failure_rolls_back_and_writes_no_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3CandidateRejectMySqlTests.Before_commit_fault_never_fabricates_durable_reject [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=32012e3d
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=32012e3d
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.F04_cleanup_failure_keeps_the_original_failure_first [5 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.F04_successful_cleanup_rethrows_the_original_failure_instance [1 ms]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=32012e3d
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=32012e3d
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-05 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-05 phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=32012e3d
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=32012e3d
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=32012e3d
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=32012e3d
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_05_authorization_version_advance_between_checks_rejects_stale_read [5 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-02 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-02 phase=HTTP_COMPLETE_200
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=315821b6
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=315821b6
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_02_exact_lookup_returns_matching_geometry_hash_and_validation [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-08 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-08 phase=HTTP_COMPLETE_503
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=2a161174
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=2a161174
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_08_authorization_reader_unavailable_maps_to_503 [5 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-13 phase=DATABASE_CREATED database=0e2b8669
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-13 phase=CLEANUP_START database=0e2b8669
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-13 phase=CLEANUP_VERIFIED database=0e2b8669
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_13_disposable_database_is_removed_by_failure_cleanup [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-10 phase=HTTP_START database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-10 phase=CANCELLATION_OBSERVED database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=5112cbe4
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=5112cbe4
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_10_caller_cancellation_reaches_EF_history_command_interceptor [6 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-11 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-11 phase=HTTP_COMPLETE_500
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=5548febc
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=5548febc
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_11_non_positive_authorization_version_fails_closed [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLIENT_DISPOSE_FAILED database=test
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=test
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_FAILED database=test
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=1fb1593f
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=1fb1593f
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.F04_client_disposal_failure_does_not_prevent_application_disposal [3 ms]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=1fb1593f
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=1fb1593f
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-06 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-06 phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=1fb1593f
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=1fb1593f
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=1fb1593f
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=1fb1593f
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_06_atomic_owner_revocation_and_version_advance_rejects_read [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-01 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-01 phase=HTTP_COMPLETE_200
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=6d0d91a7
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=6d0d91a7
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_01_authorized_list_returns_bounded_metadata_without_geometry [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-07-first-page phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-07-first-page phase=HTTP_COMPLETE_200
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-07-continuation phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-07-continuation phase=HTTP_COMPLETE_200
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-07-fresh-page phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-07-fresh-page phase=HTTP_COMPLETE_200
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=67bd5e54
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=67bd5e54
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_07_cursor_remains_anchored_after_atomic_head_advance [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-03 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-03 phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=e916014b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=e916014b
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_03_cross_owner_access_is_safe_not_found [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-12 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-12 phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=3159fe4b
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=3159fe4b
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_12_failure_problem_exposes_no_protected_revision_data [4 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=test
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_HARD_LIMIT database=test
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_LATE_FAILED_AFTER_TIMEOUT database=test
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_REGISTERED_CLEANUP_FAILED
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SCENARIO_REGISTERED_CLEANUP_FAILED
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=F04-hard-limit phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=F04-hard-limit phase=HTTP_HARD_LIMIT
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=F04-hard-limit phase=HTTP_CANCELLATION_OBSERVED
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=ad4ca659
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=ad4ca659
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.F04_application_disposal_timeout_is_bounded_and_late_failure_is_observed [111 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.F04_ordinary_test_failure_remains_first_when_registered_cleanups_fail [2 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.F04_HTTP_hard_limit_cancels_and_observes_the_request [64 ms]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=ad4ca659
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=ad4ca659
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-04-cross-plan phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-04-cross-plan phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-04-cross-project-route phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-04-cross-project-route phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-04-cross-project-revision phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-04-cross-project-revision phase=HTTP_COMPLETE_404
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=ad4ca659
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=ad4ca659
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=ad4ca659
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=ad4ca659
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_04_cross_plan_and_cross_project_revision_ids_are_not_retrievable [7 s]
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=DATABASE_CREATED database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_START database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=MIGRATION_COMPLETE database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=SEED_COMPLETE database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-09 phase=HTTP_START
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-09 phase=EF_DATABASE_TIMEOUT_INJECTED
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=RH-09 phase=HTTP_COMPLETE_504
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_START database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=HOST_CLEANUP_COMPLETE database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_START database=7de1e728
+RH_MYSQL_HTTP_DIAGNOSTIC scenario=fixture phase=CLEANUP_VERIFIED database=7de1e728
+  Passed BuildMind.Persistence.IntegrationTests.RevisionHistoryHttpMySqlTests.RH_MYSQL_HTTP_09_bounded_EF_database_timeout_maps_to_504 [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.Canonical_confirmation_rejects_mismatched_trusted_actor [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.BackgroundAuthority_RejectsRevocationOrSessionChange_AtClaimOrPublish(afterClaim: False, sessionRevoked: False) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.BackgroundAuthority_RejectsRevocationOrSessionChange_AtClaimOrPublish(afterClaim: True, sessionRevoked: True) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.BackgroundAuthority_RejectsRevocationOrSessionChange_AtClaimOrPublish(afterClaim: False, sessionRevoked: True) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.BackgroundAuthority_RejectsRevocationOrSessionChange_AtClaimOrPublish(afterClaim: True, sessionRevoked: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.DurableAuthority_RejectsRevocationOrSessionChange_BeforeComputeOrPublish(afterAuthorization: False, sessionRevoked: False) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.DurableAuthority_RejectsRevocationOrSessionChange_BeforeComputeOrPublish(afterAuthorization: False, sessionRevoked: True) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.DurableAuthority_RejectsRevocationOrSessionChange_BeforeComputeOrPublish(afterAuthorization: True, sessionRevoked: False) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.DurableAuthority_RejectsRevocationOrSessionChange_BeforeComputeOrPublish(afterAuthorization: True, sessionRevoked: True) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA07_canonical_foreign_keys_reject_wrong_project_revision_and_actor [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.RuntimeAuthority_RealJwt_CurrentExactConfirmationRevocationAndSwagger [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA06_new_revision_needs_new_confirmation_and_old_record_is_retained [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA05_confirmed_reader_blocks_real_requirements_writer_then_old_revision_is_stale [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA03_reader_holds_confirmation_until_revoker_can_commit [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA09_two_revocations_with_different_operation_ids_have_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.FinalWorkflow_RealHost_AsyncGeneration_Report_ArchitectConsent_Withdrawal [22 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA02_two_confirms_for_one_revision_have_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CanonicalConfirmationMySqlTests.PA04_revocation_commits_before_reader_observes_authority [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P08_concurrent_rounds_each_have_one_winner_and_increments_persist_monotonically [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P04_cross_owner_and_cross_project_requests_are_denied_without_disclosure [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P03_port_authorizes_only_the_owner_and_old_snapshots_become_stale [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P01_version_round_trips_and_metadata_updates_leave_it_unchanged [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P10_metadata_update_rejects_changed_authorization_evidence_at_write_time [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P09_a_row_with_a_non_positive_version_never_authorizes [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P07_rolled_back_authorization_change_leaves_owner_and_version_unchanged [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P02_concurrent_increments_with_the_same_expected_version_have_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P05_ownership_revocation_takes_effect_and_invalidates_earlier_snapshots [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProjectAuthorizationLiveTests.P06_stale_expected_version_never_increments_and_reauthorization_reports_the_current_version [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationHttpLiveTests.H01_H05_FullMutationReplayConflictAndObservation [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationHttpLiveTests.H06_H10_AuthorizationAndSectionReplay [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationHttpLiveTests.H11_H12_LostAcknowledgementAndHttpReconciliation [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_03_exact_selection_wrong_recipient_and_expiry [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_06_simulated_lost_acknowledgement_reconciles_real_consent [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_08_stale_requirements_blocks_consent [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_03_stale_persisted_plan_head_blocks_create [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_05_simulated_precommit_fault_rolls_back_consent_and_version [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_06_concurrent_terminal_cas_has_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_04_withdrawal_revokes_and_receipt_survives_new_context [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_05_missing_and_corrupt_bytes_never_publish [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_04_durable_reservation_then_verified_recovery_after_context_restart [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_02_no_source_authority_or_wrong_actor_no_write [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_07_simulated_lost_commit_acknowledgement_reconciles_real_row [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_08_stale_authority_blocks_publication_and_reads [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D06_01_create_duplicate_and_fresh_context_reconciliation [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_02_missing_policy_and_wrong_actor_fail_closed [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_01_create_consent_atomic_and_restart_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5D06D07IsolatedLiveTests.D07_07_concurrent_withdrawals_and_selection_fail_closed [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.PlanningStoresLiveTests.G01_jobs_are_idempotent_per_actor_key_and_complete_once_with_candidates [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.PlanningStoresLiveTests.L01_land_revisions_chain_with_cas_and_deny_non_owners [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.PlanningStoresLiveTests.G03_queued_job_can_be_claimed_only_once [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.PlanningStoresLiveTests.P01_plan_creation_writes_plan_revision_and_evidence_once [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.PlanningStoresLiveTests.G02_stale_authorization_version_denies_job_writes [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.PlanningStoresLiveTests.G04_two_workers_cannot_claim_same_queued_job [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "revocation") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "incorrect") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "replay") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "persistence") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "stale-tracked-state") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "stale-version") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "concurrent") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "correct") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Otp_atomic_security(scenario: "cooldown") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.EmailOtpLiveTests.Account_security_status_reports_a_sign_up_code_verification [9 s]
+  Passed BuildMind.Persistence.IntegrationTests.ReadinessLiveTests.RD02_repeated_checks_do_not_leak_connections [351 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ReadinessLiveTests.RD01_reachable_database_is_healthy_and_readiness_writes_nothing [75 ms]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: True, scenario: "transfer") [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: True, scenario: "bump") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: True, scenario: "nonowner") [11 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: False, scenario: "bump") [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: False, scenario: "unchanged") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: True, scenario: "unchanged") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: True, scenario: "newowner") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G14_Live_read_rechecks_committed_project_authority(hasRevision: False, scenario: "transfer") [8 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.R01_owner_saves_and_chains_revisions [9 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.R02_other_user_cannot_write_and_nothing_is_stored [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G09_Competing_transfer_and_protected_save_commit_in_lock_order(mutationFirst: True) [14 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G09_Competing_transfer_and_protected_save_commit_in_lock_order(mutationFirst: False) [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G13_Concurrent_next_saves_preserve_only_the_winning_content [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.REQ_G12_Lost_commit_acknowledgement_leaves_one_complete_revision_and_no_retry [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.ProtectedRequirementLiveTests.R03_stale_authorization_version_is_rejected_inside_the_locked_transaction [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.P01_unsafe_or_damaged_files_fail_closed_without_calling_python(damage: "truncated", code: "SURVEY_FILE_SIZE_MISMATCH") [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.P01_unsafe_or_damaged_files_fail_closed_without_calling_python(damage: "missing", code: "SURVEY_FILE_MISSING") [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.P01_unsafe_or_damaged_files_fail_closed_without_calling_python(damage: "corrupt", code: "SURVEY_FILE_INTEGRITY_MISMATCH") [8 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.H02_a_worker_whose_lease_was_taken_over_discards_its_result [8 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.P03_dependency_unavailable_defers_without_state_change_and_retry_succeeds [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.I01_the_location_pin_is_durable_without_any_boundary_versioned_and_owner_protected [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.P02_needs_review_completes_processing_and_stores_evidence_separately [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.Q02_expired_lease_is_reclaimed_and_the_stale_claimer_can_no_longer_publish [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.I02_field_reviews_are_immutable_revisions_scoped_to_their_project [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.H01_heartbeat_keeps_a_long_extraction_from_being_reclaimed [15 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.Q01_concurrent_claims_of_one_queued_survey_have_exactly_one_winner [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.Q04_revoked_authorization_fails_publication_without_storing_extraction [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.Q03_exhausted_attempts_fail_the_survey_as_abandoned [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.P04_evidence_identifies_the_survey_the_customer_uploaded_not_its_storage_object [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.SurveyExtractionLiveTests.R01_deferred_delete_keeps_blobs_and_reconciliation_removes_only_old_unreferenced_ones [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M01_migrations_exist_in_order_and_match_the_model [179 ms]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M08_v3_migration_preserves_existing_user_and_project_data [8 s]
+[xUnit.net 00:26:07.32]     BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently [FAIL]
+[xUnit.net 00:26:07.32]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:26:07.32]                                                                            ↓ (pos 7)
+[xUnit.net 00:26:07.32]       Expected: [···, "architect_request_responses", "architect_requests", "architect_reviews_v3", "artifact_jobs_v3", "artifacts_v3", ···]
+[xUnit.net 00:26:07.32]       Actual:   [···, "architect_request_responses", "architect_requests", "atomic_plan_mutation_receipts", "captain_plan_edit_candidates", "final_plan_confirmations", ···]
+[xUnit.net 00:26:07.32]                                                                            ↑ (pos 7)
+[xUnit.net 00:26:07.33]       Stack Trace:
+[xUnit.net 00:26:07.33]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs(409,0): at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently()
+[xUnit.net 00:26:07.33]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs(519,0): at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently()
+[xUnit.net 00:26:07.33]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs(519,0): at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently()
+[xUnit.net 00:26:07.33]         --- End of stack trace from previous location ---
+  Failed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently [2 s]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                     ↓ (pos 7)
+Expected: [···, "architect_request_responses", "architect_requests", "architect_reviews_v3", "artifact_jobs_v3", "artifacts_v3", ···]
+Actual:   [···, "architect_request_responses", "architect_requests", "atomic_plan_mutation_receipts", "captain_plan_edit_candidates", "final_plan_confirmations", ···]
+                                                                     ↑ (pos 7)
+  Stack Trace:
+     at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs:line 409
+   at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs:line 519
+   at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M06_g12_migration_rolls_back_and_reapplies_independently() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs:line 519
+--- End of stack trace from previous location ---
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M04_reviewed_ranged_script_deploys_the_schema_once [6 s]
+[xUnit.net 00:26:19.81]     BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies [FAIL]
+[xUnit.net 00:26:19.81]       MySql.Data.MySqlClient.MySqlException : Unknown column 'l.measurement_basis' in 'field list'
+[xUnit.net 00:26:19.81]       Stack Trace:
+[xUnit.net 00:26:19.81]            at MySql.Data.MySqlClient.MySqlStream.CheckForServerError()
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlStream.ReadPacketAsync()
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.NativeDriver.GetResultAsync(Int32 affectedRow, Int64 insertedId)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.Driver.GetResultAsync(Int32 statementId, Int32 affectedRows, Int64 insertedId)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.Driver.NextResultAsync(Int32 statementId, Boolean force)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlDataReader.NextResultInternalAsync(CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlDataReader.NextResultInternalAsync(CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlCommand.ExecuteReaderInternalAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlCommand.ExecuteReaderInternalAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlCommand.ExecuteReaderInternalAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at MySql.Data.MySqlClient.MySqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at MySql.EntityFrameworkCore.Storage.Internal.MySQLExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+[xUnit.net 00:26:19.82]            at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]            at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+[xUnit.net 00:26:19.82]         /home/buildmind/bn-final/src/BuildMind.Infrastructure/Persistence/Repositories/Planning/PlanningStores.cs(77,0): at BuildMind.Infrastructure.Persistence.Repositories.Planning.MySqlLandRevisionStore.GetAsync(Guid projectId, Guid landRevisionId, CancellationToken token)
+[xUnit.net 00:26:19.82]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs(558,0): at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies()
+[xUnit.net 00:26:19.82]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs(613,0): at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies()
+[xUnit.net 00:26:19.82]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs(613,0): at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies()
+[xUnit.net 00:26:19.82]         --- End of stack trace from previous location ---
+  Failed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies [5 s]
+  Error Message:
+   MySql.Data.MySqlClient.MySqlException : Unknown column 'l.measurement_basis' in 'field list'
+  Stack Trace:
+     at MySql.Data.MySqlClient.MySqlStream.CheckForServerError()
+   at MySql.Data.MySqlClient.MySqlStream.ReadPacketAsync()
+   at MySql.Data.MySqlClient.NativeDriver.GetResultAsync(Int32 affectedRow, Int64 insertedId)
+   at MySql.Data.MySqlClient.Driver.GetResultAsync(Int32 statementId, Int32 affectedRows, Int64 insertedId)
+   at MySql.Data.MySqlClient.Driver.NextResultAsync(Int32 statementId, Boolean force)
+   at MySql.Data.MySqlClient.MySqlDataReader.NextResultInternalAsync(CancellationToken cancellationToken)
+   at MySql.Data.MySqlClient.MySqlDataReader.NextResultInternalAsync(CancellationToken cancellationToken)
+   at MySql.Data.MySqlClient.MySqlCommand.ExecuteReaderInternalAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at MySql.Data.MySqlClient.MySqlCommand.ExecuteReaderInternalAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at MySql.Data.MySqlClient.MySqlCommand.ExecuteReaderInternalAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at MySql.Data.MySqlClient.MySqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at MySql.EntityFrameworkCore.Storage.Internal.MySQLExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at BuildMind.Infrastructure.Persistence.Repositories.Planning.MySqlLandRevisionStore.GetAsync(Guid projectId, Guid landRevisionId, CancellationToken token) in /home/buildmind/bn-final/src/BuildMind.Infrastructure/Persistence/Repositories/Planning/PlanningStores.cs:line 77
+   at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs:line 558
+   at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs:line 613
+   at BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M07_land_metadata_migration_upgrades_rolls_back_and_reapplies() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/BuildMindMigrationTests.cs:line 613
+--- End of stack trace from previous location ---
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M02_migrations_create_the_reviewed_schema_and_history [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M03_each_migration_rolls_back_only_its_own_changes_and_reapplies [17 s]
+  Passed BuildMind.Persistence.IntegrationTests.BuildMindMigrationTests.M05_incremental_ranged_script_upgrades_an_initial_schema_database [927 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC06_tampered_binding_is_rejected(field: 2) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC06_tampered_binding_is_rejected(field: 1) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC06_tampered_binding_is_rejected(field: 0) [12 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC06_tampered_binding_is_rejected(field: 3) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC04_missing_head_is_rejected [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC02_previous_revision_is_stale [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC05_caller_transaction_is_required [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC01_persisted_current_snapshot_matches_binding [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC03_wrong_actor_or_version_is_denied(wrongActor: True) [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsEvidenceCompositionCandidateTests.EC03_wrong_actor_or_version_is_denied(wrongActor: False) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC01_live_pack_is_verified_in_csharp_and_never_falsely_feasible(name: "rear-conflict-overlapping-conditions") [235 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC01_live_pack_is_verified_in_csharp_and_never_falsely_feasible(name: "all-setbacks-verified") [14 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC01_live_pack_is_verified_in_csharp_and_never_falsely_feasible(name: "north-baseline") [10 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC01_live_pack_is_verified_in_csharp_and_never_falsely_feasible(name: "side-unverified-only") [9 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC01_live_pack_is_verified_in_csharp_and_never_falsely_feasible(name: "rear-disjoint-conditions") [9 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC01_live_pack_is_verified_in_csharp_and_never_falsely_feasible(name: "unknown-jurisdiction") [9 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC03_live_unauthenticated_calls_never_receive_evidence(token: "synthetic-wrong-token-0123456789abcdef0123") [20 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC03_live_unauthenticated_calls_never_receive_evidence(token: null) [6 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC02_live_synthetic_evidence_is_rejected_without_the_isolated_opt_in [25 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC04_live_int64_project_revision_is_bound_and_digest_verified [13 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC05_live_token_rotation_accepts_current_and_next_tokens_and_nothing_else [23 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagConstraintAcceptanceTests.AC06_live_caller_cancellation_is_not_reported_as_a_dependency_failure [14 ms]
+  Passed BuildMind.Persistence.IntegrationTests.AtomicPlanMutationSchemaTests.Atomic_schema_enforces_scope_state_receipts_and_rollback [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA09_two_revocations_with_different_operation_ids_have_one_winner [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA07_proposed_foreign_keys_reject_wrong_project_revision_and_actor [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA06_new_revision_needs_new_confirmation_and_old_record_is_retained [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA03_reader_holds_confirmation_until_revoker_can_commit [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA02_two_confirms_for_one_revision_have_one_winner [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA08_proposed_up_down_up_preserves_existing_requirements_schema [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA04_revocation_commits_before_reader_observes_authority [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5ConfirmationLifecycleMySqlTests.PA05_confirmed_reader_blocks_real_requirements_writer_then_old_revision_is_stale [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsRevisionProviderCandidateTests.RP03_authorized_absence_and_denial_are_distinct_without_leakage [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsRevisionProviderCandidateTests.RP02_exact_history_is_not_current_and_never_crosses_project [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsRevisionProviderCandidateTests.RP06_cancellation_remains_distinct_from_denial_or_missing [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsRevisionProviderCandidateTests.RP05_current_provider_retains_head_lock_until_caller_ends_transaction [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsRevisionProviderCandidateTests.RP01_current_lookup_returns_new_head_not_historical_revision [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5RequirementsRevisionProviderCandidateTests.RP04_requires_read_committed_caller_transaction [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.DisposableMySqlDatabasePoolingTests.Disposable_schema_connection_does_not_retain_a_per_schema_pool [45 ms]
+[xUnit.net 00:29:30.64]     BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head [FAIL]
+[xUnit.net 00:29:30.64]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:29:30.64]       Expected: 26
+[xUnit.net 00:29:30.64]       Actual:   29
+[xUnit.net 00:29:30.64]       Stack Trace:
+[xUnit.net 00:29:30.64]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs(99,0): at BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head()
+[xUnit.net 00:29:30.64]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs(115,0): at BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head()
+[xUnit.net 00:29:30.64]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs(184,0): at BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head()
+[xUnit.net 00:29:30.64]         --- End of stack trace from previous location ---
+  Failed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head [4 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 26
+Actual:   29
+  Stack Trace:
+     at BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs:line 99
+   at BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs:line 115
+   at BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationMigrationLiveTests.M07_g12_rollback_preserves_requirement_history_and_head() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/Captain/RequirementMutationMigrationLiveTests.cs:line 184
+--- End of stack trace from previous location ---
+  Passed BuildMind.Persistence.IntegrationTests.RagLiveSmokeTests.RG04_live_readiness_reflects_corpus_availability_and_is_never_unhealthy [37 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagLiveSmokeTests.RG03_missing_or_wrong_token_is_rejected_by_the_live_service(token: "wrong-internal-token-0123456789abcdef0123") [14 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagLiveSmokeTests.RG03_missing_or_wrong_token_is_rejected_by_the_live_service(token: null) [6 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagLiveSmokeTests.RG02_authenticated_search_is_answered_truthfully [10 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RagLiveSmokeTests.RG01_live_health_reports_identity_and_contract_version [5 ms]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L07_L08_Concurrent_mutations_are_serialized(identicalPayload: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L07_L08_Concurrent_mutations_are_serialized(identicalPayload: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L05_L06_Authorization_denies_receipt_access(scenario: "L05") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L05_L06_Authorization_denies_receipt_access(scenario: "L06") [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L02_L03_L04_Receipt_replay_and_observation(scenario: "L02", expected: Committed) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L02_L03_L04_Receipt_replay_and_observation(scenario: "L04", expected: Absent) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L02_L03_L04_Receipt_replay_and_observation(scenario: "L03", expected: Reused) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L09_L10_Transaction_failure_and_reconciliation(lostAcknowledgement: True) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L09_L10_Transaction_failure_and_reconciliation(lostAcknowledgement: False) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L11_L12_Revision_conflict_and_deletion_protection(verifyDeletion: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L11_L12_Revision_conflict_and_deletion_protection(verifyDeletion: True) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.Captain.RequirementMutationLiveTests.G12_L01_First_mutation_persists_revision_head_and_receipt [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3AtomicBoundaryMySqlTests.Operation_failure_rolls_back_database_update [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M3AtomicBoundaryMySqlTests.Owner_allowed_but_outsider_and_stale_version_denied [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY03_live_readiness_reports_python_healthy [23 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY04_closed_port_is_unavailable [6 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY01_real_python_health_answers_through_the_production_client [13 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY07_wire_request_carries_traceparent_and_no_credentials [15 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY06_caller_cancellation_is_not_reported_as_a_dependency_failure [307 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY02_live_response_validation_rejects_a_wrong_identity [6 ms]
+  Passed BuildMind.Persistence.IntegrationTests.PythonLiveSmokeTests.PY05_silent_server_times_out_within_the_configured_bound [1 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 3) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 9) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 1) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 6) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 7) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 0) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 11) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 4) [7 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 13) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 2) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 8) [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 10) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 12) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5CandidateCreateJointBindingTests.CC157_prepared_candidate_requirements_binding(scenario: 5) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T03_migration_operations_and_sql_are_generated_from_the_model [80 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T15_stale_revision_raises_a_concurrency_conflict [376 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T04_migration_applies_to_an_empty_database [203 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.LP_runtime_identity_has_no_schema_or_grant_privileges [29 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T01_connects_to_a_mysql_8_4_server [53 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T23_plaintext_connections_are_refused_for_the_test_identity [12 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T16_conditional_revision_update_has_exactly_one_winner [502 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T08_updates_persist_with_revision_increment [193 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T25_ranged_migration_script_applies_once_and_history_prevents_reapplication [322 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T20_json_round_trips_semantically [231 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T19_utc_timestamps_round_trip_to_the_microsecond [214 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T14_transaction_helper_rolls_back_partial_writes [172 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T06_migrations_reapply_and_raw_idempotent_script_is_a_known_provider_limitation [398 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T07_entities_are_inserted_and_read_back [230 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T05_migration_rolls_back_to_an_empty_schema [260 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T18_decimal_precision_round_trips_exactly [208 ms]
+[xUnit.net 00:31:58.20]     BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly [FAIL]
+[xUnit.net 00:31:58.20]       No CLI-generated migration found. Run `dotnet ef migrations add` for GeneratedSpikeDbContext first (CI step; see README).
+[xUnit.net 00:31:58.20]       Stack Trace:
+[xUnit.net 00:31:58.20]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/ProviderCompatibilityTests.cs(500,0): at BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly()
+[xUnit.net 00:31:58.20]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/ProviderCompatibilityTests.cs(519,0): at BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly()
+[xUnit.net 00:31:58.20]         /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/ProviderCompatibilityTests.cs(519,0): at BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly()
+[xUnit.net 00:31:58.20]         --- End of stack trace from previous location ---
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T24_lock_wait_timeout_keeps_the_transaction_open_and_the_runner_rolls_back_all_of_it [1 s]
+  Failed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly [64 ms]
+  Error Message:
+   No CLI-generated migration found. Run `dotnet ef migrations add` for GeneratedSpikeDbContext first (CI step; see README).
+  Stack Trace:
+     at BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/ProviderCompatibilityTests.cs:line 500
+   at BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/ProviderCompatibilityTests.cs:line 519
+   at BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T21_cli_generated_migration_matches_the_model_and_applies_cleanly() in /home/buildmind/bn-final/tests/BuildMind.Persistence.IntegrationTests/ProviderCompatibilityTests.cs:line 519
+--- End of stack trace from previous location ---
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T17_guid_round_trips_and_storage_type_is_recorded [193 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T11_unique_constraint_rejects_duplicates [190 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.SQL_owner_scoped_query_uses_its_index [176 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T19D_timestamp_precision_is_traced_through_each_layer [373 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T10_foreign_key_rejects_orphans_and_is_classified [151 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T09_deletes_remove_rows [269 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T12_duplicate_translation_keeps_constraint_and_drops_values [157 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T02_context_initialises_and_reaches_the_database [51 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T22_connections_are_encrypted_with_tls [77 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ProviderCompatibilityTests.T13_transaction_helper_commits_multi_row_writes [172 ms]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.Competing_protected_writes_have_one_winner_and_no_losing_revision [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R07_concurrent_first_saves_have_exactly_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R01_schema_has_the_expected_tables_keys_and_indexes [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R05_missing_project_is_reported_and_nothing_is_written [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.Protected_save_holds_the_project_lock_before_the_first_feature_write [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_07_wrong_actor_is_denied_without_protected_state_disclosure_or_write [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.Protected_save_rolls_back_an_insert_when_failure_or_cancellation_follows(cancel: False) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.Protected_save_rolls_back_an_insert_when_failure_or_cancellation_follows(cancel: True) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_12_cancelled_authorized_write_before_mutation_leaves_no_rows [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_13_failure_after_revision_insert_rolls_back_revision_and_head [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.Protected_save_rechecks_transfer_and_version_without_writing_or_disclosing [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_03_stale_authorized_revision_conflicts_without_changing_head_or_history [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R02_first_save_creates_the_revision_and_head [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R09_cancellation_before_saving_writes_nothing [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R11_reusing_an_existing_revision_identity_is_rejected_as_a_caller_error [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R03_next_save_with_the_current_revision_moves_the_head_and_keeps_history [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_09_stale_authorization_version_is_denied_without_write [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R08_concurrent_next_saves_have_exactly_one_winner [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R04_stale_or_unexpected_head_is_a_conflict_and_changes_nothing [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R06_reads_are_scoped_to_the_project [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_01_authorized_first_save_persists_exactly_one_revision_and_head [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.R10_constraints_reject_orphans_and_duplicate_emails_without_leaking_values [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_08_owner_transfer_before_mutation_denies_previous_owner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_02_authorized_next_save_advances_head_and_preserves_history [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.RequirementRevisionRepositoryTests.C01_11_concurrent_authorized_first_writes_have_one_winner [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.MySqlTlsConcurrencyLiveTests.SSL01_parallel_tls_connection_initialisation_never_corrupts_provider_state [2 s]
+  Passed BuildMind.Persistence.IntegrationTests.MySqlTlsConcurrencyLiveTests.SSL04_a_failed_production_open_is_followed_by_a_successful_one [34 ms]
+  Passed BuildMind.Persistence.IntegrationTests.MySqlTlsConcurrencyLiveTests.SSL03_a_stalled_then_failed_open_releases_its_gate_without_touching_the_process_gate [3 s]
+  Passed BuildMind.Persistence.IntegrationTests.MySqlTlsConcurrencyLiveTests.SSL02_every_ef_core_open_is_intercepted_including_back_to_back_opens [48 ms]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 3) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 6) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 1) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 0) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 5) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 4) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT02_session_boundary_and_persisted_requirements(scenario: 2) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 1) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 2) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 5) [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 4) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 0) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 6) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5M3ProtectedTransactionCompatibilityTests.JT01_shared_transaction_scenarios(scenario: 3) [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_21_superseded_requirements_block_consent_and_no_recipient_delivery_route [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_10_invalid_transport_does_not_change_persisted_revision [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_06_disabled_account_is_denied [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_11_development_document_has_nine_protected_operations_and_typed_bodies [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_01_real_signed_jwt_dashboard_and_cross_owner_requirements [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_14_missing_and_tampered_private_artifact_never_downloads [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_22_transaction_scoped_session_check_rejects_stale_principal_before_write [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_12_testing_swagger_is_off_and_atomic_registration_fails_outside_testing_or_on_duplicate [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_13_real_pdf_renderer_publish_download_and_duplicate [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_15_stale_requirements_never_generate_report [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_16_render_failure_persists_failed_without_artifact [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.JT155_02_rollback_confirmation_and_missing_authority_never_certify_readiness [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_07_real_session_revocation_rejects_read_write_and_dashboard [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_04_report_creation_publication_and_owner_only_verified_download [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.JT155_01_confirmed_requirements_guard_pdf_and_consent_workflow [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_20_revoked_session_cannot_generate_read_or_grant_consent [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_03_missing_readiness_authority_never_reports_ready [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_08_missing_zero_expired_or_unknown_session_is_denied [4 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_02_full_and_section_mutations_use_atomic_port_and_stale_base_rejected [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_17_explicit_consent_and_exact_selected_recipient_are_required [6 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_18_owner_status_list_and_withdrawal_preserve_exact_consent [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_05_consent_create_withdraw_and_cross_owner_denial [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_19_ready_report_is_not_implicitly_shareable_without_g12 [5 s]
+  Passed BuildMind.Persistence.IntegrationTests.M5AuthenticatedIsolatedHttpTests.HTTP_09_section_roundtrip_preserves_room_counts_and_rejects_stale_update [4 s]
+[xUnit.net 00:37:07.81]   Finished:    BuildMind.Persistence.IntegrationTests
+  Passed BuildMind.Persistence.IntegrationTests.ExactPlanValidationLiveTests.Live_realistic_geometry_matches_requirements [62 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ExactPlanValidationLiveTests.Live_maximum_geometry_payload_preserves_hash [164 ms]
+  Passed BuildMind.Persistence.IntegrationTests.ExactPlanValidationLiveTests.Live_exact_geometry_preserves_original_hash [6 ms]
+Results File: /home/buildmind/bmdisp/logs/trx/persistence.trx
+
+Test Run Failed.
+Total tests: 485
+     Passed: 481
+     Failed: 4
+ Total time: 37.1680 Minutes
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.

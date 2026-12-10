@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+  x  1 [desktop-1280] › e2e\planning-journey-live.spec.ts:51:3 › live planning journey › creates requirements, generates and selects a layout, confirms it and downloads its report (12.3s)
+
+
+  1) [desktop-1280] › e2e\planning-journey-live.spec.ts:51:3 › live planning journey › creates requirements, generates and selects a layout, confirms it and downloads its report 
+
+    Error: Generation API status
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      509 |     });
+      510 |     const generation = await generationResponse;
+    > 511 |     expect(generation.ok(), 'Generation API status').toBe(true);
+          |                                                      ^
+      512 |     expect(await generation.json()).toMatchObject({
+      513 |       requirementsRevisionId: requirements.revisionId,
+      514 |       landRevisionId: confirmedLand.landRevisionId,
+        at C:\Users\kogul\Documents\BuildMind-Frontend-V3-E5\e2e\planning-journey-live.spec.ts:511:54
+
+    Error Context: test-results\planning-journey-live-live-07144-it-and-downloads-its-report-desktop-1280\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\planning-journey-live-live-07144-it-and-downloads-its-report-desktop-1280\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\planning-journey-live-live-07144-it-and-downloads-its-report-desktop-1280\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-1280] › e2e\planning-journey-live.spec.ts:51:3 › live planning journey › creates requirements, generates and selects a layout, confirms it and downloads its report 

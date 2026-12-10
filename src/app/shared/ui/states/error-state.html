@@ -1,0 +1,21 @@
+<div
+  role="alert"
+  class="flex flex-col items-center gap-3 rounded-lg border border-danger/50 bg-surface px-6 py-8 text-center"
+>
+  <span class="flex size-12 items-center justify-center rounded-pill bg-surface-raised text-danger">
+    <bm-icon [name]="icon()" [size]="24" />
+  </span>
+  <p class="text-base font-semibold text-text">{{ resolvedTitle() }}</p>
+  <p class="max-w-md text-sm text-muted">{{ resolvedMessage() }}</p>
+  @if (error()?.correlationId; as ref) {
+    <p class="text-xs text-subtle">
+      Reference: <span class="font-mono">{{ ref }}</span>
+    </p>
+  }
+  @if (canRetry()) {
+    <button bmButton variant="secondary" size="sm" type="button" (click)="retry.emit()">
+      <bm-icon name="refresh" [size]="16" /> Try again
+    </button>
+  }
+  <ng-content />
+</div>

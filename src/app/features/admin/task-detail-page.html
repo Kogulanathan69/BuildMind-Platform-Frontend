@@ -1,0 +1,62 @@
+<p class="text-sm"><a routerLink="/admin/tasks">← All tasks</a></p>
+
+@if (view.error(); as loadError) {
+  <bm-error-state class="mt-6" [error]="loadError" (retry)="view.load()" />
+} @else if (view.loading() && !view.data()) {
+  <bm-skeleton class="mt-6 block" [lines]="6" />
+} @else if (view.data(); as d) {
+  @let t = d.task;
+  <bm-admin-header class="mt-4" eyebrow="Operations · Task" [title]="t.title">
+    <span bmDescription
+      >{{ readable(t.module) }} · version {{ t.version }} · updated {{ when(t.updatedAtUtc) }}</span
+    >
+    <bm-badge bmActions [tone]="tone(t.status)">{{ label(t.status) }}</bm-badge>
+  </bm-admin-header>
+
+  @if (t.description) {
+    <p class="mt-4 text-text">{{ t.description }}</p>
+  }
+
+  <bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+  <section class="mt-8" aria-labelledby="status-heading">
+    <h2 id="status-heading" class="text-lg font-semibold text-text">Change status</h2>
+    @if (next(t.status).length === 0) {
+      <p class="mt-2 text-sm text-muted">
+        This task is {{ label(t.status).toLowerCase() }} and cannot change.
+      </p>
+    } @else {
+      <ul class="mt-3 flex flex-wrap gap-3">
+        @for (s of next(t.status); track s) {
+          <li>
+            <button
+              bmButton
+              type="button"
+              [variant]="s === 'CANCELLED' ? 'danger' : 'secondary'"
+              [disabled]="busy()"
+              (click)="move(t.taskId, t.version, s)"
+            >
+              {{ s === 'CANCELLED' ? 'Cancel task' : 'Move to ' + label(s).toLowerCase() }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="mt-8" aria-labelledby="notes-heading">
+    <h2 id="notes-heading" class="text-lg font-semibold text-text">Notes</h2>
+    @if (d.notes.length === 0) {
+      <p class="mt-2 text-sm text-muted">No notes yet.</p>
+    } @else {
+      <ul class="mt-3 divide-y divide-border border-y border-border">
+        @for (n of d.notes; track n.noteId) {
+          <li class="py-3">
+            <p class="text-text">{{ n.body }}</p>
+            <p class="text-xs text-muted">{{ readable(n.kind) }} · {{ when(n.createdAtUtc) }}</p>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

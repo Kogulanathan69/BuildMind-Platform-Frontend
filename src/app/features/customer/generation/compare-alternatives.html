@@ -1,0 +1,100 @@
+@if (job().candidates.length > 1) {
+  <section class="mt-10 border-t border-border pt-6" aria-labelledby="compare-heading">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="compare-heading" class="text-2xl text-text">Compare side by side</h2>
+        <p class="mt-2 max-w-2xl text-sm text-muted">
+          See the same figures for every alternative next to its drawing. This compares size and
+          room areas only; it does not say one layout is better or approved.
+        </p>
+      </div>
+      @if (!comparison()) {
+        <button bmButton type="button" variant="secondary" [loading]="loading()" (click)="load()">
+          Compare alternatives
+        </button>
+      }
+    </div>
+    @if (loading()) {
+      <div class="mt-6"><bm-skeleton height="16rem" /></div>
+    }
+    @if (failure(); as message) {
+      <bm-form-alert
+        class="mt-6"
+        tone="error"
+        heading="Comparison unavailable"
+        [message]="message"
+      />
+    }
+    @if (comparison(); as result) {
+      <div
+        class="mt-6 grid gap-6 lg:grid-cols-3"
+        role="list"
+        aria-label="Alternatives side by side"
+      >
+        @for (column of columns(); track column.candidate.candidateId) {
+          <article class="border-t border-border pt-4" role="listitem">
+            <h3 class="text-lg text-text">Alternative {{ column.candidate.ordinal }}</h3>
+            <div class="mt-3">
+              <bm-plan-canvas
+                [floor]="column.candidate.geometry.floors[0]"
+                [label]="'Floor plan for alternative ' + column.candidate.ordinal"
+                [compact]="true"
+              />
+            </div>
+            @if (column.figures; as f) {
+              <dl class="mt-4 divide-y divide-border text-sm">
+                <div class="flex justify-between gap-4 py-2">
+                  <dt class="text-muted">Total floor area</dt>
+                  <dd class="text-text tabular-nums">
+                    {{ f.totalFloorAreaM2 | measure }} m²
+                    @if (largest() !== null && f.totalFloorAreaM2 === largest()) {
+                      <span class="ml-2 text-muted">· largest</span>
+                    }
+                  </dd>
+                </div>
+                <div class="flex justify-between gap-4 py-2">
+                  <dt class="text-muted">Supported area</dt>
+                  <dd class="text-text tabular-nums">{{ f.supportedAreaM2 | measure }} m²</dd>
+                </div>
+                <div class="flex justify-between gap-4 py-2">
+                  <dt class="text-muted">Rooms</dt>
+                  <dd class="text-text tabular-nums">{{ f.roomCount }}</dd>
+                </div>
+                <div class="flex justify-between gap-4 py-2">
+                  <dt class="text-muted">Walls</dt>
+                  <dd class="text-text tabular-nums">{{ f.wallCount }}</dd>
+                </div>
+                <div class="flex justify-between gap-4 py-2">
+                  <dt class="text-muted">Doors and windows</dt>
+                  <dd class="text-text tabular-nums">{{ f.openingCount }}</dd>
+                </div>
+              </dl>
+              <h4 class="mt-4 text-sm font-medium text-text">Room areas</h4>
+              <ul class="mt-2 divide-y divide-border text-sm">
+                @for (room of f.roomBreakdown; track room.roomType) {
+                  <li class="flex justify-between gap-4 py-2">
+                    <span class="text-muted">{{ room.count }} × {{ room.roomType }}</span>
+                    <span class="text-text tabular-nums">{{ room.totalAreaM2 | measure }} m²</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="mt-4 text-sm text-muted">No figures were returned for this alternative.</p>
+            }
+            <button
+              class="mt-4"
+              bmButton
+              type="button"
+              [disabled]="column.candidate.validation.hasBlockingIssues || outdated()"
+              [loading]="selecting() === column.candidate.candidateId"
+              (click)="choose.emit(column.candidate)"
+            >
+              Select this layout
+            </button>
+          </article>
+        }
+      </div>
+      <p class="mt-5 text-sm text-muted">{{ result.notice }}</p>
+    }
+  </section>
+}

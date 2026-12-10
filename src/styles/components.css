@@ -1,0 +1,296 @@
+/* Small shared utilities. Owner: F — Foundation. Prefer Angular components in shared/ui. */
+
+/* Standard card surface used by bm-card and layouts. */
+@utility surface-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Subtle architectural grid used behind hero areas and the editor. */
+@utility blueprint-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-border) 45%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}
+
+/* Gold hairline used under page titles, echoing the reference screens. */
+@utility gold-rule {
+  background-image: linear-gradient(90deg, var(--color-accent), transparent);
+  height: 2px;
+  border-radius: var(--radius-pill);
+}
+
+/* CDK dialog backdrop in brand colours (overrides the CDK default grey). */
+.bm-dialog-backdrop {
+  background-color: color-mix(in srgb, var(--color-bg-deep) 78%, transparent);
+}
+
+/* Public marketing composition primitives. Authenticated screens do not use these classes. */
+.mk-shell {
+  width: min(calc(100% - (2 * var(--spacing-mk-gutter))), var(--container-mk-content));
+  margin-inline: auto;
+}
+
+.mk-shell-wide {
+  width: min(calc(100% - (2 * var(--spacing-mk-gutter))), var(--container-mk-wide));
+  margin-inline: auto;
+}
+
+/* Approved warm architectural direction for the cinematic hero only. */
+.mk-cinematic-warm {
+  --color-mk-navy: var(--color-mk-paper);
+  --color-mk-surface: var(--color-mk-paper-raised);
+  --color-mk-surface-2: color-mix(in srgb, var(--color-mk-paper) 88%, var(--color-mk-limestone));
+  --color-mk-line: var(--color-mk-paper-line);
+  --color-mk-cyan: var(--color-mk-blueprint);
+  --color-mk-white: var(--color-mk-ink);
+  --color-mk-muted: var(--color-mk-ink-muted);
+  --color-mk-gold: var(--color-mk-aperture);
+}
+
+.mk-public-header bm-brand-logo a {
+  color: var(--color-mk-white);
+}
+
+.mk-public-header bm-brand-logo a > span > span:last-child {
+  color: var(--color-mk-muted);
+}
+
+/*
+ * Sign-in, register, verify and password screens, and the signed-in customer studio, use the
+ * public home page palette (Survey Nocturne + champagne gold). Remapping the semantic roles here
+ * means every shared control inside those layouts (buttons, inputs, alerts, links) follows.
+ */
+.bm-auth-theme,
+.bm-studio-theme {
+  --color-bg: var(--color-mk-cinema);
+  --color-bg-deep: var(--color-mk-cinema);
+  --color-surface: var(--color-mk-charcoal);
+  --color-surface-raised: color-mix(in srgb, var(--color-mk-charcoal-surface) 78%, transparent);
+  --color-border: var(--color-mk-charcoal-line);
+  --color-border-strong: color-mix(in srgb, var(--color-mk-silver) 38%, transparent);
+  --color-accent: var(--color-mk-champagne);
+  --color-accent-hover: color-mix(in srgb, var(--color-mk-champagne) 82%, var(--color-white));
+  --color-accent-soft: color-mix(in srgb, var(--color-mk-champagne) 70%, var(--color-white));
+  --color-accent-strong: color-mix(in srgb, var(--color-mk-champagne) 80%, var(--color-black));
+  --color-on-accent: var(--color-mk-charcoal);
+  --color-text: var(--color-mk-chalk);
+  --color-muted: var(--color-mk-silver);
+  --color-focus: var(--color-mk-champagne);
+}
+
+.bm-auth-card {
+  position: relative;
+  border-radius: 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-mk-champagne) 48%, transparent);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-mk-charcoal-surface) 82%, transparent),
+    color-mix(in srgb, var(--color-mk-cinema) 88%, transparent)
+  );
+  backdrop-filter: blur(18px) saturate(120%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-mk-champagne) 10%, transparent),
+    0 0 48px color-mix(in srgb, var(--color-mk-champagne) 14%, transparent),
+    0 30px 80px color-mix(in srgb, var(--color-black) 55%, transparent);
+}
+
+/* Warm highlight along the top edge, like light catching the glass. */
+.bm-auth-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 12% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-mk-champagne), transparent);
+  opacity: 0.9;
+}
+
+.bm-auth-title {
+  font-family: var(--font-mk-display);
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.bm-auth-title .bm-auth-accent,
+.bm-auth-hero-title .bm-auth-accent {
+  color: var(--color-accent);
+}
+
+.bm-auth-hero-title {
+  font-family: var(--font-mk-display);
+  font-size: clamp(3rem, 2rem + 3.2vw, 5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.bm-auth-hero-title .bm-auth-accent {
+  font-style: italic;
+}
+
+/* Taller, softer fields and a gold pill button inside the auth card. */
+.bm-auth-card input:not([type='checkbox']):not([type='radio']) {
+  min-height: 3.25rem;
+  border-radius: 0.75rem;
+  background-color: color-mix(in srgb, var(--color-black) 22%, transparent);
+}
+
+.bm-auth-card [bmButton].bg-accent {
+  min-height: 3.25rem;
+  font-weight: 600;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-mk-champagne) 72%, var(--color-white)),
+    var(--color-mk-champagne)
+  );
+}
+
+.bm-auth-card a:not([bmButton]) {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+/* A field with a leading icon (mail, lock). The icon sits on the first 3.25rem row. */
+.bm-auth-input-icon {
+  position: relative;
+}
+
+.bm-auth-input-icon > bm-icon {
+  position: absolute;
+  z-index: 1;
+  top: 1.625rem;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: var(--color-accent);
+  pointer-events: none;
+}
+
+.bm-auth-input-icon input {
+  padding-left: 3rem;
+}
+
+/* Signed-in customer studio: cards sit one step above the page, hover lifts one more step. */
+.bm-studio-theme {
+  --color-surface: var(--color-mk-charcoal-surface);
+  --color-surface-raised: color-mix(
+    in srgb,
+    var(--color-mk-charcoal-surface) 86%,
+    var(--color-mk-chalk)
+  );
+  --color-bg-deep: var(--color-mk-charcoal);
+  --color-success: var(--color-mk-sage);
+  --color-danger: var(--color-mk-clay);
+}
+
+.bm-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.bm-display {
+  font-family: var(--font-mk-display);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.bm-display-xl {
+  font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.9rem);
+}
+
+.bm-display-lg {
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.75rem);
+}
+
+.bm-display-md {
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+}
+
+:where([data-portal]) .bm-display {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[data-portal] .bm-display-lg {
+  font-size: 1.5rem;
+}
+
+[data-portal] .bm-display-md {
+  font-size: 1.125rem;
+}
+
+[data-portal] .bm-display .bm-display-accent {
+  font-style: normal;
+  color: inherit;
+}
+
+.bm-display .bm-display-accent {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+.bm-studio-card {
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background-color: var(--color-surface);
+}
+
+.bm-studio-card-hover {
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.bm-studio-card-hover:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  background-color: var(--color-surface-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-studio-card-hover {
+    transition: none;
+  }
+}
+
+/* A link styled as a button reads as a button: no underline. */
+.bm-studio-theme a[bmButton],
+.bm-auth-theme a[bmButton] {
+  text-decoration: none;
+}
+
+/* Narrow studio header: the wordmark alone, so the bell and account menu keep their room. */
+@media (width < 40rem) {
+  .bm-studio-theme .bm-brand-tagline {
+    display: none;
+  }
+}
+
+/* Toggle chip used by architectural drawings (layers, floors). */
+.bm-plan-layer {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--color-muted);
+}
+
+.bm-plan-layer[aria-pressed='true'] {
+  border-color: var(--color-accent-strong);
+  color: var(--color-text);
+}

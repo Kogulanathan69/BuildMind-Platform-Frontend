@@ -1,0 +1,8 @@
+<bm-customer-layout
+  [userName]="session.user()?.displayName ?? null"
+  [notificationCount]="unread()"
+  [project]="project()"
+  (signOut)="signOut()"
+>
+  <bm-assistant-widget studio-header-action />
+</bm-customer-layout>

@@ -1,0 +1,58 @@
+<bm-admin-header eyebrow="Governance" title="Policies">
+  <p bmDescription>
+    System policy values. Staff can propose changes; admins can edit them directly.
+  </p>
+  <div bmActions>
+    <button bmButton type="button" [disabled]="busy()" (click)="edit()">Add a policy</button>
+  </div>
+</bm-admin-header>
+
+<bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+@if (view.data(); as all) {
+  <bm-admin-stats
+    class="mt-6"
+    [stats]="[{ label: 'Policies', value: all.length, tint: 'purple' }]"
+  />
+}
+
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as policies) {
+    @if (policies.length === 0) {
+      <bm-empty-state title="No policies yet" message="Add the first one." icon="settings" />
+    } @else {
+      <ul class="flex flex-col gap-4">
+        @for (p of policies; track p.key) {
+          <li class="surface-card p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold text-text">{{ p.key }}</h2>
+                <p class="text-xs text-muted">
+                  Version {{ p.version }} · updated {{ when(p.updatedAtUtc) }}
+                </p>
+              </div>
+              <button
+                bmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'Edit policy ' + p.key"
+                (click)="edit(p)"
+              >
+                Edit
+              </button>
+            </div>
+            <pre
+              class="mt-3 max-h-40 overflow-auto rounded-md bg-surface-raised p-3 text-xs text-text"
+              >{{ pretty(p.valueJson) }}</pre>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

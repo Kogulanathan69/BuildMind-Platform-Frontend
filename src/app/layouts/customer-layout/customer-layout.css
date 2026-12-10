@@ -1,0 +1,4 @@
+.bm-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}

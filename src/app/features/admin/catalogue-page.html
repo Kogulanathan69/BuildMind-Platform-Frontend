@@ -1,0 +1,98 @@
+<bm-admin-header eyebrow="Governance" title="Requirement catalogue">
+  <p bmDescription>
+    Versioned room and finish preferences used when a customer plans a home. These are product
+    preferences, <strong class="text-text">not regulations</strong>.
+  </p>
+  <div bmActions>
+    <button bmButton type="button" [disabled]="busy()" (click)="createDraft()">New draft</button>
+  </div>
+</bm-admin-header>
+
+<bm-admin-failure class="mt-6 block" [error]="failure()" (reload)="reload()" />
+
+@if (view.data(); as all) {
+  <bm-admin-stats
+    class="mt-6"
+    [stats]="[
+      { label: 'Versions', value: all.length, tint: 'purple' },
+      { label: 'Drafts', value: countStatus(all, 'DRAFT'), tint: 'amber' },
+      { label: 'Published', value: countStatus(all, 'PUBLISHED'), tint: 'emerald' },
+      { label: 'Retired', value: countStatus(all, 'RETIRED'), tint: 'copper' },
+    ]"
+  />
+}
+
+<div class="mt-6">
+  @if (view.error(); as loadError) {
+    <bm-error-state [error]="loadError" (retry)="view.load()" />
+  } @else if (view.loading() && !view.data()) {
+    <bm-skeleton [lines]="6" />
+  } @else if (view.data(); as versions) {
+    @if (versions.length === 0) {
+      <bm-empty-state
+        title="No catalogue versions"
+        message="Create a draft to start."
+        icon="file-text"
+      />
+    } @else {
+      <ul class="flex flex-col gap-4">
+        @for (v of versions; track v.version) {
+          <li class="surface-card p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold text-text">{{ v.version }}</h2>
+                <p class="text-xs text-muted">
+                  {{ readable(v.provenance) }} · created {{ when(v.createdAtUtc) }}
+                  @if (v.effectiveFromUtc) {
+                    · effective {{ v.effectiveFromUtc.slice(0, 10) }}
+                  }
+                  @if (v.retiredAtUtc) {
+                    · retired {{ v.retiredAtUtc.slice(0, 10) }}
+                  }
+                </p>
+              </div>
+              <bm-badge [tone]="tone(v.status)">{{ readable(v.status) }}</bm-badge>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button
+                bmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                [attr.aria-label]="'View document for ' + v.version"
+                (click)="viewDocument(v.version)"
+              >
+                View document
+              </button>
+              @if (v.status === 'DRAFT') {
+                <button
+                  bmButton
+                  size="sm"
+                  type="button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Publish ' + v.version"
+                  (click)="publish(v)"
+                >
+                  Publish
+                </button>
+              }
+              @if (v.status === 'PUBLISHED') {
+                <button
+                  bmButton
+                  size="sm"
+                  variant="danger"
+                  type="button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Retire ' + v.version"
+                  (click)="retire(v)"
+                >
+                  Retire
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

@@ -1,0 +1,102 @@
+<section class="ev" aria-labelledby="ev-heading">
+  <h3 id="ev-heading" class="text-lg text-text">Regulation evidence</h3>
+  <p class="ev__bind">
+    Revision {{ revision() }} · geometry
+    <code>{{ evidence().geometryIntegrityHash }}</code>
+  </p>
+  <p class="ev__overall" role="status">
+    Overall: <strong>{{ label(evidence().overall) }}</strong>
+    @for (o of outcomes(); track o) {
+      · {{ label(o) }} {{ count(o) }}
+    }
+  </p>
+
+  @if (synthetic()) {
+    <p class="ev__synthetic" role="note">
+      <span aria-hidden="true">!</span> SYNTHETIC test rules. These are not regulations, and this is
+      not a compliance result or an approval.
+    </p>
+  }
+
+  <div class="ev__filters">
+    <label>
+      Outcome
+      <select [value]="outcomeFilter()" (change)="outcomeFilter.set($any($event.target).value)">
+        <option value="ALL">All outcomes</option>
+        @for (o of outcomes(); track o) {
+          <option [value]="o">{{ label(o) }} ({{ count(o) }})</option>
+        }
+      </select>
+    </label>
+    <label>
+      Rule category
+      <select [value]="categoryFilter()" (change)="categoryFilter.set($any($event.target).value)">
+        <option value="ALL">All categories</option>
+        @for (c of categories(); track c) {
+          <option [value]="c">{{ c.replaceAll('_', ' ') }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <ul class="ev__list">
+    <li class="ev__head" aria-hidden="true">
+      <span>Rule</span><span>Scope</span><span>Measured</span><span>Limit</span><span>Outcome</span>
+    </li>
+    @for (check of shown(); track $index) {
+      <li class="ev__row" [class.ev__row--open]="isOpen($index)">
+        <span class="ev__cell ev__cell--rule">
+          <span class="ev__k">Rule</span>
+          <span>
+            {{ check.category.replaceAll('_', ' ') }}
+            @if (check.ruleId) {
+              <small class="ev__rule">{{ check.ruleId }} v{{ check.ruleVersion }}</small>
+            }
+          </span>
+        </span>
+        <span class="ev__cell"><span class="ev__k">Scope</span>{{ check.scope }}</span>
+        <span class="ev__cell"><span class="ev__k">Measured</span>{{ measured(check) }}</span>
+        <span class="ev__cell"><span class="ev__k">Limit</span>{{ limit(check) }}</span>
+        <span class="ev__cell ev__cell--outcome">
+          <span class="ev__k">Outcome</span>
+          <span class="ev__badge" [class]="'ev__badge--' + tone(check.outcome)">
+            <span aria-hidden="true">{{ mark(check.outcome) }}</span> {{ label(check.outcome) }}
+          </span>
+        </span>
+        <span class="ev__cell ev__cell--more">
+          <button
+            type="button"
+            [attr.aria-expanded]="isOpen($index)"
+            [attr.aria-label]="'Details for ' + check.category.replaceAll('_', ' ')"
+            (click)="toggle($index)"
+          >
+            {{ isOpen($index) ? 'Hide details' : 'Details' }}
+          </button>
+        </span>
+        @if (isOpen($index)) {
+          <dl class="ev__details">
+            <dt>What this outcome means</dt>
+            <dd>{{ meaning(check.outcome) }}</dd>
+            <dt>Source</dt>
+            <dd>
+              {{ source(check)
+              }}{{ check.synthetic ? ' · synthetic test rule, not a regulation' : '' }}
+            </dd>
+            <dt>Basis</dt>
+            <dd>{{ check.note || check.basis }}</dd>
+          </dl>
+        }
+      </li>
+    } @empty {
+      <li class="ev__empty">No check matches these filters.</li>
+    }
+  </ul>
+
+  @if (evidence().notices.length) {
+    <ul class="ev__notices">
+      @for (notice of evidence().notices; track $index) {
+        <li>{{ notice }}</li>
+      }
+    </ul>
+  }
+</section>

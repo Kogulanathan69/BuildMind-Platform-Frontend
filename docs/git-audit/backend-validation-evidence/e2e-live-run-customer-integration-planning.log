@@ -1,0 +1,76 @@
+
+Running 7 tests using 1 worker
+
+  ok 1 [desktop-1280] › e2e\customer-live.spec.ts:77:3 › live customer application › registers with 8-15 password, confirms email OTP via Mailpit, and signs in via UI (13.6s)
+  ok 2 [desktop-1280] › e2e\customer-live.spec.ts:110:3 › live customer application › signs in and renders server-owned projects without exposing tokens (7.6s)
+  ok 3 [desktop-1280] › e2e\customer-live.spec.ts:144:3 › live customer application › verifies customer security, project lifecycle, search, editing and survey intake (13.4s)
+  x  4 [desktop-1280] › e2e\integration-repair-live.spec.ts:79:3 › INT-001–INT-015 live integration repairs › registers, verifies email, exposes notifications and changes password (9.6s)
+  -  5 [desktop-1280] › e2e\integration-repair-live.spec.ts:183:3 › INT-001–INT-015 live integration repairs › returns nullable survey status and genuine extracted measurements from the worker
+  -  6 [desktop-1280] › e2e\integration-repair-live.spec.ts:286:3 › INT-001–INT-015 live integration repairs › creates, validates and reloads a first customer-entered land revision
+  x  7 [desktop-1280] › e2e\planning-journey-live.spec.ts:51:3 › live planning journey › creates requirements, generates and selects a layout, confirms it and downloads its report (1.1s)
+
+
+  1) [desktop-1280] › e2e\integration-repair-live.spec.ts:79:3 › INT-001–INT-015 live integration repairs › registers, verifies email, exposes notifications and changes password 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Email verified')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Email verified') with timeout 5000ms
+      - waiting for getByText('Email verified')
+
+
+      102 |       await signUpCode.fill(await readOtp(request, email));
+      103 |       await page.getByRole('button', { name: 'Verify email' }).click();
+    > 104 |       await expect(page.getByText('Email verified')).toBeVisible();
+          |                                                      ^
+      105 |     }
+      106 |
+      107 |     await page.getByRole('link', { name: 'Sign in' }).first().click();
+        at C:\Users\kogul\Documents\BuildMind-Frontend-V3-E5\e2e\integration-repair-live.spec.ts:104:54
+
+    Error Context: test-results\integration-repair-live-IN-3f535-ations-and-changes-password-desktop-1280\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\integration-repair-live-IN-3f535-ations-and-changes-password-desktop-1280\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\integration-repair-live-IN-3f535-ations-and-changes-password-desktop-1280\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › e2e\planning-journey-live.spec.ts:51:3 › live planning journey › creates requirements, generates and selects a layout, confirms it and downloads its report 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 429
+
+      61 |         await request.post(`${liveApi}/api/v1/auth/register`, { data: { email, password } })
+      62 |       ).status(),
+    > 63 |     ).toBe(201);
+         |       ^
+      64 |     await verifyOtpIfEnabled(request, email, password);
+      65 |     const login = await request.post(`${liveApi}/api/v1/auth/login`, { data: { email, password } });
+      66 |     expect(login.status()).toBe(200);
+        at C:\Users\kogul\Documents\BuildMind-Frontend-V3-E5\e2e\planning-journey-live.spec.ts:63:7
+
+    Error Context: test-results\planning-journey-live-live-07144-it-and-downloads-its-report-desktop-1280\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\planning-journey-live-live-07144-it-and-downloads-its-report-desktop-1280\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\planning-journey-live-live-07144-it-and-downloads-its-report-desktop-1280\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-1280] › e2e\integration-repair-live.spec.ts:79:3 › INT-001–INT-015 live integration repairs › registers, verifies email, exposes notifications and changes password 
+    [desktop-1280] › e2e\planning-journey-live.spec.ts:51:3 › live planning journey › creates requirements, generates and selects a layout, confirms it and downloads its report 
+  2 did not run
+  3 passed (50.5s)

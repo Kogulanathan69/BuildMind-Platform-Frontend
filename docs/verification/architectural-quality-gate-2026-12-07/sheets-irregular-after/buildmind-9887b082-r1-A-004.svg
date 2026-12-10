@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif" data-drawingsVersion="bm-drawings/3" data-geometryHash="sha256:1b36edac6265cd6aec2fa20a0ec1a2e5a0e1b10873ffefaca8a59aa9ea872c5a" data-planId="9887b082-dec0-5337-b341-e6de8eef4ea4" data-projectId="017816a1-48d5-47e5-9a08-9b17ea4ad2fd" data-revision="1" data-schemaVersion="bm-geometry/3.1" data-sheet="A-004" data-units="mm">
+<title>A-004 Elevations</title>
+<metadata>drawingsVersion=bm-drawings/3 geometryHash=sha256:1b36edac6265cd6aec2fa20a0ec1a2e5a0e1b10873ffefaca8a59aa9ea872c5a planId=9887b082-dec0-5337-b341-e6de8eef4ea4 projectId=017816a1-48d5-47e5-9a08-9b17ea4ad2fd revision=1 schemaVersion=bm-geometry/3.1</metadata>
+<rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<g id="A-ELEV-OTLN" data-layer="A-ELEV-OTLN">
+<polygon points="181.43,91.3 157.43,91.3 155.13,91.3 104.13,91.3 104.13,47.8 155.13,47.8 155.13,17.8 181.43,17.8 181.43,56.8" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.5"/>
+<polygon points="165.43,154.9 165.43,189.4 117.43,189.4 115.13,189.4 105.43,189.4 103.13,189.4 64.13,189.4 64.13,154.9 64.13,115.9 103.13,115.9 105.43,115.9 115.13,115.9 117.43,115.9 141.43,115.9 141.43,154.9" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.5"/>
+</g>
+<g id="A-ELEV" data-layer="A-ELEV">
+<polygon points="64.13,91.3 64.13,47.8 99.13,47.8 99.13,17.8 155.13,17.8 155.13,47.8 104.13,47.8 104.13,91.3" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.35"/>
+<line x1="64.13" y1="86.8" x2="181.43" y2="86.8" stroke="#000" stroke-width="0.25"/>
+<polygon points="123.28,77.8 138.28,77.8 138.28,65.8 123.28,65.8" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.25"/>
+<line x1="122.78" y1="78.1" x2="138.78" y2="78.1" stroke="#000" stroke-width="0.35"/>
+<polygon points="165.43,115.9 165.43,154.9 141.43,154.9 141.43,115.9" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.35"/>
+<line x1="64.13" y1="184.9" x2="165.43" y2="184.9" stroke="#000" stroke-width="0.25"/>
+<polygon points="131.28,175.9 149.28,175.9 149.28,163.9 131.28,163.9" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.25"/>
+<line x1="130.78" y1="176.2" x2="149.78" y2="176.2" stroke="#000" stroke-width="0.35"/>
+<polygon points="125.28,139.9 131.28,139.9 131.28,133.9 125.28,133.9" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.25"/>
+<line x1="124.78" y1="140.2" x2="131.78" y2="140.2" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ELEV-FIN" data-layer="A-ELEV-FIN">
+<line x1="155.068" y1="47.8" x2="155.13" y2="47.693" stroke="#000" stroke-width="0.05"/>
+<line x1="149.872" y1="47.8" x2="155.13" y2="38.693" stroke="#000" stroke-width="0.05"/>
+<line x1="144.675" y1="47.8" x2="155.13" y2="29.693" stroke="#000" stroke-width="0.05"/>
+<line x1="139.479" y1="47.8" x2="155.13" y2="20.693" stroke="#000" stroke-width="0.05"/>
+<line x1="134.283" y1="47.8" x2="151.604" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="103.972" y1="91.3" x2="104.13" y2="91.027" stroke="#000" stroke-width="0.05"/>
+<line x1="129.087" y1="47.8" x2="146.408" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="98.776" y1="91.3" x2="104.13" y2="82.027" stroke="#000" stroke-width="0.05"/>
+<line x1="123.891" y1="47.8" x2="141.211" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="93.58" y1="91.3" x2="104.13" y2="73.027" stroke="#000" stroke-width="0.05"/>
+<line x1="118.695" y1="47.8" x2="136.015" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="88.384" y1="91.3" x2="104.13" y2="64.027" stroke="#000" stroke-width="0.05"/>
+<line x1="113.499" y1="47.8" x2="130.819" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="83.188" y1="91.3" x2="104.13" y2="55.027" stroke="#000" stroke-width="0.05"/>
+<line x1="108.302" y1="47.8" x2="125.623" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="77.991" y1="91.3" x2="120.427" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="72.795" y1="91.3" x2="97.91" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="99.13" y1="45.687" x2="115.231" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="67.599" y1="91.3" x2="92.714" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="99.13" y1="36.687" x2="110.034" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="88.309" x2="87.518" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="99.13" y1="27.687" x2="104.838" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="79.309" x2="82.322" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="99.13" y1="18.687" x2="99.642" y2="17.8" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="70.309" x2="77.125" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="61.309" x2="71.929" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="52.309" x2="66.733" y2="47.8" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="56.8" x2="181.43" y2="56.8" stroke="#000" stroke-width="0.18"/>
+<line x1="64.13" y1="58.3" x2="181.43" y2="58.3" stroke="#000" stroke-width="0.13"/>
+<line x1="64.13" y1="48.55" x2="104.13" y2="48.55" stroke="#000" stroke-width="0.18"/>
+<line x1="64.13" y1="56.8" x2="104.13" y2="56.8" stroke="#000" stroke-width="0.13"/>
+<line x1="104.13" y1="48.55" x2="157.43" y2="48.55" stroke="#000" stroke-width="0.18"/>
+<line x1="104.13" y1="56.8" x2="157.43" y2="56.8" stroke="#000" stroke-width="0.13"/>
+<line x1="99.13" y1="18.55" x2="155.13" y2="18.55" stroke="#000" stroke-width="0.18"/>
+<line x1="99.13" y1="26.8" x2="155.13" y2="26.8" stroke="#000" stroke-width="0.13"/>
+<line x1="155.13" y1="18.55" x2="181.43" y2="18.55" stroke="#000" stroke-width="0.18"/>
+<line x1="155.13" y1="26.8" x2="181.43" y2="26.8" stroke="#000" stroke-width="0.13"/>
+<polygon points="123.78,77.3 137.78,77.3 137.78,66.3 123.78,66.3" fill="none" stroke="#000" stroke-width="0.13"/>
+<line x1="130.78" y1="77.3" x2="130.78" y2="66.3" stroke="#000" stroke-width="0.18"/>
+<line x1="163.872" y1="154.9" x2="165.43" y2="152.201" stroke="#000" stroke-width="0.05"/>
+<line x1="158.676" y1="154.9" x2="165.43" y2="143.201" stroke="#000" stroke-width="0.05"/>
+<line x1="153.479" y1="154.9" x2="165.43" y2="134.201" stroke="#000" stroke-width="0.05"/>
+<line x1="148.283" y1="154.9" x2="165.43" y2="125.201" stroke="#000" stroke-width="0.05"/>
+<line x1="143.087" y1="154.9" x2="165.43" y2="116.201" stroke="#000" stroke-width="0.05"/>
+<line x1="141.43" y1="148.771" x2="160.408" y2="115.9" stroke="#000" stroke-width="0.05"/>
+<line x1="141.43" y1="139.771" x2="155.212" y2="115.9" stroke="#000" stroke-width="0.05"/>
+<line x1="141.43" y1="130.771" x2="150.015" y2="115.9" stroke="#000" stroke-width="0.05"/>
+<line x1="141.43" y1="121.771" x2="144.819" y2="115.9" stroke="#000" stroke-width="0.05"/>
+<line x1="64.13" y1="154.9" x2="165.43" y2="154.9" stroke="#000" stroke-width="0.18"/>
+<line x1="64.13" y1="156.4" x2="165.43" y2="156.4" stroke="#000" stroke-width="0.13"/>
+<line x1="115.13" y1="116.65" x2="141.43" y2="116.65" stroke="#000" stroke-width="0.18"/>
+<line x1="115.13" y1="124.9" x2="141.43" y2="124.9" stroke="#000" stroke-width="0.13"/>
+<line x1="103.13" y1="116.65" x2="117.43" y2="116.65" stroke="#000" stroke-width="0.18"/>
+<line x1="103.13" y1="124.9" x2="117.43" y2="124.9" stroke="#000" stroke-width="0.13"/>
+<line x1="64.13" y1="116.65" x2="105.43" y2="116.65" stroke="#000" stroke-width="0.18"/>
+<line x1="64.13" y1="124.9" x2="105.43" y2="124.9" stroke="#000" stroke-width="0.13"/>
+<line x1="141.43" y1="116.65" x2="165.43" y2="116.65" stroke="#000" stroke-width="0.18"/>
+<line x1="141.43" y1="124.9" x2="165.43" y2="124.9" stroke="#000" stroke-width="0.13"/>
+<polygon points="131.78,175.4 148.78,175.4 148.78,164.4 131.78,164.4" fill="none" stroke="#000" stroke-width="0.13"/>
+<line x1="140.28" y1="175.4" x2="140.28" y2="164.4" stroke="#000" stroke-width="0.18"/>
+<polygon points="125.78,139.4 130.78,139.4 130.78,134.4 125.78,134.4" fill="none" stroke="#000" stroke-width="0.13"/>
+</g>
+<g id="A-ANNO-SYMB" data-layer="A-ANNO-SYMB">
+<text x="130.78" y="63.6" font-size="1.8" text-anchor="middle" dominant-baseline="central">W3</text>
+<line x1="56.13" y1="91.3" x2="60.13" y2="91.3" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,91.3 59.33,89.9 56.93,89.9" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<line x1="56.13" y1="86.8" x2="60.13" y2="86.8" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,86.8 59.33,85.4 56.93,85.4" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<line x1="56.13" y1="56.8" x2="60.13" y2="56.8" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,56.8 59.33,55.4 56.93,55.4" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<line x1="56.13" y1="17.8" x2="60.13" y2="17.8" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,17.8 59.33,16.4 56.93,16.4" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<text x="140.28" y="161.7" font-size="1.8" text-anchor="middle" dominant-baseline="central">W4</text>
+<text x="128.28" y="131.7" font-size="1.8" text-anchor="middle" dominant-baseline="central">W1</text>
+<line x1="56.13" y1="189.4" x2="60.13" y2="189.4" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,189.4 59.33,188 56.93,188" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<line x1="56.13" y1="184.9" x2="60.13" y2="184.9" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,184.9 59.33,183.5 56.93,183.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<line x1="56.13" y1="154.9" x2="60.13" y2="154.9" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,154.9 59.33,153.5 56.93,153.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<line x1="56.13" y1="115.9" x2="60.13" y2="115.9" stroke="#000" stroke-width="0.13"/>
+<polygon points="58.13,115.9 59.33,114.5 56.93,114.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.25"/>
+<polygon points="79.42,97.7 89.42,97.7 89.42,96.5 79.42,96.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="89.42,97.7 99.42,97.7 99.42,96.5 89.42,96.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="99.42,97.7 109.42,97.7 109.42,96.5 99.42,96.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="109.42,97.7 119.42,97.7 119.42,96.5 109.42,96.5" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="119.42,97.7 129.42,97.7 129.42,96.5 119.42,96.5" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<text x="79.42" y="99.3" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">0</text>
+<text x="129.42" y="99.3" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">5 m</text>
+<polygon points="77.038,195.8 87.038,195.8 87.038,194.6 77.038,194.6" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="87.038,195.8 97.038,195.8 97.038,194.6 87.038,194.6" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="97.038,195.8 107.038,195.8 107.038,194.6 97.038,194.6" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<polygon points="107.038,195.8 117.038,195.8 117.038,194.6 107.038,194.6" fill="rgb(255,255,255)" stroke="#000" stroke-width="0.13"/>
+<polygon points="117.038,195.8 127.038,195.8 127.038,194.6 117.038,194.6" fill="rgb(63,63,63)" stroke="#000" stroke-width="0.13"/>
+<text x="77.038" y="197.4" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">0</text>
+<text x="127.038" y="197.4" font-size="1.8" text-anchor="middle" dominant-baseline="hanging">5 m</text>
+</g>
+<g id="A-GRND" data-layer="A-GRND">
+<line x1="44.13" y1="91.3" x2="201.43" y2="91.3" stroke="#000" stroke-width="0.7"/>
+<line x1="44.13" y1="189.4" x2="185.43" y2="189.4" stroke="#000" stroke-width="0.7"/>
+</g>
+<g id="A-ANNO-TEXT" data-layer="A-ANNO-TEXT">
+<text x="55.63" y="91.3" font-size="1.8" text-anchor="end" dominant-baseline="central">+0.000  GROUND (assumed datum)</text>
+<text x="55.63" y="86.8" font-size="1.8" text-anchor="end" dominant-baseline="central">+0.450  FFL GROUND FLOOR</text>
+<text x="55.63" y="56.8" font-size="1.8" text-anchor="end" dominant-baseline="central">+3.450  FFL LEVEL 1</text>
+<text x="55.63" y="17.8" font-size="1.8" text-anchor="end" dominant-baseline="central">+7.350  TOP OF PARAPET</text>
+<text x="55.63" y="189.4" font-size="1.8" text-anchor="end" dominant-baseline="central">+0.000  GROUND (assumed datum)</text>
+<text x="55.63" y="184.9" font-size="1.8" text-anchor="end" dominant-baseline="central">+0.450  FFL GROUND FLOOR</text>
+<text x="55.63" y="154.9" font-size="1.8" text-anchor="end" dominant-baseline="central">+3.450  FFL LEVEL 1</text>
+<text x="55.63" y="115.9" font-size="1.8" text-anchor="end" dominant-baseline="central">+7.350  TOP OF PARAPET</text>
+<text x="26" y="97.1" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">South elevation (E1)  ·  1:100</text>
+<line x1="26" y1="99.3" x2="75.42" y2="99.3" stroke="#000" stroke-width="0.35"/>
+<text x="26" y="195.2" font-size="2.6" text-anchor="start" dominant-baseline="central" font-weight="700">East elevation (E2)  ·  1:100</text>
+<line x1="26" y1="197.4" x2="73.038" y2="197.4" stroke="#000" stroke-width="0.35"/>
+</g>
+<g id="A-ANNO-DIMS" data-layer="A-ANNO-DIMS">
+<line x1="187.43" y1="91.3" x2="187.43" y2="17.8" stroke="#000" stroke-width="0.18"/>
+<line x1="185.43" y1="91.3" x2="188.93" y2="91.3" stroke="#000" stroke-width="0.18"/>
+<line x1="186.23" y1="92.5" x2="188.63" y2="90.1" stroke="#000" stroke-width="0.35"/>
+<line x1="185.43" y1="17.8" x2="188.93" y2="17.8" stroke="#000" stroke-width="0.18"/>
+<line x1="186.23" y1="19" x2="188.63" y2="16.6" stroke="#000" stroke-width="0.35"/>
+<text x="189.63" y="54.55" font-size="1.8" text-anchor="middle" dominant-baseline="alphabetic" transform="rotate(-90 189.63 54.55)">7350</text>
+<line x1="171.43" y1="189.4" x2="171.43" y2="115.9" stroke="#000" stroke-width="0.18"/>
+<line x1="169.43" y1="189.4" x2="172.93" y2="189.4" stroke="#000" stroke-width="0.18"/>
+<line x1="170.23" y1="190.6" x2="172.63" y2="188.2" stroke="#000" stroke-width="0.35"/>
+<line x1="169.43" y1="115.9" x2="172.93" y2="115.9" stroke="#000" stroke-width="0.18"/>
+<line x1="170.23" y1="117.1" x2="172.63" y2="114.7" stroke="#000" stroke-width="0.35"/>
+<text x="173.63" y="152.65" font-size="1.8" text-anchor="middle" dominant-baseline="alphabetic" transform="rotate(-90 173.63 152.65)">7350</text>
+</g>
+<g id="A-ANNO-TTLB" data-layer="A-ANNO-TTLB">
+<polygon points="20,287 410,287 410,10 20,10" fill="none" stroke="#000" stroke-width="0.7"/>
+<line x1="328" y1="287" x2="328" y2="10" stroke="#000" stroke-width="0.5"/>
+<line x1="328" y1="189.5" x2="410" y2="189.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="191.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT</text>
+<text x="330" y="195.65" font-size="3" text-anchor="start" dominant-baseline="central">Verification irregular</text>
+<line x1="328" y1="198" x2="410" y2="198" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="200.4" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING</text>
+<text x="330" y="204.15" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">Elevations</text>
+<line x1="328" y1="206.5" x2="410" y2="206.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="208.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DRAWING NO.</text>
+<text x="330" y="212.65" font-size="3" text-anchor="start" dominant-baseline="central" font-weight="700">A-004</text>
+<line x1="328" y1="215" x2="410" y2="215" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="217.4" font-size="1.6" text-anchor="start" dominant-baseline="central">REVISION</text>
+<text x="330" y="221.15" font-size="3" text-anchor="start" dominant-baseline="central">R1</text>
+<line x1="328" y1="223.5" x2="410" y2="223.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="225.9" font-size="1.6" text-anchor="start" dominant-baseline="central">DATE</text>
+<text x="330" y="229.65" font-size="3" text-anchor="start" dominant-baseline="central">2026-12-07</text>
+<line x1="328" y1="232" x2="410" y2="232" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="234.4" font-size="1.6" text-anchor="start" dominant-baseline="central">SCALE</text>
+<text x="330" y="238.15" font-size="3" text-anchor="start" dominant-baseline="central">1:100</text>
+<line x1="328" y1="240.5" x2="410" y2="240.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="242.9" font-size="1.6" text-anchor="start" dominant-baseline="central">SHEET</text>
+<text x="330" y="246.65" font-size="3" text-anchor="start" dominant-baseline="central">A3 420 × 297 mm</text>
+<line x1="328" y1="249" x2="410" y2="249" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="251.4" font-size="1.6" text-anchor="start" dominant-baseline="central">PROJECT REF.</text>
+<text x="330" y="255.15" font-size="3" text-anchor="start" dominant-baseline="central">017816A1</text>
+<line x1="328" y1="257.5" x2="410" y2="257.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="259.9" font-size="1.6" text-anchor="start" dominant-baseline="central">PLAN</text>
+<text x="330" y="263.65" font-size="2" text-anchor="start" dominant-baseline="central">9887b082-dec0-5337</text>
+<line x1="328" y1="266" x2="410" y2="266" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="268.4" font-size="1.6" text-anchor="start" dominant-baseline="central">GEOMETRY REV.</text>
+<text x="330" y="272.15" font-size="2" text-anchor="start" dominant-baseline="central">1 · sha256:1b36edac6265cd6a</text>
+<line x1="328" y1="274.5" x2="410" y2="274.5" stroke="#000" stroke-width="0.18"/>
+<text x="330" y="276.9" font-size="1.6" text-anchor="start" dominant-baseline="central">STATUS</text>
+<text x="330" y="280.65" font-size="2" text-anchor="start" dominant-baseline="central">PRELIMINARY CONCEPT — NOT FOR CONSTRUCTION</text>
+<text x="330" y="16" font-size="2" text-anchor="start" dominant-baseline="central" font-weight="700">PROFESSIONAL REVIEW (UNSIGNED)</text>
+<text x="330" y="20.4" font-size="2" text-anchor="start" dominant-baseline="central">Architect: ____________________  Date: ________</text>
+<text x="330" y="24.8" font-size="2" text-anchor="start" dominant-baseline="central">Engineer: ____________________  Date: ________</text>
+<text x="330" y="29.2" font-size="2" text-anchor="start" dominant-baseline="central">Local authority approval: NOT GIVEN</text>
+<text x="330" y="35.6" font-size="2" text-anchor="start" dominant-baseline="central">Professional review required. Regulatory checks use the evidence listed; no</text>
+<text x="330" y="38.4" font-size="2" text-anchor="start" dominant-baseline="central">architect, engineer or council approval is given or implied. Regulatory evidence is</text>
+<text x="330" y="41.2" font-size="2" text-anchor="start" dominant-baseline="central">SYNTHETIC test data.</text>
+</g>
+</svg>

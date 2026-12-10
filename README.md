@@ -2,6 +2,22 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
+## Run BuildMind locally
+
+The full machine setup (backend, database, corpus, keys) is in `UNIVERSITY-SETUP.md` in the
+[backend repository](https://github.com/Kogulanathan69/BuildMind-Platform). With the backend running on
+`http://127.0.0.1:5382`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\start-frontend.ps1 -Rebuild
+```
+
+Open `http://127.0.0.1:4310`. Stop it with `tools\start-frontend.ps1 -Stop`.
+
+`public/config.json` holds placeholders only. Local settings go in the git-ignored `public/config.local.json`
+(map provider and keys: `tools\set-map-provider.ps1`). Run the start script again after changing it.
+For another API address pass `-ApiUrl`. With `ng serve`, set `api.mainBaseUrl` in `public/config.local.json`.
+
 ## Development server
 
 To start a local development server, run:
